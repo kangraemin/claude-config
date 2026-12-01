@@ -426,6 +426,11 @@ def chrome_lock():
             else:
                 may = oldest.get("pid") == os.getpid()  # 먼저 온 순서
             if may:
+                try:  # 잠금 파일이 새로 만들어졌으면(손으로 풀어 준 경우) 새 파일로 다시 연다
+                    if os.fstat(fd).st_ino != os.stat(str(_LOCK_FILE)).st_ino:
+                        os.close(fd); fd = os.open(str(_LOCK_FILE), os.O_RDWR | os.O_CREAT, 0o600)
+                except FileNotFoundError:
+                    os.close(fd); fd = os.open(str(_LOCK_FILE), os.O_RDWR | os.O_CREAT, 0o600)
                 try:
                     fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
                     break
