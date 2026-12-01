@@ -5,7 +5,7 @@
 import os, re, sys, time
 sys.path.insert(0, os.path.expanduser('~/.config/claude-accounts/personal/skills/chrome-direct'))
 import chromectl as c
-t = c.new_tab('https://www.google.com/adsense/new/u/0/pub-4785237655148075/home', profile='Profile 1')
+t = c.new_tab('https://www.google.com/adsense/new/u/remin1994@gmail.com/pub-4785237655148075/home', profile='Profile 1')
 try:
     c.google_relogin(t); time.sleep(8); c.shot(t, '/tmp/adsense_home.png'); time.sleep(3)
     tx = c.page_text(t)

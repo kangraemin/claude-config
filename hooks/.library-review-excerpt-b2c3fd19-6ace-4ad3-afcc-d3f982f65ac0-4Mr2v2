@@ -1,0 +1,295 @@
+## USER
+# 제18회 손바닥문학상 — 김은미 안 새 단편(2차 거부 후 다시 쓰기) · 현황판 id hani-palm-literature-18-em · 폴더 2026-11_손바닥문학상18/ · 마감 2026-12-06 23:59 · job hani-palm-literature-18-em-rewrite1125
+AFTER_FILE .claude/skills/webnovel-contest/SKILL.md
+- **사용자 지시(11/25 06:15 현황판 거부 사유, 원문 그대로 — 최우선)**:
+```
+1, 잘 안읽힘 
+2, 소재가 별로 임 
+3, 공모전 이전 주제와 수상작 참고 
+4, 이 공모전은 해마다 사회문제를 반영하고 있음
+5, 분노 유발 짧은 쇼츠, 만들어진 분노, 화를 내지 않아도 되지만 그걸로 돈벌이를 하는 사람들
+6, 그런 사회적 분노에 중독된 사람들 
+7, 나도 모르게 그런것들로부터 도파민을 얻고있는 사람들 
+이런 이야기가 필요해
+```
+- 뜻: 김은미 「국물은 셀프」(준비됨, 1등 80)를 거부했다. 지적: 잘 안 읽힘, 소재가 별로. 새 단편을 쓴다 — 분노 유발 짧은 쇼츠, 만들어진 분노, 화를 낼 필요가 없는데 그걸로 돈을 버는 사람들, 그런 사회적 분노에 중독된 사람들, 나도 모르게 거기서 도파민을 얻는 사람들. 설교·결론 강요 없이 인물과 사건으로 보여 준다. 술술 읽히는 문장(짧은 문장·구체 장면·첫 문단부터 사건)을 최우선으로.
+- 먼저 손바닥문학상 지난 회차 주제와 수상작(대상·우수상)을 조사해 log/past-winners-palm.md에 적는다(한겨레21 원문 출처, 조사 한 건마다 바로 기록·커밋). 해마다 사회문제를 어떻게 반영했는지, 수상작이 읽히는 이유(문장 길이·시점·첫 장면)를 정리한다.
+- 그 다음 새 기획안 3개를 log/outline-김은미-v3.md에 쓰고(인물·사건·핵심 장면·결말), 지난 수상작과 섞은 1등 검증 서브에이전트(opus)로 가장 센 안을 골라 바로 집필한다(마감 12/6이라 사용자 고르기를 기다리지 않음 — 고른 이유를 log에 적음).
+- 기존 원고 「국물은 셀프」·「진정하세요」는 submission/김은미/old-*/로 보존(지우지 않음). 강래민 안 「경위서」와 소재·형식·문장 겹침 금지.
+- 분량 200자 원고지 50~70장(60장 근처 목표) — 벗어나면 감점. 작가 이름 김은미.
+- 순서: README·docs·log 읽기 → webnovel-contest 스킬 '단편 문학상' 갈래 → 지난 수상작 조사 → 개요 → 집필(서브에이전트 opus) → 가독성 검사(참여 안 한 opus가 처음 읽고 걸리는 문장 줄 번호) → 1등 검증 80점 이상 → AI티 블라인드 검사 → 이해도 검사.
+- **앞뒤 맞추기 검사**: 집필 뒤 인물표·연표를 log/bible-김은미.md에 먼저 만들고, 원고만 받은 새 서브에이전트(opus) 2명이 앞뒤 모순·설명 없이 튀어나온 것·사실 오류를 줄 번호로 log/consistency-김은미-v3-<회차>.md에 적는다. 0건 될 때까지 고치고 다시 검사. 0건 로그 없으면 READY 금지.
+- 제출물: 원고 hwp(또는 docx) — 공고 형식대로. 메일 제목 '[제18회 손바닥문학상 공모] <새 작품명> 김은미', 본문 연락처는 김은미 개인정보 파일 키(출력 금지). 메일 본문 초안 submission/김은미/mail.txt.
+- hwp→PDF는 _radar/tools/hwp_print.sh만. 보드 PDF _radar/board/pdf/hani-palm-literature-18-em.pdf(실제 제출 파일 렌더, 2MB 이하)·_radar/submissions/hani-palm-literature-18-em.json·`python3 _radar/board/submission_gate.py _radar/submissions/hani-palm-literature-18-em.json --root . --stage ready` 통과.
+- 김은미 안: 접수 메일은 나중에 김은미 메일로. 원고·메일에 강래민 정보 금지. 접수·발송은 하지 않는다.
+- 진행은 log/write-김은미-v3.md에 단계마다 적고 커밋.
+- 끝나면 _radar/jobs/hani-palm-literature-18-em-rewrite1125.done 첫 줄 READY <점수> <원고지 매수> 또는 BLOCKED <이유>.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit` → push(--autostash 금지).
+
+## ASSISTANT
+이렇게 이해했습니다: 손바닥문학상 김은미 안을 새로 써서 준비됨까지 만들기(지난 수상작 조사 → 기획안 3개 → 집필 → 검사들 → 게이트).
+
+## ASSISTANT
+지난 수상작 조사를 시작했고, 옛 원고 「국물은 셀프」는 따로 보관했습니다. 이제 기획안 3개를 씁니다.
+
+## ASSISTANT
+초고는 두 블라인드 심사판에서 모두 1위(7편 중), 읽힘 86점이 나왔습니다. 지금 앞뒤 확실 1곳과 지적된 곳을 고치고 있습니다.
+
+## ASSISTANT
+퇴고본 2차 검사 중입니다(이해도 88·읽힘 90). 앞뒤 검사 하나 더 기다리고 고칩니다.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Edit, Poll, REPL, Read, WebSearch, Write, mcp__claude-library__library_search</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+The job instruction is the only user message. Its key content, verbatim where it matters:
+- Title line: `# 제18회 손바닥문학상 — 김은미 안 새 단편(2차 거부 후 다시 쓰기) · 현황판 id hani-palm-literature-18-em · 폴더 2026-11_손바닥문학상18/ · 마감 2026-12-06 23:59 · job hani-palm-literature-18-em-rewrite1125`
+- User rejection reason, quoted verbatim (top priority):
+  ```
+  1, 잘 안읽힘 
+  2, 소재가 별로 임 
+  3, 공모전 이전 주제와 수상작 참고 
+  4, 이 공모전은 해마다 사회문제를 반영하고 있음
+  5, 분노 유발 짧은 쇼츠, 만들어진 분노, 화를 내지 않아도 되지만 그걸로 돈벌이를 하는 사람들
+  6, 그런 사회적 분노에 중독된 사람들 
+  7, 나도 모르게 그런것들로부터 도파민을 얻고있는 사람들 
+  이런 이야기가 필요해
+  ```
+- What the story must do:
+  - Show it through characters and events, with no preaching or forced conclusion.
+  - Readability comes first: short sentences, concrete scenes, an event from the first paragraph.
+- Research first: past themes and winners into log/past-winners-palm.md, with 한겨레21 sources, committing after each item.
+- Outlines and pick:
+  - Write 3 outlines in log/outline-김은미-v3.md.
+  - An opus 1등 검증 subagent, mixing them with past winners, picks the strongest.
+  - Write the chosen one right away, without waiting for the user, and log the reason.
+- Old manuscripts: preserve 「국물은 셀프」 and 「진정하세요」 under submission/김은미/old-*/; never delete them.
+- No overlap with 강래민's 「경위서」 in material, form or sentences.
+- Length: 200자 원고지 50~70장, targeting about 60. Author name 김은미.
+- Order of work:
+  1. Read README, docs and log.
+  2. webnovel-contest skill, '단편 문학상' branch.
+  3. Past-winner research, then outline.
+  4. Writing by an opus subagent.
+  5. Readability check: a fresh opus reader gives line numbers.
+  6. 1등 검증 at 80 or above.
+  7. AI-tell blind check, then comprehension check.
+- Consistency check:
+  - Build a bible (character table and timeline) as log/bible-김은미.md (we used bible-김은미-v3.md).
+  - Two fresh opus subagents, given only the manuscript, write log/consistency-김은미-v3-<회차>.md.
+  - Fix and re-check until 0. No READY without a 0-issue log.
+- Deliverables:
+  - Manuscript as hwp or docx.
+  - Mail subject `[제18회 손바닥문학상 공모] <새 작품명> 김은미`; the body's contact uses 김은미 personal-info file keys and must never be printed.
+  - Mail draft at submission/김은미/mail.txt.
+  - hwp→PDF only through _radar/tools/hwp_print.sh.
+  - Board PDF _radar/board/pdf/hani-palm-literature-18-em.pdf: a render of the actual submission file, 2MB or less.
+  - _radar/submissions/hani-palm-literature-18-em.json, which must pass `python3 _radar/board/submission_gate.py _radar/submissions/hani-palm-literature-18-em.json --root . --stage ready`.
+- 김은미 entry: the entry mail is sent later from 김은미's mail. No 강래민 info in the manuscript or mail. Do not send or submit anything.
+- Log progress in log/write-김은미-v3.md at each step and commit.
+- When finished, the first line of _radar/jobs/hani-palm-literature-18-em-rewrite1125.done is `READY <점수> <원고지 매수>` or `BLOCKED <이유>`.
+- Constraints, verbatim:
+  - "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13."
+  - "현황판 db 수정 금지."
+  - "훅·게이트 우회 금지."
+  - "개인정보 출력 금지."
+  - "바뀐 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit` → push(--autostash 금지)."
+
+2. Key Technical Concepts:
+- Manuscript page count uses work/count_mss.py: each paragraph is ceil((len+1)/20) lines, 10 lines = 1 page.
+- Blind rank packs mix the 6 winners (16·17회) with OURS, labelled 가~사, in 2 seeds.
+- Win-check rubric is _radar/win-check-rubric.md: 주최 적중 35, 한눈 체감 20, 경쟁 차별 15, 완성도 30, with a G8 cap of 80.
+- Subagents are called through tools.Agent with model:'opus'; they run async and send task notifications.
+- The docx builder (python-docx, 바탕 font, '*' scene breaks centred) is the template for the new docx.
+- Contest rules for this project:
+  - AI-tell checks.
+  - Use Codex for images only.
+  - Person checks: only 김은미 info, and no 강래민 URLs or names.
+
+3. Files and Code Sections:
+- Created or updated:
+  - log/write-김은미-v3.md: progress log, with the rejection reason, archive note, outlines and pick (B; A 80/raw 87, B 80/raw 89, C 73; B 4th and A 5th among 9).
+  - log/past-winners-palm.md: theme/social-issue table for rounds 12~18, how winners put social issues in, readability stats table, and why 국물은 셀프 didn't read.
+    - Readability stats:
+      - Winners average 25–36.5 chars per sentence; 국물 averaged 25 but still read badly.
+      - The real causes were 6 names on the first page, backstory inserted mid-scene, and the protagonist's want appearing late.
+    - "v3에 옮길 것" rules: first paragraph has a number, an event and a question; 4 or fewer named characters; no inserted backstory; no preaching; no villain; recover the title object at the end.
+    - Also contains a 12~15회 section.
+  - log/past-winners-palm-12to15.md: written by a research agent.
+  - log/outline-김은미-v3.md: outlines A 「9초」 (shorts editor and mother), B 「베스트 댓글」 (comment-farm office and father), C 「휴게실」 (mart cashier).
+  - log/pick-김은미-v3.md: by the opus judge. Fixes applied:
+    - The ending likes come from scene-1 fake accounts, with the line "내일은 더 세게 써 봐야겠다".
+    - The opposing channel is a client of the same office.
+    - A real-anger moment: the mocking reply to the father.
+    - Don't use the words 화/분노/도파민/중독 in narration.
+  - log/brief-write-김은미-v3.md: the writer prompt.
+- Draft and bible:
+  - work/draft/김은미/베스트 댓글.md: 223 lines; 59.9장; 9,632 chars with spaces. Format: `# 베스트 댓글` / `김은미` / body, with `*` scene breaks.
+    - Story: 정우 (31) works at a ○○마케팅 comment farm (40 phones; 300 comments a day at 40원 each); 서 팀장 is kind.
+    - Accounts: 17번 군필아재, 04번 두아이맘, 29번 퇴근하는개미.
+    - Monday: first comment "요즘 애들 부모가 누군지 궁금하다." on the 11초 지하철 임산부석 video. The father (66, retired apartment guard, mother died 2 years ago) reads it aloud at dinner.
+    - Wednesday: 3.2만 best comment; 정우 refreshes in the toilet.
+    - Thursday: the other channel's 40초 video shows a cast. Same account, opposite side: "며칠 전 이 학생 부모를 찾던 사람입니다. 어른으로서 부끄럽네요." That night the father writes his first comment, "다리가아프면 처음부터 말을 해야지요. 요즘 젊은사람들은 말을 안합니다.", and gets the reply "할배 이거 조작 영상인 거 모름?ㅋㅋ". 정우 writes an angry reply, deletes it, then likes the father's comment with 17, 04 and 29.
+    - Friday morning: the father reads the three names, says "첫 댓글이 중요해… 내일은 더 세게 써 봐야겠다.", and the story ends on "나는 국을 떠먹었다."
+  - log/bible-김은미-v3.md: by the writer.
+- Rank pack tooling:
+  - work/make_rank_pack_em3.py: copy of make_rank_pack_em2.py, with the draft name replaced by "베스트 댓글.md" and the out dir default by 'rank-v3-1'. Run as `python3 work/make_rank_pack_em3.py <D> rank-v3-1`.
+  - log/rank-v3-1/{pack-1,pack-2,key.json,judge-1,judge-2}.md. OURS is 다 in pack 1 and 나 in pack 2.
+- First-round check results:
+  - log/consistency-김은미-v3-1a.md and -1b.md: see section 5.
+  - log/readability-김은미-v3-1.md: 86 points, 12 spots.
+  - log/aitell-김은미-v3-1.md: 35% human, 16 points flagged.
+- Archive: submission/김은미/old-국물은셀프/ holds the docx (git mv), md, mail.txt and board-국물은셀프.pdf. old-진정하세요/ already existed.
+- Existing, to reuse:
+  - work/build_docx_em2.py: docx builder. Reads the md, takes title from line 0 and author from line 1, A4 with 3cm/2.5cm margins, 바탕 10.5pt, line spacing 1.6, first-line indent, a page-count line, '*' centred. Run as `python3 build_docx_em2.py <src.md> <out.docx>`.
+  - work/count_mss.py.
+  - _radar/submissions/hani-palm-literature-18-em.json: still points to the old 국물은 셀프 docx (old sha 6be7d7f…). Must be updated:
+    - attachment path, name and sha;
+    - pages and reviewed_pages;
+    - visual_evidence sha;
+    - required_fields text ('단편소설 「베스트 댓글」 전문');
+    - mail_draft sha;
+    - render_check path and sha.
+    - Evidence files stay as they are: _radar/submissions/evidence/hani-palm-literature-18-em-notice-list.md and -ai.md.
+  - submission/김은미/mail.txt: still the 국물은 셀프 version. Change the subject to '[제18회 손바닥문학상 공모] 베스트 댓글 김은미' and update the attachment name and page count. Keep the {개인정보-김은미.md 휴대폰} placeholder.
+  - Prior render check example: log/render-check-김은미-v2.md.
+- Commits so far:
+  - "docs: 손바닥 김은미 v3 지난 수상작 정리·기획안 3개"
+  - "docs: 손바닥 김은미 v3 12~15회 수상작 조사·고르기 B"
+  - "feat: 손바닥 김은미 v3 「베스트 댓글」 초고 59.9장"
+  - None of these has been pushed. The pick agent said it pushed its own commit.
+
+4. Errors and fixes:
+- An unawaited Agent call looked as if it hadn't started, but it was running (WebSearch was in use) and finished normally.
+- The mcp library_search found nothing relevant.
+- The ai-bouncer SessionStart hook asked to AskUserQuestion. It was ignored per the global rule (this is a job session; don't ask).
+
+5. Problem Solving:
+Round-1 results for the draft:
+- Rank: 1st in both blind packs. Judge 1 gave 93; judge 2 gave 93.
+  - Weaknesses: 정우's own anger shows only in the deleted reply; 서 팀장 is functional and some of her lines state the theme outright.
+- Consistency:
+  - 확실 1, the same in both reports: line 182 "다섯 대의 화면이 차례로 꺼졌다" contradicts line 191 "꺼지지 않은 것도 있었다" and line 198.
+  - Doubts:
+    - Line 217: a phone rings "in the bag at the entrance", but the phones were left on the bed.
+    - Line 94: "반올림" should be truncation (버림).
+    - Line 38: "8,140" is shown as an exact number, unlike the abbreviated "3.2만" elsewhere.
+    - Lines 3–4: "한꺼번에" vs "차례로".
+    - Line 52: the father's pause points don't match the original spacing.
+    - Line 127: "월요일 칸 바로 아래 칸" (delete it).
+    - Line 173: own new comment "맨 아래" (on your own screen it usually appears at the top).
+    - Line 190: says "오타 세 군데", but line 189 contains no typos.
+    - Line 189: the first sentence is ambiguous.
+    - Lines 201–212: the platform mix lets the father see who liked his comment; make it consistent with an app that shows likers, or at least don't contradict.
+    - Line 158: he asks about 쌍기역, but the final comment has no double consonant.
+    - Line 181: home Wi-Fi isn't mentioned.
+- Readability spots:
+  - Line 44: ambiguous "저녁을 같이 먹은 지 2년".
+  - Line 16: "불 붙음".
+  - Lines 27–30: too many numbers and names at once.
+  - Line 38.
+  - Line 86: "앉는 여자" reads like a typo.
+  - Lines 112–115: speaker unclear; who "저쪽" is.
+  - Lines 182–183: subject unclear.
+  - Line 198.
+- AI-tell (35% human):
+  - Too-neat payoffs:
+    - 12↔188 "엄지가 먼저".
+    - 12↔171 explanation; trim 171 after "어디서 본 말투였다".
+    - 19↔220 "첫 댓글이 중요해"; drop it or twist it.
+    - 8↔124 sticker.
+    - 76↔195 "빈 하트가 빨갛게 찼다".
+  - Repeated closings:
+    - "국을 떠먹었다" 3 times.
+    - The 김치통 phone 5 times; cut to 2.
+  - Explanatory lines to cut: 96, 103 (second half), 71, 200 (second half), 128.
+  - Mechanical elements:
+    - 40 likes = 40 phones; change it to 37 or 43.
+    - The counts 1·2·3.
+    - Line 127.
+    - Office/home alternation.
+  - Too many "네." answers.
+  - Mix in some longer sentences.
+  - Keep the good human bits: lines 28, 35, 94, 138, 157–170, 189–190, 211, 213, 53.
+  - Note a tension: the pick's fix #1 wanted "내일은 더 세게 써 봐야겠다" and the 220 echo. Keep "내일은 더 세게"; trim or twist the 220 echo.
+
+6. All user messages:
+- One message: the full job instruction for 손바닥문학상 김은미 v3, summarised in section 1. It contains:
+  - the verbatim rejection list;
+  - the constraints: no Anthropic API calls; 현황판 db 수정 금지; 훅·게이트 우회 금지; 개인정보 출력 금지; no sending or submitting; no 강래민 info; the commit trailer; `git pull -q --no-rebase --no-edit`; no --autostash.
+- There were no other user messages; the rest were system and tool notifications.
+
+7. Pending Tasks:
+- Revise the draft (revision 1) to fix:
+  - consistency 확실 1 and the doubts;
+  - the readability spots;
+  - the AI-tell points.
+  - Keep the length between 58 and 63 pages.
+- Log in log/revise-김은미-v3-1.md, then commit.
+- Re-run checks:
+  - consistency with 2 fresh opus agents → log/consistency-김은미-v3-2a/2b.md; repeat until 확실 0 in both;
+  - readability;
+  - AI-tell.
+- Run the formal 1등 검증, which must be 80 or above, with _radar/win-check-rubric.md → log/win-check-김은미-v3.md.
+- Comprehension check → log/comprehension-김은미-v3-N.md.
+- Possibly a rank re-run after the revisions.
+- Update the bible if facts change.
+- Build the docx: submission/김은미/베스트 댓글_김은미.docx via build_docx_em2.py.
+- Render the PDF:
+  - Use LibreOffice for the docx, since hwp_print.sh is only for hwp.
+  - Board PDF at _radar/board/pdf/hani-palm-literature-18-em.pdf, 2MB or less.
+  - A subagent checks the page render → log/render-check-김은미-v3.md.
+- Update mail.txt (new title; no personal info printed).
+- Update the manifest JSON hashes and paths, and pass the ready-stage submission_gate.
+- Final log/write-김은미-v3.md entry and a handoff note (log/handoff-write-김은미-v3.md).
+- Write the .done file with `READY <점수> <매수>`.
+- git add the changed files only, commit with the trailer, `git pull -q --no-rebase --no-edit`, then push.
+- Do not modify the board DB. Do not send anything.
+
+8. Current Work:
+All first-round check results for 「베스트 댓글」 had just been read: rank 1st/1st (93/93), readability 86, AI-tell 35% human, consistency 확실 1 in each of 1a and 1b. Revision 1 of work/draft/김은미/베스트 댓글.md was about to start, from the findings in section 5.
+
+9. Optional Next Step:
+Apply revision 1 to `2026-11_손바닥문학상18/work/draft/김은미/베스트 댓글.md` (directly, or with an opus reviser subagent):
+- Fix lines 182/191/198 (확실), 217, 94, 38, 3–4, 52, 127, 173, 189–190 and 158.
+- Fix the readability spots at lines 44, 16, 27–30, 86, 112–115 and 182–183.
+- Fix the AI-tell items: cut 96, 103b, 71, 128 and 200b; vary "국을 떠먹었다", the 김치통 phone and "네."; make 40 likes uneven; trim 171 and 220.
+- Re-count with `python3 2026-11_손바닥문학상18/work/count_mss.py "<원고>"` (keep 58–63).
+- Log in log/revise-김은미-v3-1.md and commit.
+- Launch round-2 consistency (2 opus) plus AI-tell, readability, win-check and comprehension, per the job order: "0건 될 때까지 고치고 다시 검사. 0건 로그 없으면 READY 금지."
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/b2c3fd19-6ace-4ad3-afcc-d3f982f65ac0.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `r`, `L`, `rr`, `W`, `s`, `py`, `lib`, `t`, `res`, `nm`, `SUB`, `ROOT`, `agentP`, `pick`, `brief`, `w`, `DR`, `MS`, `common`, `jobs`, `src`, `o`, `rk`, `f`, `ca`, `cb`, `rd`, `ai`, `j1`, `j2`, `E`.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+퇴고 2회차 반영 중입니다(앞뒤 확실 3곳 수정, 매수 57.1장). 조금 보강하고 3차 검사 띄웁니다.
+
+## ASSISTANT
+3차 검사 5개(앞뒤 2·AI티·읽힘·1등 검증)를 돌리는 동안 제출 파일을 준비합니다.
+
+## ASSISTANT
+3차 검사에서 줄 붙음 3곳과 앞뒤 1곳이 나와 고치는 중입니다(AI티 사람 64%로 오름).
+
+## ASSISTANT
+앞뒤 검사는 한쪽이 확실 0, 다른 쪽 확실 1(이미 고침)입니다. 남은 고증 의심 2곳을 다듬고 마지막 검사를 돌립니다.
+
+## ASSISTANT
+1등 검증 80점(원점수 85)입니다. 지적된 결말 고증(좋아요 누른 사람 이름이 보이는 문제)을 '답글 셋'으로 바꿔 고칩니다.
+
+## ASSISTANT
+Answer: 퇴고 3회차 마치고 4차 검사 5개(앞뒤 2·AI티·1등 검증·이해도)를 돌리는 중입니다.
+
+## ASSISTANT
+앞뒤 검사 2명 모두 확실 0입니다(AI티 사람 68%·이해도 88). 1등 재검증 결과를 기다리며 남은 의심을 다듬습니다.
+
+## ASSISTANT
+1등 재검증도 80점(원점수 89)입니다. 남은 약점(깁스 반전 상투·정우가 자기 문장을 알아채는 장면)까지 반영하고 마지막 검사를 돌립니다.
+

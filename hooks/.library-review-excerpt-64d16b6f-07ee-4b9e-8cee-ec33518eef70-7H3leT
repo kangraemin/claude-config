@@ -1,0 +1,34 @@
+## USER
+# 제18회 손바닥문학상(한겨레21) — 착수(자격 확인→폴더→후보) · 현황판 id hani-palm-literature-18 · 마감 2026-12-06 23:59 · 원 공고 https://h21.hani.co.kr/arti/culture/culture_general/60107.html
+- 사용자 11/24 13:50 리스트 '진행하기' 누름(지시사항 칸 비어 있음).
+- 리스트 조사 메모(11/22): 주제 '화(분노)', 픽션·논픽션 가능, 200자 원고지 50~70매(분량 미준수 감점), 한글/워드 파일을 palm@hani.co.kr로, 작품명·이름·연락처, 대상 300만원·우수 100만원, 개인 실경험 필수 아님. AI 금지 문구는 못 봤으나 명시 허용도 아님.
+- 0) 자격 먼저: 공고 기사 원문(직접 HTTP 403 — chrome-direct 실제 브라우저로)과 지난 회 응모 요강·수상작 발표 기사에서 지원자격·AI 사용 조항(생성형 AI 작품 제외·표절 조항)·1인 편수·미발표작 조건·발표(시상식 의무)를 확인하고 log/notice.md에 발췌. AI 사용 금지면 폴더 만들지 말고 `_radar/jobs/hani-palm-literature-18-intake1124.done` 첫 줄 `EXCLUDED 자격: 이유`(CLAUDE.md: AI 금지면 분야 상관없이 제외).
+- 1) 통과면 `공모전/2026-11_손바닥문학상18/` 폴더, docs/ 원문, README.md(마감·상금·자격·제출물·심사·AI 조항·발표 여부)와 log/. pursuing.md 행은 지휘가 넣었다. `_radar/codex-needed-map.json`에 "hani-palm-literature-18": "<폴더>" 한 줄.
+- 2) 카드 설명 `_radar/jobs/hani-palm-literature-18-card.json`에 {"about":["주최: …","무엇을 공모: …","내는 것: …","심사: …","상: …","꼭 알 조건: …","발표: …"],"method":"…","entry":"…","prize":"…","folder":"<폴더>","solo":false}. 1인 여러 편 가능하면 강래민·김은미 각각 다른 작품.
+- 3) `contest-candidates` 스킬 순서대로 작품 기획 후보 10개('화' 주제 단편: 인물·사건·핵심 장면·결말·픽션/논픽션, 역대 수상작 경향 대조 — 실제 수상작 데이터로 구성 분석, 근거 없는 작법 통념 금지)를 `log/candidates.json`에 쓰고 candidate_gate.py PASS, .done 첫 줄 `CANDIDATES 10`. 본문 집필·제출은 하지 않는다.
+- 조사·읽기 결과는 한 건마다 log/ 파일에 적고 커밋(11/21 규칙).
+- .done 둘째 줄부터 폴더 경로·파일 경로.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md, ROLES.md, _radar/win-check-rubric.md, _radar/idea-guide.md, 폴더 README.md·docs/·log/ 를 읽고 따른다. 집필·1등 검증·AI티 검사·이해도 검사 서브에이전트는 model opus. 메인 세션은 이미지를 직접 보지 않는다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 수정 금지(지휘 세션 몫).
+- 개인정보는 ~/Documents/oguri-works/개인정보.md에서 패턴으로만(출력 금지). 서명·개인정보 채운 원본은 커밋하지 않는다.
+- 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트 명령은 변수 말고 id를 글자 그대로 쓴다.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## ASSISTANT
+공고 원문을 받아 자격·AI 조항부터 확인하고 있습니다.
+
+## ASSISTANT
+자격 통과입니다(AI 금지 조항 없음, 지원자격 제한 없음). 폴더와 원문 정리를 만듭니다.
+
+## ASSISTANT
+수상작 6편·심사평 구성 분석을 opus 서브에이전트에 맡깁니다.
+

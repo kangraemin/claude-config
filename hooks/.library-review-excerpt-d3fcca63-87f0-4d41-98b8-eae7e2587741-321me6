@@ -1,0 +1,57 @@
+## USER
+# Inkitt Behind the Mask 2026 (김은미) — 제출(게시·대회 참가) · 현황판 id inkitt-behind-mask-2026-em · 폴더 2026-11_Inkitt슈퍼히어로/ · 마감 2027-02-01 · job inkitt-behind-mask-2026-em-submit1125
+## 0. 제출 전 재검증 — 통과해야만 진행 (사용자 지시 11/18)
+- 참여 안 한 독립 서브에이전트(model opus) 1명이 대회 공고 원문(log/notice.md·docs/)만 읽고 요건 목록을 만든 뒤 원고(submission/김은미/)·story-info·표지와 대조: 2만 단어 이상, 비밀 정체·이중생활 슈퍼히어로, 장르 조건, 영어, 연령, 'AI 없이 썼다'류 문구 없음, 짝 카드 inkitt-behind-mask-2026(강래민)과 계정·원고 안 겹침, 제목 「Bodyguard to the Man Who Wants Me Unmasked」. 결과 log/recheck-submit1125-김은미.md. 원고 앞뒤 재검사는 하지 않는다(토큰 절약 11/25).
+## 1. 제출
+- 사용자가 11/25 14:26 현황판에서 제출을 눌렀다(actions/inkitt-behind-mask-2026-em). 계획 log/submit-plan-김은미.md.
+- 계정: 이미 있는 김은미 Inkitt 계정(eunmikwrites, eunmikim19950109@gmail.com) · Chrome Profile 16만(강래민 Profile 1·remin1994 금지). 오늘 우주SF 김은미 제출 job 기록(2026-11_Inkitt우주SF/log/, ~/.claude/skills/chrome-direct/scenarios/의 Inkitt 스크립트)을 먼저 보고 같은 방법으로 새 작품을 올린다. 같은 시각 강래민 job이 Profile 1로 다른 작품을 올리는 중 — 창·프로필을 섞지 않는다.
+- 중복 제출 금지: inkitt-behind-mask-2026-em-submit*.done·handled/·git log·Inkitt 내 작품 목록 확인 → 이미 올렸으면 중단. 없으면 `mkdir _radar/jobs/inkitt-behind-mask-2026-em.submit.lock` — 실패면 중단.
+- 13장 모두 올리고 대회에 참가시킨다. 공개 글↔원고 문단 대조(log/sent-check-김은미.md).
+- `python3 _radar/board/submission_gate.py _radar/submissions/inkitt-behind-mask-2026-em.json --root . --stage ready` → 게시·참가 → manifest sent(sent.from=eunmikim19950109@gmail.com, 작품 URL·대회 참가 화면) → `--stage sent` → `python3 _radar/board/verify_sent.py inkitt-behind-mask-2026-em`.
+- ① _radar/board/pdf/inkitt-behind-mask-2026-em-final.pdf(작품 화면: 제목·소개·장 목록·단어 수) ② _radar/board/pdf/inkitt-behind-mask-2026-em-proof.pdf(대회 참가 완료 화면) 커밋·push. 잠금 안에 SENT.txt(작품 URL).
+- 끝나면 _radar/jobs/inkitt-behind-mask-2026-em-submit1125.done 첫 줄 `SUBMITTED 시각 작품URL + 증거 경로`(실패면 `BLOCKED 이유`).
+- 공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED(요약 사이트·다른 양식으로 대체 금지)
+- 보낸 첨부 목록을 공고문만 읽은 독립 서브에이전트가 만든 제출서류 목록과 대조
+- CLAUDE.md·ROLES.md 따름. 메인 세션은 이미지를 직접 보지 않는다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫). 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트·잠금 명령은 id를 글자 그대로 쓴다. 개인정보 출력 금지.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## ASSISTANT
+재검증 서브에이전트를 돌리는 중이고, 그동안 게시 스크립트에 김은미 프로필(Profile 16) 옵션을 넣고 ready 게이트를 미리 돌립니다.
+
+## ASSISTANT
+재검증 PASS. 잠그고 게시를 시작합니다.
+
+## ASSISTANT
+작품 설정(상태·장르) 넣는 중입니다. 이어서 하위 장르·두 번째 장르·태그·연령을 넣습니다.
+
+## ASSISTANT
+태그 10개 넣었고, 이제 요약·연령(16+)·AI 표시를 넣고 저장합니다.
+
+## ASSISTANT
+설정 저장 확인됨. 13장 게시(Submit Chapter)와 대회 참가를 진행합니다.
+
+## ASSISTANT
+1장 게시 성공(시리즈 여부 칸이 빠져 막혔던 것 해결). 나머지 12장과 대회 참가를 다시 돌립니다.
+
+## ASSISTANT
+대회 참가 저장 확인(Behind the Mask 2026). 이제 공개 글 대조·대회 페이지 확인·증거 PDF를 만듭니다.
+
+## ASSISTANT
+공개 13장 문단 대조 중입니다(남은 차이는 Inkitt 댓글 수 숫자가 끝에 붙은 것뿐인지 확인). 대회 페이지 Latest에 작품이 올라간 것은 확인했습니다.
+
+## ASSISTANT
+증거 PDF 두 개 만들었고, 독립 서브에이전트가 화면·공고 목록 대조 중입니다. 그동안 manifest의 sent 칸을 준비합니다.
+
+## ASSISTANT
+표지가 다른 작품(우주SF 표지)으로 잡힌 문제와 본문 '---' 문제가 나와서 바로 확인합니다.
+
+## ASSISTANT
+표지가 아직 우주SF 표지로 남아 있어 표지 편집기에서 다시 고르고 저장하는 중입니다.
+
+## ASSISTANT
+표지 저장이 반영되지 않아 원인 확인 중입니다(우주SF 작품 표지 주소와 비교).
+
+## ASSISTANT
+세로 표지가 이제 우리 표지로 바뀌었습니다. 다만 Inkitt 글자(제목·작가)가 그림 위에 덧씌워져 있어 우주SF 때처럼 끕니다.
+

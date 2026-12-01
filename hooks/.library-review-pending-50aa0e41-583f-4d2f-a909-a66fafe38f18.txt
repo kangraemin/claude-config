@@ -1,0 +1,17 @@
+## USER
+# Zindi Underwater Vessel Noise Challenge — 이어서 (11/26) · 현황판 id zindi-vessel-noise · 폴더 2026-12_Zindi수중선박소음/ · 마감 2026-12-13 11:30 UTC · job zindi-vessel-noise-c1126 · CODEX_FREE
+- 앞 job 기록: _radar/jobs/zindi-vessel-noise.progress 전부, _radar/jobs/zindi-vessel-noise-c1125.md·handled/zindi-vessel-noise-c1125.done·handled/zindi-vessel-noise-auto1126.done, 폴더 README·work/·log/를 먼저 읽는다.
+- 11/26 결과: s21(v15 칸 몫 모델) 0.81376, s22(v8+v15 반반) 0.81710 — 둘 다 최고 s6 0.8194보다 낮다. 로컬 OOF는 반반이 가장 좋았는데 공개점수는 반대 → 로컬 검증과 리더보드가 어긋나는 원인부터 log에 적는다(합성 데이터 분포 차이 등). 오늘(UTC 11/26) 2회 다 씀.
+- 할 일: 어긋남 원인을 보고, 그걸 줄이는 보강 하나(검증 셋을 실제 분포에 가깝게 바꾸기, 이종 모델 등)를 정해 11/27 09:01 KST 자동 제출 2개를 예약한다(_radar/jobs/zindi_autosubmit.sh, tmux zindi-autosubmit, 결과 _radar/jobs/zindi-vessel-noise-auto1127.done, 설명 문구 고유하게). 개선 여지가 없다고 판단되면 근거를 log에 쓰고 최종 선택 2개를 정해 .done에 적는다.
+- library 'ml/' 교훈·캐글 교훈 따름 — LightGBM 단일 금지, 이종 모델 앙상블, 검증을 리더보드와 맞추기. 공개점수 차이로 얻는 정보는 몇 개 계수로만 쓴다. 최종 선택 2개는 공개점수만 보지 말고 로컬 검증과 함께 고른다.
+- 테스트 입력으로 학습·보정·의사라벨 금지, AutoML 금지, 오픈소스만. 공개 아카이브·VTUAD 클립 맞추기 같은 방식은 쓰지 않는다. 규칙 위반 의심이면 하지 않는다.
+- 디스크 여유 10GB 안팎 — 큰 데이터·모델 새로 내려받지 않는다. 임시 파일은 끝나면 지운다.
+- 공통: /Users/ram/programming/vibecoding/공모전/CLAUDE.md, ROLES.md 따름. Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 수정 금지(지휘 세션 몫). 훅·게이트에 막히면 우회하지 말고 BLOCKED.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지).
+- 진행은 _radar/jobs/zindi-vessel-noise.progress에 이어 쓴다. 끝나면 _radar/jobs/zindi-vessel-noise-c1126.done 첫 줄 `SCHEDULED <시각> <파일들>` 또는 `BLOCKED 이유`.
+
+## ASSISTANT
+어긋남 원인을 보는 중이에요.
+- 앞 job 기록, 생성기 코드, 시작 노트북까지 읽었어요.
+- 다음은 로컬 검증 점수와 공개 점수를 모델별로 대조해요.
+

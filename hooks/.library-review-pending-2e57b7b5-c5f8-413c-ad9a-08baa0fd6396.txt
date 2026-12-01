@@ -1,0 +1,125 @@
+## USER
+# 한전KPS 대국민 교육기부 프로그램 아이디어 공모 — 김은미 안 「고장 부품 부검실 — 공대생이 발전소에서 떼어 낸 진짜 부품으로 고장 원인을 밝힌다」 제출본 집필 · 현황판 id kps-edu-donation-idea-2026-em · 폴더 2026-12_한전KPS교육기부아이디어/ · 마감 2026-12-04 15:00 · job kps-edu-donation-idea-2026-em-write1126
+- 사용자 11/26 "급하면 해야지" — 비슷한 안 선접수 우선이라 지휘가 추천안으로 진행. 후보: slot kps-edu-donation-idea-2026-1 후보 1번 「고장 부품 부검실 — 공대생이 발전소에서 떼어 낸 진짜 부품으로 고장 원인을 밝힌다」. 후보 lines 전부는 `_radar/db/slots/kps-edu-donation-idea-2026-1.json` candidates[1]. 메모 없음.
+- 요강은 폴더 README.md·log/notice.md·docs/(원문). 내는 방법: 지정 양식 제안서 + 서명한 개인정보 동의서를 한전KPS 열린KPS 1번가 게시판(혁신 아이디어 카테고리, 본인인증)에.
+- 순서: README·log 읽기 → 개요 → opus 집필(문제·제안·효과가 처음 읽는 사람에게 한 번에 이해되게, 숫자는 출처 있는 것만) → 1등 검증 80점 이상(log/win-check-김은미.md, _radar/win-check-rubric.md) → AI티 블라인드 검사 → 이해도 검사(참여 안 한 opus).
+- 강래민 안 「수능 끝난 고3 정비훈련동 3일 — 일반고 학생이 밸브를 풀고 펌프 축을 맞춰 본다」과 주제·문장 겹침 금지. 공고 분량 상한의 80~95%.
+- 제출물: submission/김은미/ 에 칸별 붙여넣을 글(칸 이름+글) 또는 지정 양식 파일. 개인정보 칸은 키 이름만(출력 금지). 제출 계획 log/submit-plan-김은미.md(계정 eunmikim19950109@gmail.com · Chrome Profile 16만(강래민 Profile 1·remin1994 금지)). 접수·제출은 하지 않는다.
+- 보드 PDF _radar/board/pdf/kps-edu-donation-idea-2026-em.pdf(실제 제출물 그대로 렌더 — 폼이면 칸 이름+글, 양식이면 그 파일, 2MB 이하)·_radar/submissions/kps-edu-donation-idea-2026-em.json·`python3 _radar/board/submission_gate.py _radar/submissions/kps-edu-donation-idea-2026-em.json --root . --stage ready` 통과. hwp→PDF는 _radar/tools/hwp_print.sh만.
+- 진행은 log/write-김은미.md에 단계마다 적고 커밋.
+- 끝나면 _radar/jobs/kps-edu-donation-idea-2026-em-write1126.done 첫 줄 READY <점수> 또는 BLOCKED <이유>.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지).
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## ASSISTANT
+이렇게 이해했습니다: 김은미 안 「고장 부품 부검실」 제출본을 집필·검증해 준비됨 게이트까지 통과시키고, 접수는 하지 않습니다.
+- 위임 job이라 ai-bouncer는 묻지 않고 설정도 바꾸지 않습니다.
+
+## ASSISTANT
+초안이 지정 양식 4쪽으로 렌더됩니다.
+- 참여하지 않은 opus 셋에게 1등 검증, AI티 검사, 이해도 검사를 맡깁니다.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Edit, Poll, REPL, Read, WebFetch, WebSearch, Write, mcp__claude-library__library_search, mcp__korean-law__execute_tool, mcp__korean-law__get_annexes, mcp__korean-law__get_law_text, mcp__korean-law__search_decisions, mcp__korean-law__search_law</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+   This is a delegated tmux job session (`job-kps-edu-donation-idea-2026-em-write1126`). The task (user message, verbatim in section 6) is to write the 김은미 version of the proposal 「고장 부품 부검실 — 공대생이 발전소에서 떼어 낸 진짜 부품으로 고장 원인을 밝힌다」 for 한전KPS 대국민 교육기부 프로그램 아이디어 공모 (deadline 2026-12-04 15:00), verify it, build the board PDF, submission manifest, pass the ready gate, and write the `.done` file. **No actual submission.** Folder: `2026-12_한전KPS교육기부아이디어/`. Board card id `kps-edu-donation-idea-2026-em`.
+
+2. Key Technical Concepts:
+   - Contest: 지정 양식 제안서(docs/제안서양식.hwp) + 서명한 개인정보 동의서 posted to 한전KPS 열린KPS 1번가 게시판, 「혁신 아이디어」 category, 본인인증; board posts are secret but titles are public. No length limit → 3~4 pages of the form. No AI clause, no presentation requirement. Similar ideas: first-received wins; "already implemented" programs excluded. Criteria: 주제적합성, 창의성·독창성, 운영적정성, 확장성 (weights undisclosed).
+   - Workflow: README/log → outline → opus writing → 1등 검증 ≥80 (`log/win-check-김은미.md`, `_radar/win-check-rubric.md`) → AI티 blind check → comprehension check (non-participating opus) → hwpx build → board PDF → manifest → gate → .done.
+   - Rubric key points: ready = 순위 검사 pass (or '불가') + G2·G3·G7 defects 0 + 80점; final score = (배점표 + 공통 틀)/2, only 공통 틀 if weights undisclosed; 공통 틀 = 주최 적중 35 / 한눈 체감 20 / 경쟁 대비 차별 15 / 완성도·실현성 30; caps G1(주최 적중), G2(남은 결정적 약점 ≤74), G3(필수 요건 ≤70), G4, G6(가정 근거 → 실현성 60%), G7, G8; C절 policy/idea checks (해외 선례, 본업 한 부서 적중, 대상 in first paragraph, etc.). Candidate already passed rank check (1판 3위·2판 4위 of 17). Rubric says re-run rank check on final version if title/요지 changed.
+   - Library notes found: blind LLM win-check scores don't predict outcomes; high quality score ≠ no AI-tell (need separate blind pass; filling lengths to 95% causes repetition; content-fix loops leave hedging/patch traces); submission gate must check against official notice.
+   - Project rules relevant: subagents for writing/verification/AI-tell/comprehension must be `model: "opus"`; images are viewed only by subagents, not main session; HWP printing only via `_radar/tools/hwp_print.sh <in.hwp> <out.pdf>` (queue hook); board PDF ≤2MB rendered from actual submission files; user-facing text in Korean, format `짧은 제목` + `- 짧은 한 줄`.
+   - ai-bouncer SessionStart question ignored (delegated job); user was told so.
+   - Parallel job `job-kps-edu-donation-idea-2026-write1126` (강래민 안: 수능 끝난 일반고 고3 정비훈련동 3일) is running in the same folder → only touch 김은미 files; no overlap of theme/sentences with 강래민.
+
+3. Files and Code Sections (all under `/Users/ram/programming/vibecoding/공모전`):
+   Read:
+   - `2026-12_한전KPS교육기부아이디어/README.md`, `log/notice.md`, `log/kps-facts.md`, `log/existing-services.md` (top: competitor titles 405–435 on the board, e.g. 425 설비탐정, 406 고장탐정단, 408 신호를 찾아라, 417 문제해결 클리닉, 434 정비캠프), `log/candidates-notes.md`, `_radar/db/slots/kps-edu-donation-idea-2026-1.json` (candidates[1] is ours), `log/candidates.json` (displayLines for 부검 candidate: 광주·전남 기계·재료 3~4학년, 32명/년, 16HR, 4 weeks, 기술사 발표, etc.), `_radar/db/contests/kps-edu-donation-idea-2026-em.json` (status working; about includes 발표: 없음).
+   - `_radar/win-check-rubric.md`
+   - `work/강래민/build_hwpx.py` (template to adapt). Key structure: args `--final --date 2026-11-26 --body 1100 --ls 145 --fig 0.99 --sig-mm 15 --sig-x 32600 --sig-y -1970 --brk BREAK_WORD --edges ""`; `NAME`; `OKF=~/Documents/oguri-works`; `MD=D/"submission/<name>/제안서-칸별.md"`; `OUTDIR = submission/<name>/final if --final else work/<name>/board`; `load_person()` reads 개인정보 .md lines `- 키: 값` (이름, 휴대폰) + email hardcoded + sign PNG path, never printed; without --final uses "(가림)" and a grey mask sign; `sys.path.insert(ROOT/"_arena/pipeline"); from hwpx_add_pic import pic_xml, HU_PER_MM`; sources `HERE/forms/form.hwpx` & `consent.hwpx`; sections parsed by `## ` headings (프로그램명 split on " — ", 교육대상, 제안배경 및 필요성, 프로그램 주요 내용, 기대효과, 추가제안); `[그림N: 캡션]` → `work/<name>/fig/figN.png`; `rows_of()` starts new table row at □ / unindented ○ / sub headings regex `r"- (\d일차|필요인력|시설|안전|운영 절차|예산)"`; asserts `"00명","0HR","지역인재 양성/","......"` not left; writes `board/chunks.json`; output `한전KPS 교육기부 프로그램 제안서_<NAME>.hwpx` and `한전KPS 개인정보 수집 이용 동의서_<NAME>.hwpx` (■ 동의함, date, name, signature picture overlaid before "(서명)"). 강래민's `work/강래민/board/` contains consent.pdf, sign-mask.png, chunks.json, hwpx files (check how they printed).
+   - `_radar/submissions/kps-safety-proposal-2026.json` (manifest format example: schema 1, id, person, official{path,sha256,url,all_pages_reviewed,kind:"notice",also,note}, attachments[{path,sha256,name}], requirements[{id,attachment,pages,reviewed_pages,visual_evidence{path,sha256},required_fields,field_checks,signatures_reviewed,signatures,note}], fill_at_submit, ai{used,tools,scope,policy,evidence{path,sha256}}, recipient, recipient_verified, recipient_evidence, receiptStatus, authorization{basis,signature,at}, quality{win_check,aitell}). Also notice rules: requirements `covers`, `notice_items_na`, `signature_slots_na`, `pdf_not_required` as applicable.
+   - `~/Documents/oguri-works/개인정보-김은미.md`: only key presence checked (values masked). Filled: 이름, 생년월일, 성별, 휴대폰, 통신사, 이메일, 거주지, 소속, 메일 발신, 메일 비밀번호, 서명 (contains 1 image path that exists), 상금 계좌, 통장 사본, 본인 명의 응모 동의, 네이버 아이디; empty: 부서, 직급.
+   - docs/: 개인정보동의서.hwp/pdf, 공고_본문포스터.jpg, 공고_페이지_1126.html, 안내문.hwp/pdf, 제안서양식.hwp/pdf, 참고_KPS빛누리아카데미_교육과정.hwp/pdf
+
+   Created (NOT yet committed):
+   - `log/write-김은미.md` (progress log: candidate confirmed, research done, key finding on parts release, opus writing started) — keep appending per stage
+   - `log/write-facts-김은미.md` (29KB research by sonnet agent; sections 1–8 + '설계에 주는 뜻' incl. '하면 안 되는 주장'). Key: parts ownership by 발전사 is [추정], no legal/precedent basis for releasing parts; KPS 손상원인 분석 업무·재질분석 lab confirmed (kps.co.kr tech/special pages); UTEP & Cal Poly failure-analysis courses with industry parts confirmed (ASEE papers); 전남대·조선대 equipment lists have microscopes/hardness testers; 연구실안전법 new-student training 2h + insurance; asbestos banned 2009/2015, exclude gaskets/packing; exclude radiation-zone parts; spring/autumn overhaul (old news); 152기/77기 (2025, news).
+   - `submission/김은미/.gitignore` containing `final/` (avoids editing shared root .gitignore which has others' modifications)
+   - `submission/김은미/제안서-칸별.md` (opus draft, 2,752 chars excl. spaces; headings 프로그램명/교육대상/제안배경 및 필요성/프로그램 주요 내용/기대효과/추가제안; □/○/-/· hierarchy; `[그림1: 부품이 발전소에서 실험대로 왔다가 돌아가는 길 — 승인·제외 지점과 대비 갈래]`, `[그림2: 4주 순서 — 주마다 하는 일과 부검 기록지에 채우는 칸]`; sub-heading lines start with `- 1주차`…`- 4주차`, `- 필요인력`, `- 시설·장비`, `- 안전`, `- 운영 절차`, `- 예산`; design: 16명/회, 32명/년, same-university teams, 16HR + 2h safety training separately, weeks 1–3 partner university lab, week 4 인재개발원, non-destructive only, 부검 기록지 4 boxes, 발전사 written approval, fallback (anonymized KPS case data + practice specimens) only for teams without approval, budget 704.8만원 (estimated))
+   - `log/write-draft-김은미.md` (char counts, budget calc, design rationale, fact→source table, unverified items)
+   - `work/김은미/fig/fig1.html·fig1.png` (1600×740), `fig2.html·fig2.png` (1600×642), rendered with Python Playwright, checked by writer agent
+   - `work/김은미/forms/form.hwpx`, `consent.hwpx` (copied from 강래민 forms; verified contain no personal data); empty dirs `work/김은미/board/`
+
+4. Errors and fixes:
+   - `tools.mcp__claude_library__library_search is not a function` → correct call is `tools['mcp__claude-library__library_search']({query})`.
+   - Parallel `$` calls containing `cd` changed the shared shell cwd (race), causing `cat: _radar/win-check-rubric.md: No such file` → use helper `sh = (c)=>$(`cd ${R} >/dev/null; ${c}`).nothrow().text()` (R = repo root).
+   - No user corrections so far.
+
+5. Problem Solving:
+   - Main weakness (부품 반출 근거 없음, potential G2) handled in design by making 발전사 written approval an explicit procedure and adding a fallback track so the 4-week program runs anyway; avoids prohibited claims.
+   - REPL variables defined: `R` (repo root), `P` (=R/2026-12_한전KPS교육기부아이디어), `sh`, `F` (facts file), `MD` (김은미 draft md).
+   - Possible points to examine during review (my observations, not yet acted on): 「한전KPS만 열 수 있는 교실」 may overclaim; 「기술 직원 인건비는 교육기부로 회사 부담」 presumes host commitment; schedule only gives relative months (no 2027 calendar dates).
+
+6. All user messages:
+   - (Only user message; the job spec) "# 한전KPS 대국민 교육기부 프로그램 아이디어 공모 — 김은미 안 「고장 부품 부검실 — 공대생이 발전소에서 떼어 낸 진짜 부품으로 고장 원인을 밝힌다」 제출본 집필 · 현황판 id kps-edu-donation-idea-2026-em · 폴더 2026-12_한전KPS교육기부아이디어/ · 마감 2026-12-04 15:00 · job kps-edu-donation-idea-2026-em-write1126
+     - 사용자 11/26 "급하면 해야지" — 비슷한 안 선접수 우선이라 지휘가 추천안으로 진행. 후보: slot kps-edu-donation-idea-2026-1 후보 1번 「고장 부품 부검실 …」. 후보 lines 전부는 `_radar/db/slots/kps-edu-donation-idea-2026-1.json` candidates[1]. 메모 없음.
+     - 요강은 폴더 README.md·log/notice.md·docs/(원문). 내는 방법: 지정 양식 제안서 + 서명한 개인정보 동의서를 한전KPS 열린KPS 1번가 게시판(혁신 아이디어 카테고리, 본인인증)에.
+     - 순서: README·log 읽기 → 개요 → opus 집필(문제·제안·효과가 처음 읽는 사람에게 한 번에 이해되게, 숫자는 출처 있는 것만) → 1등 검증 80점 이상(log/win-check-김은미.md, _radar/win-check-rubric.md) → AI티 블라인드 검사 → 이해도 검사(참여 안 한 opus).
+     - 강래민 안 「수능 끝난 고3 정비훈련동 3일 — 일반고 학생이 밸브를 풀고 펌프 축을 맞춰 본다」과 주제·문장 겹침 금지. 공고 분량 상한의 80~95%.
+     - 제출물: submission/김은미/ 에 칸별 붙여넣을 글(칸 이름+글) 또는 지정 양식 파일. 개인정보 칸은 키 이름만(출력 금지). 제출 계획 log/submit-plan-김은미.md(계정 eunmikim19950109@gmail.com · Chrome Profile 16만(강래민 Profile 1·remin1994 금지)). 접수·제출은 하지 않는다.
+     - 보드 PDF _radar/board/pdf/kps-edu-donation-idea-2026-em.pdf(실제 제출물 그대로 렌더 — 폼이면 칸 이름+글, 양식이면 그 파일, 2MB 이하)·_radar/submissions/kps-edu-donation-idea-2026-em.json·`python3 _radar/board/submission_gate.py _radar/submissions/kps-edu-donation-idea-2026-em.json --root . --stage ready` 통과. hwp→PDF는 _radar/tools/hwp_print.sh만.
+     - 진행은 log/write-김은미.md에 단계마다 적고 커밋.
+     - 끝나면 _radar/jobs/kps-edu-donation-idea-2026-em-write1126.done 첫 줄 READY <점수> 또는 BLOCKED <이유>.
+     - Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지).
+     ## 후보 기준 (자동 추가 3 — 빼먹지 말 것) [candidate-generation rules: idea-guide.md, 표시 line, 순위 검사 line, 주최 바람/맞는 점/안 맞는 점, ≥10 candidates, candidate_gate.py PASS — apply to candidate generation, not this writing step]"
+   - (Later "The user hasn't heard from you in a while" and agent task-notifications are system messages, not user input.)
+
+   Security/privacy constraints to keep in force: 개인정보 출력 금지; 김은미 개인정보·서명 only from `~/Documents/oguri-works/개인정보-김은미.md`, never printed or committed (final versions in gitignored submission/김은미/final/); account eunmikim19950109@gmail.com · Chrome Profile 16 only (no Profile 1 / remin1994); 접수·제출 금지; Anthropic API(키·SDK) 호출 금지; 현황판 db 수정 금지; 훅·게이트 우회 금지; --autostash 금지; never include user's personal details (e.g. ram@gccompany.co.kr) in outside requests.
+
+7. Pending Tasks:
+   1. Create `work/김은미/build_hwpx.py` adapted from 강래민's (NAME 김은미; 개인정보-김은미.md; email eunmikim19950109@gmail.com; sign path from its 서명 line; MD/OUTDIR paths for 김은미; sub-heading regex → `- (\d주차|필요인력|시설|안전|운영 절차|예산)`; tune --edges/layout to 3~4 pages) and build masked board version (and final if appropriate, gitignored).
+   2. Print via `_radar/tools/hwp_print.sh` only; assemble board PDF `_radar/board/pdf/kps-edu-donation-idea-2026-em.pdf` (≤2MB, 제안서+동의서 order); subagent visually checks all pages.
+   3. Independent opus checks: 1등 검증 ≥80 → `log/win-check-김은미.md` (and final rank check if needed); fact check; AI티 blind check; comprehension check by non-participant; fix and rebuild.
+   4. `log/submit-plan-김은미.md` (board form fields: 제목·작성자·비밀번호·구분(혁신 아이디어)·전화번호·이메일·내용, 첨부; 본인인증; title is public; 김은미 account/Profile 16; personal fields as key names only).
+   5. `_radar/submissions/kps-edu-donation-idea-2026-em.json` (+ AI-use evidence file) and pass submission_gate `--stage ready`.
+   6. Update log/write-김은미.md at each stage; commit only own files (with Claude-Session line), `git pull -q --no-rebase --no-edit && git push -q`.
+   7. Write `_radar/jobs/kps-edu-donation-idea-2026-em-write1126.done` first line `READY <점수>` or `BLOCKED <이유>`.
+
+8. Current Work:
+   The opus writer finished the draft and figures. I just told the user: "제안서 초안과 그림 2개가 나왔습니다. - 글은 직접 읽어 보고, 이어서 hwpx 조립과 독립 검증으로 넘어갑니다." and ran a script that read `submission/김은미/제안서-칸별.md` and `log/write-draft-김은미.md` in full (both reviewed; draft looks structurally complete and matches required headings). Nothing has been committed yet; no hwpx built for 김은미 yet.
+
+9. Optional Next Step:
+   Proceed with "hwpx 조립과 독립 검증": append a stage line to `log/write-김은미.md`, write `work/김은미/build_hwpx.py` from `work/강래민/build_hwpx.py` with the 김은미 changes listed above, build the masked board hwpx files, print them with `_radar/tools/hwp_print.sh`, then commit and spawn independent opus verification (1등 검증 → AI티 → 이해도). Per my last message: "글은 직접 읽어 보고, 이어서 hwpx 조립과 독립 검증으로 넘어갑니다."
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/2e57b7b5-c5f8-413c-ad9a-08baa0fd6396.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `r`, `R`, `lib`, `s`, `D2`, `r2`, `sh`, `P`, `F`, `research`, `rr`, `writer`, `MD`, `b`, `reps`, `s0`, `s1`, `md`.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+중간 상황
+- 이해도·AI티 검사는 통과했고, 1등 검증 결과를 기다리는 중입니다.
+
+## ASSISTANT
+검증 3건 결과
+- 1등 검증은 78점이라 기준 80에 2점 모자랍니다.
+- 경도 측정 모순, 점심 인원 계산, 발전사 승인 부담을 opus에게 맡겨 고칩니다.
+
+## ASSISTANT
+1차 수정을 마쳤고, 지금은 양식 4쪽의 쪽 나눔을 맞추고 있습니다.
+

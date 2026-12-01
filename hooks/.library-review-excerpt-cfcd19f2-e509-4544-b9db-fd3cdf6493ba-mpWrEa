@@ -1,0 +1,38 @@
+## USER
+현황판 id: sixg-scenario
+마감: 없음(본선 끝, 12/9 시상) — 후속 보강
+CODEX_FREE · Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13
+
+# 6G 시뮬에 다른 센싱 기술 비교 추가 (사용자 11/27 "해봐 그럼")
+
+## 배경
+- 11/27 본선 질의 "6G 말고 다른 센싱도 시뮬해 봤나" → CCTV만 했다고 답함(log/finals-actual-qa-1127.md).
+- 사용자: "저것들은 왜 안했지" → "해봐 그럼".
+- 결정: ~/claude-library/decisions/contests/process/tech-proposal-simulate-competing-sensing-alternatives-not-only-incumbent.md
+
+## 할 일
+1. 2026-10_6G서비스시나리오/work/sim 의 기존 파이프라인(crowd2·radio2·cctv.py·estimate2.py, 장면 itaewon·yeouido·jamsil, 같은 칸 심각 recall_strict·false_alarm_strict)을 먼저 읽는다. 결과는 같은 장면·같은 진짜 군중·같은 지표로 낸다.
+2. 다른 센싱 모델을 cctv.py처럼 하나씩 만든다. 파라미터마다 공개 출처(논문·제품 데이터시트 URL)를 docstring과 log에 적는다. 지어내지 않는다.
+   - 라이다 인원계수(벽·기둥 설치, 수평 스캔, 가림 반영 — 군중 밀도에서 가림이 핵심)
+   - mmWave 레이더 전용 센서(60/77GHz 인원계수 모듈, 설치형, 시야각·거리·분해능·가림)
+   - Wi-Fi 센싱(IEEE 802.11bf, 상가 AP 이용 가정, log/factsheet.md 73줄 출처부터) — 야외 골목에서 한계가 있으면 그대로 결과로
+   - 통신사 기지국 접속자 수(LBS·셀 단위 집계, 칸 해상도 없음) — 지금 지자체가 실제로 쓰는 방식이라 꼭 넣는다
+   - 조합: CCTV+라이다, 6G+라이다 등 의미 있는 것만
+3. 표: 장면 3곳 × 방식별 같은 칸 심각 잡음(recall)·헛경보, 그리고 설치 장비·대당 비용·설치 대수(공개 가격 출처) 한 줄씩.
+4. 결과 기록: 2026-10_6G서비스시나리오/log/sim-sensing-compare.md (방법·출처·표·한계·결론 — 6G가 지는 항목도 숨기지 않는다). 한 방식 끝날 때마다 바로 적고 커밋.
+5. log/qa-prep.md 와 log/finals-actual-qa-1127.md 에 "다른 센싱과 비교" 답 3~5줄 추가(숫자 포함, 쉬운 말).
+6. 숫자 감사: 참여 안 한 opus 서브에이전트가 표의 숫자를 코드 출력·출처와 대조(log/sim-sensing-audit.md). 틀린 건 고친다.
+7. 커밋·push는 `git pull -q --no-rebase --no-edit` 뒤 push. 메모리 많이 먹는 계산은 장면별로 나눠 돌린다.
+
+## 끝
+- _radar/jobs/sixg-scenario-sensing1127.done 에 `DONE` + 표 요약 5줄 + 파일 경로.
+
+## ASSISTANT
+다른 센싱 비교용 출처 수집 중입니다. 이어서 모델을 짭니다.
+
+## ASSISTANT
+Sources are in hand. Next I'm writing the sensor models (lidar, mmWave radar, Wi-Fi, carrier base-station counts).
+
+## ASSISTANT
+Rerunning estimate2.py today reproduced my comparison numbers exactly. Next I'm adding a lidar segmentation-error variant and writing the log.
+

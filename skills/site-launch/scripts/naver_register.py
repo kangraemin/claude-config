@@ -1,6 +1,6 @@
 """네이버 서치어드바이저 등록 — 실제 Chrome 'Profile 1'(네이버 로그인됨)을 chromectl로 조작.
   python3 naver_register.py add     https://site   → 확인 파일명(naverXXXX.html)과 meta 출력. 둘 다 사이트에 넣고 배포.
-  python3 naver_register.py verify  https://site   → [소유확인] → 보안문자 그림을 텔레그램으로 보내고 답장(최대 15분) 받아 입력
+  python3 naver_register.py verify  https://site [--meta]  → (--meta: 메타 태그 방식) [소유확인] → 보안문자 그림을 텔레그램으로 보내고 답장(최대 15분) 받아 입력
   python3 naver_register.py sitemap https://site [sitemap.xml]
   python3 naver_register.py rss     https://site [feed.xml]
   python3 naver_register.py crawl   https://site URL [URL ...]  → '웹 페이지 수집' 요청(사이트 하위 URL). URL마다 RESULT 줄
@@ -31,7 +31,12 @@ def tg_env():
 
 def captcha(t):
     """보안문자 창이 있으면 cap.png로 저장하고 answer.txt(Claude가 읽고 씀)를 기다려 입력. 없으면 False."""
-    src = c.js_json(t, "const e=document.querySelector('.v-dialog--active .v-image__image');return e?e.style.backgroundImage.slice(5,-2):''")
+    # 보안문자 그림은 창이 뜬 뒤 늦게 붙는다 — 4초 안에 못 봐서 FAIL로 끝난 적 있음(2026-11-10). 12초까지 기다린다
+    src = ''
+    for _ in range(6):
+        src = c.js_json(t, "const e=document.querySelector('.v-dialog--active .v-image__image');return e&&/captcha/.test(e.style.backgroundImage)?e.style.backgroundImage.slice(5,-2):''")
+        if src: break
+        time.sleep(2)
     if not src: return False
     gif = f'{TMP}/cap.gif'; urllib.request.urlretrieve(src, gif)
     from PIL import Image
@@ -63,8 +68,12 @@ def captcha(t):
     print('captcha answer', code)
     c.js_json(t, f"const i=document.querySelector('.v-dialog--active input');const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;s.call(i,'{code}');i.dispatchEvent(new Event('input',{{bubbles:true}}));return 1")
     # 확인 뒤 alert가 뜨면 AppleScript JS가 막히므로 setTimeout으로 누르고 빠진다
-    c.run_js(t, "setTimeout(()=>{[...document.querySelector('.v-dialog--active').querySelectorAll('button')].find(b=>b.innerText.trim()=='확인').click()},10);'ok'")
-    time.sleep(6); return True
+    # alert 창이 뜨면 AppleScript가 멈춘다(11/28 rss 두 번 timeout) → alert를 가로채 내용을 남긴다
+    c.run_js(t, "window.__alert='';window.alert=m=>{window.__alert=String(m)};window.confirm=m=>{window.__alert=String(m);return true};setTimeout(()=>{[...document.querySelector('.v-dialog--active').querySelectorAll('button')].find(b=>b.innerText.trim()=='확인').click()},10);'ok'")
+    time.sleep(6)
+    try: print('ALERT', c.js_json(t, "return window.__alert||''"), flush=True)
+    except Exception as e: print('ALERT read fail', e)
+    return True
 
 t = c.new_tab('https://searchadvisor.naver.com/console/board', profile='Profile 1'); time.sleep(6); front(t)
 try:
@@ -80,6 +89,8 @@ try:
         print('FILE', f and f[0]); print('FILE_CONTENT', f and f'naver-site-verification: {f[0]}'); print('META', m and m[0])
     elif cmd == 'verify':
         c.goto(t, f'https://searchadvisor.naver.com/console/verify?site={q}'); time.sleep(6); front(t)
+        # 기본 선택은 HTML 파일. 파일 없이 메타 태그만 배포한 사이트는 --meta로 'HTML 태그'를 고른다(2026-11-10 koubonoshiori.com)
+        if '--meta' in sys.argv: c.js_json(t, "document.querySelector('input[type=radio][value=meta]').click();return 1"); time.sleep(1)
         c.run_js(t, "setTimeout(()=>{[...document.querySelectorAll('button')].find(b=>b.innerText.trim()=='소유확인').click()},10);'ok'"); time.sleep(4)
         captcha(t)
         c.goto(t, 'https://searchadvisor.naver.com/console/board'); time.sleep(6); front(t)

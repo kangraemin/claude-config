@@ -1,0 +1,32 @@
+## USER
+# Inkitt A Novel Idea: First Draft 2026 (김은미) — 제출(가입·게시·대회 참가) · 현황판 id inkitt-first-draft-2026-em · 폴더 2026-11_Inkitt초고/ · 마감 2026-12-01T16:59 KST · job inkitt-first-draft-2026-em-submit1125
+## 0. 제출 전 재검증 — 통과해야만 진행 (사용자 지시 11/18)
+- 이 작업에 참여 안 한 독립 서브에이전트(model opus) 1명이 대회 공고 원문(log/notice.md·docs/contest-page.txt)만 읽고 요건 목록을 만든 뒤 원고(submission/김은미/)·게시 계획·표지와 대조: 11/1 이후 새로 게시, 5만 단어 이상, 영어, 팬픽 아님, 'AI 없이 썼다'류 문구 없음, 짝 카드 inkitt-first-draft-2026(강래민, 11/25 게시 https://www.inkitt.com/stories/1959860)과 계정·원고 안 겹침, 제목·내용이 카드 안(「Don't Trust Your Mafia Husband」)과 같음. 결과는 log/recheck-submit1125-김은미.md. 방향을 바꿔야 하면 BLOCKED.
+- 원고 전체 앞뒤 재검사는 하지 않는다 — 토큰 절약(사용자 11/25). 요건 대조 위주.
+## 1. 제출
+- 사용자가 11/25 19:14 현황판에서 제출을 눌렀다(actions/inkitt-first-draft-2026-em). 계획은 log/submit-plan-김은미.md 그대로.
+- 계정: eunmikim19950109@gmail.com · Chrome Profile 16만(강래민 Profile 1·remin1994 금지). 김은미 Inkitt 계정은 Behind the Mask 제출(handled/inkitt-behind-mask-2026-em-submit1125.done) 때 이미 만들었으면 그 계정으로 로그인해 쓴다(새로 가입 금지). 다른 Inkitt 제출 job이 같은 프로필을 쓰고 있으면 끝날 때까지 기다린다.
+- 보안문자처럼 사람 손이 필요한 단계만 @ram_noti_work_bot으로 짧게 요청하고 기다렸다 이어 간다.
+- 중복 제출 금지: inkitt-first-draft-2026-em-submit*.done·handled/·pursuing.md·git log·Inkitt 내 작품 목록 확인 → 이미 올렸으면 중단. 없으면 `mkdir _radar/jobs/inkitt-first-draft-2026-em.submit.lock` — 실패면 중단.
+- 26장 모두 올리고 대회에 참가시킨다(마감 전 5만 단어 충족이 우선). Inkitt 단어 수가 5만 미만으로 세어지면 BLOCKED 사유와 차이를 적는다.
+- 제출 전 `python3 _radar/board/submission_gate.py _radar/submissions/inkitt-first-draft-2026-em.json --root . --stage ready` → 게시·참가 → manifest sent(sent.from=eunmikim19950109@gmail.com, 작품 URL·대회 참가 화면) → `--stage sent` → `python3 _radar/board/verify_sent.py inkitt-first-draft-2026-em`.
+- ① _radar/board/pdf/inkitt-first-draft-2026-em-final.pdf(올린 작품 화면: 제목·소개·장 목록·단어 수) ② _radar/board/pdf/inkitt-first-draft-2026-em-proof.pdf(대회 참가 완료 화면) 커밋·push. 잠금 안에 SENT.txt(작품 URL).
+- 끝나면 _radar/jobs/inkitt-first-draft-2026-em-submit1125.done 첫 줄 `SUBMITTED 시각 작품URL + 증거 경로`(실패면 `BLOCKED 이유`).
+- 공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED(요약 사이트·다른 양식으로 대체 금지)
+- 보낸 첨부 목록을 공고문만 읽은 독립 서브에이전트가 만든 제출서류 목록과 대조
+- CLAUDE.md·ROLES.md 따름. 메인 세션은 이미지를 직접 보지 않는다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫). 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트·잠금 명령은 id를 글자 그대로 쓴다. 개인정보 출력 금지.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## ASSISTANT
+김은미 안 제출 전 재검증을 독립 검증자 2명에게 맡겼고, 그동안 Profile 16의 Inkitt 로그인과 기존 작품 목록을 확인합니다.
+
+## ASSISTANT
+재검증은 통과했습니다(본문 55,336단어, 제목에서 장르 괄호만 빼면 됨). 이제 제목 규정과 소개글 길이를 확인하고 게시 스크립트를 손봅니다.
+
+## ASSISTANT
+김은미 계정에 작품(1960045)을 만들고 26장 본문을 넣었습니다(아직 비공개). 이제 표지 반영을 확인하고 설정 칸을 채웁니다.
+
+## ASSISTANT
+표지는 원본과 같은 것을 확인했습니다. 지금 설정 칸(장르·태그·18+·AI 사용 표시·소개글)을 채우는 중입니다.
+

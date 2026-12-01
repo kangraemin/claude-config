@@ -175,6 +175,10 @@ def sns_by_service():
     files = sorted(SNS.glob('*.json'))
     if not files:
         return {}, []
+    # 12/1: 수집 루프가 11/27 밤 꺼졌는데 리포트가 11/26~27 증가분을 4일 내내 '어제 노출'처럼 보였다 → 36시간 넘은 파일이면 숫자 대신 멈춤만 알린다
+    last = dt.datetime.fromtimestamp(files[-1].stat().st_mtime)
+    if dt.datetime.now() - last > dt.timedelta(hours=36):
+        return {}, [f'SNS 수집 멈춤(마지막 {last:%m/%d %H}시)']
     cur = json.loads(files[-1].read_text())
     errs = [e.split(':')[0] for e in cur.get('errors') or []]
     prev_f = SNS / f'{dt.date.fromisoformat(files[-1].stem) - dt.timedelta(days=1)}.json'
@@ -308,8 +312,8 @@ GSC = {'https://kangraemin.github.io/oneul-kkum/': '꿈해몽', 'https://kangrae
        'https://eodisseot.pages.dev/': '어디썼', 'https://eodisseot.vercel.app/': '어디썼', 'sc-domain:paper-digest.app': 'AI 논문 요약',
        'https://koubonoshiori.com/': '公募の栞', 'https://threads-unfollow.pages.dev/': '스레드언팔확인',
        'https://kangraemin.github.io/bid-window-404/': '입찰 창구 404호', 'https://kangraemin.github.io/forge-survivor-play/': '강화 서바이버',
-       'https://gooreum.github.io/ttuk-chiro-clinic/': '뚝 카이로 클리닉', 'https://tax-watcher.remin1994.workers.dev/': '법카로 본 서울', 'https://testedmarkets.com/': 'Tested Markets'}  # 11/1 일본판·언팔확인 빠져 있던 것
-GSC_SKIP = {'https://kangraemin.github.io/': ['/oneul-kkum/', '/jeju-stay/', '/bid-window-404/', '/forge-survivor-play/']}
+       'https://gooreum.github.io/ttuk-chiro-clinic/': '뚝 카이로 클리닉', 'https://tax-watcher.remin1994.workers.dev/': '법카로 본 서울', 'https://testedmarkets.com/': 'Tested Markets', 'https://kangraemin.github.io/mounjaro-japan/': '일본 마운자로 비용 계산'}  # 11/1 일본판·언팔확인 빠져 있던 것
+GSC_SKIP = {'https://kangraemin.github.io/': ['/oneul-kkum/', '/jeju-stay/', '/bid-window-404/', '/forge-survivor-play/', '/mounjaro-japan/']}
 
 
 def gsc_by_service(day):
@@ -805,14 +809,16 @@ def main():
     if bots:
         note += [f'- 봇이라 뺌: {short(x["name"])} {x["users"]:.0f}명' for x in bots if short(x['name']) not in shown]
     span = sns_span()
-    if span:
+    if span and sns:
         note.append(f'- SNS 조회는 {span} 사이 증가')
     note.append('- 웹 30일은 GA 순 방문자, 토스 30일은 하루 방문자를 더한 값')
     if gsc:
         note.append('- 검색 숫자는 이틀 늦게 확정돼 그 날짜로 적음')
     if toss_err:
         note.append(f'- 토스 숫자 못 읽음: {toss_err}')
-    if sns_err:
+    if sns_err and sns_err[0].startswith('SNS 수집 멈춤'):
+        note.append(f'- {sns_err[0]}')
+    elif sns_err:
         note.append(f'- SNS 못 읽은 곳 {len(sns_err)}개')
     if not a.no_ai and not notes:
         note.append('- 할 일 분석 빠짐(AI 실패)')

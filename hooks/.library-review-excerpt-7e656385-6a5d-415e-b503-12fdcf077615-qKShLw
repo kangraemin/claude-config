@@ -1,0 +1,466 @@
+## USER
+# ADVICE WANTED 글쓰기 공모전 — 강래민 안 「I Read Every Error Message Twice」 영어 글 집필 · 현황판 id advice-wanted-2026 · 폴더 2026-11_AdviceWanted/ · 마감 2027-01-01T16:59 KST · job advice-wanted-2026-write1124
+- 사용자가 11/24 23:24 현황판에서 고른 안(강래민): slot advice-wanted-2026-1 후보 0번 「I Read Every Error Message Twice」. 후보 lines 전부는 `_radar/db/slots/advice-wanted-2026-1.json` candidates[0]와 `_radar/db/picks/advice-wanted-2026-1.json`(person=강래민). 고르기 메모 없음.
+- 요강은 폴더 README.md·log/·docs/. 핵심: AI 시대에 겁먹은 신입·젊은 개발자에게 보내는 영어 글 1편, **3,000단어 이하**(에세이·소설·시 자유), 실명(강래민), 1인 1편·단독·미발표, 제출 후 수정 불가. 심사위원 10명(Thomas Ptacek·Hillel Wayne 등) 블라인드 순위 합산. AI는 '강하게 권하지 않음' — AI처럼 읽히면 지는 대회다.
+- 글의 재료는 강래민 본인 것처럼 꾸며 내지 않는다: 강래민은 실제 개발자(여기어때 개발자) — 본인 경험이 필요하면 지어내지 말고 일반화하거나 후보 원문의 틀 안에서 쓴다. 김은미 글은 개발자 경력을 사칭하지 않는 시점(후보 원문 그대로)으로.
+- 순서: 개요(log/outline-강래민.md) → opus 집필 → 심사위원 성향(공개 글·블로그로 확인한 것만) 기준 블라인드 독자 3명(참여 안 한 opus)의 순위·지적 → 고쳐 쓰기 → 영어 원어민 기준 AI 티 블라인드 검사 통과까지(em dash·삼단 나열·'It's not X, it's Y'·과한 은유 0) → 1등 검증 80점 이상(log/win-check-강래민.md, 지난 Medium Rare 대회 DEAR ALIENS 수상작이 있으면 같은 재료로 비교). 2,400~2,900단어.
+- 김은미 안 「You Were Always Going to Be the One Who Knew the Least」과 주제 각도·문장이 겹치지 않게.
+- 🚫 이미지 없음(글만).
+- 회원가입·게시·제출은 하지 않는다(제출은 사용자가 현황판 제출을 누른 뒤 별도 job). 제출 계획은 log/submit-plan-강래민.md에 칸별로 정리. 계정은 remin1994@gmail.com · 실제 Chrome Profile 1.
+- 보드 PDF _radar/board/pdf/advice-wanted-2026.pdf(2MB 이하)·_radar/submissions/advice-wanted-2026.json manifest·`python3 _radar/board/submission_gate.py _radar/submissions/advice-wanted-2026.json --root . --stage ready` 통과.
+- 진행은 log/write-강래민.md에 단계마다 적고 커밋.
+- 끝나면 _radar/jobs/advice-wanted-2026-write1124.done 첫 줄 READY <점수> <단어 수> 또는 BLOCKED <이유>.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit` → push(--autostash 금지).
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## ASSISTANT
+초안 나왔어요
+- 2,573단어, 블로그 실제 사실로만 썼어요
+- 지금 심사위원 성향 독자 3명에게 따로 읽히고 있어요
+
+## ASSISTANT
+Meanwhile, log progress and commit the draft.
+
+## ASSISTANT
+Meanwhile, prep the submission plan and check the terms text for gate sections.
+
+## ASSISTANT
+Only my files were committed — good.
+
+AI 티 2차 검사 중
+- 고친 글(2,378단어)을 새 검사자가 다시 읽고 있어요
+- 통과하면 1등 검증으로 넘어가요
+
+## ASSISTANT
+AI 티 3차 검사로 넘어가요
+- 지적 16건 고치고 문단 순서도 바로잡았어요
+- 2,427단어예요
+
+## ASSISTANT
+AI 티 4차 검사 중
+- 지난 검사에서 걸린 건이 25 → 16 → 14건으로 줄었어요
+- 이번 판(2,410단어)을 새 검사자가 읽고 있어요
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Edit, Poll, REPL, Read, Write</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+   The job instruction (the only user message), verbatim in its key parts:
+   - "# ADVICE WANTED 글쓰기 공모전 — 강래민 안 「I Read Every Error Message Twice」 영어 글 집필 · 현황판 id advice-wanted-2026 · 폴더 2026-11_AdviceWanted/ · 마감 2027-01-01T16:59 KST · job advice-wanted-2026-write1124"
+   - Picked candidate: slot advice-wanted-2026-1, candidate 0 (강래민), no memo.
+   - Contest rules: an English piece of 3,000 words or fewer, real name, one entry per person, unpublished, cannot be edited after submission. Ten blind judges. AI is "strongly discouraged", so it must not read as AI.
+   - "글의 재료는 강래민 본인 것처럼 꾸며 내지 않는다 … 본인 경험이 필요하면 지어내지 말고 일반화하거나 후보 원문의 틀 안에서 쓴다."
+   - Order of work:
+     1. Outline (log/outline-강래민.md).
+     2. opus writes the essay.
+     3. Three blind opus readers who did not take part rank it and point out problems.
+     4. Rewrite.
+     5. Blind AI-tell check from a native-English view until it passes (em dash, triads, 'It's not X, it's Y', over-metaphor = 0).
+     6. Win-check of 80 or more (log/win-check-강래민.md), compared with the DEAR ALIENS winners.
+   - Length 2,400–2,900 words.
+   - Do not overlap with the 김은미 essay "You Were Always Going to Be the One Who Knew the Least" (first week, sticky notes, "new hires know the least").
+   - 🚫 No images.
+   - "회원가입·게시·제출은 하지 않는다". Put the submit plan, field by field, in log/submit-plan-강래민.md. Account remin1994@gmail.com, real Chrome Profile 1.
+   - Board PDF at _radar/board/pdf/advice-wanted-2026.pdf (2MB or less). Manifest at _radar/submissions/advice-wanted-2026.json. Must pass `python3 _radar/board/submission_gate.py _radar/submissions/advice-wanted-2026.json --root . --stage ready`.
+   - Log each step in log/write-강래민.md and commit.
+   - When finished, write _radar/jobs/advice-wanted-2026-write1124.done. First line: `READY <점수> <단어 수>` or `BLOCKED <이유>`.
+   - Security and constraints, verbatim: "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit` → push(--autostash 금지)."
+   - The candidate-criteria appendix (candidate_gate etc.) applies to candidate generation and is not relevant to this writing job.
+   - Global rules: replies in Korean using the "제목 + - 줄" format. Do not stop to ask; finish the job.
+
+2. Key Technical Concepts:
+   - Contest facts:
+     - Medium Rare x PostHog, advicewanted.dev.
+     - Entry by signing up by email, then mailing the entry to contest@advicewanted.dev from the signed-up address, following the Guidelines email. The Guidelines are not received yet because sign-up is forbidden in this job.
+     - No receipt confirmation. Real name required.
+   - Judges: Ptacek, Goedecke, Hilton (NYT "supervision" thesis), Ball ("I don't know"), Wayne, Troesh (also judged DEAR ALIENS), Kan, Challen, Eaton, Vanagas.
+   - DEAR ALIENS winners, the style to follow: one concrete scene, proper nouns, admitting flaws, a callback to the opening at the end, plain sentences.
+   - submission_gate.py requirements:
+     - schema 1; `official` with kind "notice", https url, sha256, all_pages_reviewed.
+     - Requirements with pages/reviewed_pages/visual_evidence (the board PDF sha), required_fields/field_checks, signatures_reviewed.
+     - `ai` with used/tools/scope/evidence.
+     - recipient and recipient_verified.
+     - notice_errors uses SECTION_RE, which includes "How to (enter|submit)". The terms text has "4. How to enter", so it passes.
+     - person_check; codex_needed check.
+     - Example manifest format: _radar/submissions/hani-palm-literature-18-em.json.
+
+3. Files and Code Sections:
+   - 2026-11_AdviceWanted/log/outline-강래민.md (created, committed)
+     - Holds the facts F1–F7 from the blog:
+       - F1: Android is his main area.
+       - F2: 2020 posts rewriting English errors in Korean: `That port is already in use` (2020-10-08, "간단한 오류지만 해결법을 자주 까먹어서"), `ToolError: Command 01_migrate failed` (2020-09-28, official docs outdated, fix found on Stack Overflow), Zappa `is not authorized to perform: iam:CreateRole`.
+       - F3: blog gap from 2021-10 to 2025-04, then Android basics posts.
+       - F4: 2026-03 Claude Inspector, a MITM proxy that showed CLAUDE.md in every request.
+       - F5: 2026-10 writing-contest aggregator on one Mac using claude -p. It had a deadline-one-day-off bug, and 세계일보·경상일보 신춘문예 were merged because "일보 신춘문예" matched; fixed by removing common words.
+       - F6: uses agents daily and builds apps at night.
+       - F7: Korean, English is a second language.
+     - Also says: do not name the company or the site.
+   - Other real facts added later:
+     - 16 posts between 2020-09-23 and 2020-10-11, most about Django on AWS.
+     - 13 Kotlin collection posts in March 2021, summarizing the official docs (for example the groupBy post).
+     - The July 2020 Android Cook Book post asked readers twice in its TL;DR box to point out mistakes.
+   - 2026-11_AdviceWanted/log/write-강래민.md: progress log, updated through the "v2 고쳐 쓰기 + AI 티 검사" section.
+   - 2026-11_AdviceWanted/work/essay-강래민.md: the current essay, 2,167 words after the latest edit batch. Not committed since the v3 fixes.
+   - 2026-11_AdviceWanted/work/essay-강래민-v1.md: copy of v1.
+   - log/reader1/2/3-강래민-v1.md: reader reports.
+   - log/ai-check-강래민-v2.md (25 items, committed) and log/ai-check-강래민-v3.md (16 items, not committed yet).
+   - Current essay structure:
+     - Title "# I Read Every Error Message Twice".
+     - Opening: the 2020 port error, then writing a Korean blog post with the lsof command, then "That was true. But it was not the whole reason."
+     - The trust paragraph: "What I could not do was trust that I had read it…"
+     - The "in use / by what" paragraph.
+     - "I read it once in English, and once more in Korean…"
+     - "tax that slow people pay".
+     - `*` break.
+     - 2020 posts: 16 posts, almost one a day; Kotlin 13 posts and groupBy; 01_migrate ("the bug belonged to the documentation"); the permission-error post ("too long for such a small problem"); the gap and Android basics ("check that I really knew them"); embarrassment, the July 2020 box asking twice, "did not delete them, but did not show them to anyone either".
+     - `*` break.
+     - 2026 agents: "The agents write better English than me."
+     - The contest site; the deadline bug and the rule; the Ilbo bug (Segye Ilbo, national paper in Seoul; Kyeongsang Ilbo, regional in Ulsan; December deadlines); "To find a bug like this…"; the fix.
+     - `*` break.
+     - Proxy section: "I had never looked at it from that side."
+     - `*` break.
+     - "I have a job… I cannot help with that part. I can only tell you what I do."
+     - The two-sentence habit, with an Ilbo example of the two sentences, ending "the part I did not understand is usually there".
+     - "open the original… The agent's summary sounds the same when it is wrong."
+     - "I think this works in English too… My first ones were embarrassing."
+     - `*` break.
+     - Port error callback: "Six years, and I finally remember it."
+     - "Maybe a writer in Ulsan found Kyeongsang Ilbo on my list this fall and sent a story. She does not know the row was missing for a while. That is enough for me. I will keep reading twice."
+   - Read-only sources: docs/advicewanted-terms.txt (section "4. How to enter" with the minimum requirements: respond to the prompt, 3,000 words or fewer, English, real name) and docs/advicewanted-home.txt.
+
+4. Errors and fixes:
+   - The v2 reviser added a false linguistic claim ("Korean forces you to choose a subject"; Korean is pro-drop). Fixed to "I could not just copy 'in use'… I had to say what was using it."
+   - v2 included an invented discovery method ("I read the list row by row"). Generalized to "To find a bug like this you have to check…"
+   - A hypothetical Ulsan writer was placed in the future. Changed to "Maybe… this fall".
+   - A missing blank line before `\*` was fixed.
+   - The AI checker's suggestion "deleted many old rules" was an invented fact, so I did not use it.
+   - `git add ${D}/work/` risked catching 김은미 files. Checked: only my 4 files were committed.
+   - Word count dropped below 2,400 after the AI fixes. Padded with real blog facts once; it has dropped again to 2,167.
+   - The 개인정보.md has no English name. Plan: use "Raemin Kang" (GitHub kangraemin) and note in the submit plan to confirm the passport romanization.
+
+5. Problem Solving:
+   - The strict AI checker flags every craft device. Readers praised some of those lines (the tax line, the floor image, the callback). I applied most of the checker's fixes but kept the "tax" line and the port callback.
+   - Verify that the ending still works in the win-check.
+   - All three readers' main points were addressed:
+     - Generic advice list cut.
+     - AWS jargon trimmed.
+     - Proxy section reframed honestly.
+     - Ilbo logic hole closed with the December deadlines.
+     - Twenty-years paragraph and "I am not going to" lines removed.
+
+6. All user messages:
+   - The single job instruction (summarized in section 1, including the verbatim constraints).
+   - Only system nudges otherwise ("The user hasn't heard from you in a while — say in a few words what you're doing, then continue."). No other user input.
+
+7. Pending Tasks:
+   - Bring the essay back to 2,400–2,900 words with only real facts and plain voice. Possible real details:
+     - Claude Inspector shows per-request token counts and cost, runs on localhost:9090, and is set up via ANTHROPIC_BASE_URL.
+     - The site runs at 07:30 and 19:30 via launchd and skips deploy when the md5 is unchanged.
+     - Avoid aphorisms and triads.
+   - Commit log/ai-check-강래민-v3.md and the essay changes, and update write-강래민.md.
+   - Run a fresh opus AI-tell check (v4, using the aiPrompt(4) pattern that writes log/ai-check-강래민-v4.md) until it effectively reaches 0, at least for em dash, triads, "not X, it's Y" and over-metaphor.
+   - Run the win-check: a fresh opus agent compares against the DEAR ALIENS winners (first/second/third.txt) and scores it, saved to log/win-check-강래민.md; 80 or more required, otherwise revise and repeat. Optionally re-run readers.
+   - Write log/submit-plan-강래민.md:
+     - Sign up at advicewanted.dev with remin1994@gmail.com, Chrome Profile 1.
+     - Receive the Guidelines email.
+     - Send to contest@advicewanted.dev from remin1994.
+     - Real name Raemin Kang (강래민), romanization to be confirmed.
+     - Title; body or attachment depends on the Guidelines.
+     - No receipt confirmation; no edits after sending; one entry only.
+     - Do not publish anywhere.
+   - Create the submission file: a docx with title and real name. Render all pages and have a subagent visually check them.
+   - Create _radar/board/pdf/advice-wanted-2026.pdf (2MB or less).
+   - Create the evidence files: AI-use evidence md and notice-list md.
+   - Write _radar/submissions/advice-wanted-2026.json, following the hani-palm example:
+     - official path 2026-11_AdviceWanted/docs/advicewanted-terms.txt, url https://advicewanted.dev/terms, kind notice.
+     - recipient contest@advicewanted.dev.
+     - person 강래민.
+     - ai used true, tools Claude, with scope.
+     - requirements: essay, pages, covers.
+   - Run the gate with --stage ready and make it pass.
+   - Write _radar/jobs/advice-wanted-2026-write1124.done with `READY <score> <words>`.
+   - Commit only my files, `git pull -q --no-rebase --no-edit`, then push.
+   - Do not modify the board db.
+
+8. Current Work:
+   I had just applied the 17 fixes from AI-tell check v3 (log/ai-check-강래민-v3.md, 16 items) to 2026-11_AdviceWanted/work/essay-강래민.md. The edits returned `{ ok: true, replacements: 17 }`, and wc gives 2,167 words. That is now below the required 2,400–2,900, and these changes are not committed yet.
+
+9. Optional Next Step:
+   - Add about 250–400 words of real, plain detail from the blog facts. Examples:
+     - The proxy showing token counts and cost per request.
+     - The site's twice-daily schedule at 07:30/19:30 and skipping deploys when nothing changed.
+     - More on the 2020 posts.
+   - Then commit, and launch a fresh opus AI-tell check v4 ("영어 원어민 기준 AI 티 블라인드 검사 통과까지").
+   - Then the win-check ("1등 검증 80점 이상(log/win-check-강래민.md, 지난 Medium Rare 대회 DEAR ALIENS 수상작이 있으면 같은 재료로 비교). 2,400~2,900단어.").
+   - Then the submit plan, PDF, manifest, gate, and .done file.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/7e656385-6a5d-415e-b503-12fdcf077615.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `r`, `r2`, `B`, `r3`, `ps`, `out`, `es`, `outline`, `P`, `writerPrompt`, `w`, `r8`, `r9`, `essay`, `ess`, `personas`, `readerPrompt`, `rs`, `revPrompt`, `rv`, `f`, `res`, `wc`, `dash`, `aiPrompt`, `a1`, `t`, `h`, `pi`, `sub`, `E`, `E2`, `r2b`, `kp`, `E3`, `r3b`, `a3`, `E4`, `r4`, and 7 more this note does not list.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+AI 티 5차 검사와 1등 검증을 함께 돌려요
+- 2,425단어, 지적은 7건까지 줄었어요
+
+## ASSISTANT
+1등 검증 70점이라 고쳐 써요
+- 80점이 기준이라 지적된 약점부터 볼게요
+
+## ASSISTANT
+1등 검증 74점으로 올랐어요
+- 80점까지 한 번 더 고쳐요
+
+## ASSISTANT
+AI 티 검사에서 걸린 곳이 5건까지 줄었어요
+- 지금은 1등 검증 3회차 결과를 기다리고 있어요
+
+## ASSISTANT
+1등 검증이 70~74점에서 멈춰 있어요
+- 글을 조금씩 고쳐서는 안 올라요
+- 이번엔 구조를 다시 짜요
+
+## ASSISTANT
+구조를 바꿔도 1등 검증은 70점이에요
+- 왜 깎였는지 읽고 있어요
+
+## ASSISTANT
+6회차 검사를 돌리는 중이에요
+- AI 티 검사와 1등 검증을 함께 돌려요
+- 공고만 읽은 검사자가 제출서류 목록도 따로 만들어요
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Edit, Poll, REPL, Read, Write</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+   The only user message is the job instruction. Its key parts, verbatim:
+   - "# ADVICE WANTED 글쓰기 공모전 — 강래민 안 「I Read Every Error Message Twice」 영어 글 집필 · 현황판 id advice-wanted-2026 · 폴더 2026-11_AdviceWanted/ · 마감 2027-01-01T16:59 KST · job advice-wanted-2026-write1124"
+   - Picked: slot advice-wanted-2026-1, candidate 0 (강래민), no memo.
+   - Contest rules:
+     - English, 3,000 words or fewer.
+     - Real name.
+     - One entry per person.
+     - Unpublished.
+     - No edits after submission.
+     - 10 blind judges.
+     - AI is strongly discouraged, so the essay must not read as AI.
+   - "글의 재료는 강래민 본인 것처럼 꾸며 내지 않는다 … 본인 경험이 필요하면 지어내지 말고 일반화하거나 후보 원문의 틀 안에서 쓴다."
+   - Order of work:
+     1. Outline.
+     2. opus writes.
+     3. Three blind opus readers.
+     4. Rewrite.
+     5. Native-English blind AI-tell check until it passes (em dash, triads, 'It's not X, it's Y', over-metaphor = 0).
+     6. Win-check of 80 or more (log/win-check-강래민.md), compared with the DEAR ALIENS winners.
+   - Length 2,400–2,900 words.
+   - No overlap with the 김은미 essay (first week / sticky notes / new hires know the least).
+   - 🚫 No images.
+   - "회원가입·게시·제출은 하지 않는다".
+   - Submit plan in log/submit-plan-강래민.md. Account remin1994@gmail.com, real Chrome Profile 1.
+   - Board PDF at _radar/board/pdf/advice-wanted-2026.pdf, 2MB or less.
+   - Manifest at _radar/submissions/advice-wanted-2026.json. It must pass `python3 _radar/board/submission_gate.py _radar/submissions/advice-wanted-2026.json --root . --stage ready`.
+   - Log each step in log/write-강래민.md and commit.
+   - When finished, write _radar/jobs/advice-wanted-2026-write1124.done. First line: `READY <점수> <단어 수>` or `BLOCKED <이유>`.
+   - Security and constraints, verbatim: "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit` → push(--autostash 금지)."
+   - Global rules:
+     - Replies in Korean, using the "제목 + - 줄" format.
+     - Don't stop to ask; finish the job.
+
+2. Key Technical Concepts:
+   - Contest:
+     - Medium Rare x PostHog, advicewanted.dev.
+     - Sign up with an email to receive the Guidelines email, then email the entry to contest@advicewanted.dev from that address.
+     - No receipt confirmation.
+     - Terms 4 "How to enter": minimum is respond to the prompt, ≤3,000 words, English, real name.
+     - "Entries made by bots, scripts, or other automated means are void."
+     - Terms 8: original, unpublished, not under consideration elsewhere. "AI tools. We strongly discourage using AI tools to write your entry…"
+     - Deadline 11:59pm PT Dec 31, 2026.
+   - Judges include Ptacek, Goedecke, Hillel Wayne and Troesh.
+   - DEAR ALIENS winners are in docs/dearaliens/first|second|third.txt:
+     - 1st: robin / Browns hoodie.
+     - 2nd: Goodbye, Stardust.
+     - 3rd: generator, "Come on a Tuesday". This is the closest model: plain non-native voice, one object, an ending that invites the reader.
+   - submission_gate requirements: manifest schema per the example _radar/submissions/hani-palm-literature-18-em.json:
+     - official: path/sha256/url/kind "notice"/all_pages_reviewed.
+     - recipient and recipient_evidence.
+     - submission_list_check evidence md.
+     - ai: used/tools/scope/policy/evidence.
+     - attachments with sha256.
+     - requirements: pages, reviewed_pages, visual_evidence (board PDF sha), covers, required_fields, field_checks, signatures_reviewed.
+     - mail_draft, render_check, packaging, receiptStatus "pending".
+   - SHA256 values:
+     - docs/advicewanted-terms.txt = 6b727d5ab8c74e1605af62f6bd006a350e4817d0893b7068bd717eee7e50278e
+     - docs/advicewanted-home.txt = ceb64b859833c3ef428c66e85857879be9494682eca3c227301329883f30642b
+   - REPL bindings in use:
+     - `D` = the 2026-11_AdviceWanted folder.
+     - `f` = work/essay-강래민.md.
+     - `aiPrompt(n)` writes log/ai-check-강래민-v{n}.md.
+     - `winPrompt` writes log/win-check-강래민.md in Korean. Its first lines are "# 1등 검증 — 강래민" and "점수: N/100".
+     - `G` = /Users/ram/programming/vibecoding/글쓰기공모전.
+     - `B` = the blog repo.
+
+3. Files and Code Sections:
+   - 2026-11_AdviceWanted/work/essay-강래민.md: the current essay, 2,478 words (v9 restructure plus small edits). Committed as "v9 — 구조 다시 짜기".
+     - Structure:
+       - Port-error opening and writing it again in Korean.
+       - "I am not a new grad… so maybe my way is old. But I still do it every day."
+       - `\*`
+       - 2020 posts: the iam:CreateRole post, the 01_migrate scene, "I wrote that post in Korean too…", the Kotlin groupBy paragraph, the 3.5-year gap in one paragraph, the embarrassment paragraph with the box asking twice ("They are all still there.").
+       - `\*`
+       - Agents, then the site description (07:30/19:30, no deploy if unchanged, no server, only for Korean writers).
+       - "The merging step had two bugs. The first was small, and the second is the one I think about." followed by the one-day deadline rule.
+       - sinchunmunye/ilbo explanation.
+       - Segye and Kyeongsang facts: both 5 million won for a short story and 3 million for a poem; "For the 2027 contest, both close on December 2"; Kyeongsang takes mailed A4 only, to Nam-gu, Ulsan.
+       - The matching code merged them; "They were only days apart, so the deadline could not keep them apart either."
+       - No error; the Claude summary sat on the wrong row; the duplicate vs missing row paragraph; found by going to each newspaper's page.
+       - The fix: remove the common words, two-letter pieces, curated rule. "After that the row came back."
+       - "In the end, merging and checking deadlines took more of my time…"
+       - `\*`
+       - Advice: the job-market honesty, "the English pages knew more" with 01_migrate, "The agent knows more than me…", the two-sentence habit with the Ilbo example, "If I cannot write those sentences…", open the original plus running the test yourself, a small project of your own is enough, twenty years.
+       - `\*`
+       - Ending: "Kyeongsang Ilbo still takes stories only on paper… On October 19 the row for Kyeongsang Ilbo went back on my list, with that address and that date."
+   - log/facts-ilbo-bug.md (created): the real facts from the 글쓰기공모전 repo.
+     - Fix commit 483bd08, 2026-10-19.
+     - Segye 2027: deadline 12/2, notice 10/26, 5M/3M/3M won, post or visit only.
+     - Kyeongsang 2027: deadline 12/2, notice 10/08, mail only, A4, Nam-gu Ulsan, 5M won short story.
+     - The GENERIC regex.
+     - The old code allowed a deadline gap of ≤3 days.
+   - log/ai-check-강래민-v2…v10.md: the AI-tell reports. v10 has 8 items, not applied yet.
+   - log/win-check-강래민.md: currently round 5, score 70. Copies of earlier rounds: -v1 (70), -v2 (74), -v3 (73), -v4 (72).
+   - log/submit-plan-강래민.md (written, committed):
+     - Sign up at advicewanted.dev with remin1994, Chrome Profile 1.
+     - Follow the Guidelines.
+     - Attachment path 2026-11_AdviceWanted/submission/강래민/I Read Every Error Message Twice_Raemin Kang.docx.
+     - mail.txt.
+     - Real name Raemin Kang; confirm the passport romanization.
+     - Terms 4 checklist.
+     - One entry; no edits; no receipt; do not publish before the announcement.
+     - Bots or scripts void, so send from the Gmail UI.
+   - work/make_docx.py (created): python-docx, Georgia 12pt, bold 18pt title, "By Raemin Kang", centered `*` for `\*`, inline backtick code in Courier New 11pt.
+     - Usage: `python3 make_docx.py <md> <out.docx>`.
+     - LibreOffice is available at /opt/homebrew/bin/soffice for the PDF.
+   - log/write-강래민.md: the progress log. It needs updating with v4–v10 and win-check rounds.
+
+4. Errors and fixes:
+   - Word count kept dropping below 2,400 after the AI fixes. I padded with real facts:
+     - Django default port 8000, GitHub examples repo, eleven posts in April 2025.
+     - 07:30/19:30 schedule, Claude subscription, soft-404 /c/zzz/ (later removed), xn-- punycode (later removed), the setting change for the proxy (proxy later removed).
+   - The win-check flagged the logic of the Ulsan writer "found Kyeongsang Ilbo" while the row was missing. Fixed to "looked for… did not find it".
+   - The deadline wording problem:
+     - Segye's 2027 notice is dated 10/26, after the 10/19 fix, so "same day Dec 2 at the time of the bug" is not provable.
+     - I changed it to "only days apart", which is true for the old code's ≤3-day gap.
+     - The win-check now flags it as a contradiction with "For the 2027 contest, both close on December 2". This must be made consistent without false claims.
+   - Formatting: "Another post"/"It did not stop" paragraphs were missing blank lines. Fixed.
+   - The AI checker's suggestions sometimes invent facts (for example "deleted many old rules" or "cut CLAUDE.md shorter"). I did not use them.
+
+5. Problem Solving:
+   - Win-check plateau at 70–74. The checkers conflict:
+     - The win-check wants cuts and stronger reader address and ending.
+     - The AI check flags every reader address, callback and ending.
+     - The length rule (≥2,400) blocks pure cuts.
+   - The structural rewrite did not raise the score (70).
+   - Round 5's top suggestions:
+     1. Fix the deadline contradiction.
+     2. Say explicitly that the first bug's rule ("titles similar + deadline within a day") is what merged Segye and Kyeongsang. Its suggested sentence was "It was my own rule from the first bug that did it. The rule that removed the duplicates also removed a real contest." Verify this is true: the old code merged when j≥0.62, or contain & same_day, or same_day & j≥0.45, within a ≤3-day gap. The one-day rule commit 81b93ad was separate, so the claim may be only partly true. Phrase it carefully, e.g. the same similarity matching that removed duplicates.
+     3. Make "I can check it without knowing more than the agent" its own paragraph.
+     4. Ending: remove the A4/Nam-gu repetition earlier and tie the ending back to reading twice and the reader.
+     5. Cut the "not a new grad" repetition and the hedges.
+   - The win-check expects 78–80 if all five are fixed.
+   - AI v10 items:
+     - Cut the signpost.
+     - Stacked negation.
+     - The "looked right…looked right" mirror.
+     - The duplicate/missing contrast.
+     - The guides triad.
+     - The thesis aphorism.
+     - The "does not need users… only needs" reversal and the twenty-years wrap-up.
+     - The bookend ending.
+
+6. All user messages:
+   - The single job instruction, summarized in section 1 with verbatim constraints.
+   - Otherwise only system nudges ("The user hasn't heard from you in a while — say in a few words what you're doing, then continue.") and automated task notifications. There was no other user input.
+
+7. Pending Tasks:
+   - Apply the win-check round 5 fixes and the AI v10 fixes. Keep 2,400–2,900 words, use only real facts, and keep the deadline statement consistent and true.
+   - Commit, then re-run the AI check (aiPrompt(11)) and the win-check until the score is ≥80. Save win-check copies per round.
+   - If it plateaus below 80 after reasonable attempts, decide on BLOCKED or READY per the rules. The rule requires 80 or more.
+   - Update log/write-강래민.md with all rounds.
+   - Create the submission files:
+     - Create the folder 2026-11_AdviceWanted/submission/강래민/.
+     - Build the docx with make_docx.py.
+     - Write mail.txt (subject = title, body with real name; no personal phone or email printed in logs).
+   - Make the PDF with soffice and copy it to _radar/board/pdf/advice-wanted-2026.pdf (≤2MB).
+   - Have a subagent render all pages and visually check them, writing log/render-check-강래민.md.
+   - Write the evidence files:
+     - _radar/submissions/evidence/advice-wanted-2026-ai.md
+     - _radar/submissions/evidence/advice-wanted-2026-notice-list.md, made by an independent subagent reading only the terms/home pages.
+   - Write the manifest _radar/submissions/advice-wanted-2026.json following the hani example:
+     - person 강래민; recipient contest@advicewanted.dev, with evidence line "email your entry to contest@advicewanted.dev".
+     - official kind notice, url https://advicewanted.dev/terms.
+     - deadline 2027-01-01T16:59+09:00.
+     - ai used true, tools Claude.
+   - Run the gate with --stage ready and make it pass.
+   - Write _radar/jobs/advice-wanted-2026-write1124.done whose first line is `READY <score> <words>`.
+   - git add only my files, commit with the Claude-Session line, `git pull -q --no-rebase --no-edit`, push.
+   - Do not touch the board db. Do not sign up or submit.
+
+8. Current Work:
+   I had just read log/win-check-강래민.md (round 5, 70/100) and log/ai-check-강래민-v10.md (8 items) for the restructured essay (2,478 words). Neither set of fixes has been applied yet. The last status line to the user was "구조를 바꿔도 1등 검증은 70점이에요 / - 왜 깎였는지 읽고 있어요".
+
+9. Optional Next Step:
+   - Apply the combined fixes to work/essay-강래민.md:
+     - Deadline consistency: e.g. drop "only days apart" in favor of a true phrasing consistent with "For the 2027 contest, both close on December 2". Note that at the bug time the code allowed a ≤3-day gap.
+     - Link the first-bug matching to the Ilbo merge only as far as it is true.
+     - Put "I can check it without knowing more than the agent" on its own line.
+     - Remove the duplicate "not a new grad" and the extra hedges.
+     - Fix the AI v10 items: the signpost, the stacked negation, the "looked right" mirror, the duplicate/missing contrast, the triad, and the "does not need users" reversal.
+     - Write one ending that does not repeat A4/Nam-gu verbatim.
+   - Keep 2,400–2,900 words.
+   - Then commit and rerun `aiPrompt(11)` and `winPrompt` in parallel, aiming for "1등 검증 80점 이상(log/win-check-강래민.md…)".
+   - Then proceed to docx/PDF/manifest/gate/.done.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/7e656385-6a5d-415e-b503-12fdcf077615.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `r`, `r2`, `B`, `r3`, `ps`, `out`, `es`, `outline`, `P`, `writerPrompt`, `w`, `r8`, `r9`, `essay`, `ess`, `personas`, `readerPrompt`, `rs`, `revPrompt`, `rv`, `f`, `res`, `wc`, `dash`, `aiPrompt`, `a1`, `t`, `h`, `pi`, `sub`, `E`, `E2`, `r2b`, `kp`, `E3`, `r3b`, `a3`, `E4`, `r4`, and 50 more this note does not list.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+7회차 1등 검증은 73점이에요
+- 점수가 70, 72, 73점으로 조금씩 오르고 있어요
+- 이번 지적은 제목과 결말을 잇는 부분, 그리고 독자를 부르는 위치예요
+
+## ASSISTANT
+8회차 1등 검증은 76점이에요
+- 70점에서 76점까지 올라왔어요
+- 남은 지적은 결말과 조언 부분에 몰려 있어요
+- 이 두 곳을 고쳐 80점을 넘겨 볼게요
+
+## ASSISTANT
+12회차 검사를 돌리면서 제출 파일을 미리 만들어 뒀어요
+- docx와 PDF 변환까지 됐어요
+- 검사 결과가 나오면 점수를 보고 마무리 방향을 정해요
+
+## ASSISTANT
+12회차는 77점이에요
+- 70점에서 시작해 조금씩 올랐지만 80점 아래에서 멈춰 있어요
+- 지적이 작아져서 마지막으로 한 번 더 고쳐 봐요
+

@@ -1,0 +1,57 @@
+## USER
+# Codegeist 2026 — 남은 '주의' 항목 마저 확인·고치기 · 현황판 id codegeist-2026 · 폴더 2026-10_Codegeist2026/ · 마감 2026-12-23T05:00 · job codegeist-2026-verify1127
+- 사용자 질문(11/27): "아틀라시안 저거 검증 다 한 건가" — 1등 검증 3회차 80점(경계선)으로 ready지만 log/independent-check-1127.md에 '주의'가 남아 있다. 이것들을 실제로 확인하고 고친다. Submit은 누르지 않는다(사용자 제출 버튼 대기).
+- 할 것:
+  1. 설치 링크(Devpost 칸)를 **새 Atlassian 개발 사이트**에 실제로 설치해 본다(현재 Chrome 로그인 프로필·계정은 log/handoff.md·devpost-saved-1127.json 기준, 강래민 것만). 패널·가젯·관리 화면이 뜨는지 캡처를 log/install-test-1127/에. 안 되면 원인 고치고 재배포.
+  2. About 7번 'Rovo agent' 문단: 실제 Rovo 채팅에서 검증 안 됨 → Rovo를 실제로 써 볼 수 있으면(log/rovo-check-1127.md 남은 길 1 — 결제수단 요구·과금 여부 먼저 확인, 카드 결제가 필요하면 하지 말 것) 검증하고 장면을 남긴다. 안 되면 About 문단을 사실대로 고친다(manifest에 rovo:agent·skill·action이 있고 자동 테스트로 확인, 실제 Rovo 채팅은 미확인). Devpost 초안에 반영·저장.
+  3. 영상 공개 상태: Devpost 칸과 설명이 공개 영상 https://youtu.be/OZwDtcIuLfs 로 바뀌었는지, 로그아웃 상태 재생되는지 확인.
+  4. macOS TTS(Samantha) 음성 사용 조건을 공식 문서로 확인해 log/tts-license-1127.md에 적는다. 상업·공모전 사용이 막혀 있으면 다른 허용 음성으로 바꾸는 계획만 적고 지휘 세션 판단(.done에).
+  5. 위 반영 뒤 새 opus 1명 독립 1등 검증(log/wincheck-1127-r4.md, 최신본 기준). 80 미만으로 떨어지면 되돌린다.
+  6. 보드 PDF·manifest 해시 갱신 필요하면 갱신, `python3 _radar/board/submission_gate.py _radar/submissions/codegeist-2026.json --root . --stage ready` 통과.
+- 조사·확인은 한 건 끝날 때마다 log/ 파일에 적고 커밋(11/21 지시).
+- 끝나면 _radar/jobs/codegeist-2026-verify1127.done 첫 줄 `READY <점수>` 또는 `BLOCKED <이유>`, 다음 줄에 1~4 결과 한 줄씩.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 결제 금지.
+- 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → `git pull -q --no-rebase --no-edit` → push(--autostash 금지). 묻지 말고 끝까지.
+
+## ASSISTANT
+Codegeist 남은 확인을 하는 중입니다. 지금은 새 Atlassian 개발 사이트를 만들어 설치 링크를 시험하고 있습니다.
+
+## ASSISTANT
+Atlassian 로그인 메일 인증번호를 지메일에서 읽어 넣는 중입니다.
+
+## ASSISTANT
+Atlassian 인증 메일은 왔고, 번호를 꺼내는 중입니다.
+
+## ASSISTANT
+Now relaunch the driver with the MFA page and enter the code.
+
+## ASSISTANT
+Logged in. Now the dev site signup.
+
+## ASSISTANT
+새 사이트를 만들었습니다. 이제 그 사이트에 설치 링크로 앱을 설치하는 중입니다. 음성 라이선스 조사도 끝났습니다.
+
+## ASSISTANT
+Installing on the new site now; checking with the forge CLI too.
+
+## ASSISTANT
+설치는 됐습니다. 지금 새 사이트에서 관리 화면을 찾아 데모 데이터를 만드는 중입니다.
+
+## ASSISTANT
+데모 데이터는 새 사이트에 만들어졌습니다. 이슈 화면에 앱 패널이 뜨는지 보는 중입니다.
+
+## ASSISTANT
+새 사이트에서 4~5단계까지 안내대로 동작했습니다. 지금 버전 변경(3.2→3.3)과 고객 답장 보내기를 시험하고 있습니다.
+
+## ASSISTANT
+새 사이트에서 설치 안내 1~8단계가 모두 통과했습니다. 지금은 Rovo 채팅을 켤 수 있는지 관리 화면을 보고 있습니다.
+
+## ASSISTANT
+Demo site is up. Installing the app there and checking Rovo chat.
+
+## ASSISTANT
+데모 사이트에는 'Ask Rovo'가 있습니다. 여기서 Rovo 에이전트를 실제로 써 보겠습니다.
+
+## ASSISTANT
+Rovo 에이전트 목록에 'Promise Keeper'가 뜹니다. 이제 실제로 질문해 보겠습니다.
+

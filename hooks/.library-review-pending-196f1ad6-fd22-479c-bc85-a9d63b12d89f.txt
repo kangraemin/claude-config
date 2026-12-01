@@ -1,0 +1,74 @@
+## USER
+# 아산시 시민참여 플랫폼 명칭 공모 (강래민) — 제출 · 현황판 id asan-platform-naming-2026 · 제출자 강래민 · 폴더 2026-11_아산시민참여플랫폼명칭/ · 마감 2026-12-07 · job asan-platform-naming-2026-submit1124
+## 0. 제출 전 재검증 — 먼저, 통과해야만 제출 (사용자 지시 11/18)
+- 잠금·발송 전에, 이 카드 작업에 참여하지 않은 독립 서브에이전트(model opus)가 제출물 전체를 처음부터 다시 검증한다(형식·내용 둘 다). 결과는 폴더 log/recheck-submit1124-강래민.md 에 바로 적는다.
+  1. 공고문 원문만 읽고 만든 제출서류 목록 ↔ 실제 첨부 1:1 대조(빠짐·남는 것 없음), 1인 응모 건수 한도
+  2. 입력 칸(명칭·의미 설명 글자 수 등) 규칙을 공고문대로
+  3. 모든 쪽 렌더 — 빈칸·깨짐·잘림·자리표시자·오탈자 없음 (이미지는 서브에이전트가 본다)
+  4. 입력할 개인정보가 강래민 것인지, 짝 카드 김은미 정보·같은 파일 없음(person_check)
+  5. AI 활용 표기(요구 시)·공고 금지 사항 위반 없음
+  6. 제목·내용이 현황판 카드 안(이름안 「귀쫑긋 아산」)과 같은지
+  7. 명칭이 이미 쓰는 다른 기관·서비스 이름·상표와 겹치지 않는지, 같은 이름이 이미 접수됐는지(게시판이 공개면 확인)
+  8. 주제·심사 기준 적합, 논리 비약·앞뒤 모순
+  9. 심사 항목·필수 기재 사항 중 빠진 것
+  - 7·9의 사실 오류·필수 누락은 고친 뒤 다시 검증하고 제출. 방향을 바꿔야 하는 판단이면 BLOCKED.
+- 사용자가 11/24 20:41(현황판 actions/asan-platform-naming-2026, submit)에 제출을 눌렀다. 안: 이름안 「귀쫑긋 아산」. 입력할 글은 submission/강래민/form.txt. 같은 이름은 먼저 낸 사람만 인정이라 재검증 통과 즉시 낸다, manifest _radar/submissions/asan-platform-naming-2026.json.
+## 1. 제출
+- 접수: 아산시 시민참여 플랫폼 https://www.asan.go.kr/sotong/ '참여해줘 시민-참여하기'(공고문대로). 브라우저는 실제 Chrome Profile 1(chrome-direct). 회원가입이 필요하면 remin1994@gmail.com로 가입하고, 휴대폰 본인인증은 통신사·이름·생년월일·번호를 Claude가 넣은 뒤 강래민 폰에 온 인증번호만 @ram_noti_work_bot(~/.claude/.env RAM_NOTI_TG_TOKEN/CHAT_ID)으로 물어 받는다(chrome-direct 본인인증 시나리오 먼저 찾기). 간편인증 요청도 같은 방식.
+- 중복 제출 금지: asan-platform-naming-2026-submit*.done·handled/·pursuing.md·git log·보낸편지함 확인 → 이미 냈으면 중단. 없으면 `mkdir _radar/jobs/asan-platform-naming-2026.submit.lock` — 실패면 중단.
+- 제출 전 `python3 _radar/board/submission_gate.py _radar/submissions/asan-platform-naming-2026.json --root . --stage ready` → 접수 → 내 참여 목록·완료 화면 확인 → manifest sent(sent.from=remin1994@gmail.com, 폼 입력 메일) → `--stage sent` → `python3 _radar/board/verify_sent.py asan-platform-naming-2026` PASS.
+- ① _radar/board/pdf/asan-platform-naming-2026-final.pdf(실제 낸 것 전부, 개인정보 가림) ② _radar/board/pdf/asan-platform-naming-2026-proof.pdf(접수 완료·내 참여 목록 화면) 커밋·push. 잠금 안에 SENT.txt.
+- 끝나면 _radar/jobs/asan-platform-naming-2026-submit1124.done 첫 줄 `SUBMITTED 시각 + 증거 경로` (실패면 `BLOCKED 이유`).
+## 공통 규칙
+- 먼저 CLAUDE.md, ROLES.md, 폴더 README.md·docs/·log/ 를 읽고 따른다. 메인 세션은 이미지를 직접 보지 않는다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫).
+- 공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED(요약 사이트·다른 양식으로 대체 금지)
+- 보낸 첨부 목록을 공고문만 읽은 독립 서브에이전트가 만든 제출서류 목록과 대조
+- 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트·잠금 명령은 id를 글자 그대로 쓴다.
+- 서명·개인정보 채운 원본은 커밋하지 않는다. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → git pull -q --no-rebase --no-edit && git push -q
+
+## ASSISTANT
+Asan 제출 job 진행 중: 독립 재검증 에이전트가 돌고 있고, 그 사이 아산시 통합회원 로그인 상태를 확인합니다.
+
+## ASSISTANT
+아산시 통합회원 가입 화면까지 왔습니다. 일반회원 가입 → 약관 → 휴대폰 본인확인 순으로 진행합니다.
+
+## ASSISTANT
+재검증은 통과(VERDICT PASS)했습니다. 지금 아산시 가입용 휴대폰 본인확인 창(KMC)이 멈춰 있어 원인을 확인합니다.
+
+## ASSISTANT
+KMC 본인확인 창이 열렸습니다. 통신사를 고르고 문자 인증 단계로 갑니다.
+
+## ASSISTANT
+본인확인 창에 이름·생년월일·번호를 채워 문자 발송 단계로 갑니다.
+
+## ASSISTANT
+Script bug fix (특수 키 처리 순서) 후 다시 넣습니다.
+
+## ASSISTANT
+입력 확인 화면까지 왔습니다. 확인을 눌러 문자를 보내고, 인증번호는 알림 봇으로 요청합니다.
+
+## ASSISTANT
+@ram_noti_work_bot으로 강래민 폰 인증번호 6자리를 요청했습니다. 답장이 오면 자동으로 입력합니다.
+
+## ASSISTANT
+인증번호를 넣었고 본인확인 창이 닫혔습니다. 가입 화면을 확인합니다.
+
+## ASSISTANT
+KMC 결과가 가입 화면으로 안 넘어왔습니다(팝업 차단 우회 방식 문제). 팝업을 정상 경로로 다시 열어 한 번 더 인증합니다.
+
+## ASSISTANT
+Now inject a real-click button in the step02 window so KMC opens as a proper popup.
+
+## ASSISTANT
+Proper popup opened. Repeating KMC steps up to the captcha.
+
+## ASSISTANT
+본인확인 통과, 개인정보 입력 화면입니다. 아이디·비밀번호를 만들어 `.env`에 저장하고 칸을 채웁니다.
+
+## ASSISTANT
+주소 우편번호를 찾는 중입니다(도로명주소 검색 결과에서 정확한 건물 고르기).
+
+## ASSISTANT
+Zip found. Now filling the signup form (ID, password stored in `~/.claude/.env`).
+

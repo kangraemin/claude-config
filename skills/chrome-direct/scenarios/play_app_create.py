@@ -18,6 +18,7 @@ from _common import c, js, parser, tab
 
 ap = parser("Play Console create app", submit=True)
 ap.add_argument("--name", required=True)
+ap.add_argument("--package", help="패키지 이름(예: com.oguriworks.threadsunfollow). 새 콘솔은 만들기 화면에서 받는다")
 ap.add_argument("--dev", default="8396615316670096970")
 a = ap.parse_args()
 png = os.path.join(tempfile.gettempdir(), "play_app_create.png")
@@ -36,13 +37,31 @@ with tab(f"https://play.google.com/console/u/0/developers/{a.dev}/app-list", a) 
     if not a.submit:
         print("RESULT: DRY_RUN_READY")
         sys.exit(0)
-    js(tid, "const b=[...document.querySelectorAll('button')].find(b=>/앱 만들기/.test(b.innerText));if(b)b.click();return 1")
-    time.sleep(4)
+    # 목록의 '앱 만들기'는 button이 아니라 console-button 안의 span. 리프를 눌러야 /create-new-app 으로 간다
+    js(tid, "[...document.querySelectorAll('*')].filter(b=>b.children.length<3&&b.innerText&&b.innerText.trim()=='앱 만들기').forEach(x=>x.click());return 1")
+    time.sleep(5)
     c.shot(tid, png)
-    t2 = js(tid, "return document.body.innerText")
-    if "앱 이름" not in t2:
-        print("RESULT: UNKNOWN")
-        sys.exit(1)
-    # 폼 채우기(앱 이름·언어·앱/게임·무료/유료·선언 체크)는 계정 확인 후 실제 화면을 보고 채울 것
-    print("RESULT: UNKNOWN (form reached, fill steps not implemented)")
-    sys.exit(1)
+    if "앱 세부정보" not in js(tid, "return document.body.innerText"):
+        print("RESULT: UNKNOWN (create form not reached)"); sys.exit(1)
+    c.fill(tid, "input[aria-label='앱 이름']", a.name)
+    if a.package:
+        c.fill(tid, "input[aria-label='App package name']", a.package)
+    time.sleep(1)
+    # 기본 언어 ko-KR (드롭다운은 overlay 목록)
+    js(tid, "const d=[...document.querySelectorAll('*')].filter(e=>e.children.length<3&&/en-US/.test(e.innerText||'')&&(e.innerText||'').length<40); d.forEach(x=>x.click()); return d.length")
+    time.sleep(2)
+    print("LANG", js(tid, "const o=[...document.querySelectorAll('*')].filter(e=>e.children.length<2&&/^한국어/.test((e.innerText||'').trim())); o.forEach(x=>x.click()); return o.map(x=>x.innerText).join('|')"))
+    time.sleep(1)
+    # 앱·무료 라디오(보이는 것만)
+    print("RADIO", js(tid, "const r=[...document.querySelectorAll('material-radio')].filter(m=>m.offsetParent); const pick=t=>{const m=r.find(m=>m.innerText.trim()==t); if(m){(m.querySelector('input')||m).click(); return 1} return 0}; return [pick('앱'),pick('무료')].join()"))
+    time.sleep(1)
+    # 라디오(앱/무료)는 기본값. 선언 체크박스 둘
+    js(tid, "document.querySelectorAll('input[type=checkbox]').forEach(x=>{if(!x.checked)x.click()}); return 1")
+    time.sleep(1)
+    c.shot(tid, png)
+    print(js(tid, "return document.body.innerText.slice(document.body.innerText.indexOf('앱 세부정보'),+700)"))
+    js(tid, "const b=[...document.querySelectorAll('*')].filter(b=>b.children.length<3&&b.innerText&&b.innerText.trim()=='앱 만들기').pop();b.click();return 1")
+    time.sleep(8)
+    c.shot(tid, png)
+    print(js(tid, "return location.href"))
+    print("RESULT: SUBMITTED")

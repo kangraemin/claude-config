@@ -31,3 +31,14 @@
 | gabelul/pixelslop | https://cdn.jsdelivr.net/npm/pixelslop@0.3.8/dist/skill/resources/ai-slop-patterns.md | Apache-2.0 | 패턴 26개 측정 규칙(히어로 지표 24px+ 숫자 2개, 같은 카드 그리드, 카드 6개 넘게 감싸기, 같은 간격만 쓰기) — 검사 스크립트 기준값 참고 |
 | Laith0003/ux-skill | https://github.com/Laith0003/ux-skill | MIT | 152개 규칙 린터. 위 wiki 2편의 수치 규칙(브랜드색 3곳 초과, Tailwind 크기 사다리, 가짜 둥근 숫자) |
 | 로컬 gstack design-review | ~/.claude/skills/design-review/SKILL.md | — | AI Slop 블랙리스트 11개(아이콘 원형 3열, 다 가운데 정렬, 장식 블롭, 왼쪽 색 테두리…). 이 스킬은 그쪽과 겹치지 않게 '숫자 검사 + 한국 모바일 + 덜어내기 순서 + 사용자 전후 비교'에 집중 |
+
+## 설치한 오픈소스 디자인 스킬 (2026-11-21, 깃허브 별 많은 순, 사용자 "ai 처럼안보이게하는디자인 스킬 여러개 스타많은순으로갖고와")
+| 별 | 스킬(설치 이름) | 원본 | 라이선스 | 쓰는 때 |
+|---|---|---|---|---|
+| 11.9만 | design-taste-frontend | Leonxlnx/taste-skill | MIT | 새 화면 만들 때 취향 규칙 |
+| 11.4만 | impeccable | pbakaus/impeccable | Apache-2.0 | 만들기·고치기·감사·다듬기·움직임 |
+| 5.9만 | hallmark | Nutlope/hallmark | MIT | 새 페이지를 '만든 것처럼' 시작 |
+| 37 | antislop-design | Vanszs/AntiSlopUI | MIT | 코드 쓰기 전 거르개·색·접근성 감사 |
+| 17 | no-slop-ui | LeoStehlik/no-slop-ui | MIT | 절제된 화면 만들기·검토 |
+- 안 깐 것: superdesign-skill(별 1천, 화면을 외부 Superdesign 서비스에 올려야 함), ux-skill(별 109, 피그마용만 스킬).
+- 순서: 이 스킬(no-ai-look-design) 순서는 그대로 두고, 3단계 '덜어내기'와 새로 만들 때 위 스킬을 같이 연다. 숫자 검사·사용자 전후 비교는 여전히 이 스킬 것.

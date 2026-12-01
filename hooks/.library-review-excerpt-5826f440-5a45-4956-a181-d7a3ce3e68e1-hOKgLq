@@ -1,0 +1,88 @@
+## USER
+# Atlassian Codegeist 2026 — 제출 직전 검사·준비됨 만들기 · 현황판 id codegeist-2026 · 폴더 2026-10_Codegeist2026/ · 마감 2026-12-22T05:00(KST) · job codegeist-2026-ready1127 · CODEX_FREE
+## 배경
+- handled/codegeist-2026-yt1127.done: 유튜브 일부 공개 https://youtu.be/x9UkyMAfjDs, Devpost 초안 4/5 저장(Submit 안 누름), 칸별 대조 log/devpost-draft-1127.md.
+## 할 일
+1. Devpost 팀원 표시 이름 '래민 강'(한글)을 영어 'Raemin Kang'으로 바꾼다(Devpost 프로필, remin1994, 실제 Chrome Profile 1).
+2. 독립 재검증: 이 작업에 참여 안 한 opus 서브에이전트가 공식 규정(Devpost Rules·제출 요건 원문)만 읽고 제출 필수 항목 목록을 만들고, 초안 각 칸·영상·레포·설치 링크와 대조한다. 형식(빠진 칸·영상 길이·공개 여부·영어)과 내용(사실 오류·심사 기준 적합·빠진 핵심) 둘 다. 결과 log/independent-check-1127.md.
+3. 최신본 1등 검증(opus, 심사 기준 기준) 80점 이상 확인, 로그 log/wincheck-1127.md. 못 넘으면 고칠 수 있는 것만 고치고 1회 재검증.
+4. 보드 PDF: 실제 Devpost 칸 이름+입력한 글 그대로 + 캡처를 `_radar/board/pdf/codegeist-2026.pdf`로 다시 만들고(2MB 이하), 모든 쪽을 서브에이전트가 이미지로 렌더해 확인.
+5. `_radar/submissions/codegeist-2026.json` manifest를 기존 manifest 형식(다른 파일·테스트 fixture 참고)으로 만들고 `python3 _radar/board/submission_gate.py _radar/submissions/codegeist-2026.json --root . --stage ready` 통과(ok true). 공식 원문은 official.kind="notice"로 규정 원문 파일을 docs/에 저장해 쓴다.
+6. Submit project는 누르지 않는다(사용자 제출 버튼 뒤 지휘 세션이 함).
+7. 끝나면 _radar/jobs/codegeist-2026-ready1127.done 첫 줄 `READY <점수>` 또는 `BLOCKED: 이유`, 다음 줄부터 결과·파일 경로.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md, 폴더 README.md·log/ 를 읽고 따른다.
+- 구글 로그인은 실제 Chrome Profile 1에서만. 쿠키 복사·새 프로필로 구글 접속 금지.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지.
+- 조사·검사 결과는 한 건마다 log/ 파일에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지.
+
+## ASSISTANT
+Codegeist 준비됨 job 진행 중
+- 자료·게이트 형식 확인 끝
+- 지금 Devpost 이름 바꾸기 시작
+
+## ASSISTANT
+Devpost 설정 화면부터 엽니다.
+
+## ASSISTANT
+이름 바뀜(Raemin Kang). 검증용으로 Devpost에 실제 저장된 칸 값을 덤프합니다.
+
+## ASSISTANT
+독립 재검증과 1등 검증을 opus 두 명에게 동시에 맡깁니다.
+
+## ASSISTANT
+두 검증 도는 동안 보드 PDF 빌더를 만듭니다.
+
+## ASSISTANT
+PDF 10쪽·0.96MB 생성. 검증 결과를 기다립니다.
+
+## ASSISTANT
+1등 검증 75점(80 미달). 텍스트로 고칠 수 있는 것부터 보고, 독립 검증 결과도 기다립니다.
+
+## ASSISTANT
+고칠 것 정리
+- 영상 공개로 전환 + 앞 소개 5초·끝 정지 화면 줄이기
+- 소개글·피치·Rovo 단서·날짜 맞추기·갤러리 3장 추가
+
+영상 구성부터 봅니다.
+
+## ASSISTANT
+앞에 5초 소개 카드(누구를 위한·왜)를 붙인 새 영상을 만듭니다.
+
+## ASSISTANT
+86초 영상 완성. 이제 Devpost 글 고칠 곳을 봅니다.
+
+## ASSISTANT
+Devpost 글을 고칩니다(링크는 실제 커뮤니티 글 주소로 확인).
+
+## ASSISTANT
+그동안 새 영상을 유튜브에 공개로 올릴 준비를 합니다.
+
+## ASSISTANT
+새 영상 공개 업로드 완료. 로그아웃 상태 재생·공개 여부를 확인합니다.
+
+## ASSISTANT
+공개·재생 확인(86초). Devpost 칸과 갤러리를 갱신합니다.
+
+## ASSISTANT
+저장됨(4/5). 다시 덤프해 의도한 값과 같은지 대조합니다.
+
+## ASSISTANT
+모두 일치. 보드 PDF를 새 내용으로 다시 만들고, 재검증 2개(1등 검증·PDF 전쪽 렌더 확인)를 동시에 띄웁니다.
+
+## ASSISTANT
+재검증 도는 동안 manifest를 만듭니다.
+
+## ASSISTANT
+규정이 10/28 이후 바뀌었습니다. 바뀐 부분 문맥을 봅니다.
+
+## ASSISTANT
+진행 중인 2회차 1등 검증에 최신 규정 파일을 쓰라고 알립니다.
+
+## ASSISTANT
+게이트 테스트 실패 11건은 고치기 전에도 똑같이 있던 것(내 수정과 무관)입니다. 2회차 1등 검증을 기다립니다.
+
+## ASSISTANT
+2회차 79점(80 미달)
+- 글만 고치면 되는 3가지를 반영한 뒤 마지막으로 한 번 더 채점합니다
+

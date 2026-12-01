@@ -22,6 +22,7 @@ ap = parser(__doc__, submit=True)
 ap.add_argument("url")
 ap.add_argument("answers")
 ap.add_argument("--proof", help="제출 완료 화면 저장 (.png/.pdf)")
+ap.add_argument("--send-copy", action="store_true", help="'내 응답의 사본을 나에게 보냅니다'를 켜고 제출(칸이 있을 때만) — 접수 메일 증거")
 ap.add_argument("--lock-held", action="store_true",
                 help="지휘 세션이 _radar/jobs/<id>.submit.lock 을 미리 걸어 둔 job용: 기록 확인 후 기존 잠금(SENT.txt 없음)을 이어받음")
 a = ap.parse_args()
@@ -61,7 +62,7 @@ def main():
             time.sleep(0.6)
             st = state(tid)
             files = [r for r in res if r["status"] == "file"] + \
-                    [{"title": x["title"], "status": "file"} for x in st["items"] if x["kind"] == "file" and x["required"]]
+                    [{"title": x["title"], "status": "file"} for x in st["items"] if x["kind"] == "file" and x["required"] and not x["answered"]]  # 11/23 세종: 올린 뒤에도 필수 파일 칸을 미응답으로 봐 막던 것
             if files:
                 raise RuntimeError("파일 업로드 질문: " + ", ".join(sorted({f["title"] for f in files})))
             bad = [r for r in res if r["status"] not in ("filled",)]
@@ -88,6 +89,14 @@ def main():
             return
         if unused:
             raise RuntimeError(f"answers 키가 폼에 없음: {unused}")
+        if a.send_copy:
+            sel = "[role=checkbox][aria-label*='응답의 사본']"
+            chk = f"const e = document.querySelector({json.dumps(sel)}); return e ? e.getAttribute('aria-checked') : 'none';"
+            if js(tid, chk) == "false":
+                c.rclick(tid, sel=sel)
+                time.sleep(0.8)
+                if js(tid, chk) != "true":
+                    raise RuntimeError("'내 응답의 사본' 체크 실패")
         lock = guard_and_lock(a.contest_id, held=a.lock_held)
         try:
             press_button(tid, "제출" if "제출" in st["buttons"] else "Submit")
@@ -101,7 +110,12 @@ def main():
             if st["confirmation"]:
                 break
         else:
-            raise Blocked("UNCONFIRMED 제출은 눌렀으나 '응답이 기록되었습니다' 확인 못 함 — 재제출 금지, 메일함 '양식 응답 확인'·폼 화면을 사람이/확인용으로 볼 것")
+            errs = []
+            try:
+                errs = js(tid, "return [...document.querySelectorAll('[role=alert]')].filter(e => e.offsetParent && e.innerText.trim()).map(e => (e.closest('[role=listitem]')?.querySelector('[role=heading]')?.innerText || '').slice(0, 40) + ': ' + e.innerText.trim());") or []
+            except Exception:
+                pass
+            raise Blocked(f"UNCONFIRMED 제출은 눌렀으나 '응답이 기록되었습니다' 확인 못 함 — 재제출 금지, 메일함 '양식 응답 확인'·폼 화면을 사람이/확인용으로 볼 것 (화면 경고: {errs[:5]})")
         proof = c.shot(tid, a.proof) if a.proof else None
         edit = None
         try:  # 11/21 FiPA 김은미: 탭이 닫히면 응답 수정 링크를 다시 못 얻음 → 잠금 안에 저장

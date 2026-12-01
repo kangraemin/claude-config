@@ -7,6 +7,12 @@ DIR="$1"; AIT="$2"; MEMO="$3"; PROFILE="${4:-default}"; QR="${5:-$DIR/test_qr.pn
 case "$QR" in /*) ;; *) QR="$PWD/$QR" ;; esac   # resolve before cd
 case "$AIT" in /*) ;; *) [ -f "$AIT" ] && AIT="$PWD/$AIT" ;; esac   # a path relative to the caller, not to <ait-dir>
 cd "$DIR" || exit 1
+# 출시용(메모 release …)인데 테스트 광고 ID가 남아 있으면 반려된다(mukmap 20261025-35) → 올리지 않는다
+case "$MEMO" in release*)
+  if unzip -p "$AIT" 2>/dev/null | grep -aq 'ait-ad-test'; then
+    echo "RESULT: BLOCKED TEST_AD_ID — 출시용 빌드에 테스트 광고 ID(ait-ad-test-*)가 있다. 실제 광고 ID로 다시 빌드(예: npm run build:release)"; exit 2
+  fi;;
+esac
 export CI=true
 NODE_BIN=$(ls -d "$HOME"/.ait-unity-sdk/nodejs/*/darwin-arm64/bin 2>/dev/null | tail -1)
 export PATH="$PWD/node_modules/.bin:${NODE_BIN:+$NODE_BIN:}$PATH"

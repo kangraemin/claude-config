@@ -3,7 +3,7 @@
 카카오톡 공유 미리보기(OG) 캐시를 초기화하고 새 메타 정보를 출력한다.
 - developers.kakao.com/tool/debugger/sharing 에 URL을 넣고 '캐시 초기화' → '메타 정보 조회'.
 - --check 면 초기화 없이 조회만 한다.
-- 로그아웃이면 QR 로그인 페이지를 열고 QR을 잘라 텔레그램(CONTEST_TG_TOKEN/CHAT_ID)으로 보낸다.
+- 로그아웃이면 QR 로그인 페이지를 열고 QR을 잘라 텔레그램(RAM_NOTI_TG_TOKEN/CHAT_ID)으로 보낸다.
   QR은 약 4분 40초 유효 → 270초마다 페이지를 새로 열어 새 QR을 보낸다(최대 15분). 사람은 카톡 스캔만 한다.
 - 카카오는 이 캐시 초기화를 API로 열어 두지 않아 화면 조작이다. 카카오 계정 비밀번호는 저장하지 않는다(QR 전용).
 함정:
@@ -30,7 +30,7 @@ def env():
         l = l.strip().removeprefix('export ')
         if '=' in l and not l.startswith('#'):
             k, v = l.split('=', 1); e[k] = v.strip('"\'')
-    return e['CONTEST_TG_TOKEN'], e['CONTEST_TG_CHAT_ID']
+    return e['RAM_NOTI_TG_TOKEN'], e['RAM_NOTI_TG_CHAT_ID']
 
 
 def send_qr(t):

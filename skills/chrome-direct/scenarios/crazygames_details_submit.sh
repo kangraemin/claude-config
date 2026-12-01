@@ -18,11 +18,15 @@ while [ $# -gt 0 ]; do case $1 in --cat) CAT=$2; shift;; --tags) TAGS=$2; shift;
 CC="python3 $HOME/.claude/skills/chrome-direct/chromectl.py"
 J() { $CC js "$1" --match $M; }
 # 실제 클릭: 화면 안 요소를 JS로 찾아 화면 좌표로 cliclick
-RC() { local xy; xy=$(J "(()=>{const e=($1);if(!e)return '';e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return Math.round(window.screenX+r.x+r.width/2)+','+Math.round(window.screenY+window.outerHeight-window.innerHeight+r.y+r.height/2)})()");
-  [ -n "$xy" ] && osascript -e 'tell application "Google Chrome" to activate' && sleep 0.5 && cliclick "c:$xy"; }  # 한 번만(체크박스는 두 번 누르면 꺼진다)
+RC() { J "(()=>{const e=($1);if(!e)return '';document.querySelectorAll('[data-rc]').forEach(x=>x.removeAttribute('data-rc'));e.setAttribute('data-rc','1');return 1})()" >/dev/null
+  $CC rclick --sel '[data-rc]' --match $M; }  # 한 번만(체크박스는 두 번 누르면 꺼진다). 11/7: chromectl rclick이 탭까지 앞으로 올린다(다른 세션 탭 오클릭 방지)
 # MUI Select 다중 선택: n번째 콤보박스를 열고 목록을 원하는 값과 맞춘다
-SEL() { local idx=$1 want=$2; J "(()=>{const s=document.querySelectorAll('[role=combobox]')[$idx];s.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,button:0}));return 1})()" >/dev/null; sleep 1
-  J "(()=>{const w=$(python3 -c "import json,sys;print(json.dumps(sys.argv[1].split(',')))" "$want");[...document.querySelectorAll('[role=option]')].forEach(o=>{const on=o.getAttribute('aria-selected')==='true';if(w.includes(o.textContent.trim())!==on)o.click()});document.querySelector('.MuiPopover-root .MuiBackdrop-root')?.click();return document.querySelectorAll('[role=combobox]')[$idx].innerText.replace(/\n/g,',')})()"; sleep 1; }
+# 11/7: 콤보박스는 실제 클릭(RC)으로 열어야 한다(JS mousedown은 가끔 안 열림). 옵션은 1.2초 간격으로 하나씩 JS click(한꺼번에 누르면 일부 누락).
+SEL() { local idx=$1 want=$2 w; w=$(python3 -c "import json,sys;print(json.dumps(sys.argv[1].split(',')))" "$want")
+  RC "document.querySelectorAll('[role=combobox]')[$idx]"; sleep 1.2
+  for k in $(seq 1 12); do r=$(J "(()=>{const w=$w;const o=[...document.querySelectorAll('[role=option]')].find(o=>w.includes(o.textContent.trim())!==(o.getAttribute('aria-selected')==='true'));if(!o)return 'done';try{o.click();return 'ok'}catch(e){return 'ok'}})()"); [ "$r" = done ] && break; sleep 1.2; done
+  J "(()=>{document.querySelector('.MuiPopover-root .MuiBackdrop-root')?.click();return 'ok'})()" >/dev/null; sleep 1
+  J "document.querySelectorAll('[role=combobox]')[$idx].innerText.replace(/\\n/g,',')"; }
 [ -n "$CAT" ] && SEL 0 "$CAT"
 [ -n "$TAGS" ] && SEL 1 "$TAGS"
 for pair in "0:$DESC" "1:$CTRL"; do i=${pair%%:*}; f=${pair#*:}; [ -z "$f" ] && continue
@@ -34,7 +38,7 @@ for f in $VIDEOS; do $CC upload "$f" --match $M --sel 'input[type=file]' --value
 RC "[...document.querySelectorAll('button')].find(x=>/Save and continue/.test(x.textContent))"; sleep 6
 J "(()=>[...document.querySelectorAll('h1,h2,h3,h4')].map(x=>x.innerText).join(','))()"
 if [ $SUBMIT = 1 ]; then
-  for k in 0 1; do RC "[...document.querySelectorAll('input[type=checkbox]')].filter(x=>!x.checked)[0]"; sleep 0.5; done
+  for k in 0 1; do RC "(()=>{const c=[...document.querySelectorAll('input[type=checkbox]')].filter(x=>!x.checked)[0];return c&&(c.closest('label')||c.parentElement)})()"; sleep 0.5; done  # 체크박스는 label을 실제 클릭(--text 매칭은 NOTFOUND)
   RC "[...document.querySelectorAll('button')].find(x=>/Submit for approval/.test(x.textContent))"; sleep 6
   J "(()=>/Waiting for review/.test(document.body.innerText)?'RESULT: SUBMITTED':'RESULT: CHECK '+location.href)()"
 fi

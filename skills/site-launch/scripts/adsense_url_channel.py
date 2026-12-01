@@ -13,12 +13,19 @@ dry = '--dry-run' in sys.argv
 if not args:
     sys.exit(__doc__)
 want = args[0].removeprefix('https://').removeprefix('http://').rstrip('/')
-B = 'https://adsense.google.com/adsense/u/0/pub-4785237655148075/'
-t = c.new_tab(B + 'reporting/?rt=d&ol=url_channels', profile='Profile 1')
+B = 'https://adsense.google.com/adsense/u/remin1994@gmail.com/pub-4785237655148075/'
+# u/0이 다른 계정으로 바뀔 수 있다(11/28). 메일 주소 경로로 열면 home으로 보내며 u/<번호>를 알려 준다 → 그 번호로 보고서를 연다
+t = c.new_tab(B + 'home', profile='Profile 1'); time.sleep(6)
+import re
+m = re.search(r'/u/(\d+)/', c.js_json(t, 'return location.href') or '')
+if m: B = B.replace('/u/remin1994@gmail.com/', f'/u/{m.group(1)}/')
+c.goto(t, B + 'reporting/?rt=d&ol=url_channels')
 try:
-    c.google_relogin(t); time.sleep(9); c.shot(t, '/tmp/adsense_urlch.png'); time.sleep(2)
-    tx = c.page_text(t)
-    if 'URL 채널 관리' not in tx:
+    c.google_relogin(t)
+    for _ in range(8):  # Chrome이 다른 탭으로 바쁘면 9초 안에 안 그려진다(11/28) → 최대 40초 기다림
+        time.sleep(5); c.shot(t, '/tmp/adsense_urlch.png'); tx = c.page_text(t)
+        if 'URL 채널 관리' in tx: break
+    if "URL 채널 관리" not in tx:
         print('RESULT: FAIL URL 채널 관리 화면이 안 열림'); sys.exit(1)
     lst = tx[tx.find('작업'):]
     if want in lst:

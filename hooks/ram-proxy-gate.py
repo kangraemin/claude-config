@@ -356,6 +356,19 @@ def check_format(text):
     return None
 
 
+# 12/01 사용자 "사용권 사는 건 두 번 다시 말하지 마라": 영상 판권 회사·사용권 구매 제안 금지
+LICENSE_BUY = re.compile(r"ViralHog|Jukin|Newsflare|Storyful|Caters|판권 ?회사|사용권(을|을 ?사|\s*구매|\s*사|이 ?드|비용)|라이선스(를)? ?(사|구매)", re.I)
+
+
+def check_license_buy(text):
+    t = re.sub(r"```.*?```", "", text, flags=re.S)
+    m = LICENSE_BUY.search(t)
+    if m:
+        return (f"영상 판권 회사·사용권 구매 얘기('{m.group(0)}')를 꺼냈다(12/01 사용자 '사용권 사는 건 두 번 다시 말하지 마라'). "
+                "그 줄을 지우고 다시 써라.")
+    return None
+
+
 def main():
     if os.environ.get("RAM_PROXY_GATE", "on") == "off":
         return
@@ -375,7 +388,7 @@ def main():
     user = user_text(rows_all)
     reasons = [r for r in (check_push(cwd, uses), check_verify(text, uses), check_ask(text), check_plain(text), check_media(text, uses),
                            check_handoff(text, uses), check_jargon(text), check_blocked(text, uses), check_understood(user, turn),
-                           check_mechanize(user, uses), check_format(text)) if r]
+                           check_mechanize(user, uses), check_format(text), check_license_buy(text)) if r]
     if reasons:
         print(json.dumps({"decision": "block", "reason": "[ram-proxy] " + " / ".join(reasons)}, ensure_ascii=False))
 

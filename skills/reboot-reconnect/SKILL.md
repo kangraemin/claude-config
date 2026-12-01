@@ -19,6 +19,16 @@ python3 ~/.claude/skills/reboot-reconnect/scripts/open_session.py <프로젝트 
 - "세션 연결좀해바"처럼 프로젝트 이름이 없으면 바로 앞 대화에서 말한 프로젝트를 쓴다. 그것도 없으면 묻는다.
 - 검증(2026-10-25): `ai bouncer` → 이미 붙은 bouncer-opt 그대로 OK. `korail` → 후보 2개로 BLOCKED. 없는 이름 → BLOCKED. 새 세션 띄우기 경로는 아직 실제로 돌려 보지 않았다.
 
+## 지정 시각 이후 말을 건 세션만 열기
+```
+python3 ~/.claude/skills/reboot-reconnect/scripts/reconnect_talked.py --since 12:00                       # 미리보기
+python3 ~/.claude/skills/reboot-reconnect/scripts/reconnect_talked.py --since 12:00 --apply               # 그 세션만 재연결
+```
+- "12시 이후 내가 대화한 세션 살려" 같은 말에 쓴다.
+- 파일 수정 시각이 아니라 대화 기록의 사용자 메시지로 고른다.
+- `claude-account switch`는 등록 세션 전부를 재연결한다. 일부만 살릴 때 쓰지 않는다.
+- `pkill -f claude-account` 금지. tmux 서버와 세션이 전부 죽는다(2026-11-03 사고).
+
 ## 재부팅 뒤 전부 재연결 — 언제 쓰나 (먼저 확인)
 - 사용자가 재부팅·전원 꺼짐을 직접 말했을 때만 돈다.
 - "세션 연결좀해바", "ai bouncer 켜바"처럼 재부팅 언급 없이 말하면 전부 재연결이 아니라 위의 세션 하나 열기다.

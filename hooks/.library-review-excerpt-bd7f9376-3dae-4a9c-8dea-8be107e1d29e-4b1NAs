@@ -1,0 +1,85 @@
+## USER
+# K-water AI 경진대회5 — 분류 백본 미세조정으로 3회(48.16) 넘기 · 현황판 id kwater-ai-contest-5 · 폴더 2026-12_Kwater AI경진대회5/ · 마감 2026-12-13 · job kwater-ai-contest-5-sub1128
+## 왜
+- c1128d 결과 NOCHANGE 48.16: 고정 특징 위 변형·문장 생성 설정은 막힘. log/c1128d.md '다음에 해 볼 것' 1번(백본 미세조정)을 한다. 먼저 log/c1128d.md·log/submissions.md·log/handoff.md를 읽는다.
+## 할 일
+- 지휘 판단(11/28): seed1128 섞은 판(heads6 + siglip2 씨앗3 평균, 0.5 섞기, OOF 0.5072)을 한 번 낸다. 구간 기준은 못 넘었지만 공고 원문상 최종 평가 대상은 마감 전에 팀이 직접 1건 지정하므로(docs/official-report-rev85.txt 411줄) 내도 3회 48.16을 잃지 않는다. 남은 제출 기회도 버려진다.
+- 3회 판(커밋 0c6e565df)에 가중치 15개를 더한 제출 ZIP을 만든다. KW_LAW_PREFIX=0(3회와 같은 문장). 문장 쪽은 3회와 같게 둔다.
+- 채점 T4 1,380초 안인지 맥에서 예시로 시간 추정하고, 용량 상한을 원문으로 확인한다. 넘으면 씨앗 수·겹 수를 줄인 판으로(줄인 판도 OOF 다시 잼).
+- 잠금 kwater-ai-contest-5.submit.lock/sub1128 뒤 1번만 제출. 오늘 제출 기회가 없으면 내일 첫 기회에.
+- 결과 공개 점수를 log/submissions.md에 적는다. 48.16보다 높아도 최종 지정은 바꾸지 말고 .done에 적는다(최종 지정은 마감 전에 따로 정함).
+- .done 첫 줄 `IMPROVED <점수>` 또는 `NOCHANGE 48.16 (이번 <점수>)` 또는 `BLOCKED <이유>`.
+
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md를 읽고 따른다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지.
+- 사용자 개인 파일(~/Downloads·~/Movies·~/Pictures) 절대 건드리지 않는다. 로컬 생성 모델(음악 등) 돌리지 않는다.
+- 사람이 읽는 글은 짧은 제목 + "- " 한 줄, 한 줄에 한 문장.
+- 조사·결과는 한 건마다 log/ 파일에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 "Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6") → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지.
+
+
+## 글 형식 (자동 추가 — 빼먹지 말 것)
+- 후보 lines·displayLines·카드 userAction·doing·note는 한 조각에 의미 하나, 90자 이하. 조각은 ' — '·' / '·'. '로 나눈다(현황판이 조각마다 '- ' 줄로 보여 줌).
+- 보고·텔레그램 글은 짧은 제목 + '- ' 한 줄. 검사: python3 ~/.claude/scripts/fmt_check.py <파일>. post_slot·sync.py가 어기면 막는다.
+
+## 후보 설명 순서 (자동 추가 — 빼먹지 말 것)
+- 후보마다 `story` 칸: {before:[지금 흐름 2~4줄], after:[바뀐 흐름 2~4줄], fix:[어떤 문제가 어떻게 풀리나 2~3줄], gain:[무엇이 얼마나 좋아지나 1~3줄]}.
+- 현황판은 story를 맨 앞(① 지금은 ② 이렇게 바뀜 ③ 이렇게 풀림 ④ 이만큼 좋아짐)에, lines는 '근거'로 그 뒤에 보여 준다.
+- 한 줄에 한 문장 70자 이하. gain 수치는 lines의 출처 있는 것만, 없으면 '미확인 — 무엇으로 셀지'. post_slot.py가 story 없거나 비면 막는다.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## 반박 검사 (자동 추가 — 빼먹지 말 것)
+- 후보마다 `전제: 누가·어떤 경로(문자/카톡/앱/우편)로 받고 쓰는지 — 근거: 출처|미확인` 줄.
+- 채점 전에, 후보 작성에 안 낀 새 opus 서브에이전트가 _radar/user-objections.md 반박 전부 + 자체 실사용자 반박 3개 이상을 후보마다 던지고 웹에서 찾아 판정·출처를 _radar/board/objection_check.py 맨 위 형식 JSON(폴더 log/objection/<slot>-<i>.json)으로 쓴다. 기존 서비스는 공공기관 카톡 채널·챗봇·앱까지 찾는다.
+- 반박이 틀림이면 후보를 고친 뒤(고치면 반박 검사 다시) 채점한다. 고칠 수 없으면 displayLines에 `⚠ 반박: …`. 후보 json에 `objection: {path, sha256}` — candidate_gate가 없으면 막는다.
+
+## ASSISTANT
+이렇게 이해했습니다: seed1128 섞은 판(OOF 0.5072)을 제출 ZIP으로 만들어 시간·용량을 확인한 뒤 1번 제출하고, 결과를 기록합니다.
+
+## ASSISTANT
+K-water 섞은 판 제출 준비 중
+- 미세조정 가중치 15개를 넣는 추론 코드를 main.py에 붙이고 있어요
+- 다음 단계는 OOF 대조 검증, 그다음 제출이에요
+
+## ASSISTANT
+📚 library 참조: ml/vision 미세조정
+- 같은 설정 재실행 흔들림 ±0.02라는 기록이 있어요
+- 지휘 지시대로 섞은 판을 한 번 내고 결과로 판정해요
+
+## ASSISTANT
+Since this streaming upload needs ~14GB of disk space, I'll run the cleanup script first.
+
+## ASSISTANT
+K-water 업로드 중
+- 14.3GB 중 2.9GB를 탭에 넣었어요
+- 끝나는 시각은 23:45쯤으로 예상해요
+- 자정을 넘기면 내일 첫 기회로 제출해요
+
+## ASSISTANT
+K-water 업로드 중
+- 14.3GB 중 9.3GB를 넣었어요
+- 남은 디스크는 12GB로 넉넉해요
+- 22:50쯤 끝나면 바로 대조하고 제출해요
+
+## ASSISTANT
+K-water 업로드 끝
+- 14.3GB 214블록이 모두 로컬과 맞았어요
+- 지금 제출 버튼을 눌러요
+
+## ASSISTANT
+K-water 5회 접수됨
+- 23:01 접수, 제출 id cdec74c2예요
+- 채점은 00:40쯤 끝날 예정이라 결과를 기다려요
+
+## ASSISTANT
+K-water 5회 결과
+- 공개 54.70점으로 3회 48.16점보다 6.54점 높아요
+- 지금 기록과 .done을 쓰고 있어요
+

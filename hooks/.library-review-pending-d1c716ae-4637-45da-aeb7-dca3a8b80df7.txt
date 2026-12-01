@@ -1,0 +1,71 @@
+## USER
+# K-water AI 경진대회5 — 3회(48.16) 넘는 판 찾기 · 현황판 id kwater-ai-contest-5 · 폴더 2026-12_Kwater AI경진대회5/ · 마감 2026-12-13 · job kwater-ai-contest-5-c1128d
+## 왜
+- 사용자 11/28: 손 놓고 기다리지 말라. 먼저 log/submissions.md·log/proxy-recal-1128c.md·최근 handoff를 읽는다.
+## 할 일
+1. proxy-recal-1128c '다음에 해 볼 것'대로 대리 채점 표본을 81→200항목 이상으로 늘려 B1(사진 768) 계열을 판정한다. 실행 시간 상한(T4 1,380초) 여유도 같이 본다.
+2. 분류 쪽 새 시도 1~2개(이종 모델·특징 추가, library ml/ 교훈 확인, LightGBM 단일 금지).
+3. 대리 채점에서 3회 대비 95% 구간이 0 위인 판이 나오면 하루 2회 한도 안에서 제출 job 규칙(잠금 mkdir _radar/jobs/kwater-ai-contest-5.submit.lock/<태그>, 증거 캡처)대로 1회 제출하고 결과를 submissions.md에. 아니면 제출 안 함.
+4. 최종 제출물 지정은 더 높은 공개 점수가 나오기 전까지 3회 유지. 12/13 전에 최종 지정 단계가 따로 있으면 log에 방법을 적는다.
+5. 끝나면 _radar/jobs/kwater-ai-contest-5-c1128d.done 첫 줄 IMPROVED <점수> | NOCHANGE 48.16 | BLOCKED: 이유, 다음 줄부터 근거 파일.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md를 읽고 따른다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지.
+- 사용자 개인 파일(~/Downloads·~/Movies·~/Pictures) 절대 건드리지 않는다. 로컬 생성 모델(음악 등) 돌리지 않는다.
+- 사람이 읽는 글은 짧은 제목 + "- " 한 줄, 한 줄에 한 문장.
+- 조사·결과는 한 건마다 log/ 파일에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 "Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6") → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지.
+
+## 글 형식 (자동 추가 — 빼먹지 말 것)
+- 후보 lines·displayLines·카드 userAction·doing·note는 한 조각에 의미 하나, 90자 이하. 조각은 ' — '·' / '·'. '로 나눈다(현황판이 조각마다 '- ' 줄로 보여 줌).
+- 보고·텔레그램 글은 짧은 제목 + '- ' 한 줄. 검사: python3 ~/.claude/scripts/fmt_check.py <파일>. post_slot·sync.py가 어기면 막는다.
+
+## 후보 설명 순서 (자동 추가 — 빼먹지 말 것)
+- 후보마다 `story` 칸: {before:[지금 흐름 2~4줄], after:[바뀐 흐름 2~4줄], fix:[어떤 문제가 어떻게 풀리나 2~3줄], gain:[무엇이 얼마나 좋아지나 1~3줄]}.
+- 현황판은 story를 맨 앞(① 지금은 ② 이렇게 바뀜 ③ 이렇게 풀림 ④ 이만큼 좋아짐)에, lines는 '근거'로 그 뒤에 보여 준다.
+- 한 줄에 한 문장 70자 이하. gain 수치는 lines의 출처 있는 것만, 없으면 '미확인 — 무엇으로 셀지'. post_slot.py가 story 없거나 비면 막는다.
+
+## ASSISTANT
+Kaggle 문장 실험이 끝났습니다(205/205 전부 생성).
+- 이제 맥에서 대리 채점기로 B0·B1·B4 615건을 채점합니다
+
+## ASSISTANT
+디스크가 꽉 차서 명령이 안 돕니다.
+- 다른 작업들이 공간을 쓴 것으로 보입니다
+- 제가 만든 ollama 로그부터 비워 공간을 확보합니다
+
+## USER
+Base directory for this skill: /Users/ram/.claude/skills/disk-cleanup
+
+# disk-cleanup
+
+```
+bash ~/.claude/skills/disk-cleanup/scripts/cleanup.sh          # 미리보기
+bash ~/.claude/skills/disk-cleanup/scripts/cleanup.sh --apply  # 실제로 지움
+```
+- 미리보기로 목록을 훑고, 지울 게 맞으면 바로 `--apply`까지 한다(묻지 않는다).
+- 마지막 줄에 지운 양과 남은 공간이 나온다.
+
+## 지우는 것
+- 에이전트 worktree(`*/.claude/worktrees/agent-*`) 중 `git status`가 깨끗하고 2일 지난 것. `git worktree remove`로 지워 브랜치는 남는다.
+- 패키지 캐시: npm, bun, pip, node-gyp, Homebrew, gradle daemon·transforms·build-cache, Xcode DerivedData, `uv cache clean`(다른 uv가 쓰는 중이면 10초 뒤 건너뜀).
+- 빌드 결과물: `.next`, `.open-next`, `.turbo`, `__pycache__`, `.pytest_cache`, `test-results`, `playwright-report`, Unity 프로젝트의 `Logs`, `android/app/build`. 하루 안에 바뀐 건 건너뛴다.
+- 테스트 녹화: `~/.maestro/tests`, Playwright `test-results`.
+- `/private/tmp/claude-*/<프로젝트>/<세션>` 중 3일 넘게 아무 파일도 안 바뀐 것, 휴지통.
+
+- 코덱스 sqlite(`~/.codex/*.sqlite`): 빈 페이지가 많으면 `VACUUM` + `wal_checkpoint(TRUNCATE)`로 회수한다. 데이터는 안 지워진다(thread_history 5.2GB → 480MB, 11/28). 잠겨 있으면(코덱스 실행 중) 건너뛴다.
+
+## 지우지 않는 것
+- Downloads·Movies·Pictures 개인 파일(결혼식 영상 등). 크면 목록만 알려 준다.
+- `~/.claude/projects`(세션 기록, library가 읽음), `~/.codex` 세션 기록 자체(삭제 금지, 아래 sqlite 회수만).
+- `node_modules`, `.venv`, Unity `Library`(다시 받기·재임포트가 오래 걸림). 큰 것 5개만 참고로 보여 준다.
+- 변경이 남은 worktree, Chrome 프로필·캐시, Playwright 브라우저(`ms-playwright`, 스크립트가 씀).
+
+## 더 필요하면
+- 위로 모자라면 `du -sh ~/* ~/.[a-zA-Z]* | sort -hr | head`로 큰 곳을 찾고, 다시 만들 수 있는지 확인한 것만 지운다.
+- 손댄 worktree(`git status`가 지저분한 것)는 지우지 않고 목록만 보고한다.
+
+
+## ASSISTANT
+공간이 4GB로 돌아왔습니다.
+- 대리 채점을 이어서 돌립니다
+

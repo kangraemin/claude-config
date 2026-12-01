@@ -1,0 +1,226 @@
+## USER
+# K-water AI 경진대회5 — 문장(LLM 30점) 올리기 · 현황판 id kwater-ai-contest-5 · 폴더 2026-12_Kwater AI경진대회5/ · 마감 2026-12-13 · job kwater-ai-contest-5-lora1129
+## 왜
+- 공개 54.70(41위/150), 20위 58.09 → +3.4점 필요.
+- 분류 쪽은 다른 백본(convnext)·씨앗 5개·학습법(recipe1129)·외부 사진(extS1)·VLM 확률 섞기 모두 +0.004 안팎으로 막혔다(log/ft1128.md, seed1129.md, recipe1129.md, c1128d.md).
+- 문장 쪽은 검색 문장→VLM 문장 바꿈만으로 +4.79(3회)였는데, 그 뒤 문장은 대회 기본 LoRA 그대로다(log/win-check-plan.md 4·9번 미착수).
+- 그래서 분류는 5회 판(heads6 + siglip2 미세조정 0.5 섞기, 희귀 코드 포함 6회 판)과 똑같이 두고 문장만 바꿔 A/B 한다. 공개 점수 차이 = 문장 차이.
+## 할 일 1 — 코드 조건 LoRA 직접 학습 (계획 4번)
+- Qwen3-VL-4B에 우리 11개 코드 이름을 입력으로 주고 근거·예방·가능성·중대성을 내게 LoRA를 학습 사진 정답 문장으로 직접 학습한다.
+- 학습 입력은 실제 추론 때와 같게 한다: 분류가 낸 코드(틀린 코드 포함 OOF 예측)와 검색 법령을 잡음 섞인 그대로 넣는다(kaggle-writeups-1129 교훈).
+- 짧고 구체적인 출력: 예방은 실행 가능한 조치 여러 개(계획 9번), 근거는 사진에 보이는 것.
+- 코드는 work/kaggle/lora1129/ 에 새로 만든다. 기존 vlm·main.py는 복사해서 고친다(5회 판 파일 원본 수정 금지).
+- GPU: Kaggle(T4·P100) 우선, 막히면 맥 MPS. 이 학습엔 AI Hub 외부 자료를 쓰지 않는다(국외 반출 금지).
+## 할 일 2 — 미리 거르기
+- 학습 사진 일부를 떼어 둔 검증에서 정답 문장과의 쌍 비교(log/c1128b.md 방식, GT>VLM 0.575 기준)로 새 LoRA 문장이 기존 기본 LoRA 문장보다 낫는지 본다.
+- 대리 채점기는 4회에 반대로 맞힌 적이 있어 참고만 한다. 명백히 나빠지지 않으면 실제 제출로 판정한다.
+- 채점 서버 30분(공개)·60분(비공개) 안에 끝나는지 시간 시험을 한다(KW_VLM_DEADLINE 지킴).
+## 제출 운영
+- 공개 200장 흔들림이 크다(한 판 약 4.3점, 두 판 차이 약 2.1점). 최종은 '공개 최고 자동 선택'.
+- 판이 준비되면 그날 남은 회차로 낸다. 하루 2회(00:00 초기화).
+- 제출 전 _radar/jobs/kwater-ai-contest-5.submit.lock/ 아래 `mkdir lora1129`(실패하면 안 냄), log/submissions.md 로 그날 남은 횟수 확인.
+- 업로드는 log/submissions.md 의 스트림 방식(디스크 여유 확인). 기록·캡처는 앞 회차와 같은 형식.
+- 주간 Claude 사용량이 98%(12/3 15:00 초기화)다. 토큰을 아끼고, 긴 기다림은 run_in_background로.
+## .done
+- 첫 줄 `IMPROVED <점수>` 또는 `NOCHANGE 54.70 (이번 <점수|안 냄>)` 또는 `BLOCKED <이유>`.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md를 읽고 따른다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지.
+- 사용자 개인 파일(~/Downloads·~/Movies·~/Pictures) 절대 건드리지 않는다. 로컬 생성 모델(음악 등) 돌리지 않는다.
+- 사람이 읽는 글은 짧은 제목 + "- " 한 줄, 한 줄에 한 문장.
+- 조사·결과는 한 건마다 log/lora1129.md 에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 "Claude-Session: https://claude.ai/code/session_01V9yKUcFsVg7nHxrBXjejxb") → git pull -q --no-rebase --no-edit && git push -q. 데이터·가중치는 커밋 금지. 묻지 말고 끝까지.
+
+## 글 형식 (자동 추가 — 빼먹지 말 것)
+- 후보 lines·displayLines·카드 userAction·doing·note는 한 조각에 의미 하나, 90자 이하. 조각은 ' — '·' / '·'. '로 나눈다(현황판이 조각마다 '- ' 줄로 보여 줌).
+- 보고·텔레그램 글은 짧은 제목 + '- ' 한 줄. 검사: python3 ~/.claude/scripts/fmt_check.py <파일>. post_slot·sync.py가 어기면 막는다.
+
+## 후보 설명 순서 (자동 추가 — 빼먹지 말 것)
+- 후보마다 `story` 칸: {before:[지금 흐름 2~4줄], after:[바뀐 흐름 2~4줄], fix:[어떤 문제가 어떻게 풀리나 2~3줄], gain:[무엇이 얼마나 좋아지나 1~3줄]}.
+- 현황판은 story를 맨 앞(① 지금은 ② 이렇게 바뀜 ③ 이렇게 풀림 ④ 이만큼 좋아짐)에, lines는 '근거'로 그 뒤에 보여 준다.
+- 한 줄에 한 문장 70자 이하. gain 수치는 lines의 출처 있는 것만, 없으면 '미확인 — 무엇으로 셀지'. post_slot.py가 story 없거나 비면 막는다.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## 반박 검사 (자동 추가 — 빼먹지 말 것)
+- 후보마다 `전제: 누가·어떤 경로(문자/카톡/앱/우편)로 받고 쓰는지 — 근거: 출처|미확인` 줄.
+- 채점 전에, 후보 작성에 안 낀 새 opus 서브에이전트가 _radar/user-objections.md 반박 전부 + 자체 실사용자 반박 3개 이상을 후보마다 던지고 웹에서 찾아 판정·출처를 _radar/board/objection_check.py 맨 위 형식 JSON(폴더 log/objection/<slot>-<i>.json)으로 쓴다. 기존 서비스는 공공기관 카톡 채널·챗봇·앱까지 찾는다.
+- 반박이 틀림이면 후보를 고친 뒤(고치면 반박 검사 다시) 채점한다. 고칠 수 없으면 displayLines에 `⚠ 반박: …`. 후보 json에 `objection: {path, sha256}` — candidate_gate가 없으면 막는다.
+
+## ASSISTANT
+이 job은 위임 실행이라 ai-bouncer 질문은 건너뛰고, K-water 문장 LoRA 작업을 바로 시작합니다.
+
+## ASSISTANT
+11/29에 이미 짠 LoRA 코드와 Kaggle 겹0 커널이 있어, 그 커널 결과를 확인하는 중입니다.
+
+## ASSISTANT
+새 LoRA 학습(T4 약 2.7시간)은 11/29에 끝나 있었고, 지금은 맥에서 기존 문장과 새 문장 비교 채점(755건)을 돌리며 제출 묶음 준비를 보고 있습니다.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Poll, REPL, ReadMcpResourceTool, mcp__claude-library__library_search</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+This is a delegated tmux job session (`job-kwater-ai-contest-5-lora1129`). The only real user message is the job instruction file `_radar/jobs/kwater-ai-contest-5-lora1129.md`. Its content, verbatim for the key parts:
+
+"# K-water AI 경진대회5 — 문장(LLM 30점) 올리기 · 현황판 id kwater-ai-contest-5 · 폴더 2026-12_Kwater AI경진대회5/ · 마감 2026-12-13 · job kwater-ai-contest-5-lora1129
+## 왜
+- 공개 54.70(41위/150), 20위 58.09 → +3.4점 필요.
+- 분류 쪽은 … +0.004 안팎으로 막혔다(log/ft1128.md, seed1129.md, recipe1129.md, c1128d.md).
+- 문장 쪽은 검색 문장→VLM 문장 바꿈만으로 +4.79(3회)였는데, 그 뒤 문장은 대회 기본 LoRA 그대로다(log/win-check-plan.md 4·9번 미착수).
+- 그래서 분류는 5회 판(heads6 + siglip2 미세조정 0.5 섞기, 희귀 코드 포함 6회 판)과 똑같이 두고 문장만 바꿔 A/B 한다. 공개 점수 차이 = 문장 차이.
+## 할 일 1 — 코드 조건 LoRA 직접 학습 (계획 4번)
+- Qwen3-VL-4B에 우리 11개 코드 이름을 입력으로 주고 근거·예방·가능성·중대성을 내게 LoRA를 학습 사진 정답 문장으로 직접 학습한다.
+- 학습 입력은 실제 추론 때와 같게 한다: 분류가 낸 코드(틀린 코드 포함 OOF 예측)와 검색 법령을 잡음 섞인 그대로 넣는다(kaggle-writeups-1129 교훈).
+- 짧고 구체적인 출력: 예방은 실행 가능한 조치 여러 개(계획 9번), 근거는 사진에 보이는 것.
+- 코드는 work/kaggle/lora1129/ 에 새로 만든다. 기존 vlm·main.py는 복사해서 고친다(5회 판 파일 원본 수정 금지).
+- GPU: Kaggle(T4·P100) 우선, 막히면 맥 MPS. 이 학습엔 AI Hub 외부 자료를 쓰지 않는다(국외 반출 금지).
+## 할 일 2 — 미리 거르기
+- 학습 사진 일부를 떼어 둔 검증에서 정답 문장과의 쌍 비교(log/c1128b.md 방식, GT>VLM 0.575 기준)로 새 LoRA 문장이 기존 기본 LoRA 문장보다 낫는지 본다.
+- 대리 채점기는 4회에 반대로 맞힌 적이 있어 참고만 한다. 명백히 나빠지지 않으면 실제 제출로 판정한다.
+- 채점 서버 30분(공개)·60분(비공개) 안에 끝나는지 시간 시험을 한다(KW_VLM_DEADLINE 지킴).
+## 제출 운영
+- 공개 200장 흔들림이 크다(한 판 약 4.3점, 두 판 차이 약 2.1점). 최종은 '공개 최고 자동 선택'.
+- 판이 준비되면 그날 남은 회차로 낸다. 하루 2회(00:00 초기화).
+- 제출 전 _radar/jobs/kwater-ai-contest-5.submit.lock/ 아래 `mkdir lora1129`(실패하면 안 냄), log/submissions.md 로 그날 남은 횟수 확인.
+- 업로드는 log/submissions.md 의 스트림 방식(디스크 여유 확인). 기록·캡처는 앞 회차와 같은 형식.
+- 주간 Claude 사용량이 98%(12/3 15:00 초기화)다. 토큰을 아끼고, 긴 기다림은 run_in_background로.
+## .done
+- 첫 줄 `IMPROVED <점수>` 또는 `NOCHANGE 54.70 (이번 <점수|안 냄>)` 또는 `BLOCKED <이유>`.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md를 읽고 따른다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지.
+- 사용자 개인 파일(~/Downloads·~/Movies·~/Pictures) 절대 건드리지 않는다. 로컬 생성 모델(음악 등) 돌리지 않는다.
+- 사람이 읽는 글은 짧은 제목 + "- " 한 줄, 한 줄에 한 문장.
+- 조사·결과는 한 건마다 log/lora1129.md 에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 "Claude-Session: https://claude.ai/code/session_01V9yKUcFsVg7nHxrBXjejxb") → git pull -q --no-rebase --no-edit && git push -q. 데이터·가중치는 커밋 금지. 묻지 말고 끝까지."
+
+(Auto-appended generic sections about candidate slides/글 형식 follow; the relevant one: reports are short title + "- " lines, one sentence per line, ≤90 chars per piece.)
+
+The .done file goes in `_radar/jobs/kwater-ai-contest-5-lora1129.done`. Progress file `_radar/jobs/kwater-ai-contest-5.progress` has lines like `PROGRESS 54.70 0.5072 (job time: summary)`.
+
+2. Key Technical Concepts:
+- Competition: image → hazard classification (Macro F1×70) + LLM-judged text 30 (evidence 12, prevention 12, source 6); public set 200 images; scoring server L4, 30 min public/60 min private; ZIP cap 20GB.
+- 5th submission (54.70) = heads6 (6 frozen backbones, linear+MLP) + SigLIP2 448 fine-tune 15 weights blended 0.5 + Qwen3-VL-4B + baseline LoRA text; KW_LAW_PREFIX=0. 6th = 5th + rare-code zero-shot (models/rare/rare.npz), also 54.70.
+- Code-conditioned LoRA (r16, alpha 32, fp32 LoRA on fp16 base, GradScaler, 3 epochs, acc 8, lr 1e-4) on Kaggle T4; prompt = image + fixed code + description + retrieved law titles + retrieved neighbor sentences; output JSON {evidence, prevention, likelihood_score, severity_score} or {scene_note}.
+- Proxy judge: local ollama `qwen3-vl:8b-instruct` (already pulled, 6.2GB), prompt P1 in work/judge/common.py; calibrated version (log/proxy-recal-1128c.md) = drop source grade, evidence 15 + prevention 15 (ev_pv); re-generation noise ≈ +0.19 points; calibrated proxy VLM−RET +7.25 vs real +4.79. Baseline LoRA was trained on training photos, so BASE comparisons on fold 0 favor BASE (conservative test for NEW).
+- Streaming upload to contest site via Chrome (chrome-direct, real Chrome Profile 1) into a tab Blob without creating ZIP on disk.
+- T4 bf16 is emulated → fp16.
+- Hooks: answer-question-first.py (answer user text before tools), require-library-search.py (library_search before writing files), ram-proxy-gate format checks; session ban recorded: commit "데이터·가중치는 커밋 금지".
+
+3. Files and Code Sections:
+Base D = `/Users/ram/programming/vibecoding/공모전/2026-12_Kwater AI경진대회5`, L = D/work/kaggle/lora1129 (REPL variables D, L are defined).
+
+- D/log/lora1129.md (untracked, written 11/29, 23 lines): design notes, data counts (train_full 1,257 rows = 942 hazard + 315 no-hazard; train_ho 1,008; eval 259 jobs from fold 0 with 5th-version OOF predicted codes, 77 wrong-code), "11/29 12:54 kwater-lora1129-ho 시작(T4)". Needs results appended and commit.
+- L/prep.py, L/lora.py (MODE ho/full kernel script; k_ho/ and k_full/ each have lora.py + kernel-metadata.json, ids ramkang/kwater-lora1129-ho and -full; datasets ramkang/kw-lora1129, kw-train-img-c1128d3, kw-lora-weights; T4), L/build_judge.py (`python3 build_judge.py out_ho` → data/judge_set.jsonl with conds RET/NEW/BASE/GT, same refs), L/ds/ (dataset upload: eval_ho.jsonl, train_*.jsonl, kwbase.py, vlm.py, vlm2.py, system_prompt.txt, dataset-metadata.json), L/data/.
+- L/vlm2.py: code-conditioned prompt module. Key API: `load(base, adapter=None, max_pixels=384*32*32, dtype=torch.float16)` (uses PeftModel.from_pretrained), `generate(model, proc, jobs, path_of, batch=8, max_new_tokens=320, deadline=None)` → {(image_id, code): result}; stop_strings "}", prefill '{"evidence":"' / '{"scene_note":"'; `law_title(rid)` imports kwbase.LAW_TITLES with try/except fallback to rid; job dict: image_id, code, laws, hint_ev, hint_pv | hint.
+- L/main.py: copy of work/main.py (diff verified: only VLM part changed): builds search-based hazard (K.write_hazard) first, makes jobs with laws/hint_ev/hint_pv (or negative hint note), `run_vlm(model, jobs, path_of, t0)` imports vlm2, loads model/vlm/base_model + model/vlm/adapter, deadline=t0+budget, falls back to search sentences on failure; KW_LAW_PREFIX default "0"; KW_TEXT_REFS option removed. system_prompt.txt not needed by vlm2. Never yet run end-to-end.
+- L/out_ho/ (downloaded this session): adapter_lora1129/ (adapter_model.safetensors 132,195,448 B), gen_new.jsonl, gen_base.jsonl, stats.json, log. L/out_full/: adapter_lora1129/{adapter_model.safetensors 132,195,448 B, adapter_config.json, README.md}, stats.json, log. out_full adapter is the one to submit.
+- D/work/judge/: common.py (judge(), points()), run_judge.py (`python run_judge.py <set.jsonl> <out.jsonl> model` — skips done rows), paired.py (`python paired.py res.jsonl model base cond...`, official 12/12/6 weights, row-level bootstrap), paired_d.py (hardcoded res_d.jsonl D0/D1/D4; has ev_pv=(15,15,0) and official weights with image-clustered bootstrap — adapt this for NEW vs BASE), res_lora.jsonl (being written), judge_lora.log.
+- D/work/pack.py (git shows uncommitted modification from earlier jobs: KW_SUB_DIR, FT_DIR, rare; don't overwrite): builds data/sub; `--heads heads6 --vlm --ft` (rare included by default) was used for 6th. `--vlm` copies work/main.py, kwbase.py, vlm.py; model/vlm/base_model symlink → data/vlm/base_model; model/vlm/adapter symlinks files of data/baseline/adapter (except README.md); system_prompt.txt; requirements.lock; wheelhouse symlink; assets.json describes assets (adapter entry says baseline LoRA — must be updated for lora1129 version); README.md text. For LoRA version make a copy (e.g. in work/kaggle/lora1129/) that copies L/main.py + L/vlm2.py (plus kwbase.py) and uses out_full/adapter_lora1129 (could use separate KW_SUB_DIR).
+- Current assets state: data/sub built 11/29 00:07 (6th version) with symlinks; no broken links or missing ft weights found (models/ft/ft.pt + symlinks to log/kaggle-seed1128/{t4,p}/w_sigS1..S3 — required, do not delete); data/vlm/base_model has only small files (big safetensors shards deleted; recreate sparse placeholder files with exact sizes, stream_push reads them from HF revision ebb281ec70b05090aa6165b016eac8ec08e71b17 via --http); data/vlm/wheelhouse present (5 wheels).
+- D/work/upload/: README.md; stream_push.py (`python stream_push.py <sub> <data/vlm/base_model> --consume --http <shard basenames>`, env KW_TAB=dedicated tab id (use new_tab so other jobs don't move it), stops if free disk <3.1GB, writes stream_info.json; asserts HTTP size == placeholder size, then deletes placeholder); fullcheck.py (compare all 64MB block hashes); go5.py <tab> (sets memo — copy and change memo text — and clicks submit); yes.py <tab> (confirm and wait); score.py <submission id>; kwlen.py/hdr.py for resume (--skip N --dates).
+- D/log/submissions.md: records in format like "## N회 · MM/DD HH:MM" with 제출 id, 파일 size, sha256, block match, 내용, 확인, result, 증거 log/proof/submitN.png (hide contact info in screenshots); also sub1129a.md describes upload problems (tab moved, disk/swap growth).
+- D/work/kaggle/time_test/time_test.py + metadata (ramkang/kwater-time-test; datasets kw-time-c1128, kw-lora-weights; runs main.py on 200 train images on T4; copies main.py, kwbase.py, vlm.py, heads, baseline adapter) — template for an end-to-end time test of the lora main.py (copy to new folder, add vlm2.py + new adapter).
+- D/.gitignore ignores data/, *.safetensors, work/**/*.jsonl, __pycache__, models/, etc. When committing, do NOT add data/weights or competition-provided files (e.g., L/ds/system_prompt.txt, out_*/ adapters/logs); add code files individually.
+
+4. Errors and fixes:
+- First REPL call blocked by answer-question-first.py hook → replied in text first ("이렇게 이해했습니다: …"), then retried.
+- `mcp__claude_library__library_search is not defined` → call as `tools['mcp__claude-library__library_search']({query})`.
+- ShellError from `cat k_ho/*/kernel-metadata.json` (zsh no match) → used direct paths with `.nothrow()`.
+- Harness nudges "The user hasn't heard from you in a while…" → gave short progress lines (these are not user messages).
+- ai-bouncer SessionStart prompt: skipped because delegated job session (told user in one line).
+
+5. Problem Solving:
+- Found that a prior run on 11/29 had built the code and launched both kernels; both are COMPLETE. No retraining needed.
+  - ho: Tesla T4, n_train 1008, loss 1.407→1.030→0.846, train 8,967s; NEW gen 259/259 ok, 651.5s (2.52 s/job); BASE gen 259/259 ok, 906.2s (3.5 s/job).
+  - full: n_train 1257, loss 1.361→0.997→0.815, train 9,816s.
+- Judge set: 755 rows (RET 208, NEW 208, BASE 208, GT 131). Avg chars ev/pv: RET 50/49, NEW 42/43, BASE 42/42, GT 47/51. Spot check: NEW sentences are close to GT style, 208 unique prevention texts.
+- Timing: 3rd version T4 total 1,016s vs VLM deadline 1,380s; ft adds ~155s (≈1,170s est.); new LoRA generation is faster than base, so time looks safe but end-to-end run of new main.py still unverified. Also worth verifying that law titles (not raw OSH ids) were used consistently at Kaggle training and will be at inference (vlm2.law_title has silent fallback).
+- Disk: ~11–13GB free, swap 13GB used; upload needs room for a ~14.3GB Chrome Blob (last time started at 11GB, deleted caches, bottomed at 9.9GB). After judging, candidates to free: ollama qwen3-vl:8b-instruct (6.2GB, re-pullable), HF cache (4.0G) etc. — use `disk-cleanup` skill; never touch personal files.
+- Dedicated session tmux "2026-12_Kwater AI경진대회5" (which dispatched this job at 12:49 12/1) is idle; no conflict.
+- library_search result included decisions (e.g., decisions/contests/process/ml-contest-research-means-learn-from-winners-and-skills-then-apply-to-ours.md, kwater-talk-and-decisions-in-dedicated-session.md) and lesson on Kaggle T4 bf16.
+
+6. All user messages:
+- (Only one) The job instruction message above (K-water LoRA job file + auto-appended rules: 글 형식, 후보 설명 순서, 후보 기준, 반박 검사). Security/operational constraints to keep verbatim: "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지." / "사용자 개인 파일(~/Downloads·~/Movies·~/Pictures) 절대 건드리지 않는다. 로컬 생성 모델(음악 등) 돌리지 않는다." / "데이터·가중치는 커밋 금지." / "이 학습엔 AI Hub 외부 자료를 쓰지 않는다(국외 반출 금지)." / "기존 vlm·main.py는 복사해서 고친다(5회 판 파일 원본 수정 금지)." / "제출 전 _radar/jobs/kwater-ai-contest-5.submit.lock/ 아래 `mkdir lora1129`(실패하면 안 냄)". UserPromptSubmit hook recorded ban: commit: "데이터·가중치는 커밋 금지". Also from standing instructions: user email is private; never send personal details to outside services; don't bypass blocking hooks.
+- (System/harness nudges, not user messages: "The user hasn't heard from you in a while — say in a few words what you're doing, then continue.")
+
+7. Pending Tasks:
+- Wait for judge (background task b51lxf37g, output /private/tmp/claude-502/-Users-ram-programming-vibecoding----/e6e0990d-5dd1-4e9b-95ef-5dcf49c035f7/tasks/b51lxf37g.output; ~3.1 s/item, 755 items, started ~14:02 KST, ETA ~14:40; 30 lines done at 14:03).
+- Analyze NEW vs BASE (and RET, GT pair accuracy; GT>VLM 0.575 reference) with ev_pv and official weights, image-clustered bootstrap; judge only as "not clearly worse" filter.
+- Append results to log/lora1129.md; commit code (individually; no data/weights) with trailer, pull --no-rebase --no-edit, push.
+- Build LoRA submission package (copy of pack.py logic; adapter = out_full/adapter_lora1129; classification identical to 6th: --heads heads6 --ft + rare); verify with the kit's 10 example images / check_output like earlier rounds; time test (end-to-end main.py on T4, e.g. copy of time_test kernel) respecting KW_VLM_DEADLINE.
+- Check today's remaining submissions (12/1, via log/submissions.md and site), take lock `mkdir _radar/jobs/kwater-ai-contest-5.submit.lock/lora1129`, free disk, stream upload with dedicated Chrome tab, fullcheck, submit, screenshot proof (log/proof/submit7.png style), record in log/submissions.md, wait for score (~40 min–3 h) with background waits.
+- Write `_radar/jobs/kwater-ai-contest-5-lora1129.done` with first line IMPROVED/NOCHANGE/BLOCKED (human-readable lines in title + "- " format).
+
+8. Current Work:
+Running step 2 (pre-filter): paired proxy judging in the background while inspecting packaging/upload prerequisites. Command launched:
+`cd D/work/judge && python3 run_judge.py ../kaggle/lora1129/data/judge_set.jsonl res_lora.jsonl qwen3-vl:8b-instruct > judge_lora.log 2>&1` (via `$`…`.timeout(3000)` → background). Last check (14:03): res_lora.jsonl 30 lines, "qwen3-vl:8b-instruct 20 3.1s/건", model loaded 100% GPU. Last user-facing message: "새 LoRA 학습(T4 약 2.7시간)은 11/29에 끝나 있었고, 지금은 맥에서 기존 문장과 새 문장 비교 채점(755건)을 돌리며 제출 묶음 준비를 보고 있습니다." Just finished checking that packaging weights are present (no broken links), reviewed disk usage (11GB free). Nothing committed yet this session; no files edited by me yet (only downloads and judge outputs).
+
+9. Optional Next Step:
+While the judge runs, prepare the LoRA package script (new copy under work/kaggle/lora1129/, not modifying work/pack.py or 5th-version files) and an end-to-end T4 time-test kernel, then once the judge finishes compute NEW−BASE paired differences and log them. Per the job: "학습 사진 일부를 떼어 둔 검증에서 정답 문장과의 쌍 비교(log/c1128b.md 방식, GT>VLM 0.575 기준)로 새 LoRA 문장이 기존 기본 LoRA 문장보다 낫는지 본다." and "대리 채점기는 4회에 반대로 맞힌 적이 있어 참고만 한다. 명백히 나빠지지 않으면 실제 제출로 판정한다." and "채점 서버 30분(공개)·60분(비공개) 안에 끝나는지 시간 시험을 한다(KW_VLM_DEADLINE 지킴)."
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/e6e0990d-5dd1-4e9b-95ef-5dcf49c035f7.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `s`, `D`, `ls`, `r2`, `J`, `r3`, `L`, `r5`, `r6`, `r7`, `r8`, `r9`, `jr`, `r10`, `r11`, `r13`, `r14`, `KT`, `TD`.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+K-water 새 문장 판은 비교 채점과 T4 시간 시험이 도는 중이라, 이어서 출력 검사와 업로드 준비를 합니다.
+
+## ASSISTANT
+T4 시간 시험 통과를 확인했고, 지금은 새 문장 품질과 법령 제목 입력을 점검합니다.
+
+## ASSISTANT
+비교 채점 755건이 끝났고 새 문장이 기존 문장보다 나쁘지 않아(+0.7점, 95% 구간 −0.26~+1.78) 제출 준비로 넘어갑니다.
+
+## USER
+Base directory for this skill: /Users/ram/.claude/skills/disk-cleanup
+
+# disk-cleanup
+
+```
+bash ~/.claude/skills/disk-cleanup/scripts/cleanup.sh          # 미리보기
+bash ~/.claude/skills/disk-cleanup/scripts/cleanup.sh --apply  # 실제로 지움
+```
+- 미리보기로 목록을 훑고, 지울 게 맞으면 바로 `--apply`까지 한다(묻지 않는다).
+- 마지막 줄에 지운 양과 남은 공간이 나온다.
+
+## 지우는 것
+- 에이전트 worktree(`*/.claude/worktrees/agent-*`) 중 `git status`가 깨끗하고 2일 지난 것. `git worktree remove`로 지워 브랜치는 남는다.
+- 패키지 캐시: npm, bun, pip, node-gyp, Homebrew, gradle daemon·transforms·build-cache, Xcode DerivedData, `uv cache clean`(다른 uv가 쓰는 중이면 10초 뒤 건너뜀).
+- 빌드 결과물: `.next`, `.open-next`, `.turbo`, `__pycache__`, `.pytest_cache`, `test-results`, `playwright-report`, Unity 프로젝트의 `Logs`, `android/app/build`. 하루 안에 바뀐 건 건너뛴다.
+- 테스트 녹화: `~/.maestro/tests`, Playwright `test-results`.
+- `/private/tmp/claude-*/<프로젝트>/<세션>` 중 3일 넘게 아무 파일도 안 바뀐 것, 휴지통.
+
+- 코덱스 sqlite(`~/.codex/*.sqlite`): 빈 페이지가 많으면 `VACUUM` + `wal_checkpoint(TRUNCATE)`로 회수한다. 데이터는 안 지워진다(thread_history 5.2GB → 480MB, 11/28). 잠겨 있으면(코덱스 실행 중) 건너뛴다.
+
+## 지우지 않는 것
+- Downloads·Movies·Pictures 개인 파일(결혼식 영상 등). 크면 목록만 알려 준다.
+- `~/.claude/projects`(세션 기록, library가 읽음), `~/.codex` 세션 기록 자체(삭제 금지, 아래 sqlite 회수만).
+- `node_modules`, `.venv`, Unity `Library`(다시 받기·재임포트가 오래 걸림). 큰 것 5개만 참고로 보여 준다.
+- 변경이 남은 worktree, Chrome 프로필·캐시, Playwright 브라우저(`ms-playwright`, 스크립트가 씀).
+
+## 더 필요하면
+- 위로 모자라면 `du -sh ~/* ~/.[a-zA-Z]* | sort -hr | head`로 큰 곳을 찾고, 다시 만들 수 있는지 확인한 것만 지운다.
+- 손댄 worktree(`git status`가 지저분한 것)는 지우지 않고 목록만 보고한다.
+
+
+## ASSISTANT
+남은 제출 횟수 2회를 확인했고, 제출 묶음 구성 검사를 한 뒤 업로드를 시작합니다.
+
+## ASSISTANT
+업로드가 끝났고 해시 일치를 확인해, 전체 블록 대조 뒤 제출합니다.
+
+## ASSISTANT
+7회 제출이 15:47에 접수됐고(예상 반영 19:50, 오늘 남은 1회), 점수가 나올 때까지 10분 간격으로 확인합니다.
+

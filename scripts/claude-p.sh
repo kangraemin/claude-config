@@ -14,7 +14,7 @@ for CFG in /Users/ram/.config/claude-accounts/personal default; do
   fi
   RC=$?
   if grep -qiE "hit your (weekly |session |usage |monthly spend )?limit|usage limit reached|spend limit|Failed to authenticate|OAuth session expired|Not logged in|Invalid API key" "$OUT" "$ERR"; then
-    echo "[claude-p] $CFG 한도·로그인 실패 → 다음 계정" >&2
+    echo "[claude-p] $CFG 한도·로그인 실패 → 다음 계정 · 이유: $(grep -hiE "limit|authenticate|expired|logged in|API key" "$OUT" "$ERR" | grep -v "^Permission allow" | head -1 | cut -c1-160)" >&2
     continue
   fi
   cat "$OUT"; grep -v "^Permission allow rule" "$ERR" >&2

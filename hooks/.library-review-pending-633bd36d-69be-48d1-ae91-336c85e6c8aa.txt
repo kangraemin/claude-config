@@ -1,0 +1,40 @@
+## USER
+# 제18회 손바닥문학상 — 김은미 안 단편 집필 · 현황판 id hani-palm-literature-18-em · 폴더 2026-11_손바닥문학상18/ · 마감 2026-12-06 23:59 · job hani-palm-literature-18-em-write1124
+AFTER_FILE .claude/skills/webnovel-contest/SKILL.md
+- 사용자가 고른 안(김은미): slot hani-palm-literature-18-1 후보 0번 「진정하세요」. 후보 lines 전부는 `_radar/db/slots/hani-palm-literature-18-1.json` candidates[0]에 있다. 기획을 그대로 살린다. 다른 사람 안 「경위서(7차)」과 소재·문장 겹침 금지.
+- 분량 200자 원고지 50~70장(공백 포함 약 1만~1.4만 자, 60장 근처 목표) — 벗어나면 감점. 작가 이름 김은미.
+- 순서: README·docs·log(수상작 비교 묶음) 읽기 → webnovel-contest 스킬 '단편 문학상' 갈래 → 개요(log/outline-김은미.md) → 집필(서브에이전트 opus) → 1등 검증 80점 이상 → AI티 블라인드 검사 → 이해도 검사.
+- 제출물: 원고 hwp(또는 docx, 원고지 매수 표기) — 공고 형식대로. 메일 제목 '[제18회 손바닥문학상 공모] 작품명 김은미', 본문 연락처는 김은미 개인정보 파일 키(출력 금지). 메일 본문 초안을 submission/김은미/mail.txt에.
+- hwp→PDF는 _radar/tools/hwp_print.sh만. 보드 PDF _radar/board/pdf/hani-palm-literature-18-em.pdf(실제 제출 파일 렌더, 2MB 이하)·_radar/submissions/hani-palm-literature-18-em.json·`python3 _radar/board/submission_gate.py _radar/submissions/hani-palm-literature-18-em.json --root . --stage ready` 통과.
+- 김은미 안: 접수 메일은 나중에 김은미 메일로 보낸다. 원고·메일에 강래민 정보 금지.
+- **앞뒤 맞추기 검사(사용자 11/24 "앞뒤맞는지 검사하나")**: 집필 뒤 인물표·연표(나이·날짜·시간 순서·장소·물건·호칭·말투)를 log/bible-<사람>.md에 먼저 만들고, 원고만 받은 새 서브에이전트(opus) 2명이 처음부터 읽어 앞뒤 모순·설명 없이 튀어나온 것·사실 오류(제도·지명·직업 고증)를 줄 번호로 log/consistency-<사람>-<회차>.md에 적는다. 0건 될 때까지 고치고 다시 검사. 0건 로그 없으면 READY 금지.
+- 조사·결과는 log/write-김은미.md에 단계마다 적고 커밋.
+- 끝나면 _radar/jobs/hani-palm-literature-18-em-write1124.done 첫 줄 READY <점수> 또는 BLOCKED <이유>. 제출·가입 안 함(사용자가 현황판에서 제출 누르면 별도 job).
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## ASSISTANT
+이렇게 이해했습니다: 손바닥문학상 김은미 안 「진정하세요」를 집필·검사해 READY까지 만든다.
+
+## ASSISTANT
+고증 조사(법정 수어통역 절차·통역료·허위통역 조항) 마쳤고, 이제 조사 기록과 개요를 쓰고 집필 에이전트를 띄웁니다.
+
+## ASSISTANT
+Now spawning the opus writer.
+
+## ASSISTANT
+Meanwhile, checking the gate's manifest format.
+
+## ASSISTANT
+초고 62장이 나왔습니다. 녹음 확인 부분 한 곳을 고친 뒤 앞뒤 검사 2명·AI티·이해도·순위 2판을 한꺼번에 띄웁니다.
+
+## ASSISTANT
+순위 검사 2판 모두 우리 원고가 1위(수상작 6편 사이)입니다. 앞뒤 검사·AI티·이해도 결과를 기다리는 중입니다.
+

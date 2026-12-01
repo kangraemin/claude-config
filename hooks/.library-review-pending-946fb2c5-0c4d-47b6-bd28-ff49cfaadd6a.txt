@@ -1,0 +1,109 @@
+## USER
+# 2026 한전KPS 국민안전제안 공모 — 강래민 안 「맨홀 옆 구조 장비 걸이가 비면 아무도 들어가지 않는다」 제출본 집필 · 현황판 id kps-safety-proposal-2026 · 폴더 2026-11_한전KPS국민안전제안/ · 마감 2026-11-30 23:30 · job kps-safety-proposal-2026-write1126
+- 사용자가 11/26 10:55 현황판에서 고른 안: slot kps-safety-proposal-2026-1 후보 0번 「맨홀 옆 구조 장비 걸이가 비면 아무도 들어가지 않는다」. 후보 lines 전부는 `_radar/db/slots/kps-safety-proposal-2026-1.json` candidates[0]. 메모 없음.
+- 요강은 폴더 README.md·log/notice.md·docs/(원문). 내는 방법: 네이버 설문 https://form.naver.com/response/9vA6pCQ5C9q 칸 입력(첨부 없음, 제출 뒤 수정 불가).
+- 순서: README·log 읽기 → 개요 → opus 집필(문제·제안·효과가 처음 읽는 사람에게 한 번에 이해되게, 숫자는 출처 있는 것만) → 1등 검증 80점 이상(log/win-check-강래민.md, _radar/win-check-rubric.md) → AI티 블라인드 검사 → 이해도 검사(참여 안 한 opus).
+- 김은미 안 「한 달 단기 인력의 첫날 30분, 조장과 걸으며 세 곳을 손으로 짚는다」과 주제·문장 겹침 금지. 공고 분량 상한의 80~95%.
+- 제출물: submission/강래민/ 에 칸별 붙여넣을 글(칸 이름+글) 또는 지정 양식 파일. 개인정보 칸은 키 이름만(출력 금지). 제출 계획 log/submit-plan-강래민.md(계정 remin1994@gmail.com · 실제 Chrome Profile 1). 접수·제출은 하지 않는다.
+- 보드 PDF _radar/board/pdf/kps-safety-proposal-2026.pdf(실제 제출물 그대로 렌더 — 폼이면 칸 이름+글, 양식이면 그 파일, 2MB 이하)·_radar/submissions/kps-safety-proposal-2026.json·`python3 _radar/board/submission_gate.py _radar/submissions/kps-safety-proposal-2026.json --root . --stage ready` 통과. hwp→PDF는 _radar/tools/hwp_print.sh만.
+- 진행은 log/write-강래민.md에 단계마다 적고 커밋.
+- 끝나면 _radar/jobs/kps-safety-proposal-2026-write1126.done 첫 줄 READY <점수> 또는 BLOCKED <이유>.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지).
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## ASSISTANT
+강래민 안(맨홀 옆 구조 장비 걸이) 제출본을 쓰려고 조사 기록과 법령 근거를 읽는 중이에요.
+
+## ASSISTANT
+법령 원문(밀폐공간 조문)은 확인했고, 지금은 구조장비 비치 지침·해외 사례·사고 보도를 조사 중이에요.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Poll, REPL, Read, WebSearch, mcp__claude-library__decision_read, mcp__claude-library__library_search, mcp__korean-law__get_law_text, mcp__korean-law__search_law</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+The only user message is a delegated job instruction (tmux job session). Verbatim:
+
+"# 2026 한전KPS 국민안전제안 공모 — 강래민 안 「맨홀 옆 구조 장비 걸이가 비면 아무도 들어가지 않는다」 제출본 집필 · 현황판 id kps-safety-proposal-2026 · 폴더 2026-11_한전KPS국민안전제안/ · 마감 2026-11-30 23:30 · job kps-safety-proposal-2026-write1126
+- 사용자가 11/26 10:55 현황판에서 고른 안: slot kps-safety-proposal-2026-1 후보 0번 「맨홀 옆 구조 장비 걸이가 비면 아무도 들어가지 않는다」. 후보 lines 전부는 `_radar/db/slots/kps-safety-proposal-2026-1.json` candidates[0]. 메모 없음.
+- 요강은 폴더 README.md·log/notice.md·docs/(원문). 내는 방법: 네이버 설문 https://form.naver.com/response/9vA6pCQ5C9q 칸 입력(첨부 없음, 제출 뒤 수정 불가).
+- 순서: README·log 읽기 → 개요 → opus 집필(문제·제안·효과가 처음 읽는 사람에게 한 번에 이해되게, 숫자는 출처 있는 것만) → 1등 검증 80점 이상(log/win-check-강래민.md, _radar/win-check-rubric.md) → AI티 블라인드 검사 → 이해도 검사(참여 안 한 opus).
+- 김은미 안 「한 달 단기 인력의 첫날 30분, 조장과 걸으며 세 곳을 손으로 짚는다」과 주제·문장 겹침 금지. 공고 분량 상한의 80~95%.
+- 제출물: submission/강래민/ 에 칸별 붙여넣을 글(칸 이름+글) 또는 지정 양식 파일. 개인정보 칸은 키 이름만(출력 금지). 제출 계획 log/submit-plan-강래민.md(계정 remin1994@gmail.com · 실제 Chrome Profile 1). 접수·제출은 하지 않는다.
+- 보드 PDF _radar/board/pdf/kps-safety-proposal-2026.pdf(실제 제출물 그대로 렌더 — 폼이면 칸 이름+글, 양식이면 그 파일, 2MB 이하)·_radar/submissions/kps-safety-proposal-2026.json·`python3 _radar/board/submission_gate.py _radar/submissions/kps-safety-proposal-2026.json --root . --stage ready` 통과. hwp→PDF는 _radar/tools/hwp_print.sh만.
+- 진행은 log/write-강래민.md에 단계마다 적고 커밋.
+- 끝나면 _radar/jobs/kps-safety-proposal-2026-write1126.done 첫 줄 READY <점수> 또는 BLOCKED <이유>.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지).
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- (후보 만들기 규칙: idea-guide.md, 표시 줄, 순위 검사 줄, candidate_gate.py — 후보 생성 단계용. 후보는 이미 완료되어 이 집필 job에는 해당 없음)"
+
+2. Key Technical Concepts:
+- Contest project rules (project CLAUDE.md): opus subagents (model:"opus") mandatory for 집필·수정·1등 검증·AI티 검사·이해도 검사; mechanical tasks default sonnet; main session must not view page images (subagent checks renders); max 4 concurrent jobs/subagents; research must be written to log files; ready requires visual check of all rendered PDF pages, notice item cross-check, latest-version 1등 검증 ≥80; no Anthropic API; Codex only for images (this is a text-only contest — 🚫 no images).
+- Decisions (library): no length cap → ~3~4 pages ≈ 2,500~3,500+ chars excluding spaces, only sourced numbers; comprehension check (blind reader gives 2-sentence summary matching intent + zero incomprehensible sentences) + 알맹이 check (not a generic/already-implemented/outside-authority idea) + AI-tell check; first paragraph says what/to whom/why; no internal jargon; one claim per sentence; user-name writing: no invented actions, no 「」 around titles, no cliché phrases.
+- win-check-rubric: score private → use common frame only (주최 적중35/한눈 체감20/경쟁 대비 차별15/완성도·실현성30), gates G1 (can KPS itself execute; is KPS's target the protagonist; would KPS put it in press release), G2 remaining decisive weakness cap74, G3 form violation cap70, G6 assumption-based evidence, G8; policy checks: 해외 선례, one KPS department named, cost/operator filled, numbers present (-3 if missing). Ready = 순위 검사 pass + G2·G3·G7 defects 0 + ≥80. 순위 검사: mix with 3~5 winners, shuffle with python random, 2 rounds with new judges given _radar/rubric-learn/deep/rank/judge-brief-cal.md + human-cues.md, rerun on final text if title/summary changed, write log/rank-check-<날짜>.md (rubric says Codex judges, but newer rule: Claude does this → fresh opus subagents). Candidate stage: 87.0, rank 1st in all 4 rounds of 15 (pool log/kps-1126-pool.json etc.).
+- Library gotcha: some gov webforms block profanity substrings / byte limits (Naver form shows no limit).
+- User-facing replies: Korean, "짧은 제목 / - 짧은 한 줄" format, concise.
+
+3. Files and Code Sections (all read only; I have created/modified nothing yet). Root R=/Users/ram/programming/vibecoding/공모전/ ; folder D=2026-11_한전KPS국민안전제안 (contains README.md, docs/, log/; no submission/ or work/ yet):
+- README.md / log/notice.md: 접수 ~2026-11-30 23:30 (설문), 예산 소진 시 조기 마감; 대상 국민 누구나(한전KPS 직원 제외); 공모내용 "현장 안전 개선 및 사고 예방을 위한 아이디어, 안전관리 체계 및 작업 절차 보완 등", "현 문제점 및 개선내용 구체적으로 작성 요망"; 1~6등급 50만·30만·10만·3만·2만·1만원; 월 단위 평가; AI 조항 없음; 발표 없음; 배점 비공개; 주최 한전KPS 재난안전처; 🚫 이미지 금지(글자만).
+- docs/naver-form-9vA6pCQ5C9q.json + log/poster-manual-read.md: fields = 개인정보 수집·이용 동의(필수), 이름(선택), 연락처(선택, -없이), 이메일 주소(선택) [비우면 포상 안내 못 받음], 제안명(필수 단답), 현황 및 문제점(필수 장문, "지금 느끼는 문제점은 무엇입니까?"), 개선내용(필수, "어떻게 개선하면 좋겠습니까?"), 기대효과(필수, "개선을 통해 기대되는 효과는 무엇입니까?(마지막 질문입니다. )"). No char limit, no attachment, allowMultipleResponses true, allowEditResponse false.
+- _radar/db/slots/kps-safety-proposal-2026-1.json candidates[0] lines (the chosen idea):
+  요지: 밀폐공간 안에서 동료가 쓰러지면 밖에 있던 사람이 장비 없이 뛰어들었다가 함께 쓰러지는 장면을 출입구 옆 구조 장비 걸이로 바꾼다. 송기마스크와 구명줄이 걸려 있어야 작업을 시작하고, 걸이가 비면 감시인이 출입을 막아 맨몸으로 들어가는 일을 끊는다.
+  문제: 최근 10년(2015~2024) 밀폐공간 질식 사망 126명 중 23명(18%)이 확인·구조하려고 들어갔다가 숨졌다(고용노동부 2025-05-19, 전 업종)
+  현행: 619조의2 측정, 623조 감시인, 625조 대피·구출 기구 비치, 643조 구출자 송기마스크; 밀폐공간 디지털 가스측정·머신비전 계획(보고서 73~79쪽, ESG 44~46쪽), 2인1조 기준 반영 의결(ESG 44쪽); 구조장비를 출입구에 꺼내 눈에 보이게 하는 방식은 공개 자료에서 확인 못 함
+  제안: ①보일러·탱크·호퍼 출입구 옆 접이식 걸이에 송기마스크·구명줄·안전대 ②걸이가 다 차 있어야 감시인이 출입을 연다 ③쓰러짐을 보면 감시인은 먼저 알리고, 걸이 장비를 갖춘 사람만 들어간다 ④장비를 다른 데 쓰면 걸이가 비고 그동안 새로 들어가지 않는다
+  받을 곳: 재난안전처 발전안전관리부·원전안전관리부, 보일러·탱크·호퍼 작업 사업소 / 비용: 걸이 1개 수십만 원 안팎(추정), 장비는 이미 갖춰야 하는 것 / 효과: 패트롤 때 걸이가 찬 상태로 작업한 비율, 구조 훈련 때 장비 갖추고 진입까지 시간 / 시범: 계획예방정비 중 보일러·탱크 내부작업 많은 화력사업소 1곳 / 약점: 좁은 출입구는 걸이 자리 없음 / 보강: 장비 점검 날짜표(공기호스·송풍기), 자리 없으면 봉인한 구조 가방, 표지 "구조는 훈련받은 사람만" / 검토: 비치는 이미 의무지만 창고에 있는 것과 출입구 옆에서 바로 손이 닿는 것은 다름 / 기존 서비스 못 푸는 것: 쓰러진 뒤 밖의 사람이 맨몸으로 따라 들어가는 순간(추정) / 갈래: 장치형 / 안 맞는 점: 한전KPS 질식 사고는 공개 자료에서 확인 못 해 전 업종 통계에 기댐. Judge notes: 독창성27/적정성30/연구도24, common 35/19/13/26.
+- Parallel 김은미 job (kps-safety-proposal-2026-em-write1126.md) writes in same folder — don't touch -em / 김은미 files; her idea is the 첫날 30분 walk (uses 단기인력, 별표4 교육시간, 표준교안 등 — avoid those themes).
+- log/research-kps-safety.md (verified 11/26) key facts: 안전경영책임보고서 11쪽 "고소, 밀폐, 감전 등 고위험 작업환경에 종사자가 상시 노출됨", "직원, 협력회사 및 단기근로자 등 약 10,000명이 고위험 작업현장 투입"; 18쪽 특수사업소 위험요인에 질식·중독; 22쪽 재난안전처=안전총괄실·발전안전관리부·원전안전관리부·안전기술지원부·안전기동점검단; 38쪽 작업허가 점검 124회 미준수 118건(작업절차 중점 특별안전점검); 40쪽 2인1조 위험작업 기준 확대, 오더브리핑; 42쪽 "내부 절차에 2인 1조 작업 기준에 관한 반영이 필요"; 45쪽 계획예방 정비공사 패트롤 목표40/실적56; 헌장 절차 작업계획서→관리감독자 보고→위험성평가→작업허가서 발행·승인→TBM; ESG 44쪽 '밀폐공간·활선근접 작업 2인 1조 기준 반영' 의결; 73~79쪽 머신비전 밀폐공간 모니터링·유해가스 자동측정 계획; 사업소 화력26·원자력15·양수7·전력지사6·특수12·해외9; 산안법 63조 단서(도급인의 관계수급인 근로자 작업행동 직접 조치는 보호구 착용 지시 등 제외 — wording caution, e.g. put it as 작업허가 조건); 상시 국민안전제안 운영기준 excludes duplicates/단순 착상/1년 내 시행 불가/절차 복잡. MOEL source https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=17829 — "최근 10년간(‘15~24년) 298명의 밀폐공간 질식재해자가 발생해 이 중 126명(42.3%)이 사망", "사망자 126명 중 23명(18%)은 확인‧구조하려고 밀폐공간에 들어갔다가 사망". 한수원 safety page lists rental equipment incl. 전동송풍형 송기마스크.
+- Law verified by me via mcp__korean-law__get_law_text (산업안전보건기준에 관한 규칙, lawId 007363, MST 273603, 시행 2026-03-02):
+  625조 "사업주는 근로자가 밀폐공간에서 작업을 하는 경우에 공기호흡기 또는 송기마스크, 사다리 및 섬유로프 등 비상시에 근로자를 피난시키거나 구출하기 위하여 필요한 기구를 갖추어 두어야 한다."
+  643조① 구출작업 종사 근로자에게 공기호흡기 또는 송기마스크 지급·착용
+  623조① 감시인 외부 배치 ② 이상 시 구조요청 등 필요한 조치 후 즉시 관리감독자에게 알림 ③ 상시 연락설비
+  640조 긴급 구조훈련(비상연락·구조용 장비 사용·호흡기 착용·응급처치) 6개월에 1회 이상, 기록 보존
+  641조 5호 작업 시작마다 구조용 장비 사용 등 비상시 구출 사항 알림(감시인 포함)
+  619조②③ 확인사항 작업 종료까지 출입구 게시; 619조의2① 시작·재개 전 측정(④ 2025.12.1 기록 3년 보존); 621조 입·퇴장 때 인원점검; 624조 안전대·구명밧줄·송기마스크; 626조 상시환기장치 특례(일부 공간은 623 등 미적용)
+- WebSearch leads (unverified, being checked by subagent): KOSHA GUIDE E-G-18-2026 (밀폐공간 작업 프로그램) portal.kosha.or.kr files CTC2026012916211779724116/1,/2, CTC2026012914540778798257/2; OSHA 29 CFR 1910.146(k)(3) non-entry rescue retrieval system; 2025-07 인천 계양 맨홀 구조 중 사고.
+- For packaging later: _radar/submissions/ examples (e.g. hongseong-idea-2026.json, arboretum-reform-idea-2026.json, recycle-idea-em.json), _radar/board/submission_gate.py (300 lines), mkpdf.py, extract_docs.py, person_check.py, codex_needed.py. Personal info keys live in ~/Documents/oguri-works/개인정보.md (never print values).
+
+4. Errors and fixes: None so far. Judgment call: SessionStart ai-bouncer hook asked to AskUserQuestion about enabling it; I chose to ignore it because this is a delegated job session (enabling would change a shared repo's config); not yet mentioned to the user.
+
+5. Problem Solving: Gathered contest rules, form structure, law text, research. Open writing concerns: equipment placement already legally required (625) — differentiation is placement at the entrance + visible gating of entry; possibly KOSHA already recommends entrance placement (checking); no KPS suffocation accident found (be honest); title says 맨홀 while body is 보일러·탱크·호퍼 (watch comprehension); ideas to consider in drafting: non-entry rescue first (구명줄로 밖에서 끌어내기), 119/구조요청 first, entry only by trained person wearing 공기호흡기/송기마스크 (송기마스크 needs air supply connected), 걸이 check as one line in 작업허가서, measure via 6-month 구조훈련 (640) and 패트롤, covers for dust/heat, sealed bag where no room.
+
+6. All user messages:
+- The job instruction quoted in section 1 (security/constraint lines verbatim: "개인정보 칸은 키 이름만(출력 금지)", "접수·제출은 하지 않는다.", "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(...) → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지)."). System instructions also require never sending the user's name/email/project details to outside services without explicit request.
+- (The current summarization request.) "The user hasn't heard from you in a while" notices are system messages, not user messages.
+
+7. Pending Tasks (in order):
+1) Receive research subagent result → 2) write log/write-강래민.md (log each step, commit) and outline → 3) opus subagent drafts 4 fields (제안명, 현황 및 문제점, 개선내용, 기대효과) into submission/강래민/ with field names; personal fields as key names only → 4) 1등 검증 ≥80 (opus, log/win-check-강래민.md), final 순위 검사 (2 opus rounds) if text/summary differs → 5) AI티 blind check (opus) → 6) 이해도 검사 + 알맹이 check (non-participating opus); fix and recheck; check no overlap with 김은미 submission/문장 → 7) log/submit-plan-강래민.md (remin1994@gmail.com, real Chrome Profile 1, Naver form, no submit) → 8) board PDF _radar/board/pdf/kps-safety-proposal-2026.pdf (field name + text, ≤2MB), subagent views all rendered pages → 9) _radar/submissions/kps-safety-proposal-2026.json (official.kind="notice", form-only, signature/PDF N/A with grounds; compare notice items) and pass submission_gate --stage ready → 10) git add only own files, commit with trailer, pull --no-rebase, push → 11) write _radar/jobs/kps-safety-proposal-2026-write1126.done first line "READY <점수>" or "BLOCKED <이유>". (CLAUDE.md also: record durable learnings to library if any.)
+
+8. Current Work:
+Just launched an async research subagent (description "밀폐공간 구조장비 근거 조사", general-purpose, sonnet; agentId a64e38f10b7dc2cf5 — internal, don't mention to user) writing to 2026-11_한전KPS국민안전제안/log/research-rescue-hanger.md: (1) KOSHA E-G-18-2026 rescue equipment location/watcher/rescue wording, (2) MOEL/KOSHA checklist entrance placement, (3) existing domestic "hanger/station gating entry" practices incl. power companies, (4) OSHA 1910.146(k)(3) and UK Confined Spaces Regulations 1997 reg 5 originals, (5) 1~2 Korean 2024~2026 rescuer-without-breathing-protection incidents verified from articles, (6) verify MOEL 2025-05-19 numbers. It runs in background; completion arrives as a notification (don't read its transcript file, don't duplicate its work). In short, for the user: 근거 조사 결과를 기다리는 중이고, 오면 개요를 잡아 opus 집필로 넘어감.
+Only user-facing text so far: "강래민 안(맨홀 옆 구조 장비 걸이) 제출본을 쓰려고 조사 기록과 법령 근거를 읽는 중이에요."
+
+9. Optional Next Step:
+Wait (Poll) for the research subagent to finish, read log/research-rescue-hanger.md, then continue per the instruction "순서: README·log 읽기 → 개요 → opus 집필(문제·제안·효과가 처음 읽는 사람에게 한 번에 이해되게, 숫자는 출처 있는 것만) → 1등 검증 80점 이상(log/win-check-강래민.md, _radar/win-check-rubric.md) → AI티 블라인드 검사 → 이해도 검사(참여 안 한 opus)" — i.e., create log/write-강래민.md and the outline, then spawn the opus writer (model:"opus").
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/946fb2c5-0c4d-47b6-bd28-ff49cfaadd6a.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `r`, `lib`, `ls`, `res`, `process_`, `R`, `c`, `lines0`, `a`, `dr`, `d1`, `d2`, `d3`, `w`, `L`, `rs`, `es`, `heads`, `kw`, `score`, `find`, `sl`, `el`, `part`, `es2`, `form`, `manual`, `recent`, `st`, `sr`, `arts`, `got`, `a625b`, `kk`, `searches`, `rep`, `gate`, `ex`, `m1`.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+법령(623조는 쓰러지면 119 신고가 먼저)과 사고·해외 근거를 확인해 개요를 커밋했고, 지금은 opus가 설문 네 칸의 제출본을 쓰는 중이에요.
+
+## ASSISTANT
+초안(본문 약 2,900자)을 검사 중이에요. 이해도·AI티 결과는 나왔고, 1등 검증 결과가 오면 한 번에 고칠게요.
+

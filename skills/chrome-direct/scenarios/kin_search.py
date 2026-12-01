@@ -53,6 +53,9 @@ def age_hours(s):
         return int(m.group(1)) / 60
     if m := re.match(r"(\d+)시간 전", s):
         return int(m.group(1))
+    # 검색 목록은 오늘 글도 '2026.11.02'로 보여 준다. 시각을 모르니 오늘=0, 어제=24시간으로 친다.
+    if m := re.match(r"(\d{4})\.(\d{2})\.(\d{2})", s):
+        return (datetime.date.today() - datetime.date(*map(int, m.groups()))).days * 24
     return 999
 
 

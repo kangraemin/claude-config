@@ -1,0 +1,210 @@
+## USER
+# Post 수출 1조 달러 청년 아이디어 공모전(KOTRA) — 고른 안 2개 제안서 집필 · 현황판 id export-1trillion-youth-2026 · 폴더 2026-12_수출1조달러청년아이디어/ · 마감 2026-12-13 · job export-1trillion-youth-2026-write1125
+- 사용자가 11/25 15:23 현황판에서 고른 안 2개(둘 다 강래민 — 팀당 2건, 12/22 대면 PT라 김은미 없음): slot export-1trillion-youth-2026-1 후보 0번 「KOTRA가 매 분기 '다음 화장품' 후보 품목 5개를 발표하고, 그 품목 내수기업부터 수출을 돕는다」(87), 후보 3번 「인도·중남미 무역관에 한국 소비재 '샘플 선반'을 두고, 현지 바이어가 만져 본 뒤 견적을 청한다」(83). 후보 lines 전부는 `_radar/db/slots/export-1trillion-youth-2026-1.json` candidates[0]·[3], `_radar/db/picks/export-1trillion-youth-2026-1.json`.
+- **사용자 고르기 메모(원문 그대로 — 최우선)**:
+```
+좋고 화장품관련해서 좀생각좀해봐 중동에판다거나 등등
+```
+- 뜻: 고른 안은 좋다. 화장품 쪽을 더 깊게 생각해라 — 예: K-뷰티를 중동(할랄 인증·GCC 시장·현지 유통)에 파는 길 등. 0번 안('다음 화장품' 품목 발표)에 화장품 자체의 다음 시장(중동·인도·중남미 등) 확장 축을 실제 통계·제도(할랄·SFDA·GSO 등 인증, KOTRA 무역관·K-뷰티 수출 통계)로 근거를 붙여 녹이고, 3번 안(샘플 선반)도 화장품을 첫 품목으로 쓰는 게 맞는지 검토해 맞으면 반영한다. 두 안이 서로 겹치지 않게 각자 차별점을 유지.
+- 요강은 폴더 README.md·log/notice.md·docs/. 핵심: 신청서(서명·개인정보 동의) + 제안서 A4 10쪽 이내(요약 1~2쪽 포함, hwp/docx), **본문에 이름·소속 금지**, 통계는 출처 명시, 1안 = 제출 1건(안마다 제출본 따로). 분량은 상한의 80~95%.
+- 순서: README·docs·log 읽기 → 화장품·중동 등 시장 조사(KOTRA 해외시장뉴스·무역통계·식약처/할랄 인증 원문, 조사 한 건마다 log/research-*.md 기록·커밋) → 안마다 개요 → opus 집필 → 도식은 코드(HTML·SVG)로, 분위기 그림 금지 → 1등 검증 80점 이상(log/win-check-*.md) → AI티 블라인드 검사 → 이해도 검사 → 발표 질문 대비 메모.
+- 제출본: submission/안1/, submission/안2/ 각각 제안서 + 신청서(서명·개인정보는 개인정보.md 패턴, 출력 금지, 채운 원본 커밋 금지). 보드 PDF는 실제 제출 파일 렌더(2MB 이하) — 안1은 _radar/board/pdf/export-1trillion-youth-2026.pdf, 안2는 별도 카드가 필요하면 .done에 적는다(지휘가 `export-1trillion-youth-2026-2` 카드를 만든다; 안2 PDF는 _radar/board/pdf/export-1trillion-youth-2026-2.pdf, manifest _radar/submissions/export-1trillion-youth-2026-2.json).
+- 각 manifest `python3 _radar/board/submission_gate.py _radar/submissions/<id>.json --root . --stage ready` 통과. 접수·발송 안 함.
+- 진행은 log/write-1125.md에 단계마다 적고 커밋.
+- 끝나면 _radar/jobs/export-1trillion-youth-2026-write1125.done 첫 줄 READY <안1 점수> <안2 점수> 또는 BLOCKED <이유>, 둘째 줄부터 파일 경로.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit` → push(--autostash 금지).
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## ASSISTANT
+Three research agents are running: K-beauty in the Middle East, how cosmetics exports grew, and precedents for sample showrooms. Meanwhile I'm setting up the document build.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Poll, REPL, WebFetch, WebSearch, mcp__claude-library__library_search</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. **Primary request and intent** (job prompt, verbatim key parts):
+   - Task: write proposals for the 2 picked ideas in the KOTRA 「Post 수출 1조 달러 청년 아이디어 공모전」.
+     - Board id: export-1trillion-youth-2026. Folder: 2026-12_수출1조달러청년아이디어/. Deadline 2026-12-13. Job: export-1trillion-youth-2026-write1125.
+     - Both ideas are 강래민's (팀당 2건; the 12/22 PT is in person, so no 김은미 version).
+   - 안1 = slot export-1trillion-youth-2026-1, candidate 0 (score 87): 「KOTRA가 매 분기 '다음 화장품' 후보 품목 5개를 발표하고, 그 품목 내수기업부터 수출을 돕는다」.
+   - 안2 = candidate 3 (score 83): 「인도·중남미 무역관에 한국 소비재 '샘플 선반'을 두고, 현지 바이어가 만져 본 뒤 견적을 청한다」.
+   - User memo (top priority), verbatim: "좋고 화장품관련해서 좀생각좀해봐 중동에판다거나 등등"
+     - Meaning: deepen the cosmetics angle.
+     - 안1: work in the next markets for cosmetics itself (중동·인도·중남미), backed by real statistics and regulations (할랄, SFDA, GSO, KOTRA 무역관, K-뷰티 export stats).
+     - 안2: check whether cosmetics should be the first shelf item and adopt it if so.
+     - Keep the two ideas distinct.
+   - Form rules:
+     - 신청서 needs a signature and the privacy-consent signature.
+     - 제안서: A4 up to 10 pages including a 1–2 page 요약, hwp/hwpx/docx, 맑은고딕 13pt, line spacing 180%.
+     - No name or affiliation in the body. Statistics need sources and 확인 시점.
+     - One idea = one submission. Target length is 80–95% of the cap.
+     - Template sections: 요약 → □ 제안 배경 및 필요성 (ㅇ 제안 배경, ㅇ 필요성) → □ 세부 내용 → □ 기대 효과 → □ 정보 출처.
+   - Order of work:
+     1. Read the files.
+     2. Research (one log/research-*.md entry per item, committed).
+     3. Outline each idea.
+     4. Opus writes the drafts.
+     5. Code-drawn diagrams (HTML/SVG) only; no mood images.
+     6. 1등 검증 ≥80 (log/win-check-*.md).
+     7. AI-tell blind check.
+     8. Comprehension check.
+     9. PT Q&A prep memo.
+   - Outputs:
+     - submission/안1/ and submission/안2/, each with 제안서 + 신청서. Signature and personal data follow the 개인정보.md pattern; never print them; never commit the filled originals.
+     - Board PDFs are a render of the real submission files, ≤2MB:
+       - 안1: _radar/board/pdf/export-1trillion-youth-2026.pdf.
+       - 안2: _radar/board/pdf/export-1trillion-youth-2026-2.pdf, manifest _radar/submissions/export-1trillion-youth-2026-2.json. Note in .done that 지휘 needs to create the `-2` card.
+     - Each manifest must pass `python3 _radar/board/submission_gate.py _radar/submissions/<id>.json --root . --stage ready`.
+     - Do not submit or send anything.
+   - Progress logging: log/write-1125.md at every step, committed.
+   - Finish: _radar/jobs/export-1trillion-youth-2026-write1125.done.
+     - First line: `READY <안1 점수> <안2 점수>` or `BLOCKED <이유>`.
+     - Following lines: file paths.
+   - **Constraints (verbatim):**
+     - "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지."
+     - "바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit` → push(--autostash 금지)."
+   - CLAUDE.md rules that also apply:
+     - Subagents for idea work, writing, revision, 1등 검증, AI-tell and comprehension checks must use `model: "opus"`.
+     - Do not view images in the main session; subagents check renders.
+     - Max 4 concurrent jobs.
+     - Personal data comes only from ~/Documents/oguri-works/개인정보.md (signature file 서명_crop.png).
+     - Submission email is remin1994@gmail.com.
+     - Use the hwp viewer only via _radar/tools/hwp_print.sh (queue).
+     - Board PDF ≤2MB.
+     - The ready gate also requires: render every page and check it, compare against the official checklist, and a 1등 검증 ≥80 log on the latest version.
+     - The 후보 기준 section in the prompt applies to candidate generation, not to this writing step.
+
+2. **Key technical concepts:**
+   - python-docx output (the docx template is allowed).
+   - LibreOffice headless docx→pdf has these gotchas:
+     - System fonts are ignored; copy TTFs into the LibreOffice.app bundle's fonts/truetype.
+     - Malgun Gothic is NOT installed. Available: NanumGothic, NotoSansKR in ~/Library/Fonts.
+     - Table widths need autofit=False plus tblGrid.
+     - Use cantSplit and keep_with_next.
+     - A stale soffice process makes conversion skip silently; use `-env:UserInstallation`.
+   - Manifest and gate structure, using the Ulsan manifest as the model:
+     - official{kind:"notice", path, sha256, url, all_pages_reviewed, also, forms}, notice_items_na, signature_slots_na.
+     - requirements[{id, covers, required_fields, signatures[{page, where, present, owner_verified, source, authorization{path, sha256}}], attachment, pages, reviewed_pages, visual_evidence, signatures_reviewed, field_checks}].
+     - attachments[{path, name, sha256, template}].
+     - ai{used, tools, scope, policy, evidence}.
+     - recipient, recipient_verified, recipient_evidence{path, sha256, line}, receiptStatus "pending".
+     - quality{win_check, aitell_comprehension, render_check}, authorization{basis, evidence, at}, board_pdf{path, sha256}.
+   - Win-check rubric (_radar/win-check-rubric.md):
+     - Common frame: 주최 적중 35, 한눈 체감 20, 차별 15, 완성도 30.
+     - Gates: G1 (three questions), G2 (remaining decisive weakness → cap 74), G3 (format → cap 70), G6 (assumed numbers → 60% of feasibility), G8.
+     - Policy type C checklist: overseas precedents, the department that would own it, budget.
+     - Ready = 순위 검사 passed + G2/G3/G7 zero + 80.
+     - After writing, rerun the 순위 검사 if the title or gist changed.
+
+3. **Files and code sections:**
+   - `2026-12_수출1조달러청년아이디어/README.md`, `log/notice.md`:
+     - Recipient rc_hq@kotra.or.kr (email submission).
+     - Judging: 주제 적합성·실현 가능성·창의성·기대 효과·논리성.
+     - AI clause: none.
+     - 1차 발표 12/18 (7 teams). Final PT 12/22 at KOTRA HQ.
+     - Prizes: 7 teams, 300만원 total.
+     - Fields: 품목/시장/방식/주체 다변화, 일자리, 기타.
+   - `docs/`: 신청서&양식.docx/.hwp, 신청서양식-본문.txt, 무역투자24-공고본문.txt, 포스터.pdf, 포스터-전사.txt.
+   - docx template facts:
+     - Page 7560310×10692130 EMU, margins L/R 720090, T/B 900430.
+     - Tables:
+       - 0: 대표자 info, 5×4 (성명, 생년월일, 전화번호, 이메일, 신청경로, 주소, 제안 제목).
+       - 1: 팀원.
+       - 2: 신청 분야, 7×2 checkboxes.
+       - 3: 안내.
+       - 4: 개인정보 box.
+     - Signature lines: "신청인1: (서명 또는 인)" in two places (the 신청 statement and 개인정보 동의 □ 동의).
+     - 작성 양식 part: the title and 요약 are in text boxes, and there is a right-aligned "신청인(대표): _____________" line. Leave it blank because of the blind rule.
+   - `log/research-export.md`: full statistics base.
+     - 1조 달러 reached 2026-11-19.
+     - 2025 exports 7,093 (or 7,097)억.
+     - Semiconductors 32.6% by HS4 (MTI ~43%).
+     - Cosmetics 2026 Jan–Oct 124억 (record); 중동 +2.1%, 중남미 +160.3%, EU +81.2%, 미국 +43.1%; 2025 cosmetics 114억 (+12.3%).
+     - Items outside the 15대 품목: 1,574억 (+5.5%).
+     - Grapes passed 1억 달러.
+     - Exports to India 221억 (+38%); 중남미 cosmetics 4억 (+125%); 중동 147억 (△8%).
+     - Cosmetics are 67% of e-commerce exports.
+     - Plus company counts, survival rates, jobs, and risks.
+   - `log/existing-services.md`: existing KOTRA services and gaps.
+     - 내수기업 수출기업화: 87.1% of companies certified at the 600달러 level had zero exports the next year.
+     - 해외지사화: entry-stage self-payment 100만원.
+     - 해외공동물류센터 assumes 302 sites and inventory.
+     - 붐업코리아: 5,366 consultations vs 149 contracts (search summary only).
+   - `log/candidates-notes.md`: full candidate notes. 안1 is #6 in that file, 안2 is #3.
+   - Reference tooling: `2026-12_울산항벙커링아이디어/work/build_proposal.py` (hwpx, uses `_arena/pipeline/hwpx_add_pic.pic_xml`), `build_apply.py` (load_person from 개인정보.md + 서명_crop.png, asserts name == 강래민, email remin1994@gmail.com), `make_manifest.py`.
+   - Created/edited: `log/write-1125.md`. A start section was appended: picks, memo, 3 research tracks.
+   - `submission/` directory created (empty).
+
+4. **Errors and fixes:**
+   - `lib` was undefined because the tool global is `tools['mcp__claude-library__library_search']`. Fixed with searchTools.
+   - A `cd` in a $ command changed the cwd to the docs folder. Use absolute paths: ROOT=/Users/ram/programming/vibecoding/공모전, DA=ROOT+'/'+D.
+   - Malgun Gothic is missing; this is unresolved (see section 5).
+
+5. **Problem solving:**
+   - Pending decision on build format: docx built by python-docx, with LibreOffice rendering (copy NanumGothic/NotoSansKR into the bundle; Malgun absent, so page count may differ from Word) vs. hwpx from the template via the hwp_print queue.
+   - Proposals must set the font name to "맑은 고딕" in the file even though rendering substitutes another font.
+   - Proposed split to keep the ideas distinct:
+     - 안1: 품목 axis, with cosmetics as the model case plus a "cosmetics' next market" axis (e.g. 중동 할랄/SFDA barrier).
+     - 안2: method axis (physical sample shelf at 무역관), cosmetics as the first item if research supports it.
+
+6. **All user messages:**
+   - Only the job prompt, summarized in section 1, including the memo "좋고 화장품관련해서 좀생각좀해봐 중동에판다거나 등등" and the constraints above.
+   - System nudges: "The user hasn't heard from you in a while — say in a few words what you're doing" (answered with short status lines).
+
+7. **Pending tasks:**
+   - Wait for the 3 research agents and collect their results:
+     - log/research-cosmetics-mideast.md
+     - log/research-cosmetics-structure.md
+     - log/research-sample-shelf.md
+   - Then git add and commit the research files.
+   - Write an outline per idea.
+   - Opus subagents write the drafts (markdown) for submission/안1 and submission/안2.
+   - Draw HTML/SVG diagrams and render them to PNG.
+   - Build the docx for each proposal (13pt, 180%, 요약 1–2 pages, ≤10 pages, 80–95% fill, no name).
+   - Fill the application for each idea (docx template table 0 + signatures from 개인정보.md, never printed, not committed, gitignored), with a board copy that has personal data masked.
+   - Render to PDF and have a subagent check every page.
+   - 1등 검증 ≥80 per idea, rerun the 순위 검사, AI-tell blind check, comprehension check, PT Q&A memo.
+   - Board PDFs ≤2MB.
+   - Write manifests (`export-1trillion-youth-2026.json` and `-2.json`), plus evidence files (authorization, AI, notice doclist from an independent subagent), and update `_radar/codex-needed-map.json` entries if the gate needs them.
+   - Run submission_gate --stage ready.
+   - Log every step in log/write-1125.md, commit, pull, push.
+   - Write the .done file.
+
+8. **Current work:**
+   - Three async research subagents were launched at about 06:26Z:
+     - K-뷰티 중동 조사
+     - 화장품 수출 구조 조사
+     - 샘플 쇼룸 선례 조사
+   - Each writes incrementally to its log file and is told not to commit.
+   - Meanwhile I was checking the build pipeline: inspected the docx template structure, found that Malgun Gothic is missing (Nanum and Noto available), and ran a library search giving the LibreOffice font and docx gotchas above.
+
+9. **Next step:**
+   - Decide the build pipeline: likely python-docx from scratch mirroring the 작성 양식, with the font name set to "맑은 고딕" at 13pt and 1.8 line spacing, and NanumGothic copied into the LibreOffice bundle for rendering, rendered with an isolated `-env:UserInstallation`.
+   - Wait for and read the research agents' result summaries (via Poll or completion notifications), commit the research logs, then build the 안1 and 안2 outlines incorporating the cosmetics and Middle East angle, and launch the opus writing subagents.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/7cb78413-1d66-4373-90ee-baf054262be7.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `r`, `lib`, `r2`, `lib2`, `st`, `r3`, `U`, `r4`, `r5`, `r6`, `ROOT`, `common`, `P1`, `P2`, `P3`, `agents`, `res`, `r9`, `DA`, `r10`, `r11`, `r12`, `r13`, `L2`, `r14`, `r15`.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+Research is done. Next I'll have the two drafts written (opus, at the same time).
+
+## ASSISTANT
+While the drafts are written, I'll prepare the application-form filler and the figure renderer.
+
+## ASSISTANT
+The application filler and render scripts are done. The two drafts are still being written; meanwhile I'm preparing the gate manifest.
+

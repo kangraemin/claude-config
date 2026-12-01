@@ -1,0 +1,21 @@
+## USER
+# '울산항 해상 벙커링 솔루션' 아이디어 공모전 — 제안서에 서명 넣고 제출 · 현황판 id ulsan-port-bunkering-2026-proposal · 제출자 강래민 · 폴더 2026-12_울산항벙커링아이디어/ · 마감 2027-01-08 · job ulsan-port-bunkering-2026-proposal-sign1125
+- 앞 job: handled/ulsan-port-bunkering-2026-proposal-submit1125.done, log/revise-submit1125-proposal.md, log/recheck-submit1125-proposal.md 먼저 읽기. 게이트가 '붙임1 서명 자리 1개, manifest signatures 비어 있음'으로 막았다.
+- 지휘 결정(사용자 사전 동의 10/22 '전부 동의, 멈추지 마라'에 따라 추천안 ①): 공고 5쪽 '참가신청서를 포함한 모든 서류는 자필 서명' 문장대로 제안서 끝(마지막 쪽 아래)에 '제출자 강래민 (서명)'과 강래민 서명 그림을 넣는다. 서명 그림은 1단계 신청서에 쓴 것과 같은 파일(개인정보.md 경로)만 쓴다. 이번 제출에 쓰는 것은 사용자 승인 범위(11/25 제출 버튼 + 10/22 사전 동의)로 manifest signatures에 근거를 적는다.
+- 서명 넣은 hwpx·PDF는 개인정보 채운 원본이라 커밋하지 않는다(보드 PDF·final은 서명 가림). 쪽수 10쪽 이내 유지, 전 쪽 렌더 서브에이전트 확인.
+- 메일 초안 submission/mail-proposal.txt에 앞 job이 넣은 '서명 설명 문단'은 빼거나 한 줄로 줄인다(제안서에 서명이 있으므로).
+- manifest _radar/submissions/ulsan-port-bunkering-2026-proposal.json signatures 채움 → `python3 _radar/board/submission_gate.py _radar/submissions/ulsan-port-bunkering-2026-proposal.json --root . --stage ready` 통과. 바뀐 부분만 참여 안 한 opus 1명이 다시 확인 → log/recheck-sign1125.md.
+- 중복 제출 금지: 보낸편지함·git log 확인 → `mkdir _radar/jobs/ulsan-port-bunkering-2026-proposal.submit.lock` 실패면 중단.
+- 발송: remin1994@gmail.com → yjcho@upa.or.kr, 보낸편지함 확인 → manifest sent(sent.from=remin1994@gmail.com) → `python3 _radar/board/submission_gate.py _radar/submissions/ulsan-port-bunkering-2026-proposal.json --root . --stage sent` → `python3 _radar/board/verify_sent.py ulsan-port-bunkering-2026-proposal`(NOIMAP이면 chrome-direct로 직접 확인).
+- _radar/board/pdf/ulsan-port-bunkering-2026-proposal-final.pdf(보낸 것, 개인정보·서명 가림)·ulsan-port-bunkering-2026-proposal-proof.pdf(보낸편지함 화면) 커밋·push. 잠금 안에 SENT.txt.
+- 공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED(요약 사이트·다른 양식으로 대체 금지)
+- 보낸 첨부 목록을 공고문만 읽은 독립 서브에이전트가 만든 제출서류 목록과 대조
+- 끝나면 _radar/jobs/ulsan-port-bunkering-2026-proposal-sign1125.done 첫 줄 `SUBMITTED 시각 + 증거 경로` 또는 `BLOCKED 이유`.
+- 공통: CLAUDE.md·ROLES.md 따름. 메인 세션은 이미지 직접 안 봄. Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지, 명령은 id 글자 그대로. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → git pull -q --no-rebase --no-edit && git push -q
+
+## ASSISTANT
+울산항 제안서에 서명 넣는 작업 중이에요. 자료 확인은 끝났고, 이제 빌드 스크립트에 서명 줄을 넣습니다.
+
+## ASSISTANT
+서명 넣은 제안서(9쪽)는 만들었고 게이트 ready도 통과했어요. 독립 재검증이 도는 동안 보낸편지함에서 중복 발송 여부를 확인합니다.
+

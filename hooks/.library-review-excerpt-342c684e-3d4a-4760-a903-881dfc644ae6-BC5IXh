@@ -1,0 +1,171 @@
+## USER
+# 울산항 해상 벙커링 솔루션 아이디어 공모전 — 제안서 다시 쓰기(사용자 거부) · 현황판 id ulsan-port-bunkering-2026 · 폴더 2026-12_울산항벙커링아이디어/ · 마감 2026-12-11(신청서)·2027-01-08(제안서) · job ulsan-port-bunkering-2026-rewrite1125
+- **사용자 지시(11/25 14:49 현황판 거부 사유, 원문 그대로 — 최우선)**:
+```
+야 좀 더 확실하게 써봐 좀 더 현실화 + 남은아쉬운점없게 전부
+```
+- 뜻: 지금 제안서(9쪽, 1등 검증 87)를 더 확실하고 현실적으로 고친다. 1등 검증·팩트체크·AI티·이해도 로그(log/win-check-*·factcheck-1125.md·revise-1125*.md·aitell-*)에서 지적된 약점·감점·아쉬운 점을 **하나도 남기지 않고** 전부 고친다. 먼저 남은 약점 전부를 log/remaining-issues-1125r.md에 목록으로 뽑고, 하나씩 고친 결과를 같은 파일에 체크한다.
+- 현실화: 숫자·제도·장비·업체·법규(선박연료공급업 등록, 해사안전법·위험물 규정, 울산항 벙커링 물량·선석·기상 통계, LNG·메탄올·암모니아 벙커링 실제 사례)는 원출처를 직접 확인한 것만 쓴다(log/research-*.md에 출처 추가, 조사 한 건마다 바로 기록·커밋). 추정은 추정이라고 쓰고 근거를 붙인다. 추정 예산은 항목별 단가 근거, 일정은 단계별(시범→확대), 실행 주체(울산항만공사·해경·업체)와 사람 승인 단계를 분명히. 과장·근거 없는 효과 수치 금지.
+- 발표 심사(2027년 2월 대면)에서 나올 질문을 예상해 제안서 안에서 미리 답한다(log/qa-prep-1125r.md).
+- 형식: 제안서 7항목(팀명·아이디어명·필요성·내용 및 방법·추정예산·고려사항·기대효과), 10쪽 이내(상한의 80~95%), 도식은 코드로(분위기 그림 금지), hwpx와 같은 이름 PDF. hwp/hwpx→PDF는 _radar/tools/hwp_print.sh만.
+- 검사: 참여 안 한 opus 서브에이전트로 ① 팩트체크(원출처 대조) ② 1등 검증(지난 수상작·대리 묶음과 섞어, 기존 87점보다 낮으면 되돌림 — 남은 약점 0이 목표) ③ AI티·이해도 블라인드 검사. 모든 쪽 렌더 확인은 서브에이전트.
+- 참가 신청서(apply/)는 바꿀 필요 있을 때만(아이디어명이 바뀌면 맞춤). 보드 PDF _radar/board/pdf/ulsan-port-bunkering-2026.pdf 다시 만들기(가린 신청서+제안서, 2MB 이하)·manifest 해시 갱신·`python3 _radar/board/submission_gate.py _radar/submissions/ulsan-port-bunkering-2026.json --root . --stage ready` 통과.
+- 강래민 단독(발표 필수 → 김은미 안 없음). 접수·발송 안 함.
+- 진행은 log/handoff.md에 단계마다 적고 커밋. 끝나면 _radar/jobs/ulsan-port-bunkering-2026-rewrite1125.done 첫 줄 `READY <점수> <쪽수>` 또는 `BLOCKED <이유>`, 둘째 줄부터 고친 약점 요약.
+- CLAUDE.md·ROLES.md 따름. 메인 세션은 이미지를 직접 보지 않는다. 서브에이전트(집필·검증)는 model opus.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫). 훅·게이트 우회 금지. 개인정보 출력 금지.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## ASSISTANT
+Async agents running. Committing handoff meanwhile and waiting.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Edit, Poll, REPL, Read, WebFetch, WebSearch, Write, mcp__korean-law__execute_tool, mcp__korean-law__get_annexes, mcp__korean-law__get_law_text, mcp__korean-law__legal_research, mcp__korean-law__search_law</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+   - Job: 울산항 해상 벙커링 솔루션 아이디어 공모전 제안서 다시 쓰기.
+     - Board id: ulsan-port-bunkering-2026.
+     - Folder: /Users/ram/programming/vibecoding/공모전/2026-12_울산항벙커링아이디어/ (cwd).
+     - Deadlines: 2026-12-11 (application), 2027-01-08 (proposal).
+     - Job id: ulsan-port-bunkering-2026-rewrite1125.
+   - The user's rejection reason on the board (verbatim, top priority): "야 좀 더 확실하게 써봐 좀 더 현실화 + 남은아쉬운점없게 전부"
+   - Fix every weakness from all logs. List them in log/remaining-issues-1125r.md and check each off.
+   - Realism:
+     - Use only facts and figures verified at the original source. Record each research item in log/research-*.md and commit it right away.
+     - Label estimates as estimates and give their basis.
+     - Break the budget down by item.
+     - Give a staged schedule, name the actors (UPA, 해경, 업체 etc.), and show the human approval steps.
+   - Answer the expected presentation questions inside the proposal (log/qa-prep-1125r.md).
+   - Format:
+     - Seven items: 팀명, 아이디어명, 필요성, 내용 및 방법, 추정예산, 고려사항, 기대효과.
+     - 10 pages max, aiming for 80~95% of that limit.
+     - Code diagrams only.
+     - hwpx plus a PDF with the same name, printed only via _radar/tools/hwp_print.sh.
+   - Independent checks by opus subagents that did not take part in writing:
+     - Factcheck.
+     - 1등 검증. If the score falls below 87, revert. The goal is zero remaining weaknesses.
+     - AI-tell and comprehension, blind.
+     - Render checks of every page, done by a subagent. The main session does not view images.
+   - Change apply/ only if the idea name changes. The idea name did change, so check whether the application form needs updating.
+   - Rebuild the board PDF _radar/board/pdf/ulsan-port-bunkering-2026.pdf: masked application plus proposal, 2MB or less.
+   - Update the manifest hashes and pass `python3 _radar/board/submission_gate.py _radar/submissions/ulsan-port-bunkering-2026.json --root . --stage ready`.
+   - 강래민 only; no 김은미 version. Do not submit or send anything.
+   - Log each stage in log/handoff.md.
+   - Finish with _radar/jobs/ulsan-port-bunkering-2026-rewrite1125.done:
+     - First line: `READY <점수> <쪽수>` or `BLOCKED <이유>`.
+     - Following lines: summary of fixed weaknesses.
+   - Constraints, verbatim:
+     - "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13."
+     - "현황판 db 수정 금지(지휘 세션 몫). 훅·게이트 우회 금지. 개인정보 출력 금지."
+     - "바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지."
+     - Subagents for writing and verification use model opus.
+     - Do not quit or kill the HWP viewer.
+
+2. Key Technical Concepts:
+   - Concept change (추천안): drop the open-sea dolphin on the seaward side of the north breakwater (only 0.47× the anchorage's workable days).
+     - A: priority bunkering slots at the T/S부두 inside the breakwater, plus a berthing-capacity upgrade.
+       - Basis: 운영규정 제12조, which makes it the principle STS location; 제14조②; the 2008 Ulsan dolphin-berth upgrade precedent.
+     - B: measured wave judgement at the anchorage (공고 주제①), plus adding W1 (requires amending 별표1).
+     - C: a stage-2 bunkering-only dolphin berth on the north-east section of the north breakwater's inner face (공고 주제② idle water).
+     - Go/no-go criteria for C: three (demand, site, cost).
+   - Key numbers:
+     - Workable days: 284 inside the breakwater, 234 at the anchorage for conventional fuel at 1.5m, 160/229 on the conservative reading.
+     - 56 ships a year (50 days).
+     - Dolphin break-even 29~31 ships a year.
+     - Anchorage allocations: 2,332 / 2,064 / 1,937 in 2022~2024 (public data 15121255).
+   - Fuel weather limits: LNG per MLIT (1.0m, 12m/s, 8s/5s); conventional fuel 1.5m (KOMSA 1.2~1.5m, PLA/Mauritius 2m). There is a sensitivity table (표 5).
+   - 공운법 시행령 제25조의3: 예타 threshold 2,000억.
+   - Build pipeline:
+     - work/build_proposal.py turns 제안서.md into the hwpx: seven-item table, '■' headings, '·' lists, markdown tables, '[그림 N]' from img/figN.html rendered by Playwright.
+     - _radar/tools/hwp_print.sh turns the hwpx into the PDF.
+     - work/make_manifest.py builds the manifest.
+
+3. Files and Code Sections:
+   - submission/proposal/제안서.md
+     - Fully rewritten, then revised twice.
+     - Team name 방파제급유; 51 sources; body about 9,566 chars.
+     - Sources section now starts with "모든 출처는 2026-11-25에 원문을 열어 확인했다."
+     - Per-source "(확인 2026-11-25)" removed.
+     - [3], [9] and [13] use "공고 첨부([2]과 같은 주소)".
+     - law.go.kr URLs shortened to https://www.law.go.kr.
+     - [46] URL decoded.
+   - submission/proposal/img/fig1~5.html/png: redrawn; smallest text 8.7pt.
+   - work/build_proposal.py
+     - Changed `ap.add_argument("--ls", type=int, default=145)` to `default=140`.
+     - The reviser also changed table column minimum widths and the summary is now in the ② cell.
+     - Other defaults: --padbefore ["입항 유인과 항만 경쟁력"], --srcd 300, --figh 24500.
+   - work/calc_1125r.py: the reviser's calculation script.
+   - Logs:
+     - remaining-issues-1125r.md: R1~R23, F1~F27, and a 2nd-check section. [ ] = 0, [~] = 5.
+     - fresh-review-1125r.md, qa-prep-1125r.md.
+     - research-1125r-site.md, research-1125r-econ.md.
+     - revise-1125r.md, revise-1125r2.md.
+     - factcheck-1125r.md, factcheck-1125r2.md.
+     - win-check-1125r.md, aitell-comprehension-1125r.md, render-check-1125r.md, visual-1125r.md.
+     - handoff.md, backup-1125r/.
+   - Final output: submission/proposal/울산항 벙커링 아이디어 제안서.hwpx / .pdf, now 9 pages. Last commit: "fix: 울산항 제안서 출처 줄 정리·줄 간격 140으로 9쪽", pushed.
+
+4. Errors and fixes:
+   - After the reviser the PDF was 10 pages; line spacing 140 alone kept it at 10.
+     - Fix: shortened the source entries and URLs plus ls 140, which gave 9 pages.
+     - Line spacing 145 with the shorter sources still gave 10, so the default is set to 140.
+   - Fact errors from factcheck-1125r2 and win-check, all handled by the reviser:
+     - 해양환경관리법 제67조 was misused.
+     - "기상 취소 위약 없음(제27조)" had no basis in that article.
+     - The 예타 threshold was stated as "확인 중".
+     - The [23] date was wrong.
+     - "구조물 650m" should read "안벽길이 650m".
+
+5. Problem Solving:
+   - The core weakness, a self-defeating open-sea dolphin, was solved by moving everything inside the breakwater.
+   - Scores went from 87 to 88 on the old method and from 54 to 71 on the practitioner view; these are pre-revision-2 scores.
+   - The five [~] items left after revision 2 cannot be obtained now:
+     - I6: no public T/S부두 occupancy data.
+     - P15: the methanol guideline original could not be obtained.
+     - P21: no site confirmations exist, so none are claimed.
+     - Factcheck #36: chart readings stay labelled 추정.
+     - Q&A #11: the inside design wave is set in the 2028 진단.
+
+6. All user messages:
+   - Only the initial job instruction, summarized in section 1. It includes the verbatim rejection reason "야 좀 더 확실하게 써봐 좀 더 현실화 + 남은아쉬운점없게 전부" and the constraints quoted there.
+   - No other user messages. The SessionStart hook's ai-bouncer question was ignored because this is a delegated job.
+
+7. Pending Tasks:
+   - Re-check the final 9-page version with independent opus subagents:
+     - Render check of every page: figure text, splits, stranded headings.
+     - 1등 검증, scored both ways (old method against the 87 baseline; practitioner view), aiming for zero remaining weaknesses.
+     - Factcheck and AI-tell/comprehension of the revision-2 changes.
+   - Fix anything found, rebuild and print, keep it at 9 pages.
+   - Check whether apply/ needs the new idea name, and rebuild with work/build_apply.py if so.
+   - Rebuild the board PDF _radar/board/pdf/ulsan-port-bunkering-2026.pdf (masked application plus proposal, ≤2MB).
+   - Run work/make_manifest.py, then pass submission_gate --stage ready.
+   - Update handoff.md, write the .done file (`READY <점수> <쪽수>` plus a summary), commit and push.
+
+8. Current Work:
+   - The page count was just fixed: rebuilt to 9 pages and pushed with the commit "fix: 울산항 제안서 출처 줄 정리·줄 간격 140으로 9쪽".
+   - My last update to the user said: "출처 줄을 줄여 9쪽에 맞췄어요 - 줄 간격 140으로 고정하고 다시 뽑습니다 - 그다음 재검사 3개를 띄워요"
+
+9. Optional Next Step:
+   - Launch three parallel non-participating opus check agents on the final 9-page PDF:
+     - Render check of all pages.
+     - 1등 검증 (가)/(나) compared with 88/71 and the 87 baseline.
+     - Factcheck plus AI-tell/comprehension of the revision-2 changes.
+   - Apply the fixes, then do the board PDF, manifest, gate and .done steps.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/342c684e-3d4a-4760-a903-881dfc644ae6.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `r`, `r2`, `prop`, `wi`, `bp`, `base`, `common`, `pA`, `pB`, `ra`, `rb`, `fr`, `ri`, `mr`, `lr`, `g`, `fIds`, `add`, `cur`, `rcommon`, `pR1`, `pR2`, `r1`, `notice`, `site`, `econ`, `pj`, `es`, `pW`, `st`, `ccommon`, `c1`, `c2`, `c3`, `x1`, `x2`, `x3`, `rv`, `s`, and 14 more this note does not list.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+4차 수정까지 반영해 9쪽으로 다시 뽑았어요. 마지막 검사를 돌립니다.
+
+## ASSISTANT
+Meanwhile, rebuild the application form with the new team name (apply/ reads it from the proposal).
+

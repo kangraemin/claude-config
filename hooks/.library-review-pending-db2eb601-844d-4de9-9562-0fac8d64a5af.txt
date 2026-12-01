@@ -1,0 +1,50 @@
+## USER
+# Inkitt Beyond the Stars 2026 (강래민) — 제출(가입·게시·대회 참가) · 현황판 id inkitt-beyond-stars-2026 · 폴더 2026-11_Inkitt우주SF/ · 마감 2027-02-01 · job inkitt-beyond-stars-2026-submit1125
+## 0. 제출 전 재검증 — 통과해야만 진행 (사용자 지시 11/18)
+- 이 작업에 참여 안 한 독립 서브에이전트(model opus) 1명이 대회 공고 원문(log/notice.md·docs/)만 읽고 요건 목록을 만든 뒤 원고(submission/강래민/)·story-info·표지와 대조한다: 2만 단어 이상, 1장에 위험, 영어, 연령등급, 'AI 없이 썼다'류 문구 없음, 짝 카드 inkitt-beyond-stars-2026-em(김은미)와 계정·원고 안 겹침, 제목·내용이 카드 안과 같음. 결과는 log/recheck-submit1125-강래민.md. 방향을 바꿔야 하면 BLOCKED.
+- 원고 전체 재검사(앞뒤 검사 반복)는 하지 않는다 — 토큰 절약(사용자 11/25). 재검증은 요건 대조 위주.
+## 1. 제출
+- 사용자가 11/25 12:00 현황판에서 제출을 눌렀다(actions/inkitt-beyond-stars-2026). 계획은 log/submit-plan-강래민.md 그대로.
+- 계정: remin1994@gmail.com · 브라우저 실제 맥 Chrome Profile 1(remin1994). 김은미 Profile 16 금지. Inkitt 가입은 메일 가입(구글 로그인 버튼은 써도 되지만 해당 프로필 안에서만). 메일 인증은 그 사람 지메일에서 읽는다. 보안문자처럼 사람 손이 필요한 단계만 @ram_noti_work_bot으로 짧게 요청하고 기다렸다 이어 간다.
+- 웹 조작은 chrome-direct 스크립트·AppleScript JS로(Codex 대체 금지 아님 — 스크립트가 스스로 대체하는 건 허용). 끝나면 web-scriptify로 Inkitt 게시 과정을 스크립트화(~/.claude/skills/chrome-direct/scenarios/).
+- 중복 제출 금지: inkitt-beyond-stars-2026-submit*.done·handled/·pursuing.md·git log·Inkitt 내 작품 목록 확인 → 이미 올렸으면 중단. 없으면 `mkdir _radar/jobs/inkitt-beyond-stars-2026.submit.lock` — 실패면 중단.
+- 장은 13장 모두 올리고 대회에 참가시킨다(계획의 '나눠 올리기'보다 대회 조건 충족 우선 — 처음 올릴 때 2만 단어 넘김).
+- 제출 전 `python3 _radar/board/submission_gate.py _radar/submissions/inkitt-beyond-stars-2026.json --root . --stage ready` → 게시·참가 → manifest sent(sent.from=remin1994@gmail.com, 작품 URL·대회 참가 화면) → `--stage sent` → `python3 _radar/board/verify_sent.py inkitt-beyond-stars-2026`(폼·사이트 경로면 완료 화면 확인).
+- ① _radar/board/pdf/inkitt-beyond-stars-2026-final.pdf(올린 작품 화면: 제목·소개·장 목록·단어 수) ② _radar/board/pdf/inkitt-beyond-stars-2026-proof.pdf(대회 참가 완료 화면) 커밋·push. 잠금 안에 SENT.txt(작품 URL).
+- 끝나면 _radar/jobs/inkitt-beyond-stars-2026-submit1125.done 첫 줄 `SUBMITTED 시각 작품URL + 증거 경로`(실패면 `BLOCKED 이유`).
+- 공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED(요약 사이트·다른 양식으로 대체 금지)
+- 보낸 첨부 목록을 공고문만 읽은 독립 서브에이전트가 만든 제출서류 목록과 대조
+- CLAUDE.md·ROLES.md 따름. 메인 세션은 이미지를 직접 보지 않는다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫). 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트·잠금 명령은 id를 글자 그대로 쓴다. 개인정보 출력 금지, 개인정보 채운 원본은 커밋하지 않는다.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## ASSISTANT
+Inkitt에 아직 로그인이 안 돼 있어 가입 화면부터 열고 있습니다. 재검증 서브에이전트는 따로 돌고 있습니다.
+
+## ASSISTANT
+Inkitt 가입은 끝났고, 이메일 인증 메일을 지메일에서 찾고 있습니다.
+
+## ASSISTANT
+메일 인증까지 끝났고, 지금 대회 공고를 다시 받아 바뀐 규칙이 있는지 보고 있습니다.
+
+## ASSISTANT
+Inkitt에 작품 초안(편집 화면)이 생겼습니다. 이제 제목·장 본문을 넣는 방식을 확인하고 있습니다.
+
+## ASSISTANT
+1장 본문을 편집기에 넣는 방법이 확인됐습니다(문단 90개·2,292단어 그대로). 이제 장 이름과 저장을 맞춥니다.
+
+## ASSISTANT
+설정 창이 열렸습니다. 'AI 참여 여부' 칸이 있어서, 대회 규정에 AI 작품 제한이 있는지 원문을 확인하고 있습니다.
+
+## ASSISTANT
+작품 설정 칸(완결 상태·장르·태그·연령)을 채우는 중입니다. 완결 상태는 'Complete'로 넣었습니다.
+
+## ASSISTANT
+SF 하위 장르(Adventure·Hard Science)를 고르고, 둘째 장르 Romance를 붙이고 있습니다.
+
+## ASSISTANT
+설정 칸 대부분을 채웠습니다(소개 944자, 태그 10개, 18+, AI 참여 사실대로 표시). 저장하고 확인합니다.
+
+## ASSISTANT
+표지 올리기 버튼을 찾는 중입니다(설정은 저장됨).
+

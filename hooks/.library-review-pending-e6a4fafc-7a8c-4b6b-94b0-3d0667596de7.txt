@@ -1,0 +1,60 @@
+## USER
+현황판 id: samsung-badminton-poster-2027
+마감: 2026-12-09T23:59
+Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13
+
+# 삼성생명 배드민턴 포스터 — 2차 거부 반영 (선수 그림 다시)
+
+## 사용자 거부 이유 (원문 그대로, 최우선)
+1차(11/27): "방향이랑 점프랑 존나안맞는데요"
+2차(11/27 20:18, fix1127 판에 대해): "미친새끼야 니 저거 보고말하는거가 ?"
+→ 지난 job이 독립 검사 "자연스럽다 7점" 두 개로 통과시켰는데 사용자가 보기엔 여전히 이상하다. 검사가 틀렸다.
+
+## 지휘 세션이 직접 본 문제 (submission/final/preview-1200.png)
+- 라켓 든 팔이 비정상적으로 길게 위로 뻗어 있고, 라켓이 머리 위 멀리 왼쪽에 떠 있다. 팔·손목·라켓이 몸과 안 이어져 보인다.
+- 셔틀콕이 라켓 머리 바로 옆에 붙어 있어 '친 것'이 아니라 '붙여 놓은 것'처럼 보인다(따로 떼어 낸 layer-shuttle 티).
+- 라켓은 머리 위인데 몸은 앞으로 숙이고 다리는 벌려 있어, 치는 순간인지 친 뒤인지 자세가 한 동작으로 안 읽힌다. 안 든 팔은 힘없이 늘어져 있다.
+- 결론: 부분 땜질(셔틀 옮기기·선수 내리기)로는 안 된다. 선수+라켓+셔틀을 한 장면으로 처음부터 다시 그린다.
+
+## 할 일
+1. 실제 점프 스매시 사진·중계 장면 자료를 5장 이상 찾아(출처 log/smash-refs-1127b.md) 치는 순간의 공통점을 적는다: 라켓 팔 팔꿈치가 머리 위에서 펴지는 순간, 안 든 팔은 앞으로 뻗어 균형, 몸통 비틀림, 셔틀은 라켓 면 바로 앞에서 아래로 강하게(속도선은 라켓→셔틀→아래 한 줄).
+2. Codex(codex exec 그림 생성)로 선수·라켓·셔틀·속도선을 **한 장에 한꺼번에** 그린다(따로 붙이지 않음). 기존 포스터 화풍(굵은 선 만화풍, 파란 유니폼)과 배치(오른쪽 위 원 안, 제목과 안 겹치게, 셔틀은 관중 쪽 왼쪽 아래로)를 프롬프트에 넣는다. 후보 최소 6장.
+3. 검사를 바꾼다(지난 검사가 틀렸음): 참여 안 한 opus 서브에이전트 3명에게 그림만 주고 "이 그림에서 이상한 곳을 전부 찾아라 — 팔 길이·관절·손과 라켓 연결·셔틀 위치·몸과 다리 자세·치는 순간인지" 결점 찾기로 묻는다(자연스러운가 점수 묻기 금지). 실제 스매시 사진 1장과 나란히 보여 주고 다른 점을 적게 한다. 세 명 모두 '큰 결점 0'이어야 통과. 결과 log/pose-check-1127b.md.
+4. 통과한 그림으로 포스터를 다시 만든다(관중·글자·배치는 그대로). 1등 검증·순위 검사 다시(log/win-check-fix1127b.md, rank-check-fix1127b.md), 실물 검사, 제출 파일(PDF·PNG·SVG 레이어)·보드 PDF(2MB 이하)·manifest 갱신, `python3 _radar/board/submission_gate.py _radar/submissions/samsung-badminton-poster-2027.json --root . --stage ready` 통과.
+5. 지난 판은 work/에 보존(지우지 않음). 커밋·push(`git pull -q --no-rebase --no-edit`, --autostash 금지). 제출하지 않는다. 현황판 db 수정 금지. 훅·게이트 우회 금지.
+
+## 끝
+- _radar/jobs/samsung-badminton-poster-2027-fix1127b.done: 첫 줄 READY <점수> 또는 BLOCKED <이유>, 결점 찾기 3명 답 요약, 미리보기 경로.
+- 커밋 끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6'. 묻지 말고 끝까지.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+- 이어서(11/27 밤): 앞 세션이 .done 없이 끝났다. log/·work/에 이미 한 것(커밋 포함)을 먼저 보고 남은 단계부터 이어 간다. 실제 Chrome·chromectl·osascript로 Chrome 조작 금지(사용자 지시 11/27). 웹 확인이 꼭 필요하면 curl, 화면 확인은 headless Playwright(새 임시 브라우저, channel 지정 없이 번들 Chromium)만.
+
+## ASSISTANT
+Status: 6 new player images drawn (q1–q6). I'm now running the flaw-finding checks with opus reviewers, each image side by side with a real photo.
+
+## ASSISTANT
+Status: running a flaw check on each of the 6 images. q2 came back first with 1 big flaw. Waiting on the rest.
+
+## ASSISTANT
+Status: on the first pass, q3, q4 and q5 had 0 big flaws. I'm reading the details, then giving those three to two more reviewers each.
+
+## ASSISTANT
+Status: r1 and r2 (q4 with the shuttle fixed) look good. I'm running three reviewers on each of those two, plus one each on r4 and r6.
+
+## ASSISTANT
+Status: r1 passed, all 3 reviewers found 0 big flaws. Next I'm checking how the poster is assembled so I can swap the new player in.
+
+## ASSISTANT
+Status: turning the passed r1 into vector layers (player and shuttle split), matching its colors to the existing poster palette, and placing it in the poster.
+
+## ASSISTANT
+Status: the trace dropped the speed lines; that's fixed now. The racket strings still trace as dots, so I'm cleaning that up.
+

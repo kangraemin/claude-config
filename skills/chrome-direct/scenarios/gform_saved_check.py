@@ -7,7 +7,7 @@ import re
 import sys
 import time
 
-from _common import Blocked, emit, js, parser, run, tab
+from _common import Blocked, emit, expand, js, parser, personal_info, run, tab
 import _gform as g
 import chromectl as c
 
@@ -26,14 +26,14 @@ return [...document.querySelectorAll('div[role=listitem]')].filter(__vis).map(it
     .map(e => e.getAttribute('data-value') || e.getAttribute('data-answer-value') || e.getAttribute('aria-label'));
   const t = [...it.querySelectorAll('input[type=text],input[type=email],input[type=date],input[type=number],input[type=tel],input:not([type]),textarea')]
     .filter(__vis).map(e => e.value).filter(Boolean);
-  return {title, values: r.concat(t)};
+  return {title, values: r.concat(t), text: it.innerText};
 }).filter(x => x.title);"""
 
 norm = lambda s: re.sub(r"\s+", " ", str(s)).strip()
 
 
 def main():
-    answers = json.load(open(a.answers))
+    answers = {k: expand(v, personal_info()) for k, v in json.load(open(a.answers)).items()}  # 11/23 세종: {name}·{phone} 자리표시자를 바꾼 뒤 대조
     with tab(a.url, a) as tid:
         st = g.state(tid, 40)
         if st["needsLogin"]:
@@ -66,7 +66,10 @@ def main():
             kk = re.sub(r"\s+", "", k)
             hit = [s for s in saved if re.sub(r"\s+", "", s["title"]).startswith(kk)]
             got = hit[0]["values"] if hit else []
-            if isinstance(v, list):  # 11/21 FiPA: 체크박스 목록 값은 항목마다 대조
+            if isinstance(v, dict) and v.get("file"):  # 11/23 세종: 파일 칸은 입력값이 없어 칸 글에 파일 이름이 있는지 본다
+                fs = v["file"] if isinstance(v["file"], list) else [v["file"]]
+                m = bool(hit) and all(fn.rsplit("/", 1)[-1].rsplit(".", 1)[0] in hit[0].get("text", "") for fn in fs)  # 제출 뒤 구글이 "<이름> - <응답자>.pdf"로 바꿈
+            elif isinstance(v, list):  # 11/21 FiPA: 체크박스 목록 값은 항목마다 대조
                 m = all(norm(w) in [norm(x) for x in got] for w in v)
             else:
                 want = norm(v)

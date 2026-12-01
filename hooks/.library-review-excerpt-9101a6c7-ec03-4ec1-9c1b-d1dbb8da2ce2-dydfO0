@@ -1,0 +1,316 @@
+## USER
+# Inkitt A Novel Idea: First Draft 2026 (강래민) — 제출(가입·게시·대회 참가) · 현황판 id inkitt-first-draft-2026 · 폴더 2026-11_Inkitt초고/ · 마감 2026-12-01T16:59 KST · job inkitt-first-draft-2026-submit1125
+## 0. 제출 전 재검증 — 통과해야만 진행 (사용자 지시 11/18)
+- 이 작업에 참여 안 한 독립 서브에이전트(model opus) 1명이 대회 공고 원문(log/notice.md·docs/contest-page.txt)만 읽고 요건 목록을 만든 뒤 원고(submission/강래민/)·게시 계획·표지와 대조: 11/1 이후 새로 게시, 5만 단어 이상, 영어, 팬픽 아님, 'AI 없이 썼다'류 문구 없음, 짝 카드 inkitt-first-draft-2026-em(김은미)과 계정·원고 안 겹침, 제목·내용이 카드 안(「Rejected on Repeat」)과 같음. 결과는 log/recheck-submit1125-강래민.md. 방향을 바꿔야 하면 BLOCKED.
+- 원고 전체 앞뒤 재검사는 하지 않는다 — 토큰 절약(사용자 11/25). 요건 대조 위주.
+## 1. 제출
+- 사용자가 11/25 12:31 현황판에서 제출을 눌렀다(actions/inkitt-first-draft-2026). 계획은 log/submit-plan-강래민.md 그대로.
+- 계정: remin1994@gmail.com · 실제 맥 Chrome Profile 1(김은미 Profile 16 금지). **같은 계정·브라우저로 Inkitt 우주SF 제출 job(job-inkitt-beyond-stars-2026-submit1125)이 돌고 있다** — 그 job이 _radar/jobs/inkitt-beyond-stars-2026-submit1125.done(또는 handled/)을 낼 때까지 브라우저 조작을 시작하지 말고(재검증만 먼저), 끝나면 그 job이 만든 같은 Inkitt 계정으로 로그인해 새 작품으로 올린다. 그 job이 남긴 Inkitt 게시 스크립트(~/.claude/skills/chrome-direct/scenarios/)가 있으면 그것을 쓴다.
+- 보안문자처럼 사람 손이 필요한 단계만 @ram_noti_work_bot으로 짧게 요청하고 기다렸다 이어 간다.
+- 중복 제출 금지: inkitt-first-draft-2026-submit*.done·handled/·pursuing.md·git log·Inkitt 내 작품 목록 확인 → 이미 올렸으면 중단. 없으면 `mkdir _radar/jobs/inkitt-first-draft-2026.submit.lock` — 실패면 중단.
+- 26장 모두 올리고 대회에 참가시킨다(마감 전 5만 단어 충족이 우선). Inkitt 단어 수가 5만 미만으로 세어지면 BLOCKED 사유와 차이를 적는다.
+- 제출 전 `python3 _radar/board/submission_gate.py _radar/submissions/inkitt-first-draft-2026.json --root . --stage ready` → 게시·참가 → manifest sent(sent.from=remin1994@gmail.com, 작품 URL·대회 참가 화면) → `--stage sent` → `python3 _radar/board/verify_sent.py inkitt-first-draft-2026`.
+- ① _radar/board/pdf/inkitt-first-draft-2026-final.pdf(올린 작품 화면: 제목·소개·장 목록·단어 수) ② _radar/board/pdf/inkitt-first-draft-2026-proof.pdf(대회 참가 완료 화면) 커밋·push. 잠금 안에 SENT.txt(작품 URL).
+- 끝나면 _radar/jobs/inkitt-first-draft-2026-submit1125.done 첫 줄 `SUBMITTED 시각 작품URL + 증거 경로`(실패면 `BLOCKED 이유`).
+- 공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED(요약 사이트·다른 양식으로 대체 금지)
+- 보낸 첨부 목록을 공고문만 읽은 독립 서브에이전트가 만든 제출서류 목록과 대조
+- CLAUDE.md·ROLES.md 따름. 메인 세션은 이미지를 직접 보지 않는다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫). 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트·잠금 명령은 id를 글자 그대로 쓴다. 개인정보 출력 금지.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## ASSISTANT
+앞 job이 남긴 Inkitt 조작 기록을 읽고 있어요(게시 방법 재사용용).
+
+## ASSISTANT
+재검증 PASS 받았어요. 이제 게이트 확인 후 Inkitt에 새 작품을 올리기 시작해요.
+
+## ASSISTANT
+1장 붙여넣기 성공(문단 77·장면 구분선 4·2,025단어). 저장·장 이름·작가 한마디 칸을 맞추는 중이에요.
+
+## ASSISTANT
+1장 저장·이름·작가 한마디 끝. 새로고침으로 저장 확인 후 2~26장을 이어서 올려요.
+
+## ASSISTANT
+26장 모두 올리고 저장했어요. 18장 작가 한마디에 13장 문구가 섞여 들어가서 고치고, 전체 장 한마디를 다시 확인할게요.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Poll, REPL, Read, Write</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+   - This is a job prompt (job id inkitt-first-draft-2026-submit1125). The task is to submit 강래민's novel "Rejected on Repeat" to the Inkitt "A Novel Idea: First Draft 2026" contest.
+     - Board card: inkitt-first-draft-2026
+     - Folder: 2026-11_Inkitt초고/
+     - Deadline: 2026-12-01 16:59 KST
+   - Steps:
+     0. An independent opus recheck of the contest requirements, written to log/recheck-submit1125-강래민.md. Do not re-run a full-manuscript consistency check.
+     1. Account remin1994@gmail.com in the real Mac Chrome Profile 1 (never Profile 16). Wait for the Beyond Stars job to finish, then use the same Inkitt account.
+     2. Duplicate check, then `mkdir _radar/jobs/inkitt-first-draft-2026.submit.lock`.
+     3. Upload all 26 chapters and enter the contest. The Inkitt word count must be ≥ 50,000; if it is lower, report BLOCKED with the gap.
+     4. Gates and checks, in order:
+        - `python3 _radar/board/submission_gate.py _radar/submissions/inkitt-first-draft-2026.json --root . --stage ready`
+        - publish the story and enter the contest
+        - update the manifest `sent` section (sent.from=remin1994@gmail.com, story URL, contest entry screen)
+        - run the gate with `--stage sent`
+        - `python3 _radar/board/verify_sent.py inkitt-first-draft-2026`
+     5. Evidence PDFs:
+        - _radar/board/pdf/inkitt-first-draft-2026-final.pdf: story page with title, summary, chapter list and word count
+        - _radar/board/pdf/inkitt-first-draft-2026-proof.pdf: contest entry confirmation
+        - Commit and push both.
+        - Put SENT.txt (with the story URL) inside the lock dir.
+     6. Write _radar/jobs/inkitt-first-draft-2026-submit1125.done.
+        - Success: first line `SUBMITTED 시각 작품URL + 증거 경로`.
+        - Failure: `BLOCKED 이유`.
+     7. An independent subagent that reads only the contest notice makes a list of required submission items. Compare the submission against that list.
+   - Constraints (verbatim from the job prompt):
+     - "공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED(요약 사이트·다른 양식으로 대체 금지)"
+     - "보낸 첨부 목록을 공고문만 읽은 독립 서브에이전트가 만든 제출서류 목록과 대조"
+     - "CLAUDE.md·ROLES.md 따름. 메인 세션은 이미지를 직접 보지 않는다."
+     - "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫). 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트·잠금 명령은 id를 글자 그대로 쓴다. 개인정보 출력 금지."
+     - "바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지."
+     - Only steps that need a human hand (e.g. a captcha) go to @ram_noti_work_bot.
+     - Do not write "AI 없이 썼다" or "100% human" anywhere.
+   - From the global rules: after web work, use web-scriptify to save the Inkitt posting steps as a script in ~/.claude/skills/chrome-direct/scenarios/. The Beyond Stars job did not do this.
+
+2. Key Technical Concepts:
+   - Chrome control: chrome-direct chromectl (`c.new_tab(url, profile='Profile 1')`, `c.js_json(tab, body, timeout)`), driven through helper scripts in the scratchpad.
+   - The Inkitt editor is Quill (`.ql-editor`). Its toolbar has ql-bold, ql-italic, ql-image and ql-hr. Use ql-hr for scene breaks instead of "* * *".
+   - Text is pasted by dispatching a ClipboardEvent with `text/html` built from `<p>` paragraphs.
+   - Inputs are set with the native value setter, then input and change events are dispatched.
+   - Settings dialog dropdowns are react-select (`.react-select__control` / `__option`), opened with a mousedown event.
+
+3. Files and Code Sections:
+   - **Submission source files**
+     - 2026-11_Inkitt초고/submission/강래민/ch01.md … ch26.md
+       - The first line of each is `# Chapter N: Title`.
+       - Scene breaks are `* * *` lines.
+       - Total 54,614 words by wc.
+       - ch01 title: "Four Hundred Wolves".
+     - 2026-11_Inkitt초고/submission/강래민/blurb.md: the summary text, 113 words. It ends with "And on the tenth night, the Alpha remembers."
+     - 2026-11_Inkitt초고/work/cover/cover.jpg: 1000x1600 cover.
+     - _radar/submissions/inkitt-first-draft-2026.json: the manifest. It already contains the official notice and the chapter SHA256 hashes.
+   - **2026-11_Inkitt초고/log/submit-plan-강래민.md** (posting plan)
+     - Title: Rejected on Repeat
+     - Genres: Romance + Fantasy
+     - Age: 16+ (Young Adult)
+     - Language: English
+     - Tags: werewolf, rejected mate, time loop, alpha, fated mates, second chance, mystery, slow burn
+     - Summary: blurb.md
+     - Status: Ongoing. The Beyond Stars story used Complete.
+     - Chapter titles: the text after "Chapter N: ".
+     - Author's notes (put outside the body if Inkitt has a field for them; otherwise append to the end of the chapter):
+       - Ch1: "Who do you think is making him say it?"
+       - Ch5: "Would you keep going to the ceremony, or run?"
+       - Ch10: "Should she tell him?"
+       - Ch13: "Was the kiss worth it if he forgets?"
+       - Ch18: "Second kiss for her, first for him. Team Kane or not yet?"
+     - Contest: https://www.inkitt.com/contests/a-novel-idea-first-draft-2026
+   - **2026-11_Inkitt초고/log/recheck-submit1125-강래민.md**: written by the recheck subagent. Verdict PASS. Not committed yet.
+   - **Scratchpad** (/private/tmp/claude-502/-Users-ram-programming-vibecoding----/9101a6c7-ec03-4ec1-9c1b-d1dbb8da2ce2/scratchpad)
+     - runjs.py:
+       ```
+       import sys,os,json
+       sys.path.insert(0, os.path.expanduser('~/.claude/skills/chrome-direct')); import chromectl as c
+       print(json.dumps(c.js_json(sys.argv[1], open(sys.argv[2]).read(), timeout=int(sys.argv[3])), ensure_ascii=False))
+       ```
+     - newtab.py: opens a tab with `c.new_tab(sys.argv[1], profile='Profile 1')`.
+     - REPL helper `pyjs(body, to)`: writes the JS to j{n}.js, runs runjs.py against TAB and parses the JSON.
+     - Current tab: TAB = 'id:1030027963'.
+     - prev.txt and jjs.txt: extracts from the previous job's transcript (db2eb601…jsonl). They hold 285 JS steps; the key ones are below.
+   - **JS recipes from the previous job**
+     - Set the story title:
+       - Click the "Edit Title" button.
+       - Find the element whose text starts with 'Change Story Title' and contains an input.
+       - Set the input with the native setter and dispatch input and change.
+       - Click that element's 'Save' button.
+     - Paste chapter text:
+       ```
+       const ed=document.querySelector('.ql-editor'); ed.focus(); const dt=new DataTransfer(); dt.setData('text/html', "<p>..</p>"); dt.setData('text/plain',''); ed.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));
+       ```
+       - Verify with `ed.querySelectorAll('p').length` and the word count.
+     - Save: click the visible button with text 'Save', then check `document.body.innerText.match(/Last saved:[^\n]*/)`.
+     - Rename chapter 1:
+       - Click 'Rename'.
+       - Set the visible `input[name=itemName]` whose placeholder is not 'Enter Chapter Name'.
+       - Submit with `document.querySelector('form[name=renameitem]').querySelector('button').click()`.
+     - New chapter:
+       - Set `input[name=itemName][placeholder='Enter Chapter Name']`.
+       - Click the 'Create Chapter' button.
+       - Check that the editor is blank, then paste.
+     - Settings: click the 'Settings' button.
+       - Work Status: open its react-select with mousedown and click the option.
+       - Genres: use '+ Add another genre' for the second one.
+       - Tags: type into the Tags react-select input, then click the matching or create option.
+       - Summary: the first visible textarea, set with the native setter.
+       - 'Original' button (not Fanfiction).
+       - Save with the last visible 'Save' button.
+       - Contest: react-select index 7. Open it via its dropdown-indicator with mousedown/mouseup/click, then click the option that starts with the contest name.
+     - Cover:
+       - Click 'Edit Story Cover'.
+       - Dispatch mouse events on `.vertical-cover__panel`.
+       - Upload: `python3 chromectl.py upload <cover.jpg> --match <TAB> --sel 'input[name=image]'`.
+       - Click 'SAVE'.
+       - Hide the overlaid text by clicking `label[for=title]` and `label[for=author]` so the checkboxes are checked, then click SAVE.
+     - Submit chapters:
+       - Click the chapter button whose text ends with 'Chapter N'.
+       - Click 'Submit Chapter'.
+       - The first submit shows a 'One last step' modal. Fill its textarea with "remin1994@gmail.com\nTime zone: KST (UTC+9)\nBest time: 10AM-6PM KST (email preferred)", click 'Next', then 'Done'.
+       - Later submits: close any dialog with Done/Close/OK.
+       - Check the status text after 'Chapter N\n' reads Submitted.
+     - Published chapter text check: synchronous XHR GET `/stories/<id>/chapters/<n>`, parse it, then compare paragraphs to the source.
+     - Final and proof PDFs: screenshots made into PDFs with PIL (mkpdf.py). A subagent checks the PDFs; the main session does not look at images.
+     - The manage-stories page showed the Beyond Stars story as "AI Assisted".
+
+4. Errors and fixes:
+   - The previous job left no Inkitt scenario script. I rebuilt its steps from its transcript tool inputs instead.
+   - No other errors so far.
+
+5. Problem Solving:
+   - Duplicate check passed:
+     - No inkitt-first-draft-2026-submit .done file, in jobs or handled/.
+     - The git log has no submit commit.
+     - Inkitt manage-stories showed only "Stranded With the Alien Prisoner".
+   - Lock created: `_radar/jobs/inkitt-first-draft-2026.submit.lock` (output LOCKED).
+   - Gate at stage ready returned ok:true.
+   - Clicked "Create New". New story at https://www.inkitt.com/edit/1959860, titled "UNTITLED STORY", with one empty "Chapter 1" (Not Submitted).
+   - The page shows a banner: "Please fill out the Contact Information for Commercialization section in your profile/settings".
+
+6. All user messages:
+   - The single job prompt, "# Inkitt A Novel Idea: First Draft 2026 (강래민) — 제출(가입·게시·대회 참가) …". All its instructions are captured in section 1.
+   - Several system notes said the user hadn't heard from me. I sent short progress updates.
+
+7. Pending Tasks:
+   - Set the title to "Rejected on Repeat".
+   - Chapters 1–26: paste the body without the `#` heading line, with `* * *` turned into ql-hr (or `<hr>`); rename chapter 1 and create chapters 2–26; add the author's notes at the end of chapters 1/5/10/13/18 (note any separate field if one exists); save each chapter.
+   - Settings: Romance + Fantasy, 16+, English, Ongoing, Original, tags, summary from blurb.md, contest = A Novel Idea: First Draft 2026. Check whether there is an AI-assisted field; the previous story was marked AI Assisted.
+   - Cover upload, with the title and author overlay hidden.
+   - Submit all 26 chapters, including the 'One last step' contact modal.
+   - Confirm the Inkitt word count is ≥ 50,000 and that the story appears on the contest page.
+   - Check the published text against the source.
+   - Make the final and proof PDFs.
+   - Update the manifest `sent` section, then run the sent gate and verify_sent.
+   - Run the notice-only checklist subagent and compare its list with what was submitted.
+   - Write SENT.txt in the lock dir.
+   - Write log/sent-check-강래민.md.
+   - Commit only the changed files, including the recheck log, then pull and push.
+   - Write the .done file.
+   - Run web-scriptify to save an Inkitt publish script in chrome-direct scenarios.
+
+8. Current Work:
+   - The story was just created at https://www.inkitt.com/edit/1959860, in tab id:1030027963.
+   - The last page read listed these fields: Edit Title, the toolbar (bold/italic/image/hr), Chapter 1 / Rename, an itemName input ('Enter Chapter Name'), Create Chapter, Upload Manuscript, Settings, Save, and Submit Chapter.
+
+9. Optional Next Step:
+   - Set the story title to "Rejected on Repeat" with the Edit Title recipe.
+   - Then build the HTML for each chapter from ch01.md…ch26.md and paste chapter 1 into `.ql-editor`. For scene breaks, check what the ql-hr button inserts and use the same markup, e.g. `<hr>`.
+   - Rename chapter 1 to "Four Hundred Wolves", save, then create chapters 2–26 in a loop, checking word and paragraph counts after each.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/9101a6c7-ec03-4ec1-9c1b-d1dbb8da2ce2.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `R`, `r`, `r2`, `r3`, `r4`, `F`, `recheckPrompt`, `recheck`, `recheckRes`, `r5`, `P`, `r6`, `S`, `r7`, `SP`, `r8`, `r9`, `r10`, `txt`, `ents`, `pick`, `keys`, `hits`, `jj`, `jjs`, `idx`, `r11`, `pastes`, `jn`, `pyjs`, `dup`, `t`, `TAB`, `lk`, `it`, `esc`, `loadCh`, `c1`, `inl`, `segHtml`, and 4 more this note does not list.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+작가 한마디 5개 바로잡음. 이제 올라간 본문을 원고와 문단 단위로 대조해요.
+
+## ASSISTANT
+26장 본문 전부 원고와 일치(55,049단어). 이제 작품 설정(장르·태그·요약·대회)을 넣어요.
+
+## ASSISTANT
+작품 설정 입력 중이에요(장르 하위 분류 일부 재시도).
+
+## ASSISTANT
+설정 입력 끝(Romance·Fantasy, 16+, 태그 8개, 요약, AI 참여 표시). 저장하고 확인해요.
+
+## ASSISTANT
+표지 업로드가 화면에 안 붙어서 표지 편집기 구조를 보고 다시 시도 중이에요.
+
+## ASSISTANT
+설정·표지가 서버에 안 남은 것 같아 API로 확인 중이에요.
+
+## ASSISTANT
+표지 반영됨. 올린 표지가 우리 cover.jpg가 맞는지 픽셀로 대조해요.
+
+## ASSISTANT
+표지 일치 확인. 이제 26장을 차례로 게시(Submit Chapter)해요.
+
+## ASSISTANT
+26장 전부 Submitted. 이제 대회 참가를 설정해요.
+
+## ASSISTANT
+대회 참가 등록됨(contest entry 214168). 공개 작품 페이지와 대회 페이지에 뜨는지 확인해요.
+
+## ASSISTANT
+공개 장 페이지 글도 원고와 대조하고 증거 파일을 만들어요.
+
+## ASSISTANT
+공개 글 26장 전부 원고와 일치. 작품·대회 페이지를 캡처해요.
+
+## ASSISTANT
+증거 캡처 중(작품 페이지·장 목록·내 작품 목록 끝, 대회 페이지 남음).
+
+## ASSISTANT
+캡처 PDF 2개 생성(0.8MB·0.26MB). 서브에이전트 두 명에게 PDF 실물 확인과 공고문만 읽은 제출물 목록 작성을 맡겨요.
+
+## ASSISTANT
+서브에이전트 결과 기다리는 동안 Inkitt 게시 과정을 재사용 스크립트로 저장해요.
+
+## USER
+Base directory for this skill: /Users/ram/.claude/skills/web-scriptify
+
+# web-scriptify
+
+웹 조작은 매번 화면을 보고 헤매면 느리고 틀린다. 한 번 성공한 순서를 스크립트로 남기면 다음엔 한 줄로 끝난다(예: 애드센스 등록 `adsense_add.py`, 구글 재로그인 `chromectl.google_relogin`).
+
+## 1. 이번 작업에서 한 웹 조작을 적는다
+- 들어간 주소, 누른 버튼·입력칸(셀렉터), 기다린 문구, 막힌 곳과 푼 방법.
+- Codex가 했으면 Codex 출력·로그에서 같은 것을 뽑는다.
+- 실패했다가 성공한 순서는 성공한 순서만 남긴다.
+
+## 2. 스크립트로 만들 수 있는지 판단한다
+만들지 않는 경우는 아래와 같다. 이때는 스크립트를 쓰지 않는다. 쓸모 있는 함정만 library에 Gotcha로 남기고 한 줄로 보고한다.
+- 다시 할 일이 없는 일회성 작업(도메인 구매처럼 한 번 사면 끝나는 것).
+- 매번 사람 판단이 필요한 작업(디자인 고르기, 글 내용 쓰기).
+- 결제·본인인증·서명처럼 사용자만 할 수 있는 단계가 핵심인 작업. 앞뒤 단계만 스크립트로 만들 수 있으면 그 부분만 만든다.
+- 화면이 매번 달라 셀렉터로 잡을 수 없는 경우(캔버스·이미지 기반 UI).
+
+보안문자나 SMS 코드가 중간에 끼는 것은 만들 수 있다. 텔레그램으로 한 번 묻는 기존 패턴을 쓰면 된다(`naver_register.py`의 `captcha`).
+
+## 3. 넣을 곳을 정한다
+- 먼저 기존 스크립트를 찾는다: `ls ~/.claude/skills/*/scripts ~/.claude/skills/chrome-direct/scenarios`. 비슷한 게 있으면 새로 만들지 말고 그 파일을 고치거나 옵션을 더한다.
+- 도메인 스킬이 있으면 그 `scripts/`에 넣는다(사이트 등록·검색·광고 → `site-launch`, 토스 콘솔 → `chrome-direct/scenarios/ait_*`).
+- 없으면 `~/.claude/skills/chrome-direct/scenarios/`에 넣는다.
+
+## 4. 이렇게 쓴다
+- Chrome은 `chromectl`로 조작한다:
+  - `sys.path.insert(0, os.path.expanduser('~/.config/claude-accounts/personal/skills/chrome-direct')); import chromectl as c`
+  - 쓰는 함수: `new_tab(url, profile='Profile 1')`, `js_json`, `fill`, `press`, `rclick`, `goto`, `shot`, `close_tab`.
+  - 탭은 `new_tab`이 준 `id:`로만 가리킨다. 다른 세션이 탭을 열고 닫아도 안 깨진다.
+- 구글 콘솔은 `new_tab` 바로 뒤에 `c.google_relogin(t)`를 부른다. 로그아웃돼 있어도 패스키 시트까지 눌러 다시 로그인한다.
+- Angular·Vue 화면은 백그라운드 탭에서 안 그려진다. 읽기 전에 `c.shot(t, png)`로 탭을 앞으로 띄운다.
+- 누른 뒤 alert가 뜨는 버튼은 `run_js("setTimeout(()=>btn.click(),10)")`로 누른다.
+- 멱등하게 만든다. 이미 등록·생성돼 있으면 새로 만들지 않고 남은 단계만 하거나 상태만 출력한다. 두 번 돌려도 중복이 생기면 안 된다.
+- 제출·결제·공개 같은 되돌리기 어려운 단계는 `--dry-run`을 둔다. 아니면 chrome-direct의 Submit 규칙(`--submit`이 있을 때만 실행)을 따른다.
+- 사전 조건은 시작 전에 확인하고 막는다(예: 사이트에 광고 코드가 배포됐는지).
+- 출력의 마지막 줄은 `RESULT: <상태>`로 쓴다. 탭은 `finally`에서 닫는다.
+- 재시도 루프 안에서 사용자에게 묻지 않는다(보안문자를 매번 다시 물으면 사용자가 매우 싫어한다).
+- 비밀값은 `~/.claude/.env`의 env 이름으로만 읽는다. 개인정보는 `~/Documents/oguri-works/개인정보.md`에서 패턴으로만 뽑는다. 둘 다 출력하지 않는다.
+- 파일 맨 위 docstring에 사용법 한 줄, 하는 일, 사전 조건, 왜 화면 조작인지(API가 막힌 이유 등)를 적는다.
+
+## 5. 지금 돌려서 확인한다
+- 읽기 경로나 이미 끝난 대상(멱등 경로), 또는 `--dry-run`으로 실제로 돌린다.
+- 실제 제출을 확인하려고 한 번 더 제출하지 않는다.
+- 못 돌린 경로(예: 로그아웃 상태)는 "미검증"으로 SKILL.md 표·보고에 적는다.
+
+## 6. 문서에 적고 커밋한다
+- 넣은 스킬의 SKILL.md에 사용법 한 줄과 함정을 적는다. chrome-direct면 Scenarios 표에 한 행을 넣고 Verified 칸을 채운다.
+- 새 기능이면 그 스킬 description에 트리거 문구를 더한다(예: "애드센스", "광고 붙여").
+- `~/.claude`에서 파일을 개별로 `git add`하고, `commit`과 `push`를 한다.
+- 사용자에게는 짧게 보고한다. 형식: `스크립트화: <경로> — <한 줄 사용법> (검증: 됨/미검증 이유)`. 만들지 않았으면 `스크립트화 안 함: <이유>`.
+
+

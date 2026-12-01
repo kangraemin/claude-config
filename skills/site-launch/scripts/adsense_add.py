@@ -24,7 +24,7 @@ if not has_code:
     print(f'RESULT: NO_CODE — head에 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-{PUB}" crossorigin="anonymous"></script> 배포 후 다시'); sys.exit(1)
 
 J = c.js_json
-t = c.new_tab(f'https://adsense.google.com/adsense/u/0/{PUB}/sites/list', profile='Profile 1'); time.sleep(8)
+t = c.new_tab(f'https://adsense.google.com/adsense/u/0/{PUB}/sites/list?authuser=remin1994@gmail.com', profile='Profile 1'); time.sleep(8)
 def text(): return J(t, 'return document.body.innerText')
 def wait(word, n=30):
     for _ in range(n):
@@ -45,7 +45,7 @@ try:
         btn('새 사이트'); wait('사이트 추가', 15)
         c.fill(t, 'input[aria-label="웹 사이트"]', host); time.sleep(1.5)
         btn('저장'); time.sleep(8)
-    c.goto(t, f'https://adsense.google.com/adsense/u/0/{PUB}/sites/detail/url={host}'); time.sleep(8); c.shot(t, '/tmp/adsense-front.png')
+    c.goto(t, f'https://adsense.google.com/adsense/u/0/{PUB}/sites/detail/url={host}?authuser=remin1994@gmail.com'); time.sleep(8); c.shot(t, '/tmp/adsense-front.png')
     tx = text()
     if '코드를 삽입했습니다' in tx and '리뷰가 요청됨' not in tx:
         if dry:

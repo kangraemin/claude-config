@@ -1,0 +1,130 @@
+## USER
+# K-water AI 경진대회5 — 분류 백본 미세조정으로 3회(48.16) 넘기 · 현황판 id kwater-ai-contest-5 · 폴더 2026-12_Kwater AI경진대회5/ · 마감 2026-12-13 · job kwater-ai-contest-5-sub1129a
+## 왜
+- c1128d 결과 NOCHANGE 48.16: 고정 특징 위 변형·문장 생성 설정은 막힘. log/c1128d.md '다음에 해 볼 것' 1번(백본 미세조정)을 한다. 먼저 log/c1128d.md·log/submissions.md·log/handoff.md를 읽는다.
+## 할 일
+- 11/29 첫 제출: 5회 판(공개 54.70)과 똑같은 내용 + gm1129 희귀 코드 3개(model/rare, 커밋 879446e19)만 더한 판을 낸다. 다른 건 바꾸지 않는다(희귀 코드 효과만 재려고).
+- pack.py 로 만들고 sub1128 처럼 스트리밍으로 올린다(남은 디스크 11GB). ZIP 20GB·채점 시간 확인.
+- 잠금 kwater-ai-contest-5.submit.lock/sub1129a 뒤 1번만. 오늘 두 번째 기회는 남겨 둔다(seed1129 판용).
+- 결과를 log/submissions.md 6회로. 54.70보다 높으면 최종 지정 상태를 확인해 적는다(자동 선택=공개 최고).
+- .done 첫 줄 `IMPROVED <점수>` 또는 `NOCHANGE 54.70 (이번 <점수>)` 또는 `BLOCKED <이유>`.
+
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md를 읽고 따른다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지.
+- 사용자 개인 파일(~/Downloads·~/Movies·~/Pictures) 절대 건드리지 않는다. 로컬 생성 모델(음악 등) 돌리지 않는다.
+- 사람이 읽는 글은 짧은 제목 + "- " 한 줄, 한 줄에 한 문장.
+- 조사·결과는 한 건마다 log/ 파일에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 "Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6") → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지.
+
+
+## 글 형식 (자동 추가 — 빼먹지 말 것)
+- 후보 lines·displayLines·카드 userAction·doing·note는 한 조각에 의미 하나, 90자 이하. 조각은 ' — '·' / '·'. '로 나눈다(현황판이 조각마다 '- ' 줄로 보여 줌).
+- 보고·텔레그램 글은 짧은 제목 + '- ' 한 줄. 검사: python3 ~/.claude/scripts/fmt_check.py <파일>. post_slot·sync.py가 어기면 막는다.
+
+## 후보 설명 순서 (자동 추가 — 빼먹지 말 것)
+- 후보마다 `story` 칸: {before:[지금 흐름 2~4줄], after:[바뀐 흐름 2~4줄], fix:[어떤 문제가 어떻게 풀리나 2~3줄], gain:[무엇이 얼마나 좋아지나 1~3줄]}.
+- 현황판은 story를 맨 앞(① 지금은 ② 이렇게 바뀜 ③ 이렇게 풀림 ④ 이만큼 좋아짐)에, lines는 '근거'로 그 뒤에 보여 준다.
+- 한 줄에 한 문장 70자 이하. gain 수치는 lines의 출처 있는 것만, 없으면 '미확인 — 무엇으로 셀지'. post_slot.py가 story 없거나 비면 막는다.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## 반박 검사 (자동 추가 — 빼먹지 말 것)
+- 후보마다 `전제: 누가·어떤 경로(문자/카톡/앱/우편)로 받고 쓰는지 — 근거: 출처|미확인` 줄.
+- 채점 전에, 후보 작성에 안 낀 새 opus 서브에이전트가 _radar/user-objections.md 반박 전부 + 자체 실사용자 반박 3개 이상을 후보마다 던지고 웹에서 찾아 판정·출처를 _radar/board/objection_check.py 맨 위 형식 JSON(폴더 log/objection/<slot>-<i>.json)으로 쓴다. 기존 서비스는 공공기관 카톡 채널·챗봇·앱까지 찾는다.
+- 반박이 틀림이면 후보를 고친 뒤(고치면 반박 검사 다시) 채점한다. 고칠 수 없으면 displayLines에 `⚠ 반박: …`. 후보 json에 `objection: {path, sha256}` — candidate_gate가 없으면 막는다.
+
+## ASSISTANT
+이렇게 이해했습니다: K-water 5회 판에 희귀 코드 3개만 더해 오늘 첫 번째 제출(sub1129a)을 1번 하고, 결과를 6회로 기록합니다.
+
+## USER
+Base directory for this skill: /Users/ram/.claude/skills/disk-cleanup
+
+# disk-cleanup
+
+```
+bash ~/.claude/skills/disk-cleanup/scripts/cleanup.sh          # 미리보기
+bash ~/.claude/skills/disk-cleanup/scripts/cleanup.sh --apply  # 실제로 지움
+```
+- 미리보기로 목록을 훑고, 지울 게 맞으면 바로 `--apply`까지 한다(묻지 않는다).
+- 마지막 줄에 지운 양과 남은 공간이 나온다.
+
+## 지우는 것
+- 에이전트 worktree(`*/.claude/worktrees/agent-*`) 중 `git status`가 깨끗하고 2일 지난 것. `git worktree remove`로 지워 브랜치는 남는다.
+- 패키지 캐시: npm, bun, pip, node-gyp, Homebrew, gradle daemon·transforms·build-cache, Xcode DerivedData, `uv cache clean`(다른 uv가 쓰는 중이면 10초 뒤 건너뜀).
+- 빌드 결과물: `.next`, `.open-next`, `.turbo`, `__pycache__`, `.pytest_cache`, `test-results`, `playwright-report`, Unity 프로젝트의 `Logs`, `android/app/build`. 하루 안에 바뀐 건 건너뛴다.
+- 테스트 녹화: `~/.maestro/tests`, Playwright `test-results`.
+- `/private/tmp/claude-*/<프로젝트>/<세션>` 중 3일 넘게 아무 파일도 안 바뀐 것, 휴지통.
+
+- 코덱스 sqlite(`~/.codex/*.sqlite`): 빈 페이지가 많으면 `VACUUM` + `wal_checkpoint(TRUNCATE)`로 회수한다. 데이터는 안 지워진다(thread_history 5.2GB → 480MB, 11/28). 잠겨 있으면(코덱스 실행 중) 건너뛴다.
+
+## 지우지 않는 것
+- Downloads·Movies·Pictures 개인 파일(결혼식 영상 등). 크면 목록만 알려 준다.
+- `~/.claude/projects`(세션 기록, library가 읽음), `~/.codex` 세션 기록 자체(삭제 금지, 아래 sqlite 회수만).
+- `node_modules`, `.venv`, Unity `Library`(다시 받기·재임포트가 오래 걸림). 큰 것 5개만 참고로 보여 준다.
+- 변경이 남은 worktree, Chrome 프로필·캐시, Playwright 브라우저(`ms-playwright`, 스크립트가 씀).
+
+## 더 필요하면
+- 위로 모자라면 `du -sh ~/* ~/.[a-zA-Z]* | sort -hr | head`로 큰 곳을 찾고, 다시 만들 수 있는지 확인한 것만 지운다.
+- 손댄 worktree(`git status`가 지저분한 것)는 지우지 않고 목록만 보고한다.
+
+
+## ASSISTANT
+디스크를 비우는 중입니다(Chrome 탭에 14.3GB 담을 자리 필요, 지금 11GB).
+
+## ASSISTANT
+HF 캐시 7.7GB를 지웠는데 남은 공간이 안 늘어 원인 확인 중입니다.
+
+## ASSISTANT
+공간 19GB 확보했습니다. 이제 로컬 예시 10장 시험을 돌립니다.
+
+## ASSISTANT
+예시 10/10 통과. 잠금 걸고 누리집 남은 횟수 확인 후 업로드합니다.
+
+## ASSISTANT
+업로드 시작했습니다(약 60분, 14.3GB). 끝날 때까지 기다립니다.
+
+## ASSISTANT
+여유 공간이 예상보다 빨리 줄어 원인 확인 중입니다.
+
+## ASSISTANT
+스왑이 14GB까지 늘어 공간이 빠듯합니다. uv 캐시 정리를 시도합니다.
+
+## ASSISTANT
+15GB로 늘렸습니다. 업로드 계속 기다립니다.
+
+## ASSISTANT
+업로드 7.8/14.3GB 지점이고, 쓰지 않는 로컬 모델을 지워 여유 15GB로 늘렸습니다. 계속 지켜봅니다.
+
+## ASSISTANT
+Stable now (14GB free, 9.9GB sent). Waiting on.
+
+## ASSISTANT
+탭이 중간에 초기화돼 업로드가 10.97GB에서 끊겼습니다(DESYNC). 원인 확인 후 처음부터 다시 보냅니다.
+
+## ASSISTANT
+다른 job(seed1129)이 같은 누리집 탭을 01:03에 #my/data로 이동시켜 끊긴 것으로 보입니다. 확인합니다.
+
+## ASSISTANT
+범인은 외부 자료 등록 중인 recipe1129 job으로 보입니다. 전용 탭을 따로 열고 그 job에 알립니다.
+
+## ASSISTANT
+다시 업로드 시작(전용 탭, 여유 24GB). 그동안 기록을 남깁니다.
+
+## ASSISTANT
+Halfway (7.3GB), disk fine at 21GB.
+
+## ASSISTANT
+공간이 다시 빨리 줄어(9.9GB) 남은 2.9GB 전송 전에 추가로 비웁니다.
+
+## ASSISTANT
+전송 끝, 샘플 해시 일치. 전체 블록 대조 후 제출합니다.
+
+## ASSISTANT
+214/214 블록 일치. 제출 버튼 누릅니다.
+

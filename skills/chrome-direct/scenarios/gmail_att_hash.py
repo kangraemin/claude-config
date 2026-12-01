@@ -47,6 +47,8 @@ def main():
             except Exception as e:
                 print(f"expand: no new attachments ({e})", file=sys.stderr)
         names = js(tid, "return [...document.querySelectorAll('[download_url]')].map(e=>(e.getAttribute('download_url')||'').split(':')[1])") or []
+        from urllib.parse import unquote
+        names = [unquote(x or '') for x in names]  # 11/20 퍼센트 인코딩 그대로 쓰면 긴 한글 이름이 파일명 한도(255B) 넘음
         n = js(tid, FETCH)
         poll(tid, f"return window.__d.filter(x=>x).length=={n}", 90)
         got = []
@@ -59,7 +61,10 @@ def main():
             h = hashlib.sha256(b).hexdigest()
             if a.save_dir:
                 Path(a.save_dir).mkdir(parents=True, exist_ok=True)
-                (Path(a.save_dir) / f"downloaded_{k + 1}_{(names[k] if k < len(names) else 'att')}").write_bytes(b)
+                fn = f"downloaded_{k + 1}_{(names[k] if k < len(names) else 'att')}"
+                if len(fn.encode()) > 240:
+                    fn = f"downloaded_{k + 1}" + Path(fn).suffix
+                (Path(a.save_dir) / fn).write_bytes(b)
             got.append({"name": names[k] if k < len(names) else None, "bytes": len(b), "sha256": h, "matches": want.get(h)})
     ok = bool(got) and all(g["matches"] for g in got) and len({g["matches"] for g in got}) == len(want)
     emit({"thread": a.thread, "attachments": got, "expected": list(want.values())}, "OK" if ok else "MISMATCH")

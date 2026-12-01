@@ -1,0 +1,41 @@
+## USER
+# 2027 삼성생명 배드민턴 페스티벌 포스터 — 착수(후보 시안 10개) · 현황판 id samsung-badminton-poster-2027 · 마감 2026-12-09 · 원 공고 https://www.loud.kr/contest/214836
+- 사용자 11/27 14:24 리스트 '진행하기'(지시사항 칸 비어 있음). 자격은 지휘 세션이 확인함(가입일 조건 통과, AI 보조 허용, 발표 없음) — 2026-11_삼성생명배드민턴포스터/README.md·docs/briefing-loud-214836.txt를 먼저 읽는다.
+- 1) 첨부 'CI 및 참고파일.zip'(docs/loud-214836-api.json resultData.attachments[0].url)을 받아 2026-11_삼성생명배드민턴포스터/docs/에 풀고 「CI 위치 참고.pdf」의 CI 위치 규정을 log/ci-rules.md에 적는다. 라우드 지난 포스터 수상작·삼배페 기존 포스터를 조사해 log/research.md.
+- 2) 카드 설명 _radar/jobs/samsung-badminton-poster-2027-card.json: {"about":["주최: …","무엇을 공모: …","내는 것: …","심사: …","상: …","꼭 알 조건: …","발표: 없음(서류만)"],"method":"라우드 페이지 업로드(remin1994 계정, 최대 3작품)","entry":"…","prize":"1등 100만 원+요넥스 용품","folder":"2026-11_삼성생명배드민턴포스터","solo":true}.
+- 3) contest-candidates 스킬 순서대로 포스터 후보 10개. **벡터 필수**: 시안은 SVG 코드로 직접 그린다(텍스트·배경·그래픽 레이어 분리 그룹). Codex 그림은 일부 요소(예: 선수 실루엣 참고)로만 쓰고 그대로 붙이지 않는다 — 후보마다 lines에 '이미지: <레포 상대 PNG 경로>'(SVG를 렌더한 미리보기)와 AI 활용 설명 한 줄. CI는 규정 위치·색 그대로.
+- 4) log/candidates.json → python3 _radar/board/candidate_gate.py PASS, .done 첫 줄 'CANDIDATES 10'. 제출하지 않는다.
+- 끝나면 _radar/jobs/samsung-badminton-poster-2027-intake1127.done, 둘째 줄부터 폴더·파일 경로.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md, ROLES.md, _radar/win-check-rubric.md, _radar/idea-guide.md, 폴더 README.md·docs/·log/ 를 읽고 따른다. 아이디어·1등 검증·AI티 검사 서브에이전트는 model opus. 메인 세션은 이미지를 직접 보지 않는다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 수정 금지(지휘 세션 몫).
+- 조사·읽기 결과는 한 건마다 log/ 파일에 적고 커밋(11/21 규칙).
+- 훅·게이트에 막히면 우회하지 말고 BLOCKED.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## ASSISTANT
+요강·후보 규칙을 읽었고, 비슷한 포스터 공모전의 지난 후보 파일 구조를 보고 있습니다.
+
+## ASSISTANT
+CI 첨부를 받아 SVG로 바꿨습니다. 이제 CI 위치 규정 읽기와 지난 수상작·기존 포스터 조사를 서브에이전트 둘에게 동시에 맡깁니다.
+
+## ASSISTANT
+Render script for SVG → PNG preview (Playwright chromium, A2 at preview size).
+
+## ASSISTANT
+Now the card JSON while agents run.
+
+## ASSISTANT
+조사·CI 규정이 끝났습니다. 이제 opus 서브에이전트가 포스터 안 10개(담백형 5·장치형 5)를 기획합니다.
+
+## ASSISTANT
+기획 10안이 나왔습니다. 이제 opus 서브에이전트 둘이 5안씩 SVG로 그리고, 렌더해 눈으로 확인합니다.
+

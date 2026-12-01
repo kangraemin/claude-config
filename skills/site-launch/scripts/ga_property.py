@@ -8,6 +8,8 @@ import chromectl as c
 from _sa import sess, GA_ACCOUNT
 name, site = sys.argv[1], sys.argv[2].rstrip('/')
 dry = '--dry-run' in sys.argv
+if len(name) < 4:  # GA는 속성 이름 4~100자만 받는다. 짧으면 '다음'이 꺼진 채 '업종 선택' 대기에서 멈춘다(11/7 골골냥)
+    sys.exit("RESULT: ERROR 속성 이름은 4자 이상 — 예: '골골냥 (토스 미니앱)'")
 s = sess('https://www.googleapis.com/auth/analytics.readonly'); B = 'https://analyticsadmin.googleapis.com/v1beta'
 
 def find():
@@ -22,9 +24,10 @@ prop, ids = find()
 if prop and ids:
     print('exists', prop); print('MEASUREMENT_ID', ids[0]); sys.exit(0)
 acc = GA_ACCOUNT.split('/')[1]
+# authuser=0이 다른 계정으로 바뀌면 '권한이 누락됨'(11/28) → 메일 주소로 지정
 # 속성 ID 없는 #/a<acc>/admin/... 주소는 안 그려진다 → 아무 기존 속성 ID를 붙인다
 anyp = [p for a in s.get(B + '/accountSummaries').json()['accountSummaries'] if a['account'] == GA_ACCOUNT for p in a['propertySummaries']][0]['property'].split('/')[1]
-t = c.new_tab(f'https://analytics.google.com/analytics/web/?authuser=0#/a{acc}p{anyp}/admin/property/create', profile='Profile 1')
+t = c.new_tab(f'https://analytics.google.com/analytics/web/?authuser={os.environ.get('GA_AUTHUSER','remin1994@gmail.com')}#/a{acc}p{anyp}/admin/property/create', profile='Profile 1')
 c.google_relogin(t)  # 로그아웃돼 있으면 패스키 시트까지 눌러 다시 로그인
 c.shot(t, '/tmp/ga-front.png')  # 탭을 앞으로(백그라운드면 Angular가 안 그려짐)
 J = c.js_json

@@ -1,0 +1,250 @@
+## USER
+# 카카오 2026 Be My Agent — '받는 것' 줄이기 고친 판 · 현황판 id kakao-be-my-agent-2026 · 폴더 2026-12_카카오BeMyAgent/ · 마감 2026-12-11T15:00 · job kakao-be-my-agent-2026-fix1128 · CODEX_FREE
+## 사용자 지시 (원문 — 최우선)
+11/27: "실손이나월세는 유저한테사진달라고하면안대지 알아서가져와서해야지"
+11/28 00:22: "비마이에이전트 내가 말한게 받아야하는거 저딴식으로많으면 누가하냐고 내가 묻지않았어 ????"
+## 해석
+- 지금 후보의 '받는 것'이 ①②③④처럼 표·입력값·서류 목록·일정·전화 대본이다. 결국 사용자가 그걸 보고 직접 신청해야 하는 숙제라 아무도 안 한다.
+- 에이전트(Agent)라면 알아서 가져와서 알아서 끝낸다. 사용자가 받는 건 **하나**: 결과 한 줄(예: "부모님 휴대폰 요금 감면 신청했어요 — 다음 달부터 월 1만 1천 원 덜 나가요"). 사용자가 할 일은 **승인 한 번(카톡 버튼/인증 한 번)** 이하.
+- 실제로 에이전트가 대신 신청·제출까지 할 수 있는 경로(카카오 인증서 간편인증·마이데이터·공식 API·대리 신청 허용 여부)를 공식 문서로 확인한다. 대신 못 하는 단계가 있으면 그 후보는 그 단계를 빼거나 버린다. 못 하는 걸 된다고 쓰지 않는다.
+## 할 일
+1. 기존 36개 중 상위(점수순) 10개를 위 기준으로 고친 판으로 다시 쓴다. 각 후보: '받는 것' = 결과 한 줄 1개, '사용자가 하는 것' = 승인 한 번(무엇을 누르는지), '에이전트가 하는 일' = 가져오기~신청·확인까지 전부. 표·입력값·전화 대본·준비물 목록을 사용자에게 주지 않는다. title 앞에 `[한 번에 끝] `.
+2. 자동 신청 가능 여부 근거는 한 건마다 log/fix1128-research.md에 적고 커밋.
+3. 기존 36개는 지우지 않는다(사용자가 지우라고 하기 전까지). 새 10개를 앞에, roundLabel '11/28 받는 것 하나로 줄인 판'.
+4. contest-candidates 스킬(.claude/skills/contest-candidates/SKILL.md)·_radar/idea-guide.md·_radar/win-check-rubric.md·_radar/board/score-evidence-format.md 대로 채점(1판)·순위 검사(점수 안 매기는 별도 2판). 고친 10개 각각 새 opus 서브에이전트 1명이 "사용자가 할 일이 승인 한 번보다 많은가, 받는 게 하나보다 많은가"를 보고 걸리면 고친다(log/fix1128-userload-check.md).
+5. 46개를 log/candidates-fix1128.json으로, `python3 _radar/board/candidate_gate.py log/candidates-fix1128.json` PASS.
+6. 끝나면 _radar/jobs/kakao-be-my-agent-2026-fix1128.done 첫 줄 `CANDIDATES 46`, 다음 줄부터 새 10개 제목·점수·사용자가 하는 것 한 줄씩.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md, 폴더 README.md·log/ 를 읽고 따른다. solo:true(강래민만).
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 실제 Chrome·chromectl·osascript 조작 금지(11/27). 현황판 db 수정 금지(지휘 세션이 올림). 개인정보 출력 금지.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## ASSISTANT
+현재 상태
+- 지시 읽기와 기존 36개 구조 파악은 끝났어요.
+- 점수 상위 10개 주제를 골라 '대신 신청까지 되는지' 공식 근거를 조사하는 중이에요.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Poll, REPL, Read, ReadMcpResourceTool, WebFetch, WebSearch, Write, mcp__korean-law__get_law_text, mcp__korean-law__search_law</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+Job prompt: `_radar/jobs/kakao-be-my-agent-2026-fix1128.md`.
+- Card id: kakao-be-my-agent-2026.
+- Folder: `2026-12_카카오BeMyAgent/`.
+- Deadline: 2026-12-11T15:00.
+- CODEX_FREE. solo:true (강래민 only).
+
+User directives (verbatim):
+- 11/27: "실손이나월세는 유저한테사진달라고하면안대지 알아서가져와서해야지"
+- 11/28 00:22: "비마이에이전트 내가 말한게 받아야하는거 저딴식으로많으면 누가하냐고 내가 묻지않았어 ????"
+
+Interpretation from the job prompt:
+- 받는 것 = exactly one result line.
+- 사용자가 하는 것 = one approval or less (one KakaoTalk button or one 인증).
+- 에이전트가 하는 일 = fetch → apply/submit → confirm, all done by the agent.
+- Never give the user tables, input values, phone scripts or checklists.
+- Confirm through official docs whether the agent can really apply or submit. If it can't, drop that step or drop the candidate. Never claim something works when it doesn't.
+
+Tasks:
+1. Rewrite the top 10 (by score) of the existing 36 to this standard.
+   - Each title starts with `[한 번에 끝] `.
+   - roundLabel: '11/28 받는 것 하나로 줄인 판'.
+2. Log the auto-apply evidence for each topic in `log/fix1128-research.md` and commit it.
+3. Keep all 36 existing candidates. Put the new 10 first.
+4. Scoring and checks:
+   - Score with 1 judge, following the contest-candidates skill, idea-guide, win-check-rubric and score-evidence-format.
+   - Run a separate rank-only check with 2 judges (no scores).
+   - For each of the 10, a fresh opus subagent checks whether the user does more than one approval or receives more than one thing. Fix anything it flags and log it in `log/fix1128-userload-check.md`.
+5. Write all 46 to `log/candidates-fix1128.json` and make `python3 _radar/board/candidate_gate.py log/candidates-fix1128.json` PASS.
+6. Write `_radar/jobs/kakao-be-my-agent-2026-fix1128.done`.
+   - First line: `CANDIDATES 46`.
+   - Then one line per new candidate: title, score, and what the user does.
+
+Rules (verbatim/security):
+- "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13."
+- "실제 Chrome·chromectl·osascript 조작 금지(11/27)."
+- "현황판 db 수정 금지(지휘 세션이 올림)."
+- "개인정보 출력 금지."
+- Commit procedure:
+  - git add only the changed files, one by one.
+  - Commit message ends with the line 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6'.
+  - Then `git pull -q --no-rebase --no-edit && git push -q` (never --autostash).
+- "묻지 말고 끝까지."
+
+Candidate standards (auto-added):
+- Read idea-guide fully before writing.
+- Line 1: `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — 주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b`. All three fields are required, and 안 맞는 점 must have at least one honest item.
+- Line 2: `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중; 수상작 포함 비교)`.
+- Line 3: `갈래: 담백형|장치형`.
+- Line 4: `기존 서비스: … — 못 푸는 것: …`.
+- At least 10 candidates. The top 3 by score cannot have 주최 적중 '아니오'. Any '일부' candidate needs a 직설 version alongside it. At least one 담백형 in the top 3.
+- CLAUDE.md: use model "opus" for judging and checking subagents, sonnet for mechanical research. Document research as you go. Images aren't needed (text only).
+
+2. Key Technical Concepts:
+- Evidence v3 (score_evidence.py):
+  - Candidate field: `evaluation={version:3,key:<pool id>,pool:REF,judges:[REF],rankJudges:[REF,REF]}`.
+  - REF = `{"path":"2026-12_카카오BeMyAgent/log/…","sha256":…}`, created with `score_evidence.ref(path)`.
+  - `content(c)` = title + "\n" + the stripped lines, excluding lines starting '순위 검사:' or '채점:'. It must exactly equal the pool participant text.
+  - displayLines hold 갈래, 약점, 기존 서비스 and 표시. They are not part of the content.
+- Pool format: `{mode:"award", rubricSource, officialCriteria:[문제 정의20(false), 실행 완성도30(true), 기획과 실행의 일치20(true), 실사용 가치20(false), 구성의 적절성10(false)], limitation, participants:[{id,kind,text,sourceUrl?}]}`.
+  - Use random R### ids.
+  - Reuse the 4 award proxies (R570, R978, R104, R310) from pool-fix1127c.json, with their texts and sourceUrls copied as-is.
+- Score judge JSON: `{round:1, runId, poolSha256, order:[all ids], scores:{id:{official:[{name,points,reason}×5], common:[주최 적중35, 한눈 체감20, 경쟁 대비 차별15, 완성도·실현성30], gates:{G1:{answers:[3×예|애매|아니오],reason}, G2..G8:{applies:bool,reason}}}}}`.
+  - G7 is true at the candidate stage.
+  - Caps: G1 아니오 → 78, or 70 if two or more are 아니오. G2 → 74, G3 → 70, G4 → 75, G8 → 80. G6 caps 완성도·실현성 at 60%.
+  - 주최 적중 is computed as 12/6/0 per G1 answer.
+- Rank judge JSON: `{round:i, runId (different from the score judge), poolSha256, order, reasons}`, with no scores.
+  - If average rank / N > 0.75, the verdict is 탈락.
+- `recompute(c)` returns score and rankLine. Put those values into the score field and the 순위 검사 line.
+- The judge input prompt templates are in `log/judge-input-score-1-fix1127c.md` and `judge-input-rank-1-fix1127c.md`. They hold the 공모 배경, the 심사위원 성향 note, the list of "채점할 ID", and one `### Rxxx` section per participant.
+- The previous runIds looked like "claude-opus-agent:<agentId>". Keep a pool-key file that maps random ids to candidates.
+- Kakao facts (from research):
+  - PlayMCP 톡캘린더 can create and view events only (no edit or delete), and confirms before creating.
+  - 나와의 채팅방 sends to me only, 200 characters per message.
+  - KakaoTalk share needs the user to pick a chat in the share sheet (one tap).
+  - No API reads group chats.
+  - The friends API has no birthdays. The birthday consent item covers only the user's own birthday.
+  - 선물하기 MCP can search only; no purchase.
+  - There is no consumer API for 예약하기.
+  - The 톡캘린더 REST permission is restricted, so use the PlayMCP tool.
+  - The friend-message API needs approval and friends logged into the same app.
+- CODEF facts:
+  - KakaoTalk 간편인증 works for 정부24, 건보 and 홈택스 lookups.
+  - Bank and card approval lists need a 공동인증서 or ID/PW.
+  - 배민 and 요기요 매출현황 need ID/PW. Risk: 배민 stopped ID/PW connections on 2026-01-01, per the 캐시노트 notice.
+  - The 홈택스 세금계산서 list works with 간편인증. The item-level detail needs a 공동인증서.
+  - There are no submit or filing APIs.
+- Legal: under 세무사법 제2조1호·제20조·제22조, filing 경정청구 on someone's behalf is a 세무사 job. Unlicensed filing carries up to 3 years prison or a ₩30M fine.
+
+3. Files and Code Sections:
+- Read: `.claude/skills/contest-candidates/SKILL.md`, `_radar/idea-guide.md`, `_radar/board/score-evidence-format.md`, `_radar/board/score_evidence.py` (recompute).
+- Read: `log/notice.md`, `log/existing-services.md`, `log/handoff.md`, `log/fix1127c-research.md`, `log/candidates-fix1127c.json`, `log/pool-fix1127c.json`, `log/judge-score-1-fix1127c.json`, `log/judge-rank-1-fix1127c.json`, `log/judge-input-*-fix1127c.md`, `log/rank-check-fix1127c.md`, `log/pool-key-fix1127c.json`.
+- `candidates-fix1127c.json`:
+  - keys: slot, generated, recommend, solo, max, candidates (36).
+  - Candidate fields: id, title, name, lines, displayLines, evaluation, roundLabel, score.
+  - Indices of the chosen originals:
+    - 3 월세 (89)
+    - 4 감면 (87.5)
+    - 25 단톡방 약속 (87.5)
+    - 26 관리비 (86.5)
+    - 5 배달앱 (86)
+    - 27 식자재 (84)
+    - 13 송년회 (83)
+    - 28 사업자 지원사업 (80.5)
+    - 14 부모님 생신 (79.5)
+    - 29 정기결제 (79)
+    - 30 약봉투 복약 (78)
+    - 31 가정통신문 (77.5)
+  - Fixed versions: idx 0 is f02 감면 (86.5), idx 1 is f01 월세 (82).
+- Created: `log/fix1128-originals.md` (original lines for T1–T10).
+- Created by subagents: `log/fix1128-research-A.md` (T1, T2, T8), `-B.md` (T4, T5, T6, T10), `-C.md` (T3, T7, T9). `-D.md` was still being written (N9, N10, N7 보강).
+- REPL variables in memory (lost on restart): D, L (= D+'/log/'), cj, pool, js, jr, r5, ra, rb, rc, common, ROOT.
+
+4. Errors and fixes: None so far.
+
+5. Problem Solving:
+Decisions so far:
+- Drop T1 월세. The agent can't legally file 경정청구, and the 임대차계약서 사본 can't be fetched.
+- Drop T8 지원사업. There is no submit API, and each agency has its own login.
+- Log both drops with their reasons in fix1128-research.md and the .done file.
+- Replacements: 약봉투→복약 alarms (via CODEF 건보 투약정보 with the parent's KakaoTalk 인증, then 톡캘린더 alarms) and 가정통신문→NEIS 학사일정 auto-registration (pick a school once).
+
+Planned honest designs (end state, the one approval, and the one result line):
+- N 감면: focus on the phone discount.
+  - The agent fixes eligibility and the amount, then registers a 확인일 in 톡캘린더.
+  - The child taps "부모님께 보내기" once. The parent makes one 1523 call. There's no 구비서류. The agent can't file on their behalf.
+- 약속: a vote link shared to the group chat (the user's one share tap).
+  - Friends answer. That is the friends' job, not the user's.
+  - The agent registers the overlapping date in 톡캘린더 and sends 3 place links to 나챗방.
+  - It can't invite attendees or post to the group chat.
+- 관리비: the user confirms their apartment complex once.
+  - Data is complex-level K-apt only, so the title must say "우리 단지 공개 관리비".
+  - One monthly result line, with the 관리사무소 number. Inquiries can't be sent.
+- 배달앱: one 배민 ID/PW entry. The agent computes per-menu profit.
+  - Prices can't be changed by the agent. Flag the 배민 ID/PW shutdown risk honestly.
+- 식자재: one 홈택스 간편인증.
+  - Gives totals by supplier only. Unit prices need a 공동인증서.
+  - The result is a "매입 급증" line. Inquiries can't be sent.
+- 송년회: the user does one export-and-share of the chat.
+  - The agent writes the script (in chunks to 나챗방), registers the event, and sends place links. It can't book.
+  - Likely to be flagged by the userload check.
+- 생신: the user does one 간편인증 for 가족관계증명서 (pending D's check), or one question.
+  - The agent registers the solar-converted dates for several years and sets a 2-week reminder. No gift purchase.
+- 정기결제: one card login.
+  - The agent registers alerts for the day before each payment. It can't cancel. Free trials are likely missed.
+
+6. All user messages:
+- The only user-role input is the job prompt. Its content, user quotes and rules are captured verbatim in section 1.
+- There were "say what you're doing" system nudges, which I answered with short status lines in Korean.
+
+7. Pending Tasks:
+- Wait for research D and read `log/fix1128-research-D.md`.
+- Merge A, B, C and D into `log/fix1128-research.md`, with per-topic evidence and the drop reasons for 월세 and 지원사업. Commit it.
+- Write the 10 `[한 번에 끝]` candidates. Each needs these lines:
+  - 받는 것 (one result line)
+  - 사용자가 하는 것 (one approval)
+  - 에이전트가 하는 일
+  - 누가·언제
+  - 문제
+  - 효과 수치
+  - 못 하는 것과 이유
+  - 연결
+  - 개인정보
+  - 심사위원 테스트
+  - 만드는 법
+  - 순위 검사
+- Each also needs displayLines: 갈래, 약점, 기존 서비스, 표시. Use roundLabel '11/28 받는 것 하나로 줄인 판'.
+- Run the userload check: 10 opus subagents, one per candidate. Fix anything flagged and log it in `log/fix1128-userload-check.md`. Do this before building the final pool text, because the content hash must match.
+- Build `log/pool-fix1128.json`: the 10 new candidates plus the 4 award proxies, 14 participants, with random ids. Write `log/pool-key-fix1128.json`.
+- Write `log/judge-input-score-1-fix1128.md` and `log/judge-input-rank-{1,2}-fix1128.md`.
+- Run 1 opus score judge and 2 opus rank judges (separate runs) and save the results as `log/judge-score-1-fix1128.json` and `log/judge-rank-{1,2}-fix1128.json`.
+- Run recompute to get the scores and rank lines. Write `log/rank-check-fix1128.md`.
+- Build `log/candidates-fix1128.json`: the new 10 first, then the existing 36 unchanged, 46 total. Run candidate_gate until it PASSes.
+- Write `.done`: first line `CANDIDATES 46`, then 10 lines (title · score · what the user does). Also note the 월세 and 지원사업 drops.
+- Append a section to handoff.md.
+- Commit each changed file individually, pull without rebase, and push.
+
+8. Current Work:
+Research A, B and C have finished. Research D was launched with `tools.Agent({description:'fix1128 조사 D', subagent_type:'general-purpose', prompt:pD})`. It covers:
+- N9: fields in the CODEF 건보 투약정보 response.
+- N10: the NEIS SchoolSchedule API.
+- N7: CODEF 가족관계증명서 parent birthdates.
+It writes to `2026-12_카카오BeMyAgent/log/fix1128-research-D.md`. I had just read research B and C in full and was about to draft the merged research log and the 10 candidates.
+
+9. Optional Next Step:
+Wait for research D to finish. Then write `log/fix1128-research.md`, merging A–D plus the drop reasons for 월세 and 지원사업, and commit it. Then draft the 10 `[한 번에 끝]` candidates following the honest designs in section 5, and continue with the userload check → pool and judges → gate → .done → commit. This follows the job's 할 일 1–6: "기존 36개 중 상위(점수순) 10개를 위 기준으로 고친 판으로 다시 쓴다 … title 앞에 `[한 번에 끝] `" and "자동 신청 가능 여부 근거는 한 건마다 log/fix1128-research.md에 적고 커밋."
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/2bf8c128-9f53-46c0-9b78-ef208ac51626.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `r`, `r2`, `cj`, `keys`, `c0`, `r3`, `L`, `pool`, `js`, `jr`, `r5`, `all`, `pickIdx`, `fixedFor`, `out`, `ROOT`, `common`, `groups`, `tasks`, `res`, `sIn`, `rIn`, `ra`, `rc`, `pD`, `rD`, `rb`.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+계획한 10개 후보를 쓰기 전에 감면 대리 신청 근거를 한 번 더 확인합니다.
+
+## ASSISTANT
+조사 4개가 다 끝났습니다. 이제 합친 조사 기록과 새 후보 10개를 씁니다.
+
+## ASSISTANT
+10개 초안을 다 썼습니다. 조사 기록을 합쳐 커밋하고, 후보마다 새 opus 검사관이 "사용자 부담 1번 이하"를 확인하게 합니다.
+
+## ASSISTANT
+Userload 검사관 10명이 돌고 있습니다. 결과가 오면 걸린 곳을 고칩니다.
+
+## ASSISTANT
+고친 판을 새 검사관 10명에게 다시 보냅니다.
+

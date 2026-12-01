@@ -1,0 +1,29 @@
+## USER
+# '울산항 해상 벙커링 솔루션' 아이디어 공모전(울산항만공사) — 제출 · 현황판 id ulsan-port-bunkering-2026 · 제출자 강래민 · 폴더 2026-12_울산항벙커링아이디어/ · 마감 2026-12-11 · job ulsan-port-bunkering-2026-submit1125
+## 0. 제출 전 재검증 — 먼저, 통과해야만 제출 (사용자 지시 11/18)
+- 잠금·발송 전에, 이 카드 작업에 참여하지 않은 독립 서브에이전트(model opus)가 제출물 전체를 처음부터 다시 검증한다(형식·내용 둘 다). 결과는 log/recheck-submit1125.md 에 바로 적는다.
+  1. 공고문 원문(docs/·log/notice.md)만 읽고 만든 제출서류 목록·접수 단계 ↔ 실제 보낼 것 1:1 대조. 신청서와 제안서를 따로 내는 단계(신청 접수 기간 vs 제안서 제출 기간)가 있으면 공고대로 지금 낼 수 있는 것만 낸다.
+  2. 신청서·동의서 서명 자리 전부 채움, 팀명이 신청서·메일·제안서에서 같음(submission/mail.txt는 옛 팀명 '급유자리' — 최신 신청서 팀명과 맞춰 고친다)
+  3. 모든 쪽 렌더 — 빈칸·깨짐·자리표시자 없음 (이미지는 서브에이전트가 본다)
+  4. 개인정보·연락처가 강래민 것, 본문에 공고가 금지한 신원 정보 없음
+  5. 제안서 사실 오류 원출처 대조(확실한 것만 고치고 다시 검증), 공고 분량·형식 준수
+  6. 제목·내용이 현황판 카드 안과 같음
+  - 방향을 바꿔야 하는 판단이면 BLOCKED.
+- 사용자가 11/25 18:41(현황판 actions/ulsan-port-bunkering-2026, submit)에 제출을 눌렀다.
+## 1. 제출
+- 받는 곳: 공고문 원문으로 다시 확인(yjcho@upa.or.kr로 알려져 있음). 보내는 사람 remin1994@gmail.com — SMTP(~/.claude/.env GMAIL_APP_PASSWORD) 또는 chrome-direct 실제 Chrome Profile 1. 메일 제목·첨부 파일명은 공고 안내대로.
+- 중복 제출 금지: ulsan-port-bunkering-2026-submit*.done·handled/·pursuing.md·git log·보낸편지함 확인 → 이미 냈으면 중단. 없으면 `mkdir _radar/jobs/ulsan-port-bunkering-2026.submit.lock` — 실패면 중단.
+- 제출 전 `python3 _radar/board/submission_gate.py _radar/submissions/ulsan-port-bunkering-2026.json --root . --stage ready` → 발송 → 보낸편지함 확인 → manifest sent(sent.from=remin1994@gmail.com) → `python3 _radar/board/submission_gate.py _radar/submissions/ulsan-port-bunkering-2026.json --root . --stage sent` → `python3 _radar/board/verify_sent.py ulsan-port-bunkering-2026` PASS(NOIMAP이면 chrome-direct로 직접 확인).
+- ① _radar/board/pdf/ulsan-port-bunkering-2026-final.pdf(실제 보낸 첨부 전부, 개인정보 가림) ② _radar/board/pdf/ulsan-port-bunkering-2026-proof.pdf(보낸편지함 화면) 커밋·push. 잠금 안에 SENT.txt.
+- 끝나면 _radar/jobs/ulsan-port-bunkering-2026-submit1125.done 첫 줄 `SUBMITTED 시각 + 증거 경로` (실패면 `BLOCKED 이유`).
+## 공통 규칙
+- 먼저 CLAUDE.md, ROLES.md, 폴더 README.md·docs/·log/ 를 읽고 따른다. 메인 세션은 이미지를 직접 보지 않는다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫).
+- 공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED(요약 사이트·다른 양식으로 대체 금지)
+- 보낸 첨부 목록을 공고문만 읽은 독립 서브에이전트가 만든 제출서류 목록과 대조
+- 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트·잠금 명령은 id를 글자 그대로 쓴다. 김은미 계정·Profile 16 금지.
+- 개인정보 채운 원본은 커밋하지 않는다. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → git pull -q --no-rebase --no-edit && git push -q
+
+## ASSISTANT
+제출 전 독립 재검증을 시작합니다. 메일 초안의 옛 팀명은 신청서와 같은 '방파제급유'로 고쳤어요.
+

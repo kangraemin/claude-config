@@ -28,6 +28,10 @@ def main():
         if a.open:
             out["thread"] = open_row(tid, a.open)
             if a.proof:
+                # 받는사람 전체 주소·날짜가 보이게 '세부정보 표시'를 펼친다 (접힌 'xx에게'만으론 증빙 약함)
+                c.run_js(tid, """const b = [...document.querySelectorAll('[aria-label="세부정보 표시"],[aria-label="Show details"]')]
+                  .filter(e => e.offsetParent).pop(); if (b) b.click();""")
+                import time; time.sleep(1.5)
                 out["proof"] = c.shot(tid, a.proof)
         emit(out, "OK", f"{len(res['rows'])} rows")
 

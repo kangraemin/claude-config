@@ -1,0 +1,86 @@
+## USER
+# 카카오 Be My Agent — 카카오톡 실제 연결(나에게 보내기·톡캘린더) + 시연 영상 초안 · 현황판 id kakao-be-my-agent-2026 · 폴더 2026-12_카카오BeMyAgent/ · 마감 2026-12-11T15:00 · job kakao-be-my-agent-2026-apply1128b
+## 왜
+- kakao1128 이어서 — 11/28 18:40 카카오 콘솔 QR 로그인 됨(work/kakao/console.py status=LOGGED_IN, 전용 프로필 그대로 씀). log/kakao1128.md·log/kakao-api-check.md 먼저 읽고 남은 것(앱 만들기·나에게 보내기·톡캘린더 시험·영상 카카오 장면·기획서 문구)만 한다. 계산 결함은 fix1128i로 끝(79점). 심사 두 명이 매번 '나와의 채팅방·톡캘린더 연결이 약속뿐'을 감점했다. 빌더(12/4) 없이도 카카오 API로 지금 만들 수 있다. 먼저 log/handoff.md·log/fix1128i.md를 읽는다.
+## 할 일
+- ① 가장 먼저 참가 신청(선착순 조기 종료 위험, log/submit-fields-1128.md 45~69줄). 강래민 이름으로 한다(카드 person 강래민).
+  - AIFactory 계정을 remin1994@gmail.com으로 만든다. 메일 인증번호는 `python3 ~/.claude/skills/chrome-direct/scenarios/gmail_mailcheck.py`로 읽는다. 구글 쿠키를 다른 브라우저로 옮기지 않는다(구글 로그인 버튼 말고 이메일 가입).
+  - 브라우저는 Playwright 전용 프로필(work/kakao/console.py 방식)로 한다. 신청서 칸(이름·연락처·소속·생년월일·팀 이름)은 ~/Documents/oguri-works/개인정보.md, 소속은 여기어때컴퍼니. 팀 이름은 '알바톡 사장님'. 규정 동의는 사용자 사전 동의(10/22)로 체크한다. 개인정보는 로그·커밋·화면 출력 금지.
+  - 신청 완료 화면을 log/apply-1128.png로 캡처하고, 로그인 뒤 제출 탭 실제 입력 칸·파일 용량을 log/submit-fields-1128.md '로그인 뒤'에 채운다. 가입 비밀번호는 ~/.claude/.env AIFACTORY_PASSWORD에만.
+  - 보안문자·문자 인증처럼 사람 손이 꼭 필요하면 @ram_noti_work_bot으로 그것만 묻고 기다린다.
+  - 가입·신청 과정은 web-scriptify 기준으로 work/kakao/aifactory_apply.py로 남긴다.
+- ② log/notice-only-checklist-1128.md '빠진 것' 중 [지금] 12줄을 고친다. '다른 대회에 낸 적 없음' 줄은 사실(새로 만든 작품)이면 넣는다. 영상 올릴 곳은 비공개 링크가 되는 곳으로 정해 초안을 올려 링크가 열리는지 본다(유튜브 일부 공개면 remin1994 계정, Chrome Profile 1 직접 조작만).
+- 기획서 분량 상한 26,220자 넘기지 않는다. 심사 반복 금지(고친 곳만 sonnet 1명이 사실 확인).
+- .done 첫 줄 `APPLIED WAIT 79 빌더대기` 또는 `BLOCKED <이유>`, 둘째 줄부터 파일 경로.
+
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md를 읽고 따른다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지. 제출하지 않는다.
+- 사용자 개인 파일(~/Downloads·~/Movies·~/Pictures) 절대 건드리지 않는다. 로컬 생성 모델 돌리지 않는다.
+- 사람이 읽는 글은 짧은 제목 + '- ' 한 줄, 한 줄에 한 문장.
+- 조사·결과는 한 건마다 log/ 파일에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지.
+
+
+## 글 형식 (자동 추가 — 빼먹지 말 것)
+- 후보 lines·displayLines·카드 userAction·doing·note는 한 조각에 의미 하나, 90자 이하. 조각은 ' — '·' / '·'. '로 나눈다(현황판이 조각마다 '- ' 줄로 보여 줌).
+- 보고·텔레그램 글은 짧은 제목 + '- ' 한 줄. 검사: python3 ~/.claude/scripts/fmt_check.py <파일>. post_slot·sync.py가 어기면 막는다.
+
+## 후보 설명 순서 (자동 추가 — 빼먹지 말 것)
+- 후보마다 `story` 칸: {before:[지금 흐름 2~4줄], after:[바뀐 흐름 2~4줄], fix:[어떤 문제가 어떻게 풀리나 2~3줄], gain:[무엇이 얼마나 좋아지나 1~3줄]}.
+- 현황판은 story를 맨 앞(① 지금은 ② 이렇게 바뀜 ③ 이렇게 풀림 ④ 이만큼 좋아짐)에, lines는 '근거'로 그 뒤에 보여 준다.
+- 한 줄에 한 문장 70자 이하. gain 수치는 lines의 출처 있는 것만, 없으면 '미확인 — 무엇으로 셀지'. post_slot.py가 story 없거나 비면 막는다.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## 반박 검사 (자동 추가 — 빼먹지 말 것)
+- 후보마다 `전제: 누가·어떤 경로(문자/카톡/앱/우편)로 받고 쓰는지 — 근거: 출처|미확인` 줄.
+- 채점 전에, 후보 작성에 안 낀 새 opus 서브에이전트가 _radar/user-objections.md 반박 전부 + 자체 실사용자 반박 3개 이상을 후보마다 던지고 웹에서 찾아 판정·출처를 _radar/board/objection_check.py 맨 위 형식 JSON(폴더 log/objection/<slot>-<i>.json)으로 쓴다. 기존 서비스는 공공기관 카톡 채널·챗봇·앱까지 찾는다.
+- 반박이 틀림이면 후보를 고친 뒤(고치면 반박 검사 다시) 채점한다. 고칠 수 없으면 displayLines에 `⚠ 반박: …`. 후보 json에 `objection: {path, sha256}` — candidate_gate가 없으면 막는다.
+
+## ASSISTANT
+이렇게 이해했습니다: 카카오 Be My Agent job apply1128b를 맡아요.
+- 먼저 참가 신청을 하고, 이어서 [지금] 12줄 고치기와 카카오 연결을 끝까지 합니다.
+
+## ASSISTANT
+카카오 연결은 kakao1128b에서 이미 끝나 있었어요.
+- 지금은 AIFactory 가입 화면을 살펴보는 중이고, 다음 단계가 참가 신청이에요.
+
+## ASSISTANT
+AIFactory 가입 폼을 채우는 중이에요.
+- 닉네임 규칙(2~12자, 밑줄 안 됨)에 걸려서 닉네임을 바꿔 다시 넣고 있어요.
+
+## ASSISTANT
+Now read the link from Gmail via chrome-direct gmail_code.py.
+
+## ASSISTANT
+가입과 이메일 인증까지 끝냈어요.
+- 지금은 참가 신청서를 채워 두었고, 바로 신청하기를 누를 차례예요.
+
+## ASSISTANT
+참가 신청이 접수됐어요(접수번호 0090).
+- 이어서 팀 페이지의 제출 칸을 확인하고 있어요.
+
+## ASSISTANT
+드라이브 링크가 로그인 없이 열리고, 받은 파일이 원본과 같은 걸 확인했어요.
+- 이제 기획서 문구와 남은 기록을 고치고 있어요.
+
+## ASSISTANT
+기타 증빙 자료 초안(PDF 2쪽)을 만들었어요.
+- 지금은 제목 형식을 고치고, 고친 줄을 sonnet 1명에게 사실 확인시키는 중이에요.
+
+## ASSISTANT
+Meanwhile, write the job log and update the checklist.
+
+## ASSISTANT
+Waiting for the fact-check agent.
+
+## ASSISTANT
+고친 줄 사실 확인 결과 틀린 줄이 1개 나와서 고치고 있어요.
+- 근거가 약하다고 한 줄 2개도 같이 고쳐요.
+

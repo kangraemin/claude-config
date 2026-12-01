@@ -1,0 +1,50 @@
+## USER
+# K-water AI 경진대회5 — 문장(LLM 30점) 올리기 · id kwater-ai-contest-5 · 폴더 2026-12_Kwater AI경진대회5/ · 마감 2026-12-13 · job kwater-ai-contest-5-lora1129
+## 왜
+- 공개 54.70(41위/150), 20위 58.09 → +3.4점 필요.
+- 분류 쪽은 다른 백본(convnext)·씨앗 5개·학습법(recipe1129)·외부 사진(extS1)·VLM 확률 섞기 모두 +0.004 안팎으로 막혔다(log/ft1128.md, seed1129.md, recipe1129.md, c1128d.md).
+- 문장 쪽은 검색 문장→VLM 문장 바꿈만으로 +4.79(3회)였는데, 그 뒤 문장은 대회 기본 LoRA 그대로다(log/win-check-plan.md 4·9번 미착수).
+- 그래서 분류는 5회 판(heads6 + siglip2 미세조정 0.5 섞기, 희귀 코드 포함 6회 판)과 똑같이 두고 문장만 바꿔 A/B 한다. 공개 점수 차이 = 문장 차이.
+## 할 일 1 — 코드 조건 LoRA 직접 학습 (계획 4번)
+- Qwen3-VL-4B에 우리 11개 코드 이름을 입력으로 주고 근거·예방·가능성·중대성을 내게 LoRA를 학습 사진 정답 문장으로 직접 학습한다.
+- 학습 입력은 실제 추론 때와 같게 한다: 분류가 낸 코드(틀린 코드 포함 OOF 예측)와 검색 법령을 잡음 섞인 그대로 넣는다(kaggle-writeups-1129 교훈).
+- 짧고 구체적인 출력: 예방은 실행 가능한 조치 여러 개(계획 9번), 근거는 사진에 보이는 것.
+- 코드는 work/kaggle/lora1129/ 에 새로 만든다. 기존 vlm·main.py는 복사해서 고친다(5회 판 파일 원본 수정 금지).
+- GPU: Kaggle(T4·P100) 우선, 막히면 맥 MPS. 이 학습엔 AI Hub 외부 자료를 쓰지 않는다(국외 반출 금지).
+## 할 일 2 — 미리 거르기
+- 학습 사진 일부를 떼어 둔 검증에서 정답 문장과의 쌍 비교(log/c1128b.md 방식, GT>VLM 0.575 기준)로 새 LoRA 문장이 기존 기본 LoRA 문장보다 낫는지 본다.
+- 대리 채점기는 4회에 반대로 맞힌 적이 있어 참고만 한다. 명백히 나빠지지 않으면 실제 제출로 판정한다.
+- 채점 서버 30분(공개)·60분(비공개) 안에 끝나는지 시간 시험을 한다(KW_VLM_DEADLINE 지킴).
+## 제출 운영
+- 공개 200장 흔들림이 크다(한 판 약 4.3점, 두 판 차이 약 2.1점). 최종은 '공개 최고 자동 선택'.
+- 판이 준비되면 그날 남은 회차로 낸다. 하루 2회(00:00 초기화).
+- 제출 전 _radar/jobs/kwater-ai-contest-5.submit.lock/ 아래 `mkdir lora1129`(실패하면 안 냄), log/submissions.md 로 그날 남은 횟수 확인.
+- 업로드는 log/submissions.md 의 스트림 방식(디스크 여유 확인). 기록·캡처는 앞 회차와 같은 형식.
+- 주간 Claude 사용량이 98%(12/3 15:00 초기화)다. 토큰을 아끼고, 긴 기다림은 run_in_background로.
+## .done
+- 첫 줄 `IMPROVED <점수>` 또는 `NOCHANGE 54.70 (이번 <점수|안 냄>)` 또는 `BLOCKED <이유>`.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md를 읽고 따른다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지.
+- 사용자 개인 파일(~/Downloads·~/Movies·~/Pictures) 절대 건드리지 않는다. 로컬 생성 모델(음악 등) 돌리지 않는다.
+- 사람이 읽는 글은 짧은 제목 + "- " 한 줄, 한 줄에 한 문장.
+- 조사·결과는 한 건마다 log/lora1129.md 에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 "Claude-Session: https://claude.ai/code/session_01V9yKUcFsVg7nHxrBXjejxb") → git pull -q --no-rebase --no-edit && git push -q. 데이터·가중치는 커밋 금지. 묻지 말고 끝까지.
+
+## 글 형식 (자동 추가 — 빼먹지 말 것)
+- 후보 lines·displayLines·카드 userAction·doing·note는 한 조각에 의미 하나, 90자 이하. 조각은 ' — '·' / '·'. '로 나눈다(현황판이 조각마다 '- ' 줄로 보여 줌).
+- 보고·텔레그램 글은 짧은 제목 + '- ' 한 줄. 검사: python3 ~/.claude/scripts/fmt_check.py <파일>. post_slot·sync.py가 어기면 막는다.
+
+## 후보 설명 순서 (자동 추가 — 빼먹지 말 것)
+- 후보마다 `story` 칸: {before:[지금 흐름 2~4줄], after:[바뀐 흐름 2~4줄], fix:[어떤 문제가 어떻게 풀리나 2~3줄], gain:[무엇이 얼마나 좋아지나 1~3줄]}.
+- 현황판은 story를 맨 앞(① 지금은 ② 이렇게 바뀜 ③ 이렇게 풀림 ④ 이만큼 좋아짐)에, lines는 '근거'로 그 뒤에 보여 준다.
+- 한 줄에 한 문장 70자 이하. gain 수치는 lines의 출처 있는 것만, 없으면 '미확인 — 무엇으로 셀지'. post_slot.py가 story 없거나 비면 막는다.
+
+## ASSISTANT
+기존 기록·코드 읽는 중입니다.
+- 베이스라인 학습 코드와 Kaggle 입력 자료를 확인하고 있어요.
+
+## ASSISTANT
+학습 자료 만들었습니다.
+- 학습 1,257줄, 떼어 둔 평가 209장·259항목(틀린 코드 77개 포함)
+- 이제 Kaggle 학습 스크립트를 씁니다.
+

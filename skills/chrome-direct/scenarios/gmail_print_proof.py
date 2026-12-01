@@ -16,16 +16,19 @@ ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDe
 ap.add_argument("thread"); ap.add_argument("--html", required=True); ap.add_argument("--pdf", required=True)
 ap.add_argument("--mask", action="append", default=[]); ap.add_argument("--extra-html")
 ap.add_argument("--profile", default="Profile 1")
+ap.add_argument("--u", default="0", help="mail/u/<n> — remin1994가 u/1로 열릴 때(11/24 회사계정이 u/0)")
 a = ap.parse_args()
-t = c.new_tab(f"https://mail.google.com/mail/u/0/#sent/{a.thread}", a.profile)
+t = c.new_tab(f"https://mail.google.com/mail/u/{a.u}/#sent/{a.thread}", a.profile)
 try:
     time.sleep(8)
     href = c.js_json(t, "const x=document.querySelector('a[href*=\"ik=\"]'); return x?x.href:''")
     m = re.search(r"ik=([0-9a-f]+)", href or "")
+    if not m:  # 첨부 없는 메일(본문 링크 제출)은 ik= 링크가 없다 → 페이지의 GM_ID_KEY에서 (11/16 김천 김은미)
+        m = re.search(r"GM_ID_KEY\W+([0-9a-f]{8,12})", c.js_json(t, "return document.documentElement.innerHTML") or "")
     th = c.js_json(t, "const e=document.querySelector('[data-legacy-thread-id]'); return e?e.getAttribute('data-legacy-thread-id'):''")
     if not (m and th):
         print("RESULT: NOT_FOUND ik/thread"); sys.exit(1)
-    url = f"https://mail.google.com/mail/u/0/?ik={m.group(1)}&view=pt&search=all&permthid=thread-f:{int(th, 16)}"
+    url = f"https://mail.google.com/mail/u/{a.u}/?ik={m.group(1)}&view=pt&search=all&permthid=thread-f:{int(th, 16)}"
     c.run_js(t, f"window.__pt=null;fetch({json.dumps(url)},{{credentials:'include'}}).then(r=>r.text()).then(x=>window.__pt=x)")
     n = 0
     for _ in range(20):

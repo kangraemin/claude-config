@@ -11,6 +11,13 @@ description: 새 웹사이트를 GA4·구글 서치콘솔·네이버 서치어�
 
 스크립트: `~/.config/claude-accounts/personal/skills/site-launch/scripts/`
 
+## 0. 페이지 수·도메인 관문 (점검·개선보다 먼저)
+- 새 도메인(열린 지 3개월 안, 바깥 링크 거의 없음)이면 색인 대상 페이지를 수백 개로 묶는다. 수천 개를 한 번에 열거나 번역판을 한꺼번에 붙이지 않는다.
+- 새 웹서비스는 신뢰받는 기존 도메인 하위 경로(oguriworks.com/<서비스>/)에 여는 게 기본이다(decisions/oneul-kkum-app/architecture/oguriworks-com-company-home-services-under-subpaths.md).
+- 근거: 2026-10~11 새 도메인 5곳이 노출 상승 5~9일 뒤 0으로 꺼졌고 기존 도메인 하위 경로 사이트는 멀쩡했다(library/api/google-search-console/new-domain-mass-pages-spike-then-collapse-5-to-9-days-launch-under-trusted-domain.md).
+- "SEO 개선" 요청은 메타·사이트맵 체크리스트로 끝내지 않는다. GSC 일별 노출 추이로 효과를 보고, 페이지를 늘리는 변경은 이 관문을 먼저 통과시킨다.
+- 노출이 꺼진 사이트에 페이지 구조를 계속 바꾸지 않는다. 2주 반복해도 효과 0이었다. 바깥 링크·실제 방문을 쌓는다.
+
 ## 1. GA4 속성 + 측정 ID
 ```
 python3 ga_property.py "<속성 이름>" https://site [--dry-run]
@@ -26,6 +33,7 @@ python3 ga_property.py "<속성 이름>" https://site [--dry-run]
 ```
 python3 firebase_ga_link.py <firebase프로젝트ID> <저장폴더>   # addGoogleAnalytics + google-services.json/plist 저장 (gcloud 토큰, x-goog-user-project 헤더 필수)
 python3 ga_custom_dims.py <속성ID>                          # 앱 플랫폼(이벤트)·앱 플랫폼 사용자(사용자)·빌드 등록(Chrome Profile 1)
+python3 ga_archive_dim.py <속성ID> <매개변수> <event|user>   # 잘못 만든 측정기준 보관처리(되돌릴 수 없음). 없으면 NOT_FOUND
 ```
 - 속성 이름·통화는 API로 못 바꿔 GA 화면(admin/property/settings)에서 고친다. 서비스 계정은 계정 단위 뷰어라 새 속성이 바로 보인다(러너스하이 562974551, 2026-11-07).
 - 측정기준 이름에 괄호는 못 쓴다('앱 플랫폼(사용자)' → '앱 플랫폼 사용자').
@@ -118,4 +126,4 @@ python3 adsense_add.py https://site [--dry-run]    # 마지막 줄 RESULT: <host
 ## 검증 상태 (2026-10-19, geulmagam.vercel.app)
 - gsc_register verify / naver_register add / ga_property(기존 감지·--dry-run) / indexnow: 스크립트로 실행 확인.
 - bing_register: 글쓰기공모전.kr 추가·확인·제출 성공(API로 손으로 한 것과 같은 순서), 재실행 멱등 확인.
-- naver verify·sitemap: 스크립트로 성공(2026-10-19, 글쓰기공모전.kr). ga_property 실제 생성: 손으로만 성공, 스크립트 형태는 아직 실행 전.
+- naver verify·sitemap: 스크립트로 성공(2026-10-19, 글쓰기공모전.kr). ga_property 실제 생성: 스크립트로 성공(2026-11-28 mounjaro-japan G-4WTJLSMMB8). authuser=0이 다른 계정이 돼 '권한이 누락됨'이 났다 → GA는 authuser=메일, 애드센스는 /u/메일/home 열어 u/번호를 읽는다.

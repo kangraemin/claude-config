@@ -86,6 +86,8 @@ const out = [];
   const date = it.querySelector('input[type=date]');
   const txts = [...it.querySelectorAll('input[type=text],input[type=email],input[type=number],input[type=tel],input[type=url],input:not([type]),textarea')].filter(__vis);
   const lab = e => (e.getAttribute('data-value') || e.getAttribute('data-answer-value') || e.getAttribute('aria-label') || '').trim();
+  // 11/25 Nitto 김은미: 그리드에 글자 값을 주면 첫 행만 켜지고 filled로 나와 '제출'이 조용히 막힘 → 행이 둘 이상이면 모든 행의 열 값으로 본다
+  if (typeof v === 'string' && it.querySelectorAll('[role=radiogroup]').length > 1) v = {grid: v};
   if (v && typeof v === 'object' && !Array.isArray(v) && v.grid !== undefined) {  // 11/20 Nitto: 객관식 그리드 {"grid": "열"} 또는 {"grid": {"행 일부": "열"}}
     st = 'grid';
     for (const g of it.querySelectorAll('[role=radiogroup]')) { const row = g.getAttribute('aria-label') || '';
@@ -98,7 +100,11 @@ const out = [];
   else if (radios.length) { const r = radios.find(e => lab(e) === String(v)) || radios.find(e => lab(e).includes(String(v)));
     if (!r) st = 'no-option'; else if (r.getAttribute('aria-checked') !== 'true') __press(r); }
   else if (checks.length) { const want = Array.isArray(v) ? v.map(String) : [String(v)];
-    for (const w of want) { const cbx = checks.find(e => lab(e) === w) || checks.find(e => lab(e).includes(w));
+    for (const w of want) { const om = w.match(/^(기타|Other)\s*[:：]\s*(.+)$/);  // 11/21 키오스크: "기타: 글" → 기타 체크 + 옆 칸에 글
+      if (om) { const o = checks.find(e => e.getAttribute('data-answer-value') === '__other_option__' || /^(기타|Other)/.test(lab(e)));
+        if (!o) { st = 'no-option'; continue; } if (o.getAttribute('aria-checked') !== 'true') __press(o);
+        const ot = txts[txts.length - 1]; if (!ot || !__setv(ot, om[2])) st = 'mismatch'; continue; }
+      const cbx = checks.find(e => lab(e) === w) || checks.find(e => lab(e).includes(w));
       if (!cbx) { st = 'no-option'; continue; } if (cbx.getAttribute('aria-checked') !== 'true') __press(cbx); } }
   else if (it.querySelector('[role=listbox]')) st = 'dropdown';
   else if (txts.length === 3 && /^\d{4}-\d{2}-\d{2}$/.test(String(v))) { const p = String(v).split('-'); txts.forEach((e, i) => __setv(e, p[i])); }
@@ -158,7 +164,8 @@ def fill_page(tid, answers):
         const h = it.querySelector('[role=heading]'); if (!h) return; const t = norm(h.innerText);
         const key = Object.keys(A).find(k => t === norm(k)) || Object.keys(A).filter(k => t.includes(norm(k))).sort((a, b) => norm(b).length - norm(a).length)[0]; if (!key) return;
         const opts = [...it.querySelectorAll('[role=radio],[role=checkbox]')]; if (!opts.length) return;
-        const gv = A[key]; if (gv && typeof gv === 'object' && !Array.isArray(gv) && gv.grid !== undefined) {
+        let gv = A[key]; if (typeof gv === 'string' && it.querySelectorAll('[role=radiogroup]').length > 1) gv = {grid: gv};
+        if (gv && typeof gv === 'object' && !Array.isArray(gv) && gv.grid !== undefined) {
           for (const g of it.querySelectorAll('[role=radiogroup]')) { const row = g.getAttribute('aria-label') || '';
             const col = typeof gv.grid === 'string' ? gv.grid : (Object.entries(gv.grid).find(([k]) => row.includes(k)) || [])[1];
             const o = col && [...g.querySelectorAll('[role=radio]')].find(e => e.getAttribute('data-value') === col);

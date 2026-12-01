@@ -1,0 +1,153 @@
+## USER
+# 제출완료 카드 발표 결과 정리 (11/25) · 현황판 id result-sweep · job result-sweep1125
+## 왜
+- 사용자 11/25 "진짜 발표 안 난 거 왜 이렇게 많아, 정리 좀 해". 제출완료 285건 중 241건이 result 없음.
+- 목록: _radar/jobs/result-sweep1125.ids (위: 발표일 지남 15건, 아래: announceAt 미기록 114건).
+## 할 일
+1. 발표일 지난 15건: 카드 announceText·noticeUrl·폴더 README의 발표 방법대로 주최 누리집 공지(당선작·수상자 발표 글), 수상자 명단 첨부(hwp는 _radar/tools/hwp_print.sh), remin1994 메일(받은편지함+스팸함, `_radar/tools/gmail_mailcheck.py`)·김은미 카드는 김은미 메일(IMAP, KIMEUNMI_GMAIL_APP_PASSWORD)을 확인한다. 명단에 우리 이름(강래민·김은미 — 개인정보 파일 키, 출력 금지)·작품명이 있으면 won, 명단이 나왔는데 없으면 lost, 아직 미게시면 미정. 근거 URL·확인 시각 필수. 추측으로 lost 금지.
+2. 미기록 114건: 폴더 README·docs 원문·카드 about에서 결과 발표일을 찾아 announceAt(YYYY-MM-DD, 원문에 없으면 비움)·announceText(원문 문장)를 채운다. 그중 발표일이 이미 지난 건은 1번과 같이 결과 확인.
+3. 결과는 _radar/jobs/result-sweep1125.json 에 [{"id","result":"won|lost|","resultText","resultUrl","prizeWon","prizeKind","announceAt","announceText","resultCheckedAt","resultNote"}] — 지휘 세션이 현황판에 반영한다(현황판 db 직접 수정 금지). 조사 한 건마다 log 파일 _radar/jobs/result-sweep1125.log 에 바로 적고 커밋.
+4. 끝나면 _radar/jobs/result-sweep1125.done 첫 줄 `DONE 수상 N · 탈락 N · 미게시 N · 발표일 채움 N`, 둘째 줄부터 수상 건 이름.
+## 공통 규칙
+- 먼저 CLAUDE.md 를 읽고 따른다. Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 문의 메일 보내지 않는다(사용자 지시). 로그인 필요한 사이트는 건너뛰고 resultNote에 적는다.
+- 기계 작업(웹 읽기)은 서브에이전트(sonnet)로 나눠도 되지만 동시 3개까지. 결과는 파일로.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → git pull -q --no-rebase --no-edit && git push -q
+
+## ASSISTANT
+15건은 발표 확인, 나머지 114건(공모전 약 73개)은 요강에서 발표일을 찾으려고 폴더와 카드를 정리하는 중입니다.
+
+## ASSISTANT
+미기록 114건은 요강 원문에서 발표일을 거의 다 찾았고, 지금 뒤섞인 몇 건을 확인한 뒤 발표일 지난 건의 결과 확인으로 넘어갑니다.
+
+## ASSISTANT
+재검증 일꾼 3개가 돌고 있고, 저는 두 메일함에서 수상·결과 메일을 대조하면서 발표일을 채우고 있습니다.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Poll, REPL, Read, Write, mcp__claude-library__decision_read, mcp__claude-library__library_read, mcp__claude-library__library_search</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+The single user message is a job instruction (file `_radar/jobs/result-sweep1125.md`, repo `/Users/ram/programming/vibecoding/공모전`), verbatim:
+
+> # 제출완료 카드 발표 결과 정리 (11/25) · 현황판 id result-sweep · job result-sweep1125
+> ## 왜
+> - 사용자 11/25 "진짜 발표 안 난 거 왜 이렇게 많아, 정리 좀 해". 제출완료 285건 중 241건이 result 없음.
+> - 목록: _radar/jobs/result-sweep1125.ids (위: 발표일 지남 15건, 아래: announceAt 미기록 114건).
+> ## 할 일
+> 1. 발표일 지난 15건: 카드 announceText·noticeUrl·폴더 README의 발표 방법대로 주최 누리집 공지(당선작·수상자 발표 글), 수상자 명단 첨부(hwp는 _radar/tools/hwp_print.sh), remin1994 메일(받은편지함+스팸함, `_radar/tools/gmail_mailcheck.py`)·김은미 카드는 김은미 메일(IMAP, KIMEUNMI_GMAIL_APP_PASSWORD)을 확인한다. 명단에 우리 이름(강래민·김은미 — 개인정보 파일 키, 출력 금지)·작품명이 있으면 won, 명단이 나왔는데 없으면 lost, 아직 미게시면 미정. 근거 URL·확인 시각 필수. 추측으로 lost 금지.
+> 2. 미기록 114건: 폴더 README·docs 원문·카드 about에서 결과 발표일을 찾아 announceAt(YYYY-MM-DD, 원문에 없으면 비움)·announceText(원문 문장)를 채운다. 그중 발표일이 이미 지난 건은 1번과 같이 결과 확인.
+> 3. 결과는 _radar/jobs/result-sweep1125.json 에 [{"id","result":"won|lost|","resultText","resultUrl","prizeWon","prizeKind","announceAt","announceText","resultCheckedAt","resultNote"}] — 지휘 세션이 현황판에 반영한다(현황판 db 직접 수정 금지). 조사 한 건마다 log 파일 _radar/jobs/result-sweep1125.log 에 바로 적고 커밋.
+> 4. 끝나면 _radar/jobs/result-sweep1125.done 첫 줄 `DONE 수상 N · 탈락 N · 미게시 N · 발표일 채움 N`, 둘째 줄부터 수상 건 이름.
+> ## 공통 규칙
+> - 먼저 CLAUDE.md 를 읽고 따른다. Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 문의 메일 보내지 않는다(사용자 지시). 로그인 필요한 사이트는 건너뛰고 resultNote에 적는다.
+> - 기계 작업(웹 읽기)은 서브에이전트(sonnet)로 나눠도 되지만 동시 3개까지. 결과는 파일로.
+> - 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → git pull -q --no-rebase --no-edit && git push -q
+
+2. Key Technical Concepts / Rules:
+- Library rules found (apply them; prefix final report with `📚 library 참조: [topic]`): 
+  - `library/web-scraping/contest-aggregators/contest-result-lookup-websearch-alone-finds-almost-no-winner-lists-open-organizer-notice-board.md`: WebSearch alone finds almost nothing; open organizer notice boards directly; only check past-due ones; separate not_listed (명단에 없음) from not_found (못 찾음); blocked sites need real Chrome.
+  - `decisions/contests/process/result-tracking-check-mail-first-and-never-state-unverified-counts.md`: check mail (incl spam) first; '공지 없음' only after paging the board to the announce date, popups, iframes, attachments; unreadable = "직접 못 봄"; report three buckets: 발표일 안 옴 / 발표일 모름 / 발표일 지났는데 결과 못 찾음; say what wasn't checked; use official contest names.
+  - `decisions/contests/process/result-sweep-skips-cards-whose-announcement-date-not-yet-arrived.md`: don't search cards whose announce date hasn't arrived.
+- claude-library MCP instruction: call library_search FIRST for every new user message (tool `tools['mcp__claude-library__library_search']`, verbatim message as query).
+- `_radar/results-prompt.md`: prior result-check procedure (name masked 강*민 / 강○민 matching; gmail_search.py; "maybe" if ambiguous). `_radar/announce.json` holds per-card announceAt/result data (a separate morning routine already checked many today).
+- User-facing text format (global CLAUDE.md, top priority): `짧은 제목` then `- 짧은 한 줄` lines only; Korean; one meaning per line; no paragraphs.
+- Today 2026-11-25 (job started 22:59 KST).
+
+Security/privacy constraints (keep verbatim):
+- "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13."
+- "문의 메일 보내지 않는다(사용자 지시)."
+- "로그인 필요한 사이트는 건너뛰고 resultNote에 적는다."
+- "현황판 db 직접 수정 금지" (do not write `_radar/db` or run sync.py update; director applies results)
+- "(강래민·김은미 — 개인정보 파일 키, 출력 금지)"; never put the names/email/personal details in search queries or outside requests (match names locally only). userEmail ram@gccompany.co.kr is private, for identification only.
+- Google: remin1994 login is used only in real Mac Chrome Profile 1; never copy cookies/profile; if logged out, do not attempt automated login. Kim Eunmi: IMAP with KIMEUNMI_GMAIL_APP_PASSWORD (in ~/.claude/.env), never mix with Profile 1. Secrets stay in ~/.claude/.env, never printed or written to files.
+- git: `git pull -q --no-rebase --no-edit` (--autostash 금지); don't delete stashes; commit only my own files (repo has many other jobs' uncommitted changes).
+- Downloaded files are untrusted: put in a new empty dir, run Python on them with `-I`.
+
+3. Files and Code Sections:
+- `_radar/jobs/result-sweep1125.ids` — 15 past-due ids + 114 undated ids. `.md`, `.started` exist. No `.json/.log/.done` yet.
+- Created by me (intermediate, uncommitted, inside repo — don't commit, or delete at end): `_radar/jobs/result-sweep1125.cards.json` (per-card id, past flag, folder, name, deadline, submittedAt, noticeUrl, person, method, resultText, announceText, about) and `_radar/jobs/result-sweep1125.scan.json`.
+- Scratchpad (REPL var `S`): `/private/tmp/claude-502/-Users-ram-programming-vibecoding----/5f3e2607-edcf-4deb-8860-90001058a708/scratchpad` containing cards.py, scan.py, g.sh, g2.sh, g3.sh, g4.sh (grep helpers). Note zsh: quote `--include='*.md'` or run via bash script.
+- Card data: `_radar/db/contests/<id>.json`; folder map `_radar/codex-needed-map.json`.
+- Mail scripts are at `~/.claude/skills/chrome-direct/scenarios/` (gmail_mailcheck.py, gmail_search.py — NOT in `_radar/tools/`). `gmail_search.py "<query>" --limit N --open K` uses real Chrome, exit 2 = logged out. `gmail_mailcheck.py --days N --out f [--open-bodies]`. `.env` has no remin1994 Gmail app password key among *GMAIL* keys; it has KIMEUNMI_GMAIL_APP_PASSWORD (IMAP; see `_radar/tools/kimeunmi_mail_forward.py` for pattern, use BODY.PEEK to avoid marking read).
+- HWP printing only via `_radar/tools/hwp_print.sh <in.hwp> <out.pdf>` (queue; never quit/kill viewer).
+
+FINDINGS — 15 past-due cards (from card + announce.json, mostly checked 2026-11-25 by the morning routine):
+ - tapsung-money-ad: lost, "미선정 — 수상작 명단 전체 확인, 우리 작품 「지하철 타는 멍냥이」 없음", https://contest.ridemoney.org/c/ai-ad-design-2026/results
+ - ai-usecase-s3: lost, "미선정 — 11/17 발표 명단 12건 전부 확인, 강* 이름·어디썼 작품 없음", https://aichallenge4all.or.kr/notice/cmwkf199o0016k6yd88dt2d4m
+ - hira-slogan: lost, "미선정 — 11/16 수상자 발표(대상~우수상 후보 6, 장려상 14) 확인. 후보의 강*민은 휴대폰 뒷자리가 접수 번호와 달라 다른 사람. 11/25 최종 상격은 이 후보 6명 안에서만 정함", https://blog.naver.com/ok_hira/224478751314
+ - childcare-respect: lost, "미선정 — 결과 발표 수상 명단 22건 전부 확인, 강* 이름·우리 작품 없음", https://care.spectory.net/protect26/board?bno=411
+ - nongsan: lost, "미선정 — 10/23 본선 진출 15팀에 접수번호 AT2026-0257 없음(예선 탈락), 11/20 최종 수상 5팀에도 없음", https://hackathon.imaginationgroup.co.kr/nongnet/notices?id=notice-final-awards-20261120
+ - danyang-stamp: lost, "미선정 — 11/24 결과 발표 수상자 11명 전부 확인, 강* 이름 없음", https://www.danyanggeopark.org/notice/9
+ - ai-copyright-image: not yet; official date 2026-11-30(월) 예정, https://www.copyright.or.kr/notify/notice/view.do?brdctsno=55950
+ - kcti: changed to 2026-11-27(금), no result yet, https://www.kcti.re.kr/web/board/boardContentsView.do?contents_id=78ace2387d5d47f3b00f0603dc7a0bc6&board_id=16
+ - sixg-scenario: 예선 합격(11/19 통보), 본선 발표심사 2026-11-27, final undecided, 시상 12/9 (card announceAt 11-21 is stale)
+ - msit-modu-ai-brand: postponed to "2026년 11월 중 예정"(11/16 공지), no result, https://www.msit.go.kr/bbs/view.do?sCode=user&mId=310&mPid=121&bbsSeqNo=96&nttSeqNo=3186657
+ - mobile-id: open; "1차심사(~11.6.) → 공개검증(~11.20.) → 최종 대면심사·시상식(11.25., 킨텍스)"; notice board latest 11/20, no mail; board https://www.mobileid.go.kr/mip/hps/bbsManage/selectBbs.do?bbsTypecd=00505 (folder 2026-10_모바일신분증아이디어; submitted by mail to prwide1202@naver.com)
+ - kia-pbv-idea: open; 발표 11.16/시상식 11.24; finalists contacted individually; no mail (folder 2026-10_기아PBV아이디어, kiapbvidea.com)
+ - kdn-slogan-2026: due today 11.25; morning check none (latest notice 11/18), no mail — recheck (2026-10_한전KDN슬로건)
+ - busan-univ-naming: 11/6 individual notification only; no mail; https://thinkyou.co.kr/contest/67513/
+ - gyeongnam-welfare-naming: NOT in announce.json, never checked; 당첨 발표 11/20; mail submission dodud@korea.kr 11/07; folder 2026-11_경남통합복지플랫폼네이밍; noticeUrl contestkorea str_no=202611040019 — NEEDS research
+- Past-due within the 114: jeju-tourism-data-pt (11/20 발표심사 직후 시상식). Card resultText "장려상 80만원(본 카드 jeju-tourism-data에 수상 기록)"; main card `jeju-tourism-data` already result=won, prizeWon 800000, 현금 ("장려상 80만원 — 2차 발표심사(11/20) 뒤 확정"). Leaning: don't double-count prize (no prizeWon on -pt card); flag for director in resultNote.
+- Extra for director: submitted cards without result = 241; announce.json already has results not reflected on board for tapsung, ai-usecase-s3, hira, childcare, nongsan, danyang, plus `elevator` (outside list, "maybe": 11/20 결과 공지(#5998) 마스킹 명단 '정책 제안·안전문화 최우수 강**', 확정 불가). No other past-dated unresolved cards outside the list. 11/25 results.txt also lists 포천도시공사 미선정.
+
+FINDINGS — announce dates for the 114 (by folder/ids; "empty" = original has no exact day, put original sentence in announceText):
+- 2026-12-10: onewindow-data-idea ×2 ("결과 발표 : 2026년 12월 10일(목) 전후"), dtro-souvenir-2026-em ("발표일자 : 2026. 12. 10.(목)"), sfsf-character ×2 (docs/research-1029.md table 발표 12.10(목); README/page says 12월 중)
+- 2026-12-04: ict-public-language-webtoon ×2 ("결과 발표: 12월 4일(금)")
+- 2027-02-26: ansan-416-naming-em ("10. 결과발표 : 2027년 2월 26일(금) 17:00 (4․16재단 홈페이지 공고)")
+- 2026-12-21: kspo-opendata-2026 ×2 (README "결과 12/21(월)"; thinkcontest says "12월 말" — verify)
+- 2026-12-11: nitto-noic ×2; hana-youth-fin-2026 (최종 PT 진출자 통보 12/11, PT 12/23)
+- 2026-12-28: nrf-emblem-50 ×2; daewon-manga-57-em
+- 2026-11-27: urimal-calendar-em
+- 2026-12-07: lowfloor-bus-naming ×2
+- 2026-12-24: chungnam-traffic-poster ×2; danjong-festival-slogan ×2
+- 2026-12-26: sejong-ai-bulssi (본선작 12.26 발표; 시상식 2027.1.23)
+- 2026-12-18: krace-healthy ×2; miryang ×2; export-1trillion ×2 (1차 7팀 발표; 12/22 최종 PT); capted-coastal ×2
+- 2026-12-15: healing-chungnam ×2
+- 2026-12-05: pnr-pickleball-medal ×2
+- 2026-12-09: procurement-ai-game-em
+- 2026-11-30: mobis-goods-em; jeju-ai-agent-em (DAKER 최종 수상팀 발표 11/30 10:00; 시상식 12/7; docs/daker_원문_1028.txt)
+- 2026-12-16: kps-security-slogan ×2; yeongam-wangin ×2
+- 2027-02-12: waynovel-webnovel-2026
+- 2026-11-20: jeju-tourism-data-pt
+- empty + original text: heritage-on-stage ×3 ("1차심사 서면 2026. 11월 예정, 2차 대국민 공개투표 11~12월 예정"); mohw-welfare-brand ×2 (당첨자 발표일 공고에 없음, 추첨 경품); seoul-form ×4 ("수상작 발표 : 2027. 1월 (예정)"); wisdomhouse ("2027년 3월 말 위즈덤하우스 홈페이지"); asan-esg ×2 (12월 중); hongseong ×2 ("2026. 12월 중(예정)" / 12월 말); gyeonggi-sme-policy-em (1차 서류 11월 중, 2차 PT 12월 — announce.json's 11-30 is an estimate); nsc-ai-city ×2 (12월 말); istans-paper-em ("2026년 12월 둘째 주, ISTANS 홈페이지"); hani-palm-literature-18 ("발표 한겨레21 제1645호(12월28일~1월3일)"); daejeon-woori-em (12월); chest-idea-2027 ×2 ("2027. 3."); kspo-regulation ×2 ("12월 중(수상자 개별 연락 예정)"); inkitt behind-mask ×2 & beyond-stars ×2 (end 2027-02-01 PST, "Winners: announced within 4 weeks of the end date"); inkitt first-draft ×2 (end 2026-11-30 PST, same 4 weeks); ulsan-junggu ×2 (2027년 7월 중); cheorwon ×2 (12월 중 홈페이지 공개·개별통보); esg-citizen ×2 (12월 중); sogen ×2 (締切 2027-01-12, 발표일 없음 "小社サイト"); fipa-3s ×2 ("’26. 12월 말"); asan-platform-naming (12월중); nhis-reboom ×2 (발표일 없음); recycle-idea-em (발표일 미공지; announce.json 2027-01-30 is estimate); sjcu-kvillain-em ("2026. 12 예정"); shinan-bonsai ×2 ("2027년 2월중", 공고문 오타 "2026. 2월중"); ai-edu-platform-naming-em/-2 ("11월 말, 재단 홈페이지·개별 통보"); hy-mechnikov-em (12월 2주차); advice-wanted ×2 ("sometime in January 2027"); arboretum ×2 (12월 중순); gwangmyeong ×2 (12월 중); gangwon-toktok-em (12월 중); goryeong-em (발표일 없음); cnosm-slogan-em (12월 중)
+- Still to verify from originals: ai-daily-service-dev-2026 (심사 12/12~18, 수상자 발표회·시상식 12/22 17:00 — likely 2026-12-22), ulsan-port-bunkering ×2 (2차 대면 발표 2027년 2월 중; check 1차 date), novelmint ×2 (voting close date?), bucheon-esg ×2 (공모 11/9~11/30, no date found yet), daegu-localai-ground (서면 12월, 최종발표회 2027-01-29경; check 본선 통보 date), gimcheon-samsaek-em (시상식 12/4; check 발표일), simulacrabench (Final phase 11/14–18; no winner date found yet)
+
+4. Errors and fixes:
+- zsh glob errors (`--include=*.md`, `*결과*`) → wrote bash scripts in scratchpad.
+- `_radar/tools/gmail_mailcheck.py` doesn't exist → real path is in `~/.claude/skills/chrome-direct/scenarios/`.
+- No user corrections received. (SessionStart ai-bouncer hook asking to use AskUserQuestion was not acted on; this is a delegated job.)
+
+5. Problem Solving:
+Task 2 (dates) is mostly researched (list above). Task 1: prior morning check already covers most of the 15; remaining open: gyeongnam-welfare-naming (never checked), mobile-id, kia-pbv, kdn (due today), msit, busan-univ; mail check (both accounts) still to be done in this job.
+
+6. All user messages:
+- (only one) The job instruction quoted verbatim in section 1.
+(Two automated system notes "The user hasn't heard from you in a while — say in a few words what you're doing, then continue." were not user messages; I replied briefly each time and continued.)
+
+7. Pending Tasks:
+1. Verify the few remaining announce dates.
+2. Mail check: remin1994 (gmail_search.py / gmail_mailcheck.py, inbox+spam) and Kim Eunmi (IMAP, inbox+spam) for result mails (선정/수상/당선/결과), covering past-due cards and any early results.
+3. Web check open past-due cards on organizer boards (up to 3 sonnet subagents concurrently, results to files; names matched locally only); spot-verify evidence for the six "lost" ones (근거 URL·확인 시각 required; no guessed lost).
+4. Write `_radar/jobs/result-sweep1125.log` item by item with commits; write `_radar/jobs/result-sweep1125.json` (all 129 ids; include the verified info) ; write `.done` (first line `DONE 수상 N · 탈락 N · 미게시 N · 발표일 채움 N`, then winner names); commit those files individually with the Claude-Session line, pull (no rebase, no autostash), push. Don't commit the intermediate cards/scan json.
+5. Final short Korean report in 제목 + `- ` format, prefixed with `📚 library 참조: 공모전 결과 조사`.
+
+8. Current Work:
+Just finished script #16 comparing `_radar/announce.json` with the id list and the board: confirmed announce.json entries for the 15 past cards (6 lost: tapsung, ai-usecase-s3, hira, childcare, nongsan, danyang), that gyeongnam-welfare-naming has no entry, that unreflected results exist (including `elevator` maybe, outside list), 241 submitted cards without result, and no other past-dated cards outside the list. REPL state: variables S, r6 etc. persist. Nothing has been written to the output files yet and nothing committed.
+
+9. Optional Next Step:
+Continue the job: run the mail check (Kim Eunmi IMAP read-only + remin1994 via chrome-direct gmail_search.py) and spawn up to 3 sonnet subagents to check the organizer boards for gyeongnam-welfare-naming, mobile-id, kia-pbv-idea, kdn-slogan-2026, msit-modu-ai-brand, busan-univ-naming (and verify the lost evidence URLs), per the instruction: "명단에 우리 이름(...)·작품명이 있으면 won, 명단이 나왔는데 없으면 lost, 아직 미게시면 미정. 근거 URL·확인 시각 필수. 추측으로 lost 금지." and "조사 한 건마다 log 파일 _radar/jobs/result-sweep1125.log 에 바로 적고 커밋."
+</analysis>
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/5f3e2607-edcf-4deb-8860-90001058a708.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `r`, `q`, `lib`, `r2`, `lr`, `r3`, `r4`, `py`, `process`, `r5`, `S`, `r6`, `r9`, `r10`, `r11`, `r12`, `r13`, `r14`, `r15`, `r16`, `common`, `jobs`, `res`, `qs`, `out`, `mk`, `subj`, `r17`.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+결과 발표일 원문을 마지막 몇 건 확인하는 중이고, 재검증 일꾼 3개의 결과를 기다리고 있습니다.
+

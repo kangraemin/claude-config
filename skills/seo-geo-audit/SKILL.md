@@ -7,6 +7,13 @@ description: 배포된 웹사이트의 SEO(구글·네이버)와 GEO(ChatGPT·Pe
 
 점검은 스크립트로, 수정은 사이트 코드에서, 등록·제출은 `site-launch` 스킬로 한다.
 
+## 0. 페이지 수·도메인 관문 (점검·개선보다 먼저)
+- 새 도메인(열린 지 3개월 안, 바깥 링크 거의 없음)이면 색인 대상 페이지를 수백 개로 묶는다. 수천 개를 한 번에 열거나 번역판을 한꺼번에 붙이지 않는다.
+- 새 웹서비스는 신뢰받는 기존 도메인 하위 경로(oguriworks.com/<서비스>/)에 여는 게 기본이다(decisions/oneul-kkum-app/architecture/oguriworks-com-company-home-services-under-subpaths.md).
+- 근거: 2026-10~11 새 도메인 5곳이 노출 상승 5~9일 뒤 0으로 꺼졌고 기존 도메인 하위 경로 사이트는 멀쩡했다(library/api/google-search-console/new-domain-mass-pages-spike-then-collapse-5-to-9-days-launch-under-trusted-domain.md).
+- "SEO 개선" 요청은 메타·사이트맵 체크리스트로 끝내지 않는다. GSC 일별 노출 추이로 효과를 보고, 페이지를 늘리는 변경은 이 관문을 먼저 통과시킨다.
+- 노출이 꺼진 사이트에 페이지 구조를 계속 바꾸지 않는다. 2주 반복해도 효과 0이었다. 바깥 링크·실제 방문을 쌓는다.
+
 ## 1. 자동 점검 (먼저 돌린다)
 ```
 python3 ~/.claude/skills/seo-geo-audit/scripts/audit.py https://site [--max 300] [--seed N] [--json]

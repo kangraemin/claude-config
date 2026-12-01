@@ -1,0 +1,38 @@
+## USER
+# Inkitt Beyond the Stars 2026 (김은미) — 제출(가입·게시·대회 참가) · 현황판 id inkitt-beyond-stars-2026-em · 폴더 2026-11_Inkitt우주SF/ · 마감 2027-02-01 · job inkitt-beyond-stars-2026-em-submit1125
+## 0. 제출 전 재검증 — 통과해야만 진행 (사용자 지시 11/18)
+- 이 작업에 참여 안 한 독립 서브에이전트(model opus) 1명이 대회 공고 원문(log/notice.md·docs/)만 읽고 요건 목록을 만든 뒤 원고(submission/김은미/)·story-info·표지와 대조한다: 2만 단어 이상, 1장에 위험, 영어, 연령등급, 'AI 없이 썼다'류 문구 없음, 짝 카드 inkitt-beyond-stars-2026(강래민)와 계정·원고 안 겹침, 제목·내용이 카드 안과 같음. 결과는 log/recheck-submit1125-김은미.md. 방향을 바꿔야 하면 BLOCKED.
+- 원고 전체 재검사(앞뒤 검사 반복)는 하지 않는다 — 토큰 절약(사용자 11/25). 재검증은 요건 대조 위주.
+## 1. 제출
+- 사용자가 11/25 12:00 현황판에서 제출을 눌렀다(actions/inkitt-beyond-stars-2026-em). 계획은 log/submit-plan-김은미.md 그대로.
+- 계정: eunmikim19950109@gmail.com · 브라우저 Chrome Profile 16만(김은미). 강래민 Profile 1·remin1994 금지. Inkitt 가입은 메일 가입(구글 로그인 버튼은 써도 되지만 해당 프로필 안에서만). 메일 인증은 그 사람 지메일에서 읽는다. 보안문자처럼 사람 손이 필요한 단계만 @ram_noti_work_bot으로 짧게 요청하고 기다렸다 이어 간다.
+- 웹 조작은 chrome-direct 스크립트·AppleScript JS로(Codex 대체 금지 아님 — 스크립트가 스스로 대체하는 건 허용). 끝나면 web-scriptify로 Inkitt 게시 과정을 스크립트화(~/.claude/skills/chrome-direct/scenarios/).
+- 중복 제출 금지: inkitt-beyond-stars-2026-em-submit*.done·handled/·pursuing.md·git log·Inkitt 내 작품 목록 확인 → 이미 올렸으면 중단. 없으면 `mkdir _radar/jobs/inkitt-beyond-stars-2026-em.submit.lock` — 실패면 중단.
+- 장은 13장 모두 올리고 대회에 참가시킨다(계획의 '나눠 올리기'보다 대회 조건 충족 우선 — 처음 올릴 때 2만 단어 넘김).
+- 제출 전 `python3 _radar/board/submission_gate.py _radar/submissions/inkitt-beyond-stars-2026-em.json --root . --stage ready` → 게시·참가 → manifest sent(sent.from=eunmikim19950109@gmail.com, 작품 URL·대회 참가 화면) → `--stage sent` → `python3 _radar/board/verify_sent.py inkitt-beyond-stars-2026-em`(폼·사이트 경로면 완료 화면 확인).
+- ① _radar/board/pdf/inkitt-beyond-stars-2026-em-final.pdf(올린 작품 화면: 제목·소개·장 목록·단어 수) ② _radar/board/pdf/inkitt-beyond-stars-2026-em-proof.pdf(대회 참가 완료 화면) 커밋·push. 잠금 안에 SENT.txt(작품 URL).
+- 끝나면 _radar/jobs/inkitt-beyond-stars-2026-em-submit1125.done 첫 줄 `SUBMITTED 시각 작품URL + 증거 경로`(실패면 `BLOCKED 이유`).
+- 공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED(요약 사이트·다른 양식으로 대체 금지)
+- 보낸 첨부 목록을 공고문만 읽은 독립 서브에이전트가 만든 제출서류 목록과 대조
+- CLAUDE.md·ROLES.md 따름. 메인 세션은 이미지를 직접 보지 않는다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫). 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트·잠금 명령은 id를 글자 그대로 쓴다. 개인정보 출력 금지, 개인정보 채운 원본은 커밋하지 않는다.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## ASSISTANT
+재검증 에이전트를 띄웠고, 강래민 게시 기록에서 Inkitt 조작 순서를 찾는 중입니다.
+
+## ASSISTANT
+강래민 게시 때 쓴 조작 순서를 읽고 있습니다. 같은 방식으로 김은미 프로필에서 진행할 예정입니다.
+
+## ASSISTANT
+재검증에서 고칠 점 2개가 나왔습니다(별표 구분선, 연령 표기). 둘 다 게시할 때 처리할 수 있어 내용을 확인 중입니다.
+
+## ASSISTANT
+재검증 지적은 방향 문제가 아니라 게시 때 처리할 형식 문제입니다. 가입을 시작합니다.
+
+## ASSISTANT
+Inkitt 가입 창이 안 열려 다른 방법을 시도 중입니다.
+
+## ASSISTANT
+가입·메일 인증 끝났고 기존 작품은 없습니다. 게이트 확인 후 잠금을 걸고 작품을 만듭니다.
+

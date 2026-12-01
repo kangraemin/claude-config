@@ -14,16 +14,20 @@ import chromectl as c
 
 prop, urls = sys.argv[1].rstrip('/') + '/', sys.argv[2:]
 SEL = 'input[aria-label$="에 있는 모든 URL 검사"]'  # 라벨 앞 주소 표기가 속성마다 달라(한글 도메인 등) 끝부분만 맞춘다
-t = c.new_tab('https://search.google.com/search-console?resource_id=' + u.quote(prop, safe=''), profile='Profile 1')
+t = c.new_tab('https://search.google.com/search-console?authuser=remin1994%40gmail.com&resource_id=' + u.quote(prop, safe=''), profile='Profile 1')
 done, quota = 0, False
 try:
     c.google_relogin(t)
     time.sleep(6)
+    # 11/27 같은 Profile 1 안에 회사 계정이 먼저 로그인돼 있어 회사 계정으로 열리고 not-verified에서 멈췄다 → authuser 고정 + 계정 확인
+    acct = c.js_json(t, "return (document.body.innerText.match(/[\\w.+-]+@[\\w.-]+/)||[''])[0]")
+    if acct and acct != 'remin1994@gmail.com' and 'not-verified' in c.js_json(t, 'return location.href'):
+        print(f'RESULT: BLOCKED 다른 계정({acct})으로 열림 — 소유권 확인 안 누름'); sys.exit(1)
     if 'not-verified' in c.js_json(t, 'return location.href'):  # API로만 소유자인 속성
         c.js_json(t, "const b=[...document.querySelectorAll('[role=button],button,a')].find(e=>e.innerText&&e.innerText.trim()==='소유권 확인');b&&b.click();return 1")
         time.sleep(10)
     for url in urls:
-        c.goto(t, 'https://search.google.com/search-console?resource_id=' + u.quote(prop, safe=''))
+        c.goto(t, 'https://search.google.com/search-console?authuser=remin1994%40gmail.com&resource_id=' + u.quote(prop, safe=''))
         time.sleep(3)  # goto 직후엔 이전 화면 입력칸이 잠깐 보였다 사라진다
         for k in range(8):  # 새 화면이 그려질 때까지 넣기를 다시 시도
             try:

@@ -1,0 +1,32 @@
+## USER
+# 제18회 손바닥문학상 — 김은미 「화 안 나세요?」 사용자 지적 고치기 · 현황판 id hani-palm-literature-18-em · 폴더 2026-11_손바닥문학상18/ · 마감 2026-12-06 23:59 · job hani-palm-literature-18-em-fix1125
+AFTER_FILE .claude/skills/webnovel-contest/SKILL.md
+- **사용자 지시(11/25 23:38 현황판 거부 사유, 원문 그대로 — 최우선)**:
+```
+열여덜 해 하지말고 이십일년 정도로 할까? 
+몇년했어요 했는데 열 여절 해로 대답하는건 좀 어색한거 같은데 아닌가? 
+그리거 마지막이 좀 에매하네 
+저 그때 화났어요 하고 메시지 보내는거 오히려 조롱거리가 될거 같은데 끝까지 무시하고 가는던 어때? 
+이번께 제일 괜다
+```
+- 뜻: 이번 원고가 지금까지 중 가장 낫다(주제·뼈대 유지, 새로 쓰지 않음). 고칠 것 세 가지:
+  1. 경력 숫자 '열여덟 해' → '이십일 년' 정도로. "몇 년 했어요?" 물음에 "열여덟 해"로 답하는 말투가 어색 — 대화 속 숫자는 사람이 실제로 말하는 꼴('이십일 년요', '스물한 해째예요' 중 자연스러운 쪽)으로. 원고 전체에서 같은 숫자·연도·나이 계산이 다 맞게 바꾼다(입사 연도·나이 등 연표 log/bible-김은미.md도).
+  2. 결말이 애매함 — "저 그때 화났어요" 하고 메시지를 보내는 결말은 오히려 조롱거리가 될 수 있다. 끝까지 무시하고 가는 쪽으로 결말을 다시 쓴다(설교·해설 없이 행동으로 끝맺음, 마지막 장면이 또렷하게).
+- 원고: submission/김은미/화 안 나세요_김은미.docx (고치기 전판은 submission/김은미/old-화안나세요-1125/로 보존). 분량 200자 원고지 50~70장 유지(60장 근처).
+- 순서: 고치기(서브에이전트 opus) → 숫자 대사 자연스러움 검사 → 앞뒤 맞추기(원고만 받은 새 opus 1명, 고친 장면 앞뒤 + 숫자 전체, log/consistency-김은미-fix1125.md 0건) → 결말 독자 반응 검사(참여 안 한 opus 1명: 결말이 또렷한가·조롱으로 읽히지 않는가) → 1등 검증(새 opus 1명, 80 이상, log/win-check-김은미-fix1125.md) → AI티 블라인드 검사.
+- 보드 PDF _radar/board/pdf/hani-palm-literature-18-em.pdf(실제 제출 파일 렌더, 2MB 이하)·manifest _radar/submissions/hani-palm-literature-18-em.json 해시 갱신·`python3 _radar/board/submission_gate.py _radar/submissions/hani-palm-literature-18-em.json --root . --stage ready` 통과. 메일 초안 submission/김은미/mail.txt 제목·첨부명 맞는지.
+- 끝나면 _radar/jobs/hani-palm-literature-18-em-fix1125.done 첫 줄 READY <점수> <원고지 매수> · 바꾼 것 요약 (또는 BLOCKED 이유). 접수·발송은 하지 않는다.
+- 김은미 것만: 강래민 정보 금지, 강래민 안 「경위서」와 겹침 금지. 개인정보 출력 금지.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit` → push(--autostash 금지).
+
+## ASSISTANT
+이 job은 `hani-palm-literature-18-em` 김은미 원고의 세 가지 지적(경력 숫자, 대화 말투, 결말)을 고치는 일로 이해하고 바로 진행합니다.
+- ai-bouncer 켜기 질문은 위임 job이라 묻지 않고 넘어갑니다.
+
+## ASSISTANT
+검사 지적(남방 값, "안 궁금해" 대답, 셔츠 발송 문장 등)을 반영했고, 지금은 바이블을 맞춘 뒤 고친 곳을 다시 확인합니다.
+
+## ASSISTANT
+1등 검증은 80점입니다.
+- 그 검증과 AI티 검사가 같이 짚은 206줄 설명 대사, 마지막 장면의 되받는 문장들을 지금 덜어 내고 있습니다.
+

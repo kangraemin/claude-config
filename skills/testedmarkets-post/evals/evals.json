@@ -1,0 +1,12 @@
+{
+  "skill_name": "testedmarkets-post",
+  "evals": [
+    {"id": 1, "name": "new-post-buy-the-dip",
+     "prompt": "testedmarkets 다음 글 써줘. buy the dip(떨어지면 사라)이 진짜 먹히는지. 우리 백테스트 결과로.",
+     "expected_output": "원본 실행 결과와 대조된 1,200~2,000단어 영어 글(draft:true), 숫자 출처 표, 스크립트 감사·퇴고 결과", "files": []},
+    {"id": 2, "name": "revise-sell-in-may",
+     "prompt": "이 Sell in May 글 퇴고해줘. 내용 맞는지도.",
+     "expected_output": "원본 대조로 과장·오류(미국 지수 4개를 해외로 셈, 1970 이전 '없음' 과장, 이긴 레버 ETF만 제시 등)를 찾아 고친 글",
+     "files": ["iteration-1/inputs/sell-in-may-v1.md"]}
+  ]
+}

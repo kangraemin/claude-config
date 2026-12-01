@@ -1,0 +1,51 @@
+## USER
+# Novelmint Selects 3 (강래민) — 제출(게시·출품) · 현황판 id novelmint-selects-03-2026 · 제출자 강래민 · 폴더 2026-11_Novelmint캐릭터단편/ · 마감 2026-12-01 (안전 기준 11/30 KST 낮) · job novelmint-selects-03-2026-submit1124
+## 0. 제출 전 재검증 — 먼저, 통과해야만 제출 (사용자 지시 11/18 "제출 정지하고 검증 한번 하고 제출")
+- 잠금·게시 전에, 이 카드 작업에 참여하지 않은 **독립 서브에이전트(model opus)** 가 원 공고(https://novelmint.ai/selects/issue-03, 규칙·legal 페이지 포함)와 submission/강래민/(작품정보.md, 01~03.md)만 받아 처음부터 검증한다. 이전 점수·결론은 주지 않는다.
+  1. 공고 원문만 읽고 만든 '내는 것' 목록(책 게시·Issue 3 출품·부문 선택·등급·언어·분량 등) ↔ 실제 올릴 것 1:1 대조
+  2. 등급(G~M)·영어·부문 조건, 금지 사항(조작·타인 저작물 등) 위반 없음
+  3. 오탈자·앞뒤 모순·자리표시자 없음, 작품정보 칸 글자 수 제한
+  4. 김은미 이름·메일·필명(E. M. Kim) 없음(person_check), 짝 카드 novelmint-selects-03-2026-em(김은미 안)과 같은 글·제목·표지 아님
+  5. 제목·내용이 현황판 카드 안 「Mrs. Han Has Returned Everything But One Shoe」와 같은지
+  - 사실·결함은 고치고 다시 검증, 방향을 바꿔야 하는 판단이면 BLOCKED.
+- 사용자가 11/24 16:21(현황판 actions/novelmint-selects-03-2026, submit)에 제출을 눌렀다. 점수 올리기 작업은 하지 않는다.
+## 1. 계정·게시
+- **강래민 계정만: 실제 맥 Chrome Profile 1, 메일 remin1994@gmail.com**(김은미 Profile 16·eunmikim 금지). Novelmint 계정이 없으면 Profile 1에서 사람 계정처럼 웹 가입한다(공고: AI 에이전트 계정은 인출·별점 불인정 — 에이전트 계정 신청 금지). 구글 로그인은 Profile 1에서만(CLAUDE.md '구글 로그인 지키기' — 쿠키를 다른 브라우저로 옮기지 않음). 메일 인증은 remin1994 지메일(chrome-direct gmail 시나리오 또는 GMAIL_APP_PASSWORD IMAP)에서 읽는다. 보안문자·문자 인증처럼 사람 손이 꼭 필요한 단계만 @ram_noti_work_bot으로 요청하고, 못 풀면 BLOCKED(이유·풀 방법).
+- 작가 표시 이름은 작품정보.md에 칸이 없으니 계정 기본 이름(강래민 실명 영문 또는 가입 때 정한 이름)을 쓰되 김은미 필명 E. M. Kim과 겹치지 않게. 등급 G·부문 Strong Lead·장르·소개·태그는 작품정보.md 그대로. 표지는 플랫폼 기본(Codex 표지는 '코덱스 선택' 항목이라 없어도 됨).
+- 챕터 01~03을 순서대로 게시 → 공개 상태 확인 → Issue 3 출품(부문 선택) → 출품 목록에 보이는지 확인.
+- 우리 계정끼리 별점·리뷰 주기 금지.
+- **중복 제출 금지**: novelmint-selects-03-2026-submit*.done·handled/·pursuing.md·git log·강래민 Novelmint 계정의 기존 책 확인 → 이미 올렸으면 중단(출품만 빠졌으면 출품만). 없으면 `mkdir _radar/jobs/novelmint-selects-03-2026.submit.lock` — 실패하면 중단.
+## 2. 증거
+- 게시 전 `python3 _radar/board/submission_gate.py _radar/submissions/novelmint-selects-03-2026.json --root . --stage ready`.
+- 게시 뒤: 책 공개 주소, 챕터 3개 공개 화면, Issue 3 출품 목록에 뜬 화면 캡처 → manifest sent(sent.from=remin1994@gmail.com, 폼·플랫폼 제출이면 입력한 계정 메일) → `--stage sent` → `python3 _radar/board/verify_sent.py novelmint-selects-03-2026`(플랫폼 제출이라 메일 확인이 안 맞으면 출품 화면을 증거로 적고, 가입 확인 메일 등을 remin1994 메일함에서 확인).
+- ① `_radar/board/pdf/novelmint-selects-03-2026-final.pdf`(실제 게시한 글 전부) ② `_radar/board/pdf/novelmint-selects-03-2026-proof.pdf`(공개·출품 완료 화면) 커밋·push. 잠금 안에 SENT.txt(책 주소).
+- 끝나면 _radar/jobs/novelmint-selects-03-2026-submit1124.done 첫 줄 `SUBMITTED 시각 책주소` + 증거 경로 (실패면 `BLOCKED 이유`).
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md, ROLES.md, 폴더 README.md·docs/·log/ 를 읽고 따른다. 메인 세션은 이미지를 직접 보지 않는다(캡처 확인은 서브에이전트).
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫).
+- 공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED(요약 사이트·다른 양식으로 대체 금지).
+- 보낸 첨부 목록을 공고문만 읽은 독립 서브에이전트가 만든 제출서류 목록과 대조.
+- 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트·잠금 명령은 변수 말고 id를 글자 그대로 쓴다. rm은 변수 말고 글자 그대로의 경로로.
+- 서명·개인정보 채운 원본은 커밋하지 않는다. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## ASSISTANT
+Novelmint 강래민 계정 상태를 Chrome Profile 1에서 확인하는 중이고, 독립 재검증 에이전트는 병렬로 돌고 있습니다.
+
+## ASSISTANT
+Novelmint 로그인 코드를 remin1994 메일함에서 읽는 중입니다(앱 비밀번호 키 이름 확인).
+
+## ASSISTANT
+강래민 Novelmint 계정 가입·로그인 완료(새 계정), ready 게이트 통과. 지금 책 게시 화면 구조를 파악하는 중입니다.
+
+## ASSISTANT
+독립 재검증 통과(결함 0건), 제출 잠금을 걸었고, 원고 3장을 Novelmint 가져오기에 올리는 중입니다.
+
+## ASSISTANT
+원고가 3장으로 나뉘어 인식됐습니다(5,520단어). 장 제목을 채우고 다음 단계로 넘어갑니다.
+
+## ASSISTANT
+원고 가져오기가 끝났습니다. 장르(Literary)·전체 무료 공개를 고른 뒤 출판합니다.
+
+## ASSISTANT
+책이 비공개 초안으로 만들어졌습니다. 이제 시리즈 설정에서 등급(G)·태그·장르를 맞추는 중입니다.
+

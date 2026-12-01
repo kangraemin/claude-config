@@ -59,6 +59,16 @@
 - 영향 앱: 러너스하이(보류)
 - 증거: `LIB/decisions/runnershi/process/store-review-login-and-withdraw-copy-must-match-server.md`, RunnersHi 2228b0c, 206f02f
 
+### A-INVALID. 빌드는 VALID인데 심사 제출 뒤 'INVALID_BINARY'로 반려 (11/14 먹맵 build 5)
+- 증상: 상태가 '빌드 문제(INVALID_BINARY)'. Resolution Center에는 메시지가 없다.
+- 사유 위치: 계정 주인(remin1994@icloud.com)에게 오는 'Action needed: The uploaded build ... has one or more issues' 메일에만 있다.
+- 읽는 법: `open -g -a Mail`로 동기화 후 `~/Library/Mail/V10/MailData/Envelope Index`(sqlite)와 `.emlx`.
+- ITMS-91064: PrivacyInfo.xcprivacy `NSPrivacyTracking=true`인데 `NSPrivacyTrackingDomains`가 비어 있음. 처리는 VALID여도 제출 후 반려.
+- ITMS-90683: `NSLocationAlwaysAndWhenInUseUsageDescription` 누락(SDK가 참조).
+- ITMS-90068: 배포 타깃 14→15 필요.
+- 재발 방지: 업로드 전 PrivacyInfo의 Tracking과 TrackingDomains 짝, 위치 권한 문구 3종, 배포 타깃을 점검한다.
+- 증거: `LIB/library/mobile/ios/app-store-invalid-binary-reason-is-only-in-account-holder-email-itms-91064-tracking-domains.md`
+
 ---
 
 ## B. 심사 거절 (Google Play)
@@ -338,7 +348,8 @@
 - 증상: minSdk 23은 Play 자동 보호에서 거절됨. Unity 2021.3은 targetSdk 36은 되나 미리 빌드된 libunity 때문에 16KB가 막힘.
 - 적용한 해결: minSdk 24, Unity 6(6000.0.84f1) + GMA 10.7 사용.
 - 재발 방지 자동화: 없음(결정 `unity-games-must-use-unity6`)
-- 영향 앱: 먹맵(6801b4e), 나사톡톡(1be833d)
+- Capacitor 7 기본 템플릿도 minSdk 23·target 35라 첫 AAB가 두 번 막힌다(11/10 바다님께 물어봐). 업로드 전에 android/variables.gradle을 minSdk 24·compile/target 36으로 바꾼다. 거절된 업로드도 버전 코드를 쓴 것으로 치니 다시 올릴 땐 versionCode를 올린다.
+- 영향 앱: 먹맵(6801b4e), 나사톡톡(1be833d), 바다님께 물어봐
 - 증거: `LIB/library/tooling/unity/unity-2021-3-target-api-36-ok-but-16kb-blocked-by-prebuilt-libunity.md`
 
 ### F5. Unity 6 + GMA Gradle 9 빌드 실패
@@ -366,6 +377,7 @@
 ### F9. 관리형 게시 / 수동 공개
 - 적용한 해결: Play는 관리형 게시 켜기, iOS는 releaseType MANUAL. 날짜 예약 대신 공개 직전까지 대기.
 - 재발 방지 자동화: `SC/play_release.py managed`
+- 관리형 게시로 '게시 준비됨'에 멈춘 앱은 '변경사항 N개 게시'를 누르면 확인 창(material-dialog)이 뜨고, 확인 버튼 글자는 '게시'가 아니라 '변경사항 출시'다. 탭을 다시 열면 창이 닫힌다. `SC/play_release.py publish`로 처리.
 - 증거: `LIB/decisions/_global/process/ship-until-just-before-public-use-manual-release-and-managed-publishing-not-date-schedule.md`
 
 ### F10. 스크린샷 비율·크기 제한

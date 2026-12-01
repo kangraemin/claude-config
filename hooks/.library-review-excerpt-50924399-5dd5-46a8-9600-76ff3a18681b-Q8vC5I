@@ -1,0 +1,311 @@
+## USER
+# 집필(고른 안 완성) · 현황판 id samsung-badminton-poster-2027 · 제출자 강래민 · 폴더 2026-11_삼성생명배드민턴포스터/ · 마감 2026-12-09 24:00 · job samsung-badminton-poster-2027-write1127
+## 고른 안
+- c02 '스매시 한 방, 4,000명의 함성' (log/candidates.json, 시안 work/png/c02.png)
+## 사용자 메모(원문, 최우선)
+"코덱스로생성한거맞아 ? 퀄이ㅜ좆병신이네"
+- 답: 시안은 Codex가 아니라 SVG 코드로 직접 그린 것이라 품질이 낮았다. 이번엔 품질을 실제 수상작 수준으로 올리는 게 핵심.
+## 할 일
+- 실제 수상 포스터(이 공모 전년 수상작·라우드소싱 스포츠 포스터 수상작·국내외 스포츠 대회 공식 포스터) 5편 이상을 찾아 log/reference-posters.md에 주소·잘된 점(구도·인물 표현·질감·글자 배치)을 적는다.
+- 요강: AI는 일부 요소 보조만 허용·생성물 그대로 불가·벡터·요소별 레이어 분리 필수·사용 도구 설명 기재. 그래서 순서: ① Codex로 인물·셔틀콕 동작 참고 그림(PNG) 여러 장 생성 → ② 그걸 밑그림 삼아 벡터(SVG→AI 레이어 구조)로 직접 다시 그리고 질감·그림자·조명을 손봐 '생성물 그대로'가 아니게 → ③ 글자·CI 배치. 두 단계 그림을 모두 남긴다(log/process/).
+- no-ai-look-design 스킬로 AI 티(뻔한 그라데이션·밋밋한 평면 인물·흔한 구도) 덜어내기. 사람 눈 기준: '평면 클립아트' 느낌이면 실패.
+- A2 세로 420×594mm 300dpi PNG·PDF, 레이어 분리 원본(SVG/PDF), AI 활용 설명문(도구·요소·편집 내용).
+- 1등 검증 80점 이상 + 참고 수상작과 나란히 둔 순위 검사(opus 2판, 순서 무작위)에서 상위권이어야 ready. 못 미치면 고쳐서 다시.
+- 보드 PDF _radar/board/pdf/samsung-badminton-poster-2027.pdf(실제 제출 파일 그대로), submission manifest·ready 게이트(_radar/board/submission_gate.py --stage ready).
+- 끝나면 _radar/jobs/samsung-badminton-poster-2027-write1127.done 첫 줄 'READY <점수>' 또는 'BLOCKED <이유>'. 제출하지 않는다.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md, ROLES.md, _radar/win-check-rubric.md, 폴더 README.md·docs/·log/ 를 읽고 따른다. 집필·1등 검증·AI티 검사 서브에이전트는 model opus. 메인 세션은 이미지를 직접 보지 않는다(렌더 확인은 서브에이전트).
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 수정 금지(지휘 세션 몫).
+- 개인정보는 ~/Documents/oguri-works/개인정보.md(김은미는 개인정보-김은미.md)에서 패턴으로만(출력 금지).
+- 조사·읽기 결과는 한 건마다 log/ 파일에 적고 커밋. 훅·게이트에 막히면 우회하지 말고 BLOCKED.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## ASSISTANT
+Codex 그림 → 색 분리 추적(potrace) 벡터로 가는 방향으로 잡고, 참고 수상작 조사와 Codex 호출 방법을 확인하는 중입니다.
+
+## ASSISTANT
+Codex 시안 4종을 그리는 중이고, 그사이 벡터 추적 도구를 준비하고 있습니다.
+
+## ASSISTANT
+Codex 시안 첫 장이 나왔고, 벡터 추적을 시험해 원본과 얼마나 같은지 재는 중입니다.
+
+## ASSISTANT
+시안 a·b·d 3종이 아직 그려지는 중이라 기다리고 있습니다.
+
+## ASSISTANT
+시안 8장이 다 나왔고, opus 검사관이 사람 눈 기준으로 고르는 중입니다. 그사이 중간 결과를 커밋하고 조립 스크립트를 준비합니다.
+
+## ASSISTANT
+2차 Codex 그림(바탕을 뺀 요소 분리판)을 기다리는 중이고, 조립·출력 스크립트는 다 써 뒀습니다.
+
+## ASSISTANT
+2차 그림 6장을 벡터로 추적해 포스터 6판으로 조립했습니다. opus 검사관에게 사람 눈 기준으로 고르게 합니다.
+
+## ASSISTANT
+관중 새 그림 2장이 나왔고 나머지 2장을 기다리는 중입니다. 그다음 관중을 바꿔 끼운 판을 검사관에게 보냅니다.
+
+## ASSISTANT
+관중을 바꾼 판 5장을 검사관이 보는 중이고, 그동안 제출 manifest 형식을 확인합니다.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Edit, Poll, REPL, Read, ReadMcpResourceTool, WebFetch, WebSearch, Write, mcp__claude-library__decision_read, mcp__claude-library__library_search</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+   This is a job session. The whole job instruction is the only user message, and its key points follow.
+   - Job: "집필(고른 안 완성) · 현황판 id samsung-badminton-poster-2027 · 제출자 강래민 · 폴더 2026-11_삼성생명배드민턴포스터/ · 마감 2026-12-09 24:00 · job samsung-badminton-poster-2027-write1127"
+   - Chosen candidate: c02 '스매시 한 방, 4,000명의 함성'.
+   - User memo (verbatim, top priority): "코덱스로생성한거맞아 ? 퀄이ㅜ좆병신이네". The earlier draft was drawn in SVG code, not by Codex. Raising quality to real award-winner level is the core of this job.
+   - Tasks:
+     - Find 5+ real award or official posters and record them in log/reference-posters.md.
+     - Follow this order:
+       - ① Codex generates reference PNGs of the player and shuttle.
+       - ② Rebuild those as layered vector, adjusting texture, shadow and light so the result is not "generation output as-is". Keep both stages in log/process/.
+       - ③ Place text and CI.
+     - Use the no-ai-look-design skill. A "flat clipart" feel is a fail.
+     - Deliverables:
+       - A2 portrait 420×594mm, 300dpi, as PNG and PDF.
+       - Layer-separated original (SVG/PDF).
+       - AI-use explanation (tools, which elements, what was edited).
+     - Ready conditions:
+       - Win-check score ≥80.
+       - Rank check against reference award works, 2 opus runs in random order, must place near the top.
+     - Board PDF: _radar/board/pdf/samsung-badminton-poster-2027.pdf, the actual submission file as-is.
+     - Write a submission manifest and pass `_radar/board/submission_gate.py --stage ready`.
+     - When done, write _radar/jobs/samsung-badminton-poster-2027-write1127.done with first line 'READY <점수>' or 'BLOCKED <이유>'. Do NOT submit.
+   - Common rules:
+     - Read CLAUDE.md, ROLES.md, _radar/win-check-rubric.md, and the folder's README/docs/log.
+     - Writing, win-check and AI-tell subagents use model opus.
+     - The main session does not look at images; subagents check renders.
+     - "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13."
+     - Do not modify the board (현황판); that belongs to the director session.
+     - Personal info only from ~/Documents/oguri-works/개인정보.md, by pattern, never printed.
+     - Document each piece of research in log/ and commit it.
+     - If a hook or gate blocks: do not bypass; write BLOCKED.
+     - Git: add changed files individually, then commit with last line 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6', then `git pull -q --no-rebase --no-edit && git push -q`.
+     - "묻지 말고 끝까지."
+   - Candidate criteria section (자동 추가): idea-guide.md, 표시 lines, 순위 검사 lines, candidate_gate.py PASS. This mainly applies to candidate JSON. If candidates.json is updated, keep c02's lines consistent.
+   - CLAUDE.md constraints (still in force):
+     - Never touch ~/Downloads, ~/Movies, ~/Pictures personal files.
+     - No paid APIs.
+     - Codex is only for images.
+     - Use the hwp queue rules if needed.
+     - Never commit secrets.
+     - Use `git pull --no-rebase`, never autostash.
+
+2. Key Technical Concepts:
+   - Contest rules (loud.kr/contest/214836):
+     - Vector-based, with element layers (text, background, graphic) separated. A raster image placed in an .ai file is not accepted.
+     - AI only as an assistant for some elements. AI output as-is, or with only text added, is not allowed. An AI-use explanation is required.
+     - CI may not be modified except resized or turned white, and only in the positions given in "CI 위치 참고.pdf".
+     - The 삼배페 logo and player images are optional.
+     - Date and venue are made up by the entrant (we use "2027. 5. 15(토) – 16(일) · 인천 남동체육관").
+     - The "4,000명" figure comes from the briefing.
+   - Library decision: poster art must stay the Codex original. Where vector is required, the Codex pixels are split into per-color soft masks and traced with potrace. No hand or code redrawing. After tracing, opus compares against the original.
+   - Pipeline:
+     - Codex draws the scene on a pure magenta #FF00FF key background.
+     - trace.py keys out the magenta, runs k-means with 12 colors, stacks per-color union masks, upscales 5x with LANCZOS, applies Gaussian blur, and runs potrace.
+     - Connected components split the result into element layers.
+     - compose.py builds the A2 SVG with layers layer-bg / layer-art (layer-a, layer-b, layer-c parts) / layer-text (live `<text>`) / layer-ci (white CI frag).
+     - export.py uses Playwright to make the vector PDF plus a 4961×7016 PNG.
+   - Fonts are OFL: BlackHanSans, Pretendard, Jua, Gugi, in work/fonts.
+   - Codex CLI call: `cd /private/tmp && timeout 1800 codex exec --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox "$(cat <promptfile>)" > log 2>&1`. The reference image path goes inside the prompt text, not via -i.
+   - Long commands go to the background after 10 minutes. Check for output files instead of rerunning.
+   - CI positions (mm, from ci-rules.md):
+     - SFN top-left: x 12–65, y 11.6–29.8.
+     - 보넘보 top-right: x 297–406, y 14.5–25.4.
+     - 삼성생명 bottom-right: x 360–407, y 568–582.
+
+3. Files and Code Sections:
+   - 2026-11_삼성생명배드민턴포스터/work/vec/trace.py (created): the main tracer. Arguments:
+     - `src out --colors 14 --key magenta --scale 5 --id --turd 40 --blur 0.55 --alphamax 1.0 --split --names a,b,c,d`
+     - The magenta key is pixels with R>170, B>170, G<110 and |R−B|<70, then a 3×3 opening and a 1px erode of the opaque mask.
+     - MiniBatchKMeans runs in Lab space on 200k sample pixels, followed by a 3×3 majority-vote cleanup.
+     - Stacking:
+       - `order` is colors sorted by area, largest first.
+       - `trace_group(gmask, gid)` builds cumulative unions from the smallest color upward.
+       - Each union is traced as `big(m)>0.5` → potrace → path with `transform=matrix(1/(10k) 0 0 -1/(10k) 0 h)`.
+     - --split:
+       - Connected components are taken after a 7×7 dilate; big ones are >0.4% of the area.
+       - Small components join the nearest big one using a distance transform.
+       - Each big component becomes `<g id="layer-{name}">`.
+     - It prints JSON with parts and bboxes, byte size, and a 10×14 occupancy grid.
+   - work/vec/compare.py (created): prints meanDE, p95, gt20%, blur3_meanDE and blur3_gt20% between the original and a render.
+   - work/vec/dark.py (created): compares the dark-pixel percentage of the original and the trace.
+   - work/vec/compose.py (created): reads a config JSON:
+     - `{art, out, ci:'white', art_dy, bg:{fill, discs:[[cx,cy,r,color]], polys:[[points,color]], lines:[[x1,y1,x2,y2,stroke,width]]}, text:[{id,t,x,y,font-family,font-size,font-weight,fill,...}]}`
+     - It scales the art to 420 width, aligns it to the bottom (ty = 594 − ah·s + art_dy), and appends work/ci/ci-layer-{ci}.frag.
+     - It does not yet support per-part transforms, such as moving the crowd down 12mm.
+   - work/vec/export.py (created; a subagent added `<meta charset="utf-8">`): `python3 export.py <svg> <pdf> <png4961> [preview1200]`.
+   - work/render.py (edited): added `<meta charset="utf-8">` to the html. Usage: `python3 render.py in.svg out.png [W]`, run from the work/ directory.
+   - work/vec/out/{p1,p2,q1,q2,r1,r2}.json, .svg and -prev.png: first compositions.
+     - Navy #0B1F4D background.
+     - A disc behind the player in #112C66.
+     - Text: 2027 (Pretendard 900, 24mm, yellow, y66); 삼성생명/배드민턴/페스티벌 (BlackHanSans 46mm at y 114/162/210); copy at y236; date at y396; venue at y412.
+   - work/vec/r2/*.svg: traced keyed art. Parts for p1:
+     - a = crowd, bbox px 10,1055–857,1463.
+     - b = player, 465,128–1031,960.
+     - c = shuttle and trail, 0,470–583,1017.
+     - The image is 1055×1491px; 1px = 0.398mm.
+   - work/ci/sambaepe-v.frag: vertical 삼배페 logo, lime chip now present (the bug is fixed). Original region is about x 83–316mm, y 94–319mm, at scale(0.35278). Wrap it in a translate/scale `<g>` to reposition it.
+   - Codex images:
+     - work/codex/w1127/{a,b,c,d}{1,2}.png (round 1).
+     - work/codex/w1127r2/{p,q,r}{1,2}.png (round 2, magenta key).
+     - work/codex/w1127r3/ (round 3 crowd, running).
+     - Prompts in log/process/codex-prompt-{a,b,c,d,r2p,r2q,r2r,r3s,r3t}.txt.
+   - Logs:
+     - log/reference-posters.md (9 works; images in work/ref/award/r1–r7.jpg; r5 is a person photo, not a poster).
+     - log/process/codex-pick-1127.md.
+     - log/process/compose-pick-1127.md.
+   - Commits so far:
+     - ec724e10b (Codex images, trace and compare scripts).
+     - The research agent's commit 5e1e83969.
+     - The judge agent committed compose-pick and the export.py fix.
+
+4. Errors and fixes:
+   - Bad Codex launch with a literal `$(cat )` prompt: I killed those processes and relaunched with `"$(cat ${p})"`.
+   - Garbled Korean in renders (no charset in the HTML): the judge fixed export.py; I fixed render.py and re-rendered the previews. The PDF and 300dpi PNG made before the fix are invalid and must be re-exported.
+   - More k-means colors (24/32) made the trace worse and the files huge. 12 colors with turd 10 was best: meanDE about 7.4 on r1.
+   - Agent calls return async; their results arrive as task notifications.
+
+5. Problem Solving:
+   - Opus judge scores for round 2:
+     - p1 6.5 (1st), q1 6.0, p2 5.5, r1 4.5 (magenta left in the racket strings), r2 4.5, q2 3.5.
+   - Common defects found:
+     - All crowd faces look the same, which is the main AI tell.
+     - The judge said traced outlines look thicker and rougher. Numerically they are slightly thinner (dark 7.85% vs original 8.34%), so the roughness is the remaining issue.
+     - The title has no typographic device.
+     - The background does not read as an arena.
+   - Judge's numbered layout fixes for p1:
+     - Title at size 50, y 118/170/222.
+     - Copy split into two lines at y 250 and 267, size 13.
+     - Date at y398, size 16; venue at y414, size 12.
+     - Crowd moved down 12mm.
+     - An ad-board band at y 548–594, color #08173A, with a 0.7mm white top line.
+     - Two diagonal court lines in white at 8% inside the disc.
+   - Remaining text-overlap problem: p1's shuttle trail covers the left side from y 187 to 405mm. Free x by row: x<294 at y 42–85, <252 at y 85–127, <210 at y 127–170, <168 at y 170–212, <126 at y 212–255, <84 at y 255–297.
+   - My planned layout (not yet built):
+     - "2027" in yellow, about 26mm, at y≈64, x16.
+     - The official vertical 삼배페 logo as the title, scale about 0.66 relative to the frag's mm (≈154×149mm), placed x 14–168, y 72–221.
+     - Bottom info band y 540–594: copy "한 번의 스매시, 4,000명의 함성" 13mm yellow at y560; date and venue 11mm white at y580, left x18; CI stays at bottom-right.
+     - Add per-layer transforms to compose.py so the crowd can be moved or swapped.
+     - Replace the crowd with the round-3 Codex crowd, traced with key and split.
+
+6. All user messages:
+   - Only one: the job instruction summarized in section 1. It includes the verbatim memo "코덱스로생성한거맞아 ? 퀄이ㅜ좆병신이네", the rules "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13", "현황판 수정 금지(지휘 세션 몫)", personal info from 개인정보.md by pattern only and never printed, "훅·게이트에 막히면 우회하지 말고 BLOCKED", "제출하지 않는다", "묻지 말고 끝까지", and the commit-line format.
+   - A SessionStart hook asked whether to enable ai-bouncer. I ignored it because this is a job session and the instruction says not to ask.
+
+7. Pending Tasks:
+   - Wait for the round-3 crowd images, OUT3=work/codex/w1127r3/{s1,s2,t1,t2}.png. They are generated by background codex runs; their status is tracked in self.r3.
+   - Trace them with key and split, then have an opus subagent pick the best.
+   - Extend compose.py with per-part transforms and layout:
+     - Official 삼배페 logo title.
+     - Bottom band with date, venue and copy.
+     - Arena cues: court lines, band.
+     - Crowd swapped and shifted.
+   - Iterate with an opus visual judge until the poster reaches award level.
+   - Apply the no-ai-look-design skill (load it with tools.Skill).
+   - Final export with export.py: vector PDF plus 4961×7016 PNG, using absolute paths and the charset-fixed renderer.
+   - Write log/process/ notes (stage 1 Codex, stage 2 trace and edit) and an AI-use explanation file:
+     - Tools: Codex image generation (OpenAI), potrace, Python, Chrome.
+     - Elements: player, shuttle and crowd illustration.
+     - Edits: color separation and tracing, layer split, recomposition, background, typography, CI.
+   - Opus fidelity check: traced vs original, "same picture?".
+   - Run the win-check (≥80) per _radar/win-check-rubric.md, including the poster-type machine checks, written to log/win-check-1127.md.
+   - Run the rank check: 2 opus runs mixing our poster with reference awards in random order, written to log/rank-check-*.md.
+   - Make the board PDF _radar/board/pdf/samsung-badminton-poster-2027.pdf from the actual submission PDF, under 2MB per decision. Push it and update meta/pdfs only if allowed; the board itself is the director's job.
+   - Write the manifest _radar/submissions/samsung-badminton-poster-2027.json and pass `python3 _radar/board/submission_gate.py <manifest> --root . --stage ready`.
+   - Update candidates.json c02 lines if needed.
+   - Commit each step.
+   - Write the .done file: 'READY <점수>' or 'BLOCKED <이유>'.
+
+8. Current Work:
+   - Round-3 Codex crowd-only generation (prompt files log/process/codex-prompt-r3s.txt and codex-prompt-r3t.txt) was just launched in the background, writing to work/codex/w1127r3/.
+   - The outline-thickness check finished: "30 orig 8.34 trace 7.85 / 50 orig 10.19 trace 9.57". Traced outlines are not thicker.
+   - REPL variables that may be lost after compaction: A (absolute folder path), OUT2, OUT3, parts (p1 bboxes).
+
+9. Optional Next Step:
+   - Wait for the round-3 crowd images and confirm the files exist.
+   - Trace them: `python3 trace.py <img> r3/<n>.svg --colors 12 --turd 10 --key magenta --split --id crowd`, run in work/vec.
+   - Have an opus subagent choose the most diverse and natural crowd.
+   - Then build the new p1-based layout: official vertical 삼배페 logo title, yellow 2027, bottom band with copy, date and venue, court lines, swapped crowd moved down. This needs per-layer transforms added to compose.py.
+   - Re-render, get opus judging, and iterate toward award level. This follows the job's core goal: "품질을 실제 수상작 수준으로 올리는 게 핵심".
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/50924399-5dd5-46a8-9600-76ff3a18681b.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `r`, `st`, `lib`, `c`, `arr`, `c02`, `more`, `dec`, `env`, `x`, `ROOT`, `OUTD`, `base`, `styles`, `codexRuns`, `ps`, `left`, `codexRes`, `refAgent`, `refRes`, `t0`, `tr`, `r2`, `A`, `runs`, `base14`, `ls8`, `pickRes`, `c02svg`, `txt`, `OUT2`, `p2`, `tp`, `tail`, `newTail`, `frag`, `imgs`, `tr2`, `sizes`, and 15 more this note does not list.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+Judge picked v-s2 at 6.5/10. Applying fixes next; first I'm finding where the box border on the shuttle layer comes from.
+
+## ASSISTANT
+Not the shuttle or the player. It's likely the logo frag's artboard rectangle, so I'm checking that.
+
+## ASSISTANT
+The first path in the logo frag is the source PDF's page border stroke. I'll remove it and check the other frags for the same thing.
+
+## ASSISTANT
+Removed the logo page border. Now applying the judge's fixes as numbers.
+
+## ASSISTANT
+The box line is gone. To fix the style mismatch between the player and the crowd, I'm having Codex redraw the full scene as one picture from the p1 original, and meanwhile the judge scores w1.
+
+## ASSISTANT
+Meanwhile I'll commit the work so far and draft the AI-use note and process log.
+
+## ASSISTANT
+w1 scored 7.0/10, rank 4 among the 7 reference posters. Fixes 1·2·3·6 overlap with the Codex round 4 redraw, so I'm waiting for that.
+
+## ASSISTANT
+While the judge works, I'm checking the submission items and the poster rules in the win-check rubric.
+
+## ASSISTANT
+Kept w1 as the base (7.0). I'm asking Codex to fix the grandfather's face and the armrest piece on the s2 original, and at the same time I'm enlarging the crowd to match the line weight.
+
+## ASSISTANT
+Meanwhile I'm looking for an existing Loud-upload manifest as a model for the gate.
+
+## ASSISTANT
+w5 scored 7.4. The remaining blocker is the rough tracing edges, so I'm adding a speck filter and outline thickening to trace.py.
+
+## ASSISTANT
+While that runs I'm checking the codex-needed map and the export script.
+
+## ASSISTANT
+w5 stays first. The speck filter also erased eyes and mouths, so I'm narrowing it to light-colored pieces only and adding removal of the white fringe on the outline.
+
+## ASSISTANT
+w12 scored 7.6, rank 4. The speck tweaks have hit their limit, so next I'm unifying the palette across player and crowd (same outline navy, same skin tones) to make them look like one drawing.
+
+## ASSISTANT
+Meanwhile I'm checking whether the no-ai-look-design skill's numeric check can run on a poster image.
+
+## ASSISTANT
+w13 scored 7.8. The hair navy is too close to the background, so I'm darkening the outline to #050F2A and keeping the hair-highlight navy separate.
+
+## ASSISTANT
+While the judge runs I'm locating the old draft the user rejected, for a before/after comparison.
+
+## ASSISTANT
+w16 scored 8.0 and ranks 4th among the reference winners. I'm exporting it as the final (vector PDF + 300dpi PNG) and committing.
+
+## ASSISTANT
+The PDF is pure vector (0 raster images, live text). It's 2.24 MB, over the 2 MB board-PDF limit, so I'm trying lossless compression and setting the PNG dpi to 300.
+
+## ASSISTANT
+Lossless compression doesn't shrink it. The board PDF will instead embed the submitted PNG unchanged at A2 page size (JPEG, under 2 MB).
+

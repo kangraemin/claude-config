@@ -1,0 +1,144 @@
+## USER
+# AI·공공데이터·정보공개 대국민 혁신 아이디어 공모전(국토안전관리원) — 착수(자격 확인→폴더→후보) · 현황판 id kalis-ai-opendata-idea-2026 · 마감 2026-12-10 · 원 공고 https://bigtori.kalis.or.kr/contest/ai-idea-contest
+- 사용자 11/26 09:41 리스트 '진행하기' 누름(지시사항 칸 비어 있음). 리스트 메모: 대상 제한 없음, 1인 1건, 부문마다 20만 1건·10만 1건(총 90만 6건), 발표 언급 없음, AI 본문 언급 없음·참가 서약서 미확인(꼭 확인).
+- 0) 자격 먼저: 링크 사이트는 요약이다 — 주최 누리집 공고·첨부 공고문(hwp는 `_radar/tools/hwp_print.sh` 줄 서기)을 찾아 원문으로 지원자격(지역 거주 한정 여부)·AI 사용 조항·1인 응모 수·접수 방법·마감 시각·발표(본선 PT·시상식 의무)를 확인하고 log/notice.md에 발췌. 서울 거주자 불가·AI 금지면 폴더를 만들지 말고 .done 첫 줄 `EXCLUDED 자격: 이유`.
+- 1) 통과면 `공모전/2026-12_국토안전관리원AI공공데이터/` 폴더, docs/ 원문·양식, README.md(마감·상금·자격·제출물·심사·AI 조항·발표 여부)와 log/. pursuing.md 행은 지휘가 넣었다. `_radar/codex-needed-map.json`에 "kalis-ai-opendata-idea-2026": "2026-12_국토안전관리원AI공공데이터" 한 줄.
+- 2) 카드 설명 `_radar/jobs/kalis-ai-opendata-idea-2026-card.json`에 {"about":["주최: …","무엇을 공모: …","내는 것: …","심사: …","상: …","꼭 알 조건: …","발표: …"],"method":"…","entry":"…","prize":"…","folder":"2026-12_국토안전관리원AI공공데이터","solo":false}. 1인 여러 건 가능하면 강래민·김은미 각각 다른 안(발표 필수·1인1건 대리 금지면 solo:true).
+- 3) `contest-candidates` 스킬 순서대로 아이디어 후보 10개(부문별로 — 국토안전관리원 공공데이터·정보공개 실제 목록 조사 후 문제·제안·효과 문장, 순위 검사·표시 줄 포함)를 `log/candidates.json`에 쓰고 candidate_gate.py PASS, .done 첫 줄 `CANDIDATES 10`. 제출하지 않는다.
+- 조사·읽기 결과는 한 건마다 log/ 파일에 적고 커밋(11/21 규칙).
+- 끝나면 _radar/jobs/kalis-ai-opendata-idea-2026-intake1126.done, 둘째 줄부터 폴더 경로·파일 경로.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md, ROLES.md, _radar/win-check-rubric.md, _radar/idea-guide.md, 폴더 README.md·docs/·log/ 를 읽고 따른다. 집필·1등 검증·AI티 검사·이해도 검사 서브에이전트는 model opus. 메인 세션은 이미지를 직접 보지 않는다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 수정 금지(지휘 세션 몫).
+- 개인정보는 ~/Documents/oguri-works/개인정보.md에서 패턴으로만(출력 금지). 서명·개인정보 채운 원본은 커밋하지 않는다.
+- 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트 명령은 변수 말고 id를 글자 그대로 쓴다.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## ASSISTANT
+공고 원문과 채점 도구를 확인하는 중입니다. 자격은 "대한민국 국민 누구나(임직원 제외)"로 보이고, 첨부 원문까지 받아 확정한 뒤 후보를 만듭니다.
+
+## ASSISTANT
+조사 2건이 끝났습니다(기존 서비스·수상작, 데이터·정보공개 목록). 이제 두 파일을 읽고 후보를 짭니다.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Poll, REPL, Read, Write, mcp__claude-library__decision_read, mcp__claude-library__decision_search, mcp__claude-library__library_read, mcp__claude-library__library_search</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+This is a delegated job session (intake job) in the contest repo `/Users/ram/programming/vibecoding/공모전`. The task: 착수 for the contest "AI·공공데이터·정보공개 대국민 혁신 아이디어 공모전(국토안전관리원)", 현황판 id `kalis-ai-opendata-idea-2026`, 마감 2026-12-10, notice https://bigtori.kalis.or.kr/contest/ai-idea-contest. Steps: (0) verify eligibility from official sources (region limit, AI clause, entries per person, submission method, deadline time, presentation duty) and excerpt to log/notice.md — exclude if Seoul residents ineligible or AI banned; (1) create folder with docs/, README.md, log/, and codex-needed-map line; (2) write card json `_radar/jobs/kalis-ai-opendata-idea-2026-card.json`; (3) create 10 idea candidates via `contest-candidates` procedure (per division, after researching KALIS public data/information-disclosure lists, with problem/proposal/effect sentences, rank check and 표시 lines) into `log/candidates.json`, candidate_gate.py PASS, `.done` first line `CANDIDATES 10`. Do not submit. Commit research logs per item. At end write `_radar/jobs/kalis-ai-opendata-idea-2026-intake1126.done`, from second line folder path and file paths.
+
+Eligibility result so far: PASS (대한민국 국민 누구나 except KALIS staff; no AI clause; no presentation).
+
+2. Key Technical Concepts / Rules that apply:
+- Candidate requirements (idea-guide.md, win-check-rubric.md, contest-candidates SKILL.md, score-evidence-format.md, candidate_gate.py): ≥10 candidates; each `lines` (array) must include `갈래: 담백형|장치형` (make 5 담백형 / 5 장치형; top 3 includes ≥1 담백형); `기존 서비스: 주최 공식·비슷한 기관 서비스명(직접 써 봄) — 못 푸는 것: …`; exactly one `순위 검사: 통과|탈락|참고 — 1판 N위·2판 N위(M편 중)`; `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예|일부|아니오 — 주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` (all three parts mandatory). Top-3 by score must not be 주최 적중 '아니오'; '일부' candidates need a direct-wording version too. Candidates should name the KALIS department that would take it; AI only when natural (specific replaced human step, human approval; no generic 'AI 챗봇/플랫폼'). If 상 <10 and 선정률 ≤5% and no '예' candidate, tell the commander to consider holding.
+- Evaluation evidence: score_evidence v3 (`evaluation={"version":3,"key":..,"pool":REF,"judges":[...], "rankJudges":[...]}`); pool.json with mode internal/award, limitation, rubricSource, officialCriteria (sum 100), participants (random non-guessable IDs; text = title + lines excluding 순위 검사/채점 lines; award works with source URL); score judge(s) (1 run OK) give official + common (주최 적중35/한눈 체감20/경쟁 대비 차별15/완성도·실현성30) + gates G1–G8; rankJudges = 2–4 SEPARATE order-only runs (different runId, mix award or proxy award works, random order) — score judge order must not be reused. `score_evidence.recompute(candidate)` → score & rankLine. Docs mention "새 Codex 실행" for judges, but CLAUDE.md 11/24 says Codex only for images — check how the KPS job did judges (`2026-11_한전KPS국민안전제안/log/kps_build_1126.py`, `kps_finalize_1126.py`, `kps-1126-run-ids.json`, pool/judge files) and follow the same pipeline.
+- `python3 _radar/board/candidate_gate.py <json>` must PASS (don't modify gate).
+- 선정률: `_radar/rubric-learn/selection-rates.json` types (key '정책·아이디어': n=30, median_entries=179, median_awards=7) → this contest 6 awards / 179 ≈ 3.4% (state basis).
+- Subagents: ideas/writing/judging/AI-tell/comprehension → model "opus"; research/mechanical → default (sonnet). Main session doesn't view images. Concurrency limit 4.
+- claude-library MCP says run library_search first on each new user message (done at start; relevant decision: "후보가 '혁신적이지 않다' = 작은 절차 손질" → ideas should change way of working; also don't trust Gemini dataset IDs, verify public dataset IDs directly).
+- ai-bouncer session hook asks to prompt via AskUserQuestion, but this is a delegated job → ignored (no asking).
+
+3. Files and Code Sections:
+Paths: R=`/Users/ram/programming/vibecoding/공모전`; F=`R/2026-12_국토안전관리원AI공공데이터`; scratch D=`/private/tmp/claude-502/-Users-ram-programming-vibecoding----/6fab8782-ccb3-49f9-9644-0f745990a8dd/scratchpad/kalis` (js/ = site bundles, dl/ = downloaded attachments). REPL vars R, D, F, r (notice HTML) defined. Shell `cd` changes primary cwd, so use absolute paths.
+
+Already present (done by commander): `_radar/codex-needed-map.json` line 304 `"kalis-ai-opendata-idea-2026": "2026-12_국토안전관리원AI공공데이터",` (no need to add); `_radar/pursuing.md` line 340 row exists. db card `_radar/db/contests/kalis-ai-opendata-idea-2026.json` (status working; do NOT edit board).
+
+Created in F:
+- docs/별첨1_심사기준및배점표.pdf (from /api/files/630faddc-6d6c-45af-8629-0932a6077ad6)
+- docs/참가신청서_양식.hwpx (/api/files/21ee3ee6-9c52-48c7-894b-86261639b20c)
+- docs/아이디어기획서_양식.hwpx (/api/files/ef9a709b-756b-41cd-abf2-841eade96946)
+- docs/참가서약서_양식.hwpx (/api/files/7f451c3a-5d20-4f0e-a990-e26529cb579f)
+- docs/공고_누리집_20261126.html (notice page)
+- docs/past-awards/{contest_award_1800_1756,contest_award_3,contest_award_4,contest_04}.png (from https://bigtori.kalis.or.kr/_nuxt/img/<name>.<hash>.png — hashes 6723d1e, a081ff6, 077ba1e, 9981054; images may contain winner names → do not git add them)
+- log/ (research outputs pending)
+
+Notice facts (official page, verified 11/26):
+- 참가 자격: "대한민국 국민 누구나(국토안전원 임직원 제외)"
+- 부문/주제: AI "KALIS 주요 사업에 AI를 접목한 업무 효율화 및 AX 방안 발굴"; 공공데이터 "AI 활용 및 국민 수요를 고려한 고가치 데이터 개방 확대와 이용 활성화 방안 발굴"; 정보공개 "수요자 중심의 정보공개 정책 운영을 위한 신규 아이디어 탐색 및 문제점 발굴"
+- "1인당 1개 부문, 1건의 아이디어만 제출 가능"
+- 접수: 국토안전 빅데이터 플랫폼(https://bigtori.kalis.or.kr) 공모전 게시판 온라인 접수; 11.23~12.10(18일); "12.10(목) 24:00 접수 마감" (board API data03=20261210235959); 심사 12.14~12.17; 발표 12.18 (플랫폼 게시, 수상자 개별 통보, 일정 변경 가능)
+- 시상: 부문별 최우수(1건) 20만원 · 우수(1건) 10만원 (총 6건, "총 상금 90만원 상당"; 현금/상품권 형태 미확인); 적격 없으면 수상작 없을 수 있음; 기관장상 및 표창 미수여
+- 문의 국토안전관리원 AI전략실 055-771-4990
+- 참고자료: KALIS 사업 https://www.kalis.or.kr/wpge/m_149/business/busi040301.do, data.go.kr 국토안전관리원 목록, 정보공개 목록 https://www.kalis.or.kr/www/brd/m_85/list.do
+- No 시상식/presentation, no AI/생성형 mention → 발표: 없음(서류만)
+- Submission requires 휴대폰 본인인증(NICE) before 공모전 신청 (items collected 성명, 휴대폰, 이메일, DI) — for 김은미 needs 김은미's SMS code.
+- Board master API /api/board/master/contestIdea/detail: permExtn "pdf, ppt, pptx", max 32MB each, up to 5 files (upload page) → hwpx forms must be submitted as PDF (hwp_print.sh queue); boardPostTotalCount 57 (deleted 2), board created 11/13 — whether these are entries is unconfirmed.
+
+심사기준 (PDF, transcribed by subagent): 사전심사 적격/부적격 (one 부적격 → 부적격): 적합성(공모 주제와의 적합성 여부), 활용성(국토안전관리원의 사업·공공데이터·정보공개 목록 활용 여부), 구체성(제안한 아이디어의 구체성 여부). 최종심사 100: 적합성 "공모 주제와의 적합성 평가" 20, 성실성 "작성의 성실성 여부" 20, 구체성 "세부 내용의 체계성 및 구체성 평가" 20, 창의성 "기존 정책과의 차별성 및 독창성 평가" 20, 실현가능성 "제안된 아이디어의 실현 가능성 평가" 20.
+
+Forms:
+- 참가신청서: 접수번호(미기재), 성명, 생년월일, 휴대전화, E-mail, 아이디어명, 공모부문 체크(AI/공공데이터/정보공개), 타 공모전 참가 여부(아니오/예: 제출기관·시기·내용), 개인정보 동의(2년), 날짜, 신청인 (서명 또는 날인)
+- 아이디어 기획서: 아이디어명, 공모부문(1가지만), 추진배경(현황·문제점·필요성), 주요내용(내용·추진방법, 기존 사업 연계성, 타 기관 차별성·실현가능성, AI·공공데이터·정보공개 목록 활용 시 기재), 기대효과(효과, 확산·타 분야 적용); "* A4 3쪽 이내 준수, 참고자료는 별도 첨부가능"
+- 참가 서약서 (서명 또는 날인): excluded if 단순 주의환기·진정·비판·건의·불만 / 기관에서 이미 운영계획 수립 또는 정부정책 입안단계 / 타인 특허·실용신안·디자인·저작권 / 허위 정보 / 타 기관 동일·유사 기포상 / 사회통념상 적용 불가; 미발표 순수 창작물; 제3자 제공 가능; 수상작 KALIS 사업·홍보·2차저작 활용 동의. No AI clause.
+
+Card JSON format (from KPS example): {"about":["주최: …","무엇을 공모: …","내는 것: …","심사: …","상: …","꼭 알 조건: …","발표: …"],"method":"…","entry":"…","prize":"…","folder":"…","solo":false} → solo false (no presentation; 강래민·김은미 each one different idea).
+README format (KPS example `R/2026-11_한전KPS국민안전제안/README.md`): sections 마감/주최/자격/주제/제출물/심사/시상/AI 조항/발표/두 사람 제출/할 일 checklist.
+
+4. Errors and fixes:
+- ugrep "exceeds complexity limits" on Korean regex over large minified JS → used python3 regex instead.
+- selection-rates query returned {} (wrong key names) → listed keys; correct key is '정책·아이디어'.
+- No user feedback/corrections so far.
+
+5. Problem Solving:
+Retrieved official attachments from the Nuxt SPA by reading JS bundles for file IDs and downloading via /api/files/<id>; discovered upload format restriction and NICE verification requirement; found past-award popup images on the platform.
+
+6. All user messages:
+- (Only one real user message) "# AI·공공데이터·정보공개 대국민 혁신 아이디어 공모전(국토안전관리원) — 착수(자격 확인→폴더→후보) · 현황판 id kalis-ai-opendata-idea-2026 · 마감 2026-12-10 · 원 공고 https://bigtori.kalis.or.kr/contest/ai-idea-contest
+- 사용자 11/26 09:41 리스트 '진행하기' 누름(지시사항 칸 비어 있음). 리스트 메모: 대상 제한 없음, 1인 1건, 부문마다 20만 1건·10만 1건(총 90만 6건), 발표 언급 없음, AI 본문 언급 없음·참가 서약서 미확인(꼭 확인).
+- 0) 자격 먼저: 링크 사이트는 요약이다 — 주최 누리집 공고·첨부 공고문(hwp는 `_radar/tools/hwp_print.sh` 줄 서기)을 찾아 원문으로 지원자격(지역 거주 한정 여부)·AI 사용 조항·1인 응모 수·접수 방법·마감 시각·발표(본선 PT·시상식 의무)를 확인하고 log/notice.md에 발췌. 서울 거주자 불가·AI 금지면 폴더를 만들지 말고 .done 첫 줄 `EXCLUDED 자격: 이유`.
+- 1) 통과면 `공모전/2026-12_국토안전관리원AI공공데이터/` 폴더, docs/ 원문·양식, README.md(마감·상금·자격·제출물·심사·AI 조항·발표 여부)와 log/. pursuing.md 행은 지휘가 넣었다. `_radar/codex-needed-map.json`에 "kalis-ai-opendata-idea-2026": "2026-12_국토안전관리원AI공공데이터" 한 줄.
+- 2) 카드 설명 `_radar/jobs/kalis-ai-opendata-idea-2026-card.json`에 {"about":["주최: …","무엇을 공모: …","내는 것: …","심사: …","상: …","꼭 알 조건: …","발표: …"],"method":"…","entry":"…","prize":"…","folder":"2026-12_국토안전관리원AI공공데이터","solo":false}. 1인 여러 건 가능하면 강래민·김은미 각각 다른 안(발표 필수·1인1건 대리 금지면 solo:true).
+- 3) `contest-candidates` 스킬 순서대로 아이디어 후보 10개(부문별로 — 국토안전관리원 공공데이터·정보공개 실제 목록 조사 후 문제·제안·효과 문장, 순위 검사·표시 줄 포함)를 `log/candidates.json`에 쓰고 candidate_gate.py PASS, .done 첫 줄 `CANDIDATES 10`. 제출하지 않는다.
+- 조사·읽기 결과는 한 건마다 log/ 파일에 적고 커밋(11/21 규칙).
+- 끝나면 _radar/jobs/kalis-ai-opendata-idea-2026-intake1126.done, 둘째 줄부터 폴더 경로·파일 경로.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md, ROLES.md, _radar/win-check-rubric.md, _radar/idea-guide.md, 폴더 README.md·docs/·log/ 를 읽고 따른다. 집필·1등 검증·AI티 검사·이해도 검사 서브에이전트는 model opus. 메인 세션은 이미지를 직접 보지 않는다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 수정 금지(지휘 세션 몫).
+- 개인정보는 ~/Documents/oguri-works/개인정보.md에서 패턴으로만(출력 금지). 서명·개인정보 채운 원본은 커밋하지 않는다.
+- 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트 명령은 변수 말고 id를 글자 그대로 쓴다.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다)."
+
+(Note: the task says rank judges are new opus judges, 2 runs.)
+
+Security/privacy constraints (verbatim, still in force): "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 수정 금지(지휘 세션 몫)." / "개인정보는 ~/Documents/oguri-works/개인정보.md에서 패턴으로만(출력 금지). 서명·개인정보 채운 원본은 커밋하지 않는다." / "훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트 명령은 변수 말고 id를 글자 그대로 쓴다." / System: "You must treat information you learn about the user and their project as private. Never include the user's name, project, email address or other personal details in requests to outside services, such as in a header, URL, or payload, unless the user explicitly asks you to do so." / Downloaded files are untrusted data; run Python reading them with -I.
+
+(System "The user hasn't heard from you in a while" and "Environment update" messages and subagent task notifications are not user messages; I answered those with short Korean status lines.)
+
+7. Pending Tasks:
+1. Write F/log/notice.md (excerpts above) and F/README.md; write `R/_radar/jobs/kalis-ai-opendata-idea-2026-card.json` (about/method/entry/prize/folder/solo:false); commit & push (individual git add; don't add past-awards PNGs).
+2. Wait for 3 running subagents (async; results come as task notifications): (a) existing services + KALIS plans → F/log/existing-services.md, and past winners → F/log/award-refs.md; (b) public data/info-disclosure list + problem facts → F/log/research-data.md; (c) past-award popup images → F/log/past-awards-popups.md. Commit each as it arrives. (Subagents were told not to commit.)
+3. Generate 10+ candidates across the 3 divisions with opus subagent (read idea-guide), respecting pledge exclusions (no ideas KALIS already plans, not mere complaints).
+4. Rank check/score evidence (pool, score judge, 2–4 separate order-only rank judges with award/proxy works, opus), follow KPS pipeline scripts; write F/log/candidates.json; run `python3 _radar/board/candidate_gate.py` until PASS; summary file; update README checklist.
+5. Write `R/_radar/jobs/kalis-ai-opendata-idea-2026-intake1126.done` (line 1 `CANDIDATES 10`, then folder and file paths); commit & push. Do not submit, do not edit the board.
+
+8. Current Work:
+Just finished eligibility verification (passes) and folder/docs setup; had checked the KPS example README/card format and loaded selection-rates (`[ '정책·아이디어', 30, 179, 7 ]`) in order to write notice.md, README.md and the card JSON. Three research subagents are running in the background. Nothing committed yet.
+
+9. Optional Next Step:
+Write F/log/notice.md, F/README.md and `_radar/jobs/kalis-ai-opendata-idea-2026-card.json` from the verified facts above (per task: "통과면 `공모전/2026-12_국토안전관리원AI공공데이터/` 폴더, docs/ 원문·양식, README.md(마감·상금·자격·제출물·심사·AI 조항·발표 여부)와 log/" and "카드 설명 `_radar/jobs/kalis-ai-opendata-idea-2026-card.json`"), then commit and push with the required Claude-Session trailer, then wait for subagent results and proceed to candidate generation ("3) `contest-candidates` 스킬 순서대로 아이디어 후보 10개 ... candidate_gate.py PASS, .done 첫 줄 `CANDIDATES 10`. 제출하지 않는다.").
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/6fab8782-ccb3-49f9-9644-0f745990a8dd.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `R`, `roles`, `rubric`, `guide`, `skill`, `ls`, `existing`, `lib`, `r`, `fmt`, `gate`, `recentJobs`, `kps`, `J`, `base`, `D`, `g`, `i`, `js`, `a`, `q`, `ids`, `chunkmap`, `t`, `critA`, `F`, `add`, `common`, `resA`, `resB`, `paths`, `full`, `sp`, `sp2`, `rt`, `cm`, `b4`, `want`, `info`, `imgs`, and 13 more this note does not list.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+

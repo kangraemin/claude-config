@@ -31,10 +31,12 @@ ap.add_argument("--subject", required=True)
 ap.add_argument("--body-file", required=True)
 ap.add_argument("--attach", action="append", default=[])
 ap.add_argument("--account", default=ACCOUNT)
+ap.add_argument("--pw-env", default="GMAIL_APP_PASSWORD", help="SMTP 앱 비밀번호 키(김은미=KIMEUNMI_GMAIL_APP_PASSWORD + --profile 'Profile 16', 11/16)")
 ap.add_argument("--proof", help="보낸편지함의 그 메일 화면을 .png/.pdf로 저장")
 ap.add_argument("--force-resend", action="store_true", help="보낸편지함에 같은 메일이 있어도 보냄 (사용자 지시 있을 때만)")
 ap.add_argument("--compose-only", action="store_true")
 ap.add_argument("--web", action="store_true", help="앱 비밀번호가 있어도 웹으로")
+ap.add_argument("--held", action="store_true", help="지휘 세션이 <id>.submit.lock을 먼저 걸어 둔 제출 job — 그 잠금을 이어받음")
 a = ap.parse_args()
 BODY = Path(a.body_file).read_text()
 FILES = [Path(p).resolve() for p in a.attach]
@@ -43,7 +45,7 @@ SENTQ = f'in:sent to:{a.to[0]} subject:"{a.subject[:60]}"'
 
 def app_password():
     try:
-        return c.secret("GMAIL_APP_PASSWORD")
+        return c.secret(a.pw_env)
     except RuntimeError:
         return None
 
@@ -73,7 +75,8 @@ def attach_via_datatransfer(tid, files):
             js(tid, f"window.__b += {json.dumps(b[k:k+300000])}; return 1", 60)
         mime = mimetypes.guess_type(str(f))[0] or "application/octet-stream"
         js(tid, f"""const s=atob(window.__b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
-          window.__f.push(new File([u],{json.dumps(Path(f).name)},{{type:{json.dumps(mime)}}}));window.__b='';return 1""")
+          const nm={json.dumps(Path(f).name)};window.__f=window.__f.filter(x=>x.name!==nm);  // js() 재시도로 같은 파일이 두 번 들어가는 것 막기(10/23 '2/1')
+          window.__f.push(new File([u],nm,{{type:{json.dumps(mime)}}}));window.__b='';return 1""", 90)
     n = js(tid, """const ins=[...document.querySelectorAll('input[type=file]')]; const i=ins.find(x=>x.multiple)||ins[0]; if(!i) return -1;
       const dt=new DataTransfer(); window.__f.forEach(f=>dt.items.add(f)); i.files=dt.files;
       i.dispatchEvent(new Event('change',{bubbles:true})); return i.files.length""")
@@ -101,7 +104,11 @@ def attach_via_dialog(tid, f):
 
 
 def compose_web(tid):
-    q = {"authuser": a.account, "view": "cm", "fs": "1", "to": ",".join(a.to), "su": a.subject, "body": BODY}
+    # 11/25 Advice Wanted: 본문 1만 자 넘게 URL에 넣으면 작성창이 안 떠 'timeout waiting: False' → 본문은 작성창에 insertText로 넣는다
+    long_body = len(BODY) > 4000
+    q = {"authuser": a.account, "view": "cm", "fs": "1", "to": ",".join(a.to), "su": a.subject}
+    if not long_body:
+        q["body"] = BODY
     if a.cc:
         q["cc"] = ",".join(a.cc)
     c.goto(tid, "https://mail.google.com/mail/?" + urlencode(q))
@@ -109,6 +116,14 @@ def compose_web(tid):
     got = js(tid, "return document.querySelector('input[name=subjectbox]').value")
     if got != a.subject:
         raise RuntimeError(f"제목 채움 불일치: {got!r}")
+    if long_body:
+        import json as _json
+        js(tid, "window.__body=" + _json.dumps(BODY) + "; return 1", 60)
+        n = js(tid, """const e=[...document.querySelectorAll('div[aria-label][contenteditable=true]')].filter(__vis)[0]; if(!e) return -1;
+          e.focus(); document.execCommand('selectAll',false,null); document.execCommand('insertText',false,window.__body);
+          return e.innerText.trim().split(/\\s+/).length""", 60)
+        if n != len(BODY.split()):
+            raise RuntimeError(f"본문 단어 수 불일치: {n}/{len(BODY.split())}")
     # 2026-10-22: native dialog + cliclick hung ("timeout waiting"); DataTransfer injection attached 11 files fine.
     try:
         attach_via_datatransfer(tid, FILES)
@@ -146,7 +161,7 @@ def main():
         if not a.submit:
             emit(plan, "DRY_RUN", "--submit 으로 발송")
             return
-        lock = guard_and_lock(a.contest_id)
+        lock = guard_and_lock(a.contest_id, held=a.held)
         try:
             if pw:
                 send_smtp(pw)
@@ -163,20 +178,24 @@ def main():
         if lock:
             (lock / "SENT.txt").write_text(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {plan['route']} to={','.join(a.to)}\n")
         # verify in Sent (search again from a fresh Gmail view)
-        c.goto(tid, search_url(SENTQ, a.account))
-        time.sleep(3)
-        check_account(tid, a.account)
+        # 2026-10-23 모비스: 보낸 뒤 이 단계에서 AppleScript -1728로 죽어 FAIL로 끝남 → '안 보냄'으로 읽혀 재발송 위험. 여기서 나는 오류는 UNCONFIRMED.
         rows = []
-        for _ in range(10):
-            rows = search(tid, SENTQ, a.account, 5)["rows"]
-            if len(rows) > len(prev):
-                break
+        try:
+            c.goto(tid, search_url(SENTQ, a.account))
             time.sleep(3)
-            c.run_js(tid, "location.reload()")
-            time.sleep(4)
+            check_account(tid, a.account)
+            for _ in range(10):
+                rows = search(tid, SENTQ, a.account, 5)["rows"]
+                if len(rows) > len(prev):
+                    break
+                time.sleep(3)
+                c.run_js(tid, "location.reload()")
+                time.sleep(4)
+        except Exception as e:
+            plan["verifyError"] = str(e)[:200]
         plan["sentNow"] = [f"{r['date']} {r['subject']} 첨부{len(r['attachments'])}" for r in rows]
         if len(rows) <= len(prev):
-            emit(plan, "UNCONFIRMED", "발송했으나 보낸편지함에서 아직 안 보임 — 재발송 금지, 잠시 뒤 gmail_search로 확인")
+            emit(plan, "UNCONFIRMED", "보내기 누름 — 보낸편지함 확인 못 함. 재발송 금지, 몇 분 뒤 gmail_search로 확인")
             raise Blocked("UNCONFIRMED")
         if a.proof:
             from _gmail import open_row

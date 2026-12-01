@@ -14,10 +14,10 @@ Detailed facts, URLs, error table and sources: `references/knowhow.md` (read the
 | Step | Who |
 |---|---|
 | Build `.ait`, `ait deploy`, QR, wiring IDs into config | Claude |
-| Register app, icon, support email, ad groups, IAP products, read IDs | Codex (Chrome) |
-| Business number, settlement/bank, seal/signature, game rating cert, 검토 요청/출시, consenting to new terms | Owner only |
+| Register app, icon, support email, ad groups, IAP products, read IDs, **검토 요청** (owner said "배포해" = through review request, 2026-10-18) | Codex (Chrome) |
+| Business number, settlement/bank, seal/signature, game rating cert, 출시 (unless told), consenting to new terms | Owner only |
 
-Keep the hard limits in every Codex prompt: Codex never submits for review, releases, touches other apps, or enters business/bank/identity data. Those are irreversible or legally the owner's.
+Keep the hard limits in every Codex prompt: Codex never releases (출시), touches other apps, or enters business/bank/identity data. Those are irreversible or legally the owner's.
 
 ## Flow
 
@@ -34,7 +34,7 @@ Keep the hard limits in every Codex prompt: Codex never submits for review, rele
 2. Run in the background (it takes 4–10 min):
    `bash ~/.claude/skills/apps-in-toss-deploy/scripts/codex_console.sh <prompt> <scratchpad>/console.out <repo>`
 3. Read the STATUS lines. Handle:
-   - `LOGIN_REQUIRED` → owner logs into Chrome; rerun.
+   - `LOGIN_REQUIRED` → do not hand it to the owner. Run `chrome-direct/scenarios/toss_business_login.sh send`, ask the owner only for the SMS 6 digits, run `toss_business_login.sh code <digits>` right away (2-minute limit), then rerun.
    - Icon upload error "Allow access to file URLs" → owner enables `chrome://extensions` → ChatGPT 확장 → 세부정보 → "파일 URL에 대한 액세스 허용"; rerun only the icon step. Mention this up front so it doesn't block later.
    - `PENDING_CONFIRMATION` on "TOSS 광고대행 서비스 이용약관" → this is a new legal consent; get the owner's explicit OK in chat, then `codex_console.sh --resume <SESSION id> "승인: 계정 주인이 채팅에서 ... 동의를 명시적으로 승인했다 ..." <out>`. Use the session id, not `--last` (another Codex job may have started since). In workspace 35273 the consent is already given.
    - IAP "먼저 사업자 정보를 등록해 주세요" → owner must register the business (≈2 days review). Ship with purchases flagged off and tell the owner.
@@ -42,12 +42,13 @@ Keep the hard limits in every Codex prompt: Codex never submits for review, rele
 
 ### 3. Wire IDs and build
 - Put `adGroupId` (`ait.v2.live.<16hex>`) / product IDs into the runtime config and flip the matching feature flags. Ship monetization behind flags with empty IDs until IDs exist.
+- **A build meant for review must be the release build with live ad IDs** (mukmap: `npm run build:release`, VITE_ADS=live), deployed with memo `release <sha>`. A test build (`ait-ad-test-*` IDs, memo `test …`) gets rejected ("테스트용 광고 그룹 ID를 넣을 수 없어요", 2026-10-25), and `ait_review_request.py` now refuses it (TEST_BUILD). Before deploying, check: `grep -rhoE "ait-ad-test[^\"']*" dist` must print nothing.
 - Rebuild with the project's release script if it has one (it should stamp the build and refuse a dirty tree; `.ait` packaging rebuilds WebGL, so smoke-test what you ship). Unity batchmode packaging: `AITConvertCore.DoExport(true, true, false, conf.productionProfile, "Build & Package", false, false)` — not the async menu method.
 - Commit the config change and push before deploying, so the deployed build maps to a commit.
 
 ### 4. Test deploy and QR
 `bash ~/.claude/skills/apps-in-toss-deploy/scripts/deploy.sh <ait-build dir> <app>.ait "test <sha>" [profile]`
-- Prints `DEPLOY_URL intoss-private://<appName>?_deploymentId=...&host=appsInTossHost` and writes a QR png. Send the QR to the user (SendUserFile if available) — every deploy gets a new deploymentId, so resend each time.
+- Prints `DEPLOY_URL intoss-private://<appName>?_deploymentId=...` and writes a QR png. **Use the link exactly as `ait deploy` prints it.** Do not add `&host=appsInTossHost`: React Native (SDK 2.x) apps then fail with Toss "일시적인 오류가 생겼어요"; only web-framework 3.x apps tolerate it (seoultax, 2026-10-16). To make it tappable in chat, wrap it as `https://httpbin.org/redirect-to?url=<urlencoded link>`. Send the QR to the user (SendUserFile if available) — every deploy gets a new deploymentId, so resend each time.
 - `ait deploy` always lands in the test (QR) environment; nothing becomes public.
 - `Code: 4097` (이미 해당 앱 번들이 업로드되어 있어요) = this exact .ait was already uploaded. Reuse the earlier QR, or rebuild (new stamp) to get a new deployment.
 

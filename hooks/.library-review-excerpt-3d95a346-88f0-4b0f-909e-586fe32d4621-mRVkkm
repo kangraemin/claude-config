@@ -1,0 +1,43 @@
+## USER
+# 제5회 대국민 K-water AI 경진대회 — 이어서(두 번째 제출) · 현황판 id kwater-ai-contest-5 · 폴더 2026-12_Kwater AI경진대회5/ · 결과 제출 마감 2026-12-13 10:00 · job kwater-ai-contest-5-c1127 · CODEX_FREE
+- 먼저 읽기: _radar/jobs/kwater-ai-contest-5-c1126b.md·kwater-ai-contest-5-c1126.md(앞 지시 전부 그대로 유효), _radar/jobs/handled/kwater-ai-contest-5-c1126b.done, 폴더 log/handoff*.md, README·log/.
+- 상황: 11/26 디스크 3.9GB로 멈췄다. 11/27 00:3x 기준 남은 공간 약 12GB(다시 받을 수 있는 캐시·모델만 지움). 두 번째 제출(분류 개선 ZIP 약 6GB 필요)부터 한다. VLM 결합(약 15GB)은 공간이 모자라면 ZIP 대신 압축 없이 Kaggle 데이터셋 업로드·중간 파일 바로 지우기 등으로 줄여서 하고, 그래도 안 되면 그 단계만 BLOCKED.
+- **사용자 개인 파일(~/Downloads·~/Movies·~/Pictures, 특히 결혼식 영상) 절대 건드리지 않는다. 옮기기·지우기·압축·제안 모두 금지(사용자 지시 반복).** 공간은 이 폴더 안 중간 파일(다 쓴 ZIP·임시 출력)만 정리해서 낸다.
+- 디스크 3GB 아래면 멈춤. dev-bounce 스킬 쓰지 않는다.
+- library ml/·캐글 교훈 따름: LightGBM 단일 금지, 이종 모델 앙상블, 검증을 리더보드와 맞춤. 로컬 검증이 받쳐 줄 때만 제출(하루 제출 횟수·규칙 확인, 잠금 kwater-ai-contest-5.second.lock).
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지).
+- 진행은 _radar/jobs/kwater-ai-contest-5.progress에 `PROGRESS <공개> <로컬>`로 이어 쓴다. 끝나면 _radar/jobs/kwater-ai-contest-5-c1127.done 첫 줄 `SUBMITTED <점수>` · `DONE <요약>` · `BLOCKED <이유>`.
+
+## ASSISTANT
+2회 제출 준비 중입니다. 1회 업로드 스크립트를 찾았고, 디스크 12GB로 분류 개선 ZIP을 만들 수 있습니다.
+
+## ASSISTANT
+ZIP 검사 통과(10/10 유효). 잠금 걸고 누리집에 올립니다.
+
+## ASSISTANT
+파일이 브라우저에 들어갔고 조각 해시 일치. 제출 버튼 누릅니다(서버 전송 약 45분 예상).
+
+## ASSISTANT
+2회 제출 접수됨(00:44, 결과 01:50 예정, 오늘 남은 1회). 증거 남기고 ZIP 지웁니다.
+
+## ASSISTANT
+2회 기록 끝. 이어서 VLM 결합판을 만듭니다. 기존 코드부터 봅니다.
+
+## ASSISTANT
+VLM 결합 코드를 main.py에 넣습니다(사진·분류는 2회와 같고, 근거·예방 문장만 VLM이 씀. 시간 넘기면 검색 문장으로 대체).
+
+## ASSISTANT
+휠 5개 해시가 공식 lock과 모두 일치. 기반 모델(8.9GB) 받는 중입니다.
+
+## ASSISTANT
+디스크가 다른 작업 때문에 4.9GB로 줄었습니다. 브라우저에 남은 1회 업로드 Blob(2.3GB)부터 비웁니다.
+
+## ASSISTANT
+스트림 ZIP이 검사기를 통과했고 압축 푼 내용 해시도 일치. 실제 업로드(약 11.5GB, 40분 예상)를 시작합니다.
+
+## ASSISTANT
+업로드 진행 중. 그동안 기록을 씁니다.
+
+## ASSISTANT
+업로드 도중(약 9GB) Chrome 탭이 사라져 실패했습니다. 원인 확인 후 기반 모델을 다시 받고 재시도합니다.
+

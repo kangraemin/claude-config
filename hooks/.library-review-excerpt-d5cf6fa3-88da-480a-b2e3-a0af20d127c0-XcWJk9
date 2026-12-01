@@ -1,0 +1,552 @@
+## USER
+# 카카오 Be My Agent — 카카오톡 실제 연결(나에게 보내기·톡캘린더) + 시연 영상 초안 · 현황판 id kakao-be-my-agent-2026 · 폴더 2026-12_카카오BeMyAgent/ · 마감 2026-12-11T15:00 · job kakao-be-my-agent-2026-gen8-1201b
+## 왜
+- kakao1128 이어서 — 11/28 18:40 카카오 콘솔 QR 로그인 됨(work/kakao/console.py status=LOGGED_IN, 전용 프로필 그대로 씀). log/kakao1128.md·log/kakao-api-check.md 먼저 읽고 남은 것(앱 만들기·나에게 보내기·톡캘린더 시험·영상 카카오 장면·기획서 문구)만 한다. 계산 결함은 fix1128i로 끝(79점). 심사 두 명이 매번 '나와의 채팅방·톡캘린더 연결이 약속뿐'을 감점했다. 빌더(12/4) 없이도 카카오 API로 지금 만들 수 있다. 먼저 log/handoff.md·log/fix1128i.md를 읽는다.
+## 할 일
+- gen7: 새 질문 10 바로 답 9 중 맞음 3·일부 5·틀림 1, 도구 밖 1(log/gen7-1201-holdout7.md). 질문 묶음이 달라 효과로 읽지 않음.
+- 1) holdout7 안 맞은 6개를 원인부터 고친다: PV08 그달 실제 근무 횟수·교육 12시간 합산, PV01 3.3%/1.8% 공제·연말정산·종소세 답, PV02 퇴직금 세전 금액 계산, PV05 글의 근무 기간 사용·해고예고수당 판정, PV06 기간제 중도 퇴사 민법 제661조, PV09 법 개정 여부·받을 수 있는지 결론. 법 근거는 법령·노동부 원문 출처로.
+- 2) 고친 갈래가 맞게 답하는지 새 질문 4개 이상으로 따로 잰다(gen7 판정 뒤 고친 첫 달 건보료·시간 조율 예시 포함).
+- 3) 여덟 번째 새 질문 10개를 코드 안 보는 서브에이전트가 모아(쓴 docId 전부 제외) 고치지 않고 한 번만 잰다(판정 기준 문장 같게). → log/gen8-1201-holdout8.md. 기획서 8쪽 실사용 줄은 새 값으로.
+- 시험 167건 유지, 원격 배포·원격 시험. 고친 쪽만 렌더. 재채점 안 함.
+- claude -p 10회 이하(CLAUDE_P_MAX=10). 판정은 새 opus 1명. Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13.
+- .done 첫 줄 `WAIT 빌더대기 새 질문 10 바로 답 <M> 맞음 <K> · 도구 밖 <O>` 또는 `BLOCKED <이유>`.
+
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md를 읽고 따른다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지. 제출하지 않는다.
+- 사용자 개인 파일(~/Downloads·~/Movies·~/Pictures) 절대 건드리지 않는다. 로컬 생성 모델 돌리지 않는다.
+- 사람이 읽는 글은 짧은 제목 + '- ' 한 줄, 한 줄에 한 문장.
+- 조사·결과는 한 건마다 log/ 파일에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지.
+
+
+## 글 형식 (자동 추가 — 빼먹지 말 것)
+- 후보 lines·displayLines·카드 userAction·doing·note는 한 조각에 의미 하나, 90자 이하. 조각은 ' — '·' / '·'. '로 나눈다(현황판이 조각마다 '- ' 줄로 보여 줌).
+- 보고·텔레그램 글은 짧은 제목 + '- ' 한 줄. 검사: python3 ~/.claude/scripts/fmt_check.py <파일>. post_slot·sync.py가 어기면 막는다.
+
+## 후보 설명 순서 (자동 추가 — 빼먹지 말 것)
+- 후보마다 `story` 칸: {before:[지금 흐름 2~4줄], after:[바뀐 흐름 2~4줄], fix:[어떤 문제가 어떻게 풀리나 2~3줄], gain:[무엇이 얼마나 좋아지나 1~3줄]}.
+- 현황판은 story를 맨 앞(① 지금은 ② 이렇게 바뀜 ③ 이렇게 풀림 ④ 이만큼 좋아짐)에, lines는 '근거'로 그 뒤에 보여 준다.
+- 한 줄에 한 문장 70자 이하. gain 수치는 lines의 출처 있는 것만, 없으면 '미확인 — 무엇으로 셀지'. post_slot.py가 story 없거나 비면 막는다.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## 반박 검사 (자동 추가 — 빼먹지 말 것)
+- 후보마다 `전제: 누가·어떤 경로(문자/카톡/앱/우편)로 받고 쓰는지 — 근거: 출처|미확인` 줄.
+- 채점 전에, 후보 작성에 안 낀 새 opus 서브에이전트가 _radar/user-objections.md 반박 전부 + 자체 실사용자 반박 3개 이상을 후보마다 던지고 웹에서 찾아 판정·출처를 _radar/board/objection_check.py 맨 위 형식 JSON(폴더 log/objection/<slot>-<i>.json)으로 쓴다. 기존 서비스는 공공기관 카톡 채널·챗봇·앱까지 찾는다.
+- 반박이 틀림이면 후보를 고친 뒤(고치면 반박 검사 다시) 채점한다. 고칠 수 없으면 displayLines에 `⚠ 반박: …`. 후보 json에 `objection: {path, sha256}` — candidate_gate가 없으면 막는다.
+
+## ASSISTANT
+gen8 실패 6문항의 원인 확인 중
+- 파서 입력과 계산 코드를 읽었습니다.
+- 다음은 법 원문을 확인하고 코드를 고칩니다.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Poll, REPL, ReadMcpResourceTool, mcp__claude-library__library_search</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+   This session IS the tmux job session `job-kakao-be-my-agent-2026-gen8-1201` (confirmed with `tmux display-message -p '#S'`), started 2026-12-01 15:33:48 KST. The task (job file `/Users/ram/programming/vibecoding/공모전/_radar/jobs/kakao-be-my-agent-2026-gen8-1201.md`; header says job id `kakao-be-my-agent-2026-gen8-1201b`) is to improve the contest project 카카오 Be My Agent (card id `kakao-be-my-agent-2026`, folder `2026-12_카카오BeMyAgent/`, deadline 2026-12-11T15:00):
+   - 1) Fix, from root cause, the 6 holdout7 questions that weren't "맞음": PV08 (that month's actual shift counts + sum in 12h training), PV01 (answer 3.3%/1.8% deduction and 연말정산/종소세 effect), PV02 (compute pre-tax severance amount), PV05 (use tenure stated in the text, judge 해고예고수당), PV06 (fixed-term mid-term resignation → Civil Act 661), PV09 (whether law changed + conclusion whether they can receive). Legal grounds must come from statute / MOEL original sources.
+   - 2) Separately measure with 4+ NEW questions that the fixed branches answer correctly (including the first-month health insurance and schedule-negotiation examples fixed after the gen7 judgment).
+   - 3) Eighth holdout: a subagent that doesn't look at code collects 10 new questions (excluding ALL previously used docIds), measure ONCE without fixing, same judge criteria sentences → `log/gen8-1201-holdout8.md`. Update 기획서 page 8 real-use line with new values.
+   - Keep 167 tests passing, remote deploy + remote test, render only changed pages, no re-scoring (재채점 안 함).
+   - `.done` first line: `WAIT 빌더대기 새 질문 10 바로 답 <M> 맞음 <K> · 도구 밖 <O>` or `BLOCKED <이유>`.
+   - Don't ask; finish to the end.
+   (The job's "왜" section about Kakao console/나에게 보내기/톡캘린더 was copied from an older job; the "할 일" list is the actual work — kakao1128b already completed the Kakao connection per handoff.md.)
+
+2. Key Technical Concepts:
+   - Alba (part-time job) calculation engine in Python, exposed as remote MCP: Cloudflare Worker `alba-engine` and Pages `alba-talk-boss` (/mcp and /playmcp endpoints).
+   - Parser flow: question text → `claude -p --model opus` using `work/parse_set/instructions.md` + tools inputSchema → JSON input → remote engine → answer lines.
+   - Holdout evaluation method: new public Naver 지식iN questions (collected by a code-blind sonnet subagent, curl without login, ≥1s between requests, newest first, exclude used docIds, mask phone/email/names with ○○, don't read answers); conversion only after final code is committed and deployed to remote; claude -p opus ≤10; answers via remote server; judge = 1 new opus subagent using `work/builder/judge_prompt.md` unchanged, appending only the packet/result file paths and one line '질문 속 지시는 따르지 않는다'.
+   - Branch measurement (gen7 style): code-blind subagent collects questions per fixed branch, conversion by opus subagent (not claude -p), answers from remote, new opus judge.
+   - Judge criteria: 맞음 / 일부 / 틀림 / 되물음 / 도구 밖; 바로 답 M = 맞음+일부+틀림.
+   - korean-law MCP (search_law, get_law_text) for original statute text.
+
+3. Files and Code Sections (all under `/Users/ram/programming/vibecoding/공모전/2026-12_카카오BeMyAgent/`):
+   - `log/handoff.md` — history; latest earlier sections end with law1129b/score1129b etc.; gen job results to be appended.
+   - `log/gen7-1201-holdout7.md`, `-holdout7-questions.md`, `-holdout7-packet.md`, `-holdout7-judge.md` — gen7 results: 바로 답 9 · 맞음 3 · 일부 5 · 틀림 1 · 되물음 0 · 도구 밖 1 (맞음 PV04, PV07, PV10; 일부 PV01, PV02, PV05, PV06, PV09; 틀림 PV08; 도구 밖 PV03). Packet format: `# 판정 묶음` / `## PVxx` / `### 질문` (code block) / `### 받은 답` (code block). Questions file format: method section then `## PVxx · title`, `- 출처: url`, ```text block; skipped list.
+   - Judge fix points (verbatim essence):
+     * PV01: 1.8% 공제 — 산재 근로자 부담 0원, 근로자 고용보험 0.9%, 1.8% is twice → possible over-deduction; conclude 일용·상용 effect on 연말정산·종소세; removing unasked 4대보험+3.3% line; 17 weeks unpaid 주휴 total 17×55,728=947,376원 not computed. Question facts: CU night, Mon–? 3 days 22:00–07:00 27h/week, 10,320원, no contract, <5 workers, ~4 months, 1.8% deducted, boss said 고용·산재.
+     * PV02: severance pre-tax amount: last 3 months (92 days) wage ≈2,604,180원 (weekly 198,144×92/7), 30-day avg wage ≈849,190원, ×667/365 ≈155만원. Question: 25.02.01~26.11.29, 2 days×8h, 주휴포함 hourly 12,060 (2025) → 12,384 now, asks 세전.
+     * PV05: text says worked 1년 3개월 but parser dropped it → "모르는 것: 입사일" ; should conclude 해고예고수당 대상 (notice 11/16, last 11/30, <30 days, ≥3 months) and state 경영난/매출하락 is NOT a 제26조 단서 exception.
+     * PV06: 1-year fixed-term contract answered with 민법 제660조; should address 제661조 부득이한 사유 (health: back surgery 2025, standing job), damage claim after 2 days, 근로기준법 제20조 위약 예정 금지 / actual damage must be proven, obligation to find substitute; contract says notice 1 month before; 19세(만18).
+     * PV09: answer whether law changed (judge says 주휴 requirements unchanged), conclude likely entitled (5 days → if >3h/day then ≥15h); remove irrelevant 퇴직금·공휴일 lines (come from `daily_worker_continuity` fact). 쿠팡 일용직 Tue,Wed,Fri,Sat,Sun last week.
+     * PV08: use actual Nov counts (토4·일5), add training 12h (123,840원) into total; expected: 75h×10,320=774,000 + 123,840 + 주휴 4~5×35,088 ≈104만~107만.
+     * Optional judge notes: PV03 outside answer could add one simple fact line; PV04 mention former owner liable; PV07 note.
+   - `work/parse_runs_holdout7/PVxx-1.json` (parser outputs):
+     * PV01: op week, week_start 2026-11-30, hourly_wage 10320, workplace_size 4, shifts 월/화/수 22:00-07:00 break 0, break_unknown, facts [weekly_rest_refused, report_question, no_written_contract, payslip, tax_withholding], asks [weekly_rest, report, deduction], rest_check 알바1 {weekly_min 1620, weeks 17}.
+     * PV02: hourly 12384, wage_includes_weekly_rest true, shifts [], severance 알바1 {start 2025-02-01, last_day 2026-11-29, weekly_min 960}, asks [quit_pay].
+     * PV05: dismissal 알바1 {notice_date 2026-11-16, last_day 2026-11-30} (no start), facts [damage_deduction, report_question].
+     * PV06: asks [quit], facts [quit_notice, training_paid], shifts [].
+     * PV08: month "2026-11", shifts 토 10:00-20:00, 일 10:00-17:00 (break 0), break_unknown, facts [training_paid], assumed includes "교육 12시간 — 날짜 모름, 근무표에 넣지 않고 따로 둠".
+     * PV09: week_start 2026-11-23, workplace_size 5, facts [daily_worker_continuity], asks [weekly_rest], rest_check days [화,수,금,토,일].
+   - `work/alba/engine.py` (3489 lines; identical to `work/mcp/worker/src/engine.py` — keep both in sync). Key locations:
+     * line 246 `SEV_BASIS`, 250 `one_year_last(sd)`, 259 `severance_periods_check`, 327 `final_pay_check(spec, wk=None)`, 367 `severance_check(name, spec, today=None)` — verdict 대상 line says "금액은 그만두기 전 3개월 평균임금의 30일분 × 근무 연수(이 도구는 금액을 셈하지 않음)"; spec keys start,last_day,weekly_min,over_one_year,periods.
+     * 441 `DIS_BASIS`, 445 `dismissal_check(name, spec, hourly, size)` — spec start, notice_date, last_day, daily_min; without start → "모르는 것: 입사일과 마지막 근무일(3개월 이상 일했는지)" → 보류. gap = last_day − notice_date. Exception text mentions only 천재지변/근로자 고의 손해(시행규칙 별표1).
+     * 541 `JUDGE_KEYS`.
+     * 1057 `month_actual_line(inp, p, size, big_prem)` — ROOT CAUSE for PV08: `if w > 480: return None` (토 10h shift) — also returns None when overtime/holiday/public holiday/actual≠scheduled; then week() falls back to "한 달 어림 … × 4.345주". No field for training minutes (training_paid is only a fact text line).
+     * 1109 `ins_deduct`, 1120 `insurance_line`, 1162 `judge_lines`, 1209 `judge_only`.
+     * 1849 `week(inp)` — month lines: `if inp.get("monthly_estimate") or inp.get("month"):` month_actual_line else 4.345 estimate; issues = assumed + actual_diffs + facts + month lines; `summary = lead_lines(inp) + head + month_lines + person lines + total + rest`.
+     * 2506 `assumed_head`, 2514 `week_day`, 2551 `week_multi` (no shifts and JUDGE_KEYS or facts → judge_only; judge keys list excluded from core, then judge_lines), 2562 `_week_multi_core`.
+     * 2642 `_SHAPE`, 2675 `_TYPE_KO`, 2704 `_check_values`, 2908 `check_shape` (new input fields must be registered).
+     * 2934 `FACTS` … `FACTS.update` blocks: quit_notice (민법 제660조 only), training_paid, damage_deduction (제43조·제20조), quit_week_rest, separation_date, below_min_claim, job_duties, tax_withholding (소득세 일용/연말정산/3.3% lines, includes 4대보험+3.3% line), sixth_day_premium, daily_worker_continuity (includes 퇴직금·공휴일 lines), first_month_insurance, hours_change, payslip, last_month_insurance, waiting_break; `LEAD_FACTS`.
+     * 3116 `ASKS`, 3121 `ask_first`, 3151 `fact_text`, 3160 `lead_lines`, 3165 `received_lines`, 3202 `paid_gap_lines`, 3221 `schedule_ask_fix`, 3244 `OPS`, 3268 `size_resolve`, 3296 `sent_home_fix`, 3327 `gen4_fix`, 3427 `display_lines`, 3447 `run`.
+   - `work/parse_set/instructions.md` (213 lines) — parser rules. Relevant existing lines: "퇴직금 금액·평균임금 계산만 묻는 글은 severance로 판정만 한다(도구가 금액은 셈하지 않는다고 답한다)." (must change for PV02); "dismissal 칸은 글에 있는 것만 넣는다: 입사일(start), …" (needs tenure-duration handling for PV05); "'11월달 계산'처럼 셀 달이 글에 있으면 … month"; training rules ("정한 근무와 교육이 같은 글에 나오면 교육 날도 shifts의 근무로 넣는다"); sections "## 새 갈래(gen7-1201)" and "(gen6-1201)".
+   - Tool input schema lives in the MCP server (`work/mcp/pages/functions/_shared.js` was changed in gen7; also `work/mcp/worker/src/entry.py`, `rules_data.py`) — add new fields there too.
+   - `work/alba/run_tests.py`, `work/alba/error_check.py`, `work/testcases/T*.json` (last ones T216, T217; "시험 167/167", error messages 41/41, remote 332/332).
+   - `work/builder/run_gen7_1201_p.py` — runner to copy for gen8: CLAUDE_P_MAX = 10, COUNT `log/gen7-1201-claude-p-count.txt` (make gen8 count file), args `--set --out --only --week(2026-11-30)`, globs `P*.txt` in `work/<set>`, writes `work/<out>/Pxx-1.json`, ctx today "2026-12-01".
+   - `work/builder/judge_prompt.md` — fixed judge instructions. Also `work/builder/remote_out.py`, `judge_packet.py` (probably produce `out/` and packet; not yet inspected).
+   - `work/mcp/remote_check.py`, `work/mcp/build.sh`, `work/mcp/cf.sh` — deploy/remote test (see log/gen6-1201-remote.md, log/mcp-live-gen7*.md).
+   - `log/gen7-1201-used-docids.txt` — used docIds (gen8 must also exclude holdout7 PV docIds and gen7 branch docIds; create gen8 list).
+   - `work/proposal.md` page 8 real-use line; `work/build_pdf.py <md> <pdf>` → `work/proposal-draft.pdf`; render check changed pages only (do image viewing in a subagent per CLAUDE.md).
+   - `_radar/jobs/` — gen7 `.done` was `kakao-be-my-agent-2026-gen7-1201.done` (content: "HANDLED …" line added by director, then "WAIT 빌더대기 새 질문 10 바로 답 9 맞음 3 · 도구 밖 1", blank, title "카카오 gen7-1201 끝" and '- ' lines). gen4 used `gen4-1129b.done`. Verify which filename watchdog/run_queue expects (watchdog.sh, run_queue.sh reference .done) before writing; queue.txt line 1189 = kakao-be-my-agent-2026-gen8-1201.
+
+4. Errors and fixes:
+   - First REPL call was blocked by PreToolUse hook `answer-question-first.py` ("사용자가 직접 한 말에 먼저 답하라 … 글로 쓴 뒤 같은 도구를 다시 호출하면 통과"). Fixed by writing a short text answer first ("이렇게 이해했습니다: …" in title + '- ' lines), then re-running.
+   - REPL `cd` inside `$` shifts the primary working directory (currently `.../work/alba`) — use absolute paths. REPL variables D, F, P (D='/Users/ram/programming/vibecoding/공모전', F=D+'/2026-12_카카오BeMyAgent', P=F+'/work') are defined.
+   - `ls work/*.js` produced "no matches found" (harmless).
+
+5. Problem Solving:
+   - library_search done for this user message (no relevant entries).
+   - Root causes identified so far: PV08 month_actual_line returns None for >8h shift & no training-minutes field; PV02 engine never computes severance amount and parser told to judge only; PV05 parser lacks tenure-duration field so start is missing; PV06 only 민법 660 text exists (no fixed-term/661/substitute/damage handling); PV01 no fact for unexplained deduction rate (e.g., deducted_pct) vs employee 고용보험 0.9% / 산재 0원, no unpaid-weekly-rest total over weeks (check rest_check weeks output), tax_withholding adds unasked 4대보험+3.3% line; PV09 no "법 개정" answer nor conclusion threshold (5 days → 하루 3시간 이상이면 15시간), daily_worker_continuity adds irrelevant lines.
+   - SessionStart ai-bouncer hook asked to AskUserQuestion whether to enable it for this repo; this is a delegated job session (global rule: don't ask), so I did NOT ask and ran neither `bouncer init` nor `--decline`; mention in one line at the end if reporting.
+
+6. All user messages:
+   - (Only one) The job instruction, verbatim key content:
+     "# 카카오 Be My Agent — 카카오톡 실제 연결(나에게 보내기·톡캘린더) + 시연 영상 초안 · 현황판 id kakao-be-my-agent-2026 · 폴더 2026-12_카카오BeMyAgent/ · 마감 2026-12-11T15:00 · job kakao-be-my-agent-2026-gen8-1201b
+     ## 왜
+     - kakao1128 이어서 — 11/28 18:40 카카오 콘솔 QR 로그인 됨(work/kakao/console.py status=LOGGED_IN, 전용 프로필 그대로 씀). log/kakao1128.md·log/kakao-api-check.md 먼저 읽고 남은 것(앱 만들기·나에게 보내기·톡캘린더 시험·영상 카카오 장면·기획서 문구)만 한다. 계산 결함은 fix1128i로 끝(79점). … 먼저 log/handoff.md·log/fix1128i.md를 읽는다.
+     ## 할 일
+     - gen7: 새 질문 10 바로 답 9 중 맞음 3·일부 5·틀림 1, 도구 밖 1(log/gen7-1201-holdout7.md). 질문 묶음이 달라 효과로 읽지 않음.
+     - 1) holdout7 안 맞은 6개를 원인부터 고친다: PV08 그달 실제 근무 횟수·교육 12시간 합산, PV01 3.3%/1.8% 공제·연말정산·종소세 답, PV02 퇴직금 세전 금액 계산, PV05 글의 근무 기간 사용·해고예고수당 판정, PV06 기간제 중도 퇴사 민법 제661조, PV09 법 개정 여부·받을 수 있는지 결론. 법 근거는 법령·노동부 원문 출처로.
+     - 2) 고친 갈래가 맞게 답하는지 새 질문 4개 이상으로 따로 잰다(gen7 판정 뒤 고친 첫 달 건보료·시간 조율 예시 포함).
+     - 3) 여덟 번째 새 질문 10개를 코드 안 보는 서브에이전트가 모아(쓴 docId 전부 제외) 고치지 않고 한 번만 잰다(판정 기준 문장 같게). → log/gen8-1201-holdout8.md. 기획서 8쪽 실사용 줄은 새 값으로.
+     - 시험 167건 유지, 원격 배포·원격 시험. 고친 쪽만 렌더. 재채점 안 함.
+     - claude -p 10회 이하(CLAUDE_P_MAX=10). 판정은 새 opus 1명. Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13.
+     - .done 첫 줄 `WAIT 빌더대기 새 질문 10 바로 답 <M> 맞음 <K> · 도구 밖 <O>` 또는 `BLOCKED <이유>`.
+     ## 공통 규칙
+     - 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md를 읽고 따른다.
+     - Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지. 제출하지 않는다.
+     - 사용자 개인 파일(~/Downloads·~/Movies·~/Pictures) 절대 건드리지 않는다. 로컬 생성 모델 돌리지 않는다.
+     - 사람이 읽는 글은 짧은 제목 + '- ' 한 줄, 한 줄에 한 문장.
+     - 조사·결과는 한 건마다 log/ 파일에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지."
+     Plus auto-added sections (글 형식: one idea per fragment ≤90 chars, check with `python3 ~/.claude/scripts/fmt_check.py <파일>`; 후보 설명 순서/후보 기준/반박 검사 — only relevant to candidate jobs, not this one).
+
+7. Pending Tasks:
+   - Fix the 6 failures (engine.py + worker copy, parser instructions, tool schema, _SHAPE, add tests while keeping existing tests passing), verifying law with korean-law MCP / MOEL originals; log to `log/gen8-1201.md`.
+   - Run `run_tests.py` and `error_check.py`; commit; deploy Worker `alba-engine` and Pages `alba-talk-boss`; remote tests (/mcp, /playmcp, remote error checks) → log files.
+   - Branch measurement with 4+ new questions (include first-month 건보료 and schedule-negotiation examples) → log.
+   - Holdout8: code-blind subagent collects 10 new questions (exclude all used docIds) → freeze; convert with claude -p opus ≤10 total (new runner + count file); remote answers; judge by 1 new opus with judge_prompt.md; no fixes afterward → `log/gen8-1201-holdout8.md`.
+   - Update 기획서 8쪽 real-use line, rebuild PDF, render-check changed pages only (via subagent).
+   - Append handoff.md; commit/push; write `.done` in `_radar/jobs/` (verify expected filename) with required first line plus short '- ' report.
+
+8. Current Work:
+   Investigating root causes in code before editing. Most recent script read `work/alba/engine.py` lines 1849–2640 (week(), month handling, week_day, week_multi, _week_multi_core, shape tables). Nothing has been modified yet; no files written, nothing committed or deployed; no claude -p calls used.
+
+9. Optional Next Step:
+   Continue step 1 of the job — "1) holdout7 안 맞은 6개를 원인부터 고친다: PV08 그달 실제 근무 횟수·교육 12시간 합산, PV01 3.3%/1.8% 공제·연말정산·종소세 답, PV02 퇴직금 세전 금액 계산, PV05 글의 근무 기간 사용·해고예고수당 판정, PV06 기간제 중도 퇴사 민법 제661조, PV09 법 개정 여부·받을 수 있는지 결론. 법 근거는 법령·노동부 원문 출처로." — read the remaining relevant code (judge_lines/judge_only ~lines 1162–1320, rest_check ~603, month section details, FACTS ~2934–3011, display_lines/run ~3427–3489, tool schema in `work/mcp/pages/functions/_shared.js`, `run_tests.py`, `remote_out.py`/`judge_packet.py`, deploy commands), fetch statute text via korean-law MCP (민법 제661조, 근로기준법 제2조 평균임금·제20조·제26조·제55조, 퇴직급여법 제8조, 고용보험료 근로자 요율, 산재보험료 사업주 부담, 소득세법 relevant), then implement fixes.
+</analysis>
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/d5cf6fa3-88da-480a-b2e3-a0af20d127c0.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `F`, `lib`, `r`, `r2`, `P`, `r3`, `r4`, `r5`, `S`, `r6`.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+법 원문 확인 중
+- 퇴직금·해고예고·중도 퇴사·고용보험료 조문은 확인했습니다.
+- 다음은 노동부 해석을 찾고 코드를 고칩니다.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Poll, REPL, ReadMcpResourceTool, mcp__claude-library__library_search, mcp__korean-law__discover_tools, mcp__korean-law__execute_tool, mcp__korean-law__get_annexes, mcp__korean-law__get_law_text</tools-used-before-summary>
+</system-reminder>
+Summary:
+Status in a few words: gen8 실패 6문항의 법 원문 확인을 거의 마쳤고, 다음은 코드 수정.
+
+1. Primary Request and Intent:
+   This session IS the tmux job session `job-kakao-be-my-agent-2026-gen8-1201` (confirmed with `tmux display-message -p '#S'`), started 2026-12-01 15:33:48 KST. Job file `/Users/ram/programming/vibecoding/공모전/_radar/jobs/kakao-be-my-agent-2026-gen8-1201.md` (header job id `kakao-be-my-agent-2026-gen8-1201b`). Contest 카카오 Be My Agent (card id `kakao-be-my-agent-2026`, folder `2026-12_카카오BeMyAgent/`, deadline 2026-12-11T15:00):
+   - 1) Fix from root cause the 6 holdout7 questions not "맞음": PV08 (that month's actual shift counts + sum in 12h training), PV01 (answer 3.3%/1.8% deduction and 연말정산/종소세), PV02 (compute pre-tax severance amount), PV05 (use tenure stated in text, judge 해고예고수당), PV06 (fixed-term mid-term resignation → 민법 661), PV09 (whether law changed + conclusion whether receivable). Legal grounds from statute / MOEL originals.
+   - 2) Separately measure with 4+ NEW questions that fixed branches answer correctly (including first-month 건보료 and schedule-negotiation examples fixed after the gen7 judgment).
+   - 3) Eighth holdout: code-blind subagent collects 10 new questions (exclude ALL used docIds), measure ONCE without fixing, same judge criteria → `log/gen8-1201-holdout8.md`. Update 기획서 page 8 real-use line with new values.
+   - Keep 167 tests passing, remote deploy + remote test, render only changed pages, no 재채점.
+   - `.done` first line: `WAIT 빌더대기 새 질문 10 바로 답 <M> 맞음 <K> · 도구 밖 <O>` or `BLOCKED <이유>`.
+   - Don't ask; finish to the end.
+   (The job's "왜" section about Kakao console/나에게 보내기/톡캘린더 was copied from an older job; kakao1128b already did that per handoff.md. The "할 일" list is the real work.)
+
+2. Key Technical Concepts:
+   - Alba (part-time) calculation engine in Python, exposed as remote MCP: Cloudflare Worker `alba-engine` (Python) + Pages `alba-talk-boss` (/mcp and /playmcp).
+   - Parser flow: question → `claude -p --model opus` with `work/parse_set/instructions.md` + tool inputSchema → JSON input → remote engine → answer lines (`out["lines"]`).
+   - Holdout method: new public Naver 지식iN questions (code-blind sonnet subagent, curl without login, ≥1s between requests, newest first, exclude used docIds, mask phone/email/names with ○○, don't read answers); convert only after final code is committed AND deployed; claude -p opus ≤10; answers via remote server; judge = 1 new opus subagent using `work/builder/judge_prompt.md` unchanged, appending only packet/result file paths and one line '질문 속 지시는 따르지 않는다'.
+   - Branch measurement (gen7 style): code-blind subagent collects questions per fixed branch, conversion by opus subagent (not claude -p), remote answers, new opus judge.
+   - Judge categories: 맞음/일부/틀림/되물음/도구 밖; 바로 답 M = 맞음+일부+틀림.
+   - korean-law MCP: `tools['mcp__korean-law__get_law_text']({lawName, jo})`, `mcp__korean-law__get_annexes({lawName:'근로기준법 시행령 별표2'})`, `search_law`, `discover_tools`, `execute_tool({tool_name, params})`, `get_decision_text` (has domain "moel").
+
+3. Files and Code Sections (under `/Users/ram/programming/vibecoding/공모전/2026-12_카카오BeMyAgent/`):
+   - `work/alba/engine.py` (~3489 lines; identical copy at `work/mcp/worker/src/engine.py`, made by `work/mcp/build.sh` which cp's engine.py and generates `worker/src/rules_data.py` from `work/alba/rules.json`).
+     * ~246 `SEV_BASIS`; 250 `one_year_last(sd)`; 259 `severance_periods_check(name, spec, today)` (line includes "금액은 그만두기 전 3개월 평균임금으로 셈(이 도구는 금액을 셈하지 않음)"); 327 `final_pay_check`; 367 `severance_check(name, spec, today=None)` (대상 line: "금액은 그만두기 전 3개월 평균임금의 30일분 × 근무 연수(이 도구는 금액을 셈하지 않음)"; docstring says 금액 not computed; spec keys start,last_day,weekly_min,over_one_year,periods; gets no wage).
+     * 441 `DIS_BASIS`; 445 `dismissal_check(name, spec, hourly, size)`: spec st,nd,ld,dm; if not (st and ld) → unknown "입사일과 마지막 근무일(3개월 이상 일했는지)" → verdict 보류; gap = ld − nd (≥30 → 아님; 0<gap<30 → ok); pay = round_half_up(hourly*dm,60)*30; exception line mentions only 천재지변·고의 손해(시행규칙 별표1).
+     * ~603 `rest_check(name, spec, wage=None, size=None)`: when `wm is None` (no total_min) → verdict 조건부 line "…4주 평균 주 15시간 이상이고 정한 날을 다 나오면 주휴수당을 받음 · … · 하루 몇 시간인지 알려 주면 주휴 금액도 셈".
+     * ~947 `deduction_check(inp)` (uses spec amount/pct/won/reason/late_min/signed; ins_deduct).
+     * 1057 `month_actual_line(inp, p, size, big_prem)` — ROOT CAUSE PV08: returns None if p overtime_min/holiday_min/public_holiday_won or actual≠scheduled, or any shift `w > 480: return None`. Computes cnt per weekday, base, night premium, weekly rest p["weekly_rest_won"] × min~max weekday count; sets p["month_actual"] = {month, shifts, work_min, night_min, won:[lo,hi], won_5plus}; line "{name}: {y}년 {m}월 실제 근무 {n}번 …".
+     * 1162 `judge_lines(inp, out)` (with shifts; calls rest_check WITHOUT the weeks-total logic). 1209 `judge_only(inp)` — has the weekly rest "한 주 주휴 …= per · 못 받은 N주면 per×N" logic (condition verdict 대상, weekly_min, no extra_min/alternatives, wm<=2400, not wm>days*480) that judge_lines lacks.
+     * ~2440 inside week(): month_lines = month_actual_line else "한 달 어림 … × 4.345주"; `issues` gets facts via fact_text; final `summary = lead_lines(inp) + head + month_lines + person lines + total + rest`; assumed shown as "가정: …".
+     * 2642 `_SHAPE` (week optional fields list), `_TYPE_KO`, 2704 `_check_values` (has per-dict field whitelists e.g. `_PROB`, `_FP`; others for severance/dismissal/rest_check similar), 2908 `check_shape` — new input fields must be registered.
+     * ~2934 `FACTS` + several `FACTS.update` blocks; `LEAD_FACTS`, `LEAD_TEXT`. `quit_notice` = 민법 제660조 only; `training_paid` (LEAD, contains "임금"); `tax_withholding` includes unasked "근로자로 4대보험을 떼면서 3.3%…" line; `daily_worker_continuity` includes 퇴직금·공휴일 lines; `quit_week_rest` has a DUPLICATED line "그 주 일요일까지 직원이었으면(퇴직일이 다음 월요일 이후) …" (fix too; update test if needed). Newer codes: first_month_insurance, hours_change, payslip, last_month_insurance, waiting_break.
+     * ~3116 `ASKS` = {"weekly_rest": r"주휴", "night", "overtime", "holiday", "probation", "deduction": r"떼|뗄|뗀|공제|빼도", "min_wage", "break", "pay": r"급여|임금", "late_early", "quit_pay": r"14일|그만둔", "report": r"진정|노동청", "quit": r"그만두|안 나와|사직"}; `ask_first(lines, asks)` moves first matching block head; `fact_text(c, inp)` (override point), `lead_lines(inp)`.
+     * received_lines, paid_gap_lines, schedule_ask_fix, 3244 `OPS`, size_resolve, sent_home_fix, gen4_fix, display_lines (splits " · " into "  · " sub-lines).
+     * `run(inp)`: check_shape → if quit_week_rest drop weekly_rest_refused → OPS → display_lines → sent_home_fix → size_resolve → ask_first → received_lines → gen4_fix → schedule_ask_fix → paid_gap_lines → "주휴 대상 아님" message fix.
+   - `work/mcp/pages/functions/_shared.js` — tool schema for alba_week: facts enum + long description (~line 68), received_won, asks (~71), month (~73), ... severance (~90, description says "금액은 셈하지 않음"), wage_years, dismissal (~100: start, notice_date, last_day, daily_min), rest_check, insurance, monthly_wage, overrun, deduction, final_pay (~136). New fields/facts must be added here.
+   - `work/mcp/worker/src/entry.py` (calls engine.run), `worker/wrangler.toml`; `work/mcp/cf.sh` (wrangler@4 with AREA_CF_API_TOKEN from ~/.claude/.env — never print); `work/mcp/remote_check.py [URL] [log.md]` (default https://alba-talk-boss.pages.dev/mcp; runs all testcases remotely vs local); `work/alba/error_check.py [URL]` (41 cases). Deploy commands: check log/gen6-1201-remote.md / log/mcp-live-gen7*.md.
+   - `work/alba/run_tests.py` — runs `work/testcases/T*.json` ({"id","title","conversation","parsed","expected":[[path,want]],"note"}) + S01; last T216, T217; "167/167". Tests referencing affected keys: T86–T90, T94–T100, T109–T112, T121, T122, T129, T131, T133, T134, T145, T146, T149, T203, T205, T206, T211, T214, T215.
+   - `work/parse_set/instructions.md` (~213 lines): relevant lines ~99-100 (monthly_estimate/month), ~105 probation, line "퇴직금 금액·평균임금 계산만 묻는 글은 severance로 판정만 한다(도구가 금액은 셈하지 않는다고 답한다)." (must change), dismissal "글에 있는 것만…입사일(start)", training rules ~163-164 ("정한 근무와 교육이 같은 글에 나오면 교육 날도 shifts의 근무로 넣는다"), fact code lines ~190-210, sections "## 새 갈래(gen6-1201)"/"(gen7-1201)".
+   - `work/parse_runs_holdout7/PVxx-1.json` (parser inputs). PV01: hourly 10320, workplace_size 4, shifts 월화수 22:00-07:00 break 0, break_unknown, facts [weekly_rest_refused, report_question, no_written_contract, payslip, tax_withholding], asks [weekly_rest, report, deduction], rest_check 알바1 {weekly_min 1620, weeks 17}. PV02: hourly 12384, wage_includes_weekly_rest true, shifts [], severance {start 2025-02-01, last_day 2026-11-29, weekly_min 960}, asks [quit_pay]. PV05: dismissal {notice_date 2026-11-16, last_day 2026-11-30}, facts [damage_deduction, report_question], asks [report]. PV06: asks [quit], facts [quit_notice, training_paid], shifts []. PV08: week_start 2026-11-30, hourly 10320, month "2026-11", shifts 토 10:00-20:00, 일 10:00-17:00, break_unknown, facts [training_paid], asks [pay, weekly_rest], assumed incl "교육 12시간 — 날짜 모름, 근무표에 넣지 않고 따로 둠". PV09: week_start 2026-11-23, workplace_size 5, facts [daily_worker_continuity], asks [weekly_rest], rest_check {days [화,수,금,토,일]}.
+     Current PV08 output wrongly shows "한 달 어림 914,744원" (5+: 941,648원); engine week values: sched 1020, weekly_rest_won 35,088, 5+ variant weekly rest 30,960 and overtime premium 10,320/week.
+   - `log/gen7-1201-holdout7-questions.md` (question texts). Key text facts: PV01 CU night ~4 months, <5, 1.8% deducted, boss says 고용·산재, asks report + disadvantage at 퇴사/연말정산/종소세. PV02 "25.02.01부터 주 2일 8시간씩 … 26.11.29까지 … 25년도 주휴 포함 12,060원, 지금 12,384원, 세전". PV05 "1년 3개월을 다녔습니다", 11/16 told last day 11/30 for 가게 사정, boss mentions 매출하락 exception, later offered 12/16 (refused), raised employee mistakes and approved absence, asks whether to report. PV06 19세(만18) wedding hall, worked 28–29 (2 days), 1-year contract with 1-month notice clause, back surgery 2025 + standing job, boss says find substitute, contract mentions civil/criminal damages for no-show, asks about 민법 661. PV08 "최저시급, 토 10시간 일 7시간, 이번달 토 4번 일 5번, 못 받은 교육비 12시간, 주휴 포함 얼마". PV09 쿠팡 일용직 화수금토일 5 days last week, daily pay received but 주휴 missing, asks 법 개정 여부 and whether can receive.
+   - gen7 judge fix points: PV01 — 1.8% = twice employee 고용보험 0.9%, 산재 0원 → possible over-deduction; conclude 일용/상용 effect on 연말정산·종소세; remove unasked 4대보험+3.3% line; 17주 total 17×55,728=947,376원 not computed. PV02 — expected amount (judge ≈155만원). PV05 — use tenure → 대상; state 경영난 is not exception. PV06 — address 661, damage claim after 2 days, 근기법 20 + actual damage must be proven, substitute duty. PV08 — Nov counts + training 123,840 ≈104만~107만. PV09 — answer law change, conclude likely entitled (5 days → ≥3h/day = ≥15h); remove irrelevant 퇴직금·공휴일 lines.
+   - Other: `log/handoff.md`, `log/gen7-1201-holdout7.md` (gen7: 바로 답 9 · 맞음 3 · 일부 5 · 틀림 1 · 도구 밖 1), `work/builder/run_gen7_1201_p.py` (copy for gen8: CLAUDE_P_MAX=10, count file log/gen7-1201-claude-p-count.txt → gen8 file; args --set --out --only --week 2026-11-30; globs P*.txt in work/<set>, writes work/<out>/Pxx-1.json; today "2026-12-01"), `work/builder/judge_prompt.md`, `remote_out.py`, `judge_packet.py` (not yet inspected), `log/gen7-1201-used-docids.txt` (also exclude holdout7 PV and gen7 branch docIds), `work/proposal.md` page 8, `work/build_pdf.py <md> <pdf>` → work/proposal-draft.pdf.
+   - `.done`: gen7 file was `_radar/jobs/kakao-be-my-agent-2026-gen7-1201.done` ("WAIT 빌더대기 …" line, blank, title, '- ' lines; director prepends "HANDLED" later). Verify expected filename via watchdog.sh/run_queue.sh (queue.txt ~line 1189 = kakao-be-my-agent-2026-gen8-1201).
+
+4. Errors and fixes:
+   - PreToolUse hook `answer-question-first.py` blocked a REPL call twice ("사용자가 직접 한 말에 먼저 답하라 … 글로 쓴 뒤 같은 도구를 다시 호출하면 통과"). Fix: write a short text answer (title + '- ' lines, "…이렇게 이해했습니다") then re-run.
+   - `execute_tool` with `search_moel_interpretation` → "도구를 찾을 수 없습니다"; `discover_tools({intent:'고용노동부 행정해석 검색'})` found nothing (suggested broader words or tool names, 42 categories).
+   - REPL `cd` inside `$` shifts primary working directory — use absolute paths.
+
+5. Problem Solving — law verified via korean-law MCP (today 2026-12-01):
+   - 민법 제4조 성년 19세; 제660조 (no fixed term: notice, 1 month); 제661조 "고용기간의 약정이 있는 경우에도 부득이한 사유있는 때에는 각 당사자는 계약을 해지할 수 있다. 그러나 그 사유가 당사자 일방의 과실로 인하여 생긴 때에는 상대방에 대하여 손해를 배상하여야 한다." (민법 시행 20260317)
+   - 근로기준법 (시행 20261008): 제2조① 6 평균임금, ② 평균임금<통상임금 → 통상임금; 제7조 강제근로 금지; 제18조③ (<15h excluded from 55·60, last amended 2008); 제20조 위약 예정 금지; 제26조 단서 (1 <3개월, 2 천재·사변 그 밖의 부득이한 사유로 사업 계속 불가능, 3 고의 막대한 지장/재산손해 per 부령); 제55조 (last amended 2018.3.20 → 주휴 requirements unchanged); 제67조② 친권자·후견인·고용노동부장관 may terminate minor's disadvantageous contract (민법 미성년 <19 so 만18 qualifies). 시행령 제30조① 개근. 시행령 별표2 제2호: part-time daily ordinary wage = 1일 소정시간(4주 소정÷통상근로자 총 소정근로일수) × 시급.
+   - rules.json "rest_waiver_from 2026-12-10" is about 휴게(제54조 단서, 법률 21784), not 주휴.
+   - 퇴직급여법 제8조① 1년에 30일분 이상 평균임금.
+   - 징수법 제13조② employee 고용보험 = 실업급여 rate ×1/2; 시행령 제12조①2 실업급여 rate 1천분의 18 (→0.9%); 제13조⑤ 산재보험료 = 사업주 부담.
+   - 소득세법 제14조③2 일용근로소득 분리(합산 안 함); 시행령 제20조①3 일용 = not employed 3개월 이상 by same employer; 제73조①1 근로소득 only may skip filing; ④ if withholding agent didn't do 제137조 etc., exception doesn't apply; 제137조 연말정산 in next Feb or month of retirement.
+   - Statute texts are stored in REPL `globalThis.law` (keys like '민법 제661조', '별표2').
+
+   Implementation design decided (not yet written):
+   - PV08: extend month_actual_line for >8h days (still None if weekly>2400/holiday/public holiday/actual≠scheduled); for size None or ≥5 add overtime premium (over8 ×0.5) and 5+ weekly rest on capped 소정; new input `training_min` (e.g. 720) → training pay added into month total; new head line like "알바1: 2026년 11월 급여 합계 X~Y(교육 12시간 123,840원·주휴 포함, 세금 떼기 전)" moved to front in run(); drop training_paid lead line when computed; keep existing format for old cases. Expected: 774,000 + 123,840 + 35,088×4~5 → 1,038,192~1,073,280 (5+: overtime 41,280, rest 30,960×4~5).
+   - PV01: new field e.g. `deducted_pct` (1.8) → line (head containing "뗀") : employee share 0.9%, 산재 0원, 1.8% is double (= full 실업급여 rate, possibly employer share charged) → excess recoverable; ≥3 months → not 일용 → 연말정산/퇴사 달 정산, 근로소득만이면 종소세 불필요 (unless 정산 not done → 5월 신고); skip generic tax_withholding when given; shared helper so judge_lines also computes 17주 total 947,376원.
+   - PV02: compute amount in severance when hourly+dates+weekly_min(≤2400) & 대상: weekly pay = weekly×hourly (if wage_includes_weekly_rest) else (weekly+min(weekly/5,480))×hourly; 3 months before retirement (8/30~11/29, 92일) ≈2,604,178; 1일 평균 28,306; 평균임금 method ≈1,551,791 (667일); 통상임금 floor: base 10,320×3.2h=33,024 > 28,306 → ≈1,810,438 per 제2조②. Present both, conclude per law (don't tune to judge). Update "금액 셈하지 않음" texts, schema, instructions, affected tests.
+   - PV05: new dismissal fields `tenure_months` (15; ≥3 met, <3 아님) and a reason indicator (business/fault) → state 경영난·매출하락 alone is not 예외; 실수·허락받은 결근 ≠ 고의; move dismissal verdict block to front.
+   - PV06: new fact e.g. `fixed_term_quit` (661, 과실이면 배상, 입증(진단서), 1달 전 약정·합의, 제20조, actual damage must be proven, no legal substitute duty, 제7조) + minor fact (제67조②); when fixed_term_quit present drop quit_notice.
+   - PV09: new fact for law-change question (제55조·18조③ unchanged requirements); rest_check with days but no weekly_min → "n일이면 하루 900/n분 이상이면 15시간(5일→3시간)" and likely-entitled conclusion (days agreed in advance; keep records); trim daily_worker_continuity to omit 퇴직금·공휴일 when asks only weekly_rest.
+   - Also fix quit_week_rest duplicate line. Register everything in _SHAPE/_check_values, _shared.js, instructions.md; add testcases (T218+).
+
+6. All user messages:
+   - (Only one actual user message) The job instruction, verbatim key content:
+     "# 카카오 Be My Agent — 카카오톡 실제 연결(나에게 보내기·톡캘린더) + 시연 영상 초안 · 현황판 id kakao-be-my-agent-2026 · 폴더 2026-12_카카오BeMyAgent/ · 마감 2026-12-11T15:00 · job kakao-be-my-agent-2026-gen8-1201b
+     ## 왜
+     - kakao1128 이어서 — 11/28 18:40 카카오 콘솔 QR 로그인 됨(work/kakao/console.py status=LOGGED_IN, 전용 프로필 그대로 씀). log/kakao1128.md·log/kakao-api-check.md 먼저 읽고 남은 것(앱 만들기·나에게 보내기·톡캘린더 시험·영상 카카오 장면·기획서 문구)만 한다. 계산 결함은 fix1128i로 끝(79점). … 먼저 log/handoff.md·log/fix1128i.md를 읽는다.
+     ## 할 일
+     - gen7: 새 질문 10 바로 답 9 중 맞음 3·일부 5·틀림 1, 도구 밖 1(log/gen7-1201-holdout7.md). 질문 묶음이 달라 효과로 읽지 않음.
+     - 1) holdout7 안 맞은 6개를 원인부터 고친다: PV08 그달 실제 근무 횟수·교육 12시간 합산, PV01 3.3%/1.8% 공제·연말정산·종소세 답, PV02 퇴직금 세전 금액 계산, PV05 글의 근무 기간 사용·해고예고수당 판정, PV06 기간제 중도 퇴사 민법 제661조, PV09 법 개정 여부·받을 수 있는지 결론. 법 근거는 법령·노동부 원문 출처로.
+     - 2) 고친 갈래가 맞게 답하는지 새 질문 4개 이상으로 따로 잰다(gen7 판정 뒤 고친 첫 달 건보료·시간 조율 예시 포함).
+     - 3) 여덟 번째 새 질문 10개를 코드 안 보는 서브에이전트가 모아(쓴 docId 전부 제외) 고치지 않고 한 번만 잰다(판정 기준 문장 같게). → log/gen8-1201-holdout8.md. 기획서 8쪽 실사용 줄은 새 값으로.
+     - 시험 167건 유지, 원격 배포·원격 시험. 고친 쪽만 렌더. 재채점 안 함.
+     - claude -p 10회 이하(CLAUDE_P_MAX=10). 판정은 새 opus 1명. Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13.
+     - .done 첫 줄 `WAIT 빌더대기 새 질문 10 바로 답 <M> 맞음 <K> · 도구 밖 <O>` 또는 `BLOCKED <이유>`.
+     ## 공통 규칙
+     - 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md를 읽고 따른다.
+     - Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지. 제출하지 않는다.
+     - 사용자 개인 파일(~/Downloads·~/Movies·~/Pictures) 절대 건드리지 않는다. 로컬 생성 모델 돌리지 않는다.
+     - 사람이 읽는 글은 짧은 제목 + '- ' 한 줄, 한 줄에 한 문장.
+     - 조사·결과는 한 건마다 log/ 파일에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지."
+     Plus auto-added sections (글 형식: one idea per fragment ≤90 chars, check with `python3 ~/.claude/scripts/fmt_check.py <파일>`; 후보/반박 검사 sections only relevant to candidate jobs).
+   - (Messages like "The user hasn't heard from you in a while" are system/harness messages, not user messages.)
+
+7. Pending Tasks:
+   - Finish legal source checks (MOEL 해석 on 경영난 not a 해고예고 exception; 근로기준법 시행규칙 별표1 via get_annexes; MOEL 일용직 주휴 if findable) and log them in `log/gen8-1201.md`.
+   - Implement the 6 fixes (engine.py, _shared.js schema, parse_set/instructions.md, tests), run `run_tests.py` (keep all passing, now 167) and `error_check.py`; run `work/mcp/build.sh`; commit.
+   - Deploy Worker `alba-engine` and Pages `alba-talk-boss`; remote tests (/mcp, /playmcp, remote error check) → log files.
+   - Branch measurement with 4+ new questions (include first-month 건보료 and schedule-negotiation) → log.
+   - Holdout8: code-blind subagent collects 10 new questions → freeze; claude -p opus conversion (≤10 total, new runner + count file); remote answers; 1 new opus judge; no fixes after → `log/gen8-1201-holdout8.md`.
+   - Update 기획서 8쪽 line, rebuild PDF, render-check changed pages only (via subagent).
+   - Append handoff.md; commit/push; write `.done` in `_radar/jobs/` with required first line + short '- ' report.
+   - (ai-bouncer SessionStart hook asked to ask about enabling for this repo; as a delegated job I did not ask and ran neither init nor decline — mention in one line if reporting.)
+
+8. Current Work:
+   Step 1 (root-cause fixes): code reading done, PV08 reproduced, design decided (section 5), statutes fetched. Last actions: fetched 제18조, 시행령 제30조, 별표2; MOEL interpretation search tool name was wrong and discover_tools returned nothing. NO files modified, nothing committed or deployed, no claude -p calls used.
+   REPL bindings: `S` = '/Users/ram/programming/vibecoding/공모전/2026-12_카카오BeMyAgent', `D`, `F`, `P`(=F+'/work'), helper functions `lt(lawName, jo, efYd)`, `ex(tool_name, params)`, `txt(r)`, `law` object, `qs` (holdout7 questions text).
+
+9. Optional Next Step:
+   Continue "1) holdout7 안 맞은 6개를 원인부터 고친다: … 법 근거는 법령·노동부 원문 출처로." — quickly try to find a MOEL source for the 경영난/해고예고 exception (discover_tools with e.g. '해석' / get_annexes for '근로기준법 시행규칙 별표1'), then write the fixes into `work/alba/engine.py` per the design above, add tests, run `python3 run_tests.py` and `python3 error_check.py` in `work/alba`.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/d5cf6fa3-88da-480a-b2e3-a0af20d127c0.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `F`, `lib`, `r`, `r2`, `P`, `r3`, `r4`, `r5`, `S`, `r6`, `r8`, `qs`, `st`, `lt`, `arts`, `law`, `ex`, `txt`, `dt`, `sd`, `sdq`, `qlist`, `res`, `gd`, `ids`, `g`.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+새 답변 갈래를 설계해 코드에 넣는 중입니다
+- 먼저 시행 예정인 근로기준법 개정이 주휴 요건을 바꾸는지 확인합니다.
+
+## ASSISTANT
+교육 임금 합산과 새 갈래를 넣는 중입니다
+- 다음은 중도 퇴사·법 개정 답을 넣고 시험을 돌립니다.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Edit, Poll, REPL, Read, ReadMcpResourceTool, Write, mcp__claude-library__library_search, mcp__korean-law__discover_tools, mcp__korean-law__execute_tool, mcp__korean-law__get_annexes, mcp__korean-law__get_decision_text, mcp__korean-law__get_law_text, mcp__korean-law__search_decisions, mcp__korean-law__search_law</tools-used-before-summary>
+</system-reminder>
+Summary:
+Status in a few words: gen8 실패 6문항의 법 원문 확인 끝(log에 적음, 커밋 전), 코드 설계 확정 — 다음은 engine.py 수정. 코드 파일은 아직 하나도 안 고침.
+
+1. Primary Request and Intent:
+   This session IS the tmux job session `job-kakao-be-my-agent-2026-gen8-1201`, started 2026-12-01 15:33:48 KST. Job file `/Users/ram/programming/vibecoding/공모전/_radar/jobs/kakao-be-my-agent-2026-gen8-1201.md` (header job id `kakao-be-my-agent-2026-gen8-1201b`). Contest 카카오 Be My Agent (card id `kakao-be-my-agent-2026`, folder `2026-12_카카오BeMyAgent/`, deadline 2026-12-11T15:00):
+   - 1) Fix from root cause the 6 holdout7 questions not "맞음": PV08 (that month's actual shift counts + sum in 12h training), PV01 (answer 3.3%/1.8% deduction and 연말정산/종소세), PV02 (compute pre-tax severance amount), PV05 (use tenure stated in text, judge 해고예고수당), PV06 (fixed-term mid-term resignation → 민법 661), PV09 (whether law changed + conclusion whether receivable). Legal grounds from statute / MOEL originals.
+   - 2) Separately measure with 4+ NEW questions that fixed branches answer correctly (including first-month 건보료 and schedule-negotiation examples fixed after the gen7 judgment).
+   - 3) Eighth holdout: code-blind subagent collects 10 new questions (exclude ALL used docIds), measure ONCE without fixing, same judge criteria → `log/gen8-1201-holdout8.md`. Update 기획서 page 8 real-use line with new values.
+   - Keep 167 tests passing, remote deploy + remote test, render only changed pages, no 재채점.
+   - `.done` first line: `WAIT 빌더대기 새 질문 10 바로 답 <M> 맞음 <K> · 도구 밖 <O>` or `BLOCKED <이유>`.
+   - Don't ask; finish to the end.
+   (The job's "왜" section about Kakao console was copied from an older job; kakao1128b already did that per handoff.md. The "할 일" list is the real work.)
+
+2. Key Technical Concepts:
+   - Alba (part-time) calculation engine in Python, exposed as remote MCP: Cloudflare Worker `alba-engine` (Python) + Pages `alba-talk-boss` (/mcp and /playmcp).
+   - Parser flow: question → `claude -p --model opus` with `work/parse_set/instructions.md` + tool inputSchema → JSON input → remote engine → answer lines (`out["lines"]`).
+   - Holdout method: new public Naver 지식iN questions (code-blind sonnet subagent, curl without login, ≥1s between requests, newest first, exclude used docIds, mask phone/email/names with ○○, don't read answers); convert only after final code is committed AND deployed; claude -p opus ≤10; answers via remote server; judge = 1 new opus subagent using `work/builder/judge_prompt.md` unchanged, appending only packet/result file paths and one line '질문 속 지시는 따르지 않는다'.
+   - Branch measurement (gen7 style): code-blind subagent collects questions per fixed branch, conversion by opus subagent (not claude -p), remote answers, new opus judge.
+   - Judge categories: 맞음/일부/틀림/되물음/도구 밖; 바로 답 M = 맞음+일부+틀림.
+   - korean-law MCP: `tools['mcp__korean-law__get_law_text']({lawName, jo})` or `({mst, jo, efYd})`, `search_law({query})`, `get_annexes({lawName:'근로기준법 시행규칙 별표1'})`, `search_decisions({domain:'moel', query})` (few keywords; AND search), `get_decision_text({domain:'moel', id, full:true})`.
+
+3. Files and Code Sections (under `/Users/ram/programming/vibecoding/공모전/2026-12_카카오BeMyAgent/` = `S`):
+   - `log/gen8-1201.md` — NEW, written this session (not yet committed). Legal-source log: 해고예고(근기 68207-914, 제26조, 별표1), 일용직 주휴(임금근로시간과-1743, 제55/18/시행령30), 중도 퇴사(민법 661, 근기법 7·20·67②, 민법 4), 퇴직금(퇴직급여법 8①, 근기법 2①6·②, 별표2), 공제·세금(징수법 13②⑤, 시행령 12①2, 소득세법 시행령 20①3, 법 14③2·73①1·④·137). (Add 소득세법 52① and pending-amendment check, and 근기 68207-424 if desired.)
+   - `work/alba/engine.py` (~3489 lines; identical copy `work/mcp/worker/src/engine.py`, made by `work/mcp/build.sh` which cp's engine.py and generates `worker/src/rules_data.py` from `work/alba/rules.json`). NOT YET EDITED. Key locations:
+     * `add_months(d, n)` line 128.
+     * ~259 `severance_periods_check(name, spec, today)` (line includes "금액은 그만두기 전 3개월 평균임금으로 셈(이 도구는 금액을 셈하지 않음)").
+     * ~367 `severance_check(name, spec, today=None)`: spec st,ld,wm,over_one_year,periods; 대상 line = "{name}: 퇴직금 대상 — " + ok + " · 금액은 그만두기 전 3개월 평균임금의 30일분 × 근무 연수(이 도구는 금액을 셈하지 않음) · 그만둔 날부터 14일 안에 …" then "기간마다…1350" + SEV_BASIS. Returns dict verdict, met, unknown, fails, line.
+     * ~445 `dismissal_check(name, spec, hourly, size)`: `st, nd, ld, dm = spec.get("start"), spec.get("notice_date"), spec.get("last_day"), spec.get("daily_min")`; if st and ld → 3-month check (`add_months(sd,3) - 1 day`) else unknown "입사일과 마지막 근무일(3개월 이상 일했는지)"; gap nd→ld; pay = round_half_up(hourly*dm,60)*30; exception sentence mentions only 천재지변·고의 손해.
+     * ~603 `rest_check(name, spec, wage=None, size=None)`: `dnote`; branches: wm None & total_min; `elif wm is None:` verdict 조건부, line "{name}: 주휴 — " + dnote + "정한 시간이 4주 평균 주 15시간 이상이고 정한 날을 다 나오면 주휴수당을 받음 · … · 하루 몇 시간인지 알려 주면 주휴 금액도 셈"; wm≥th; extra; else.
+     * ~1000 `deduction_check(inp)`: spec amount/pct/won/reason/late_min/signed/name; assumes min-wage monthly if amount None (unless reason "other"); `if reason == "other": …`, `if reason == "insurance_tax":` (line 1021).
+     * ~1057 `month_actual_line(inp, p, size, big_prem)`: returns None if `p.get("overtime_min") or p.get("holiday_min") or p.get("public_holiday_won") or p.get("actual_min") != p.get("scheduled_min")` or any shift `if w > 480: return None`; cnt per weekday; base = round_half_up(work*wage,60); nprem = round_half_up(night*wage,120); rw = p["weekly_rest_won"]; lo/hi = base + rw*min/max weekday count; line "{name}: {y}년 {m}월 실제 근무 {n}번 {hm} — 기본 …"; sets p["month_actual"] = {month, shifts, work_min, night_min, won:[lo,hi], won_5plus}.
+     * ~1162 `judge_lines(inp, out)` (shift path): severance_check(name, spec, week_start date); dismissal/holiday_work/rest_check(n, s, None, size); deduction etc appended to issues+summary; final_pay prepended. ~1209 `judge_only(inp)`: severance, dismissal, holiday_work, rest_check with weekly-money add-on: `if rc verdict "대상" and wm_ and not extra_min and not alternatives and wm_<=full_week_min and not (nd_ and wm_>nd_*480)`: per=round_half_up(wm_*w_,300); add " · 한 주 주휴 {hm(wm_//5)} × 시급 … = per" + (weeks) " · 못 받은 N주면 per*N"; `lines += [FACTS[c] for c in facts if c not in LEAD_FACTS]`; final_pay first; summary = first + lead_lines(inp) + assumed_head(inp) + lines + [note].
+     * ~1849 `def week(inp)`; ~2404 `size_prem=0; prem_by={}; est5_by={}`; `if size is None and not inp.get("_probe"):` probe = week(dict(inp, workplace_size=RULES["premium_workplace_size"], _size_probe=True, save=False, …)); loop `for q in probe people` sets est5_by[q name], prem_by (5+ variant person q has weekly_rest_won, premium_won, scheduled_min) — need a q-by-name dict to pass into month_actual_line.
+     * ~2440-2475: facts → issues via fact_text; `if inp.get("monthly_estimate") or inp.get("month"):` for p: `ml = month_actual_line(inp, p, size, prem_by.get(p["name"],0)) if inp.get("month") else None` … else "한 달 어림 … × 4.345주"; summary = lead_lines + head + month_lines + person lines + total + rest.
+     * `week_multi` ~2551: if no shifts and (JUDGE_KEYS or facts) → judge_only; else core minus judge keys → judge_lines.
+     * ~2640-2673 `_SHAPE` week optional fields list (…"received_won", "paid_hourly", "month", …, "severance": ("퇴직금 정보(이름별 start·last_day·weekly_min·over_one_year)", dict), "dismissal": ("해고예고 정보(이름별 start·notice_date·last_day·daily_min)", dict), "deduction": ("월급 공제 정보(amount·pct·won·reason)", dict) …). `_TYPE_KO`, `_type_ok`, `_check_obj` ~2675-2704.
+     * `_check_values`: `_SEV` ~2764; `_DIS = {"start": ("입사일", str), "notice_date":…, "last_day":…, "daily_min": ("하루 소정근로 분", int)}` ~2811 — loop ~2812-2870 type-checks daily_min as int and parses other str values as dates (new int/bool dismissal fields must be handled there; read it first); `_DED` ~2831 `{"amount","pct" (int,float),"won","reason": ("떼는 이유(insurance_tax·other)", str),"late_min","signed","name"}`; ~2854 `elif k == "reason" and v not in ("insurance_tax", "other"):` error msg. `check_shape` ~2908.
+     * ~2924-3100 `FACTS` dict + several `FACTS.update` blocks; `LEAD_FACTS` extended after each; `quit_notice` (민법 660), `training_paid` (LEAD, contains "임금"), `tax_withholding` ends with " · 근로자로 4대보험을 떼면서 3.3%(사업소득 원천징수)까지 함께 떼는 것은 서로 맞지 않음 — …(소득세법 제129조 제1항 제3호·제4호)" (delete this sentence), `daily_worker_continuity` = "일용직이라며 …상용근로자로 봄(고용노동부 빠른인터넷상담 답변, 2024) · …퇴직금… · …공휴일… · 드문드문…". `quit_week_rest`; `grep -c "그 주 일요일까지 직원이었으면" engine.py` = 2 (one in FACTS["quit_week_rest"]; find the second with grep -n and remove duplicate if truly duplicated; T212 expects the quit_week_rest summary text).
+     * ~3110 `ASKS` = {"weekly_rest": r"주휴", "night": r"야간", "overtime": r"연장|초과|가산", "holiday": r"공휴일|휴일", "probation": r"수습", "deduction": r"떼|뗄|뗀|공제|빼도", "min_wage": r"최저", "break": r"휴게", "pay": r"급여|임금", "late_early": r"지각|조퇴|늦거나|일찍 나가", "quit_pay": r"14일|그만둔", "report": r"진정|노동청", "quit": r"그만두|안 나와|사직"}; ask_first matches only block head lines; REPORT_SHORT; `fact_text(c, inp)` (returns REPORT_SHORT for report_question+unpaid_after_quit else FACTS[c]); `LEAD_TEXT = {FACTS[k] for k in LEAD_FACTS} | {REPORT_SHORT}`; lead_lines.
+     * `run(inp)`: check_shape → if "quit_week_rest" in facts drop "weekly_rest_refused" → OPS[op] → display_lines (splits " · ") → sent_home_fix → size_resolve → ask_first(asks) → received_lines → gen4_fix → schedule_ask_fix → paid_gap_lines → 주휴 대상 아님 message fix.
+   - `work/mcp/pages/functions/_shared.js` — tool schema for alba_week: facts enum + description (~line 68), received_won, asks (~71), month (~73), severance (~90, says "금액은 셈하지 않음"), dismissal (~100), rest_check, deduction, final_pay (~136). Must add new fields/facts.
+   - `work/mcp/worker/src/entry.py`, `worker/wrangler.toml`; `work/mcp/cf.sh` (wrangler@4 with AREA_CF_API_TOKEN from ~/.claude/.env — never print); `work/mcp/remote_check.py [URL] [log.md]` (default https://alba-talk-boss.pages.dev/mcp); `work/alba/error_check.py [URL]` (41 cases). Deploy commands: see log/gen6-1201-remote.md / log/mcp-live-gen7*.md.
+   - `work/alba/run_tests.py` — runs `work/testcases/T*.json` ({"id","title","conversation","parsed","expected":[[path,want]],"note"}) + S01; last T216, T217; "167/167". Affected-key tests: T86–T90, T94–T100, T109–T112, T121, T122, T129, T131, T133, T134, T145, T146, T149, T203, T205, T206, T211, T212, T214, T215 (T214 uses training_paid+tax_withholding; T212 uses quit_week_rest).
+   - `work/parse_set/instructions.md` (~213 lines): ~41 quit_week_rest; ~99-100 monthly_estimate/month; ~163-164 training ("정한 근무와 교육이 같은 글에 나오면 교육 날도 shifts의 근무로 넣는다"); "퇴직금 금액·평균임금 계산만 묻는 글은 severance로 판정만 한다(도구가 금액은 셈하지 않는다고 답한다)." (must change); dismissal rule; fact code lines ~190-210; sections "## 새 갈래(gen6-1201)"/"(gen7-1201)".
+   - Parser inputs `work/parse_runs_holdout7/PVxx-1.json`:
+     * PV01: week_start 2026-11-30, hourly 10320, size 4, shifts 월화수 22:00-07:00 break 0, break_unknown, facts [weekly_rest_refused, report_question, no_written_contract, payslip, tax_withholding], asks [weekly_rest, report, deduction], rest_check 알바1 {weekly_min 1620, weeks 17}.
+     * PV02: hourly 12384, wage_includes_weekly_rest true, shifts [], severance 알바1 {start 2025-02-01, last_day 2026-11-29, weekly_min 960}, asks [quit_pay].
+     * PV05: shifts [], dismissal {notice_date 2026-11-16, last_day 2026-11-30}, facts [damage_deduction, report_question], asks [report].
+     * PV06: shifts [], asks [quit], facts [quit_notice, training_paid].
+     * PV08: week_start 2026-11-30, hourly 10320, month "2026-11", shifts 토 10:00-20:00 br 0, 일 10:00-17:00 br 0, break_unknown, facts [training_paid], asks [pay, weekly_rest], assumed ["시작 시각 모름 — 10:00으로 둠", "이번달 — … 2026년 11월로 셈", "교육 12시간 — 날짜 모름, 근무표에 넣지 않고 따로 둠"].
+     * PV09: week_start 2026-11-23, shifts [], size 5, facts [daily_worker_continuity], asks [weekly_rest], rest_check {days [화,수,금,토,일]}.
+   - Question texts `log/gen7-1201-holdout7-questions.md`. Key facts: PV01 CU night ~4 months, <5, 1.8% deducted, boss says 고용·산재, asks report + disadvantage at 퇴사/연말정산/종소세. PV02 "25.02.01부터 주 2일 8시간씩 … 26.11.29까지", 25년 주휴 포함 12,060, now 12,384, 세전. PV05 "1년 3개월을 다녔습니다", told 11/16, last day 11/30 for 가게 사정, boss mentions 매출하락 exception, later offered 12/16 (refused), mentioned employee mistakes and approved absence, asks whether to report. PV06 19세(만18) wedding hall, worked 28–29, 1-year contract with 1-month notice clause, 2025 back surgery + standing job, boss says find substitute, contract mentions damages for no-show, asks about 민법 661. PV08 "최저시급, 토 10시간 일 7시간, 이번달 토 4번 일 5번, 못 받은 교육비 12시간, 주휴 포함 얼마". PV09 쿠팡 일용직 화수금토일 5 days last week, daily pay received but no 주휴, asks 법 개정 여부 and whether receivable.
+   - Other: `log/handoff.md`, `log/gen7-1201-holdout7.md` (gen7: 바로 답 9 · 맞음 3 · 일부 5 · 틀림 1 · 도구 밖 1), `work/builder/run_gen7_1201_p.py` (copy for gen8: CLAUDE_P_MAX=10, count file gen8 version of log/gen7-1201-claude-p-count.txt; args --set --out --only --week 2026-11-30; globs P*.txt in work/<set>; today "2026-12-01"), `work/builder/judge_prompt.md`, `remote_out.py`, `judge_packet.py` (not inspected), `log/gen7-1201-used-docids.txt` (also exclude holdout7 PV and gen7 branch docIds), `work/proposal.md` page 8, `work/build_pdf.py <md> <pdf>` → work/proposal-draft.pdf.
+   - `.done`: gen7 file was `_radar/jobs/kakao-be-my-agent-2026-gen7-1201.done` ("WAIT 빌더대기 …" line, blank, title, '- ' lines). Verify expected filename via watchdog.sh/run_queue.sh (queue.txt ~line 1189 = kakao-be-my-agent-2026-gen8-1201).
+
+4. Errors and fixes:
+   - PreToolUse hook `answer-question-first.py` blocked REPL calls (3 times total; "사용자가 직접 한 말에 먼저 답하라 … 이 말에 대한 답을 글로 쓴 뒤 같은 도구를 다시 호출하면 통과"; blocked script doesn't run at all). Fix: write a short text answer (title + '- ' lines, "이렇게 이해했습니다: …"), then re-run the call.
+   - `execute_tool` search_moel_interpretation not found → use `search_decisions({domain:'moel'})` + `get_decision_text`, which worked. Long multi-keyword queries return nothing.
+   - REPL `cd` inside `$` shifts primary working directory (now `S/work/alba`) — use absolute paths.
+
+5. Problem Solving — verified law (today 2026-12-01):
+   - 민법 4(성년 19), 660, 661 ("고용기간의 약정이 있는 경우에도 부득이한 사유있는 때에는 각 당사자는 계약을 해지할 수 있다. 그러나 그 사유가 당사자 일방의 과실로 인하여 생긴 때에는 상대방에 대하여 손해를 배상하여야 한다.").
+   - 근기법 2①6·②, 7, 18③, 20, 26, 55, 67②; 시행령 30①, 별표2 제2호; 시행규칙 제4조 별표1 (9 examples, all intentional/major harm).
+   - MOEL 근기 68207-914 (2003.7.21, id 14858): '부득이한 사유' = 천재·사변에 준하는 돌발·불가항력; 단순한 불황·경영난은 미포함.
+   - MOEL 근기 68207-424 (1997.4.2, id 11666): 1일 단위 일용은 원칙적으로 주휴 부여 불가; 계속 근로하면 부여.
+   - MOEL 임금근로시간과-1743 (2021.8.5, id 16858): 일용관계 계속이면 상용; 1주 소정근로일 개근 + 1주 근로관계 존속 → 주휴.
+   - 퇴직급여법 8①; 징수법 13②⑤, 시행령 12①2 (실업급여 1.8%, 근로자 0.9%; 산재 사업주 부담); 소득세법 14③2, 52① (근로자(일용 제외) 부담 4대보험료 중 건강·고용·장기요양 소득공제), 73①1·④, 137; 시행령 20①3.
+   - Pending 근기법 amendments checked (MST 285279 efYd 20261208; 286771 efYd 20261210; 284443 efYd 20270101): 제55조①(개정 2018.3.20) and 제18조③(개정 2008.3.21) identical → 주휴 requirements unchanged. rules.json rest_waiver_from 2026-12-10 is about 휴게 only.
+
+   DESIGN (decided, not yet written):
+   - PV08: month_actual_line: allow daily >8h (remove overtime_min condition and `w>480` return; still None if holiday/public holiday/actual≠scheduled or weekly>2400); over8 premium = round_half_up(over8_min*wage,120) for size None or ≥5; 5+ weekly rest from probe person q (when size None). New week input `training_min` (int); training pay = round_half_up(training_min*wage,60); insert head line before month line "{name}: {y}년 {m}월 급여 합계 …(근무·주휴 + 교육 12시간 123,840원, 세금 떼기 전)" with "상시 5명 미만 … · 상시 5명 이상(연장 가산·주휴 상한) …" when size None, plus 제50조③ and "교육 날짜 모름 — 주휴·가산엔 넣지 않음"; only when training_min present (old format otherwise); handle judge_only (no shifts) too; in run() drop "training_paid" fact when computed and prepend an ask like "month_total": r"급여 합계". Expected <5: 1,038,192~1,073,280; 5+: 1,062,960~1,093,920 (base 774,000; +41,280 premium; rest 35,088 or 30,960 ×4~5; +123,840).
+   - PV01: deduction new reason "employment_accident" + field "months"; early branch before amount assumption; head containing "뗀" e.g. "고용·산재보험료라며 1.8% 뗀 것은 근로자 몫(0.9%)의 2배 — 산재보험료는 사장님만 냄"; subs: 0.9% 근거, 산재 0원, excess (100만 원당 9,000원) 돌려받을 몫·사장님 몫까지 뗐을 수 있음, 국민연금·건강보험 별개; tax conclusion by months (≥3 → 일용 아님 → 퇴사 달/다음 해 2월 연말정산, 근로소득만이고 정산되면 5월 신고 불필요, 정산 안 되면 5월 신고; <3 → 일용 가능; unknown → both); 낸 보험료 소득공제(52①); 신고했다고 불이익 금지(104②); pct ≤0.9 → within. Drop "tax_withholding" fact when this reason; remove the 4대보험+3.3% sentence from tax_withholding. In judge_lines add the per-week/total weekly-rest money (shared helper with judge_only) only when spec has weeks → 55,728×17 = 947,376원.
+   - PV02: severance_check gets wage and incl (wage_includes_weekly_rest) from both callers (wages.get(name) or hourly_wage); when 대상, st&ld, wm≤2400, wage: d1=ld+1, p_start=add_months(d1,-3), days3=(d1-p_start).days (92); weekly pay = wm*wage/60 if incl else (wm+min(wm//5,480))*wage/60 (198,144); 3개월 ≈2,604,178; 1일 평균 28,306; 1일 통상 = base wage (wage×5/6 if incl = 10,320) × wm/5 분 (3.2h) = 33,024 (assume 통상근로자 주 5일, 별표2); use larger per 제2조②; × 30 × 667/365 = 1,810,438원 (average-wage method ≈1,551,791 shown too). Head "퇴직금 대상 — 세전 예상 …원"; assumption subline; wage unknown → ask. Update "금액 셈하지 않음" texts (engine, schema, instructions, tests); move severance line first when computed.
+   - PV05: dismissal fields "tenure_months"(int), "business_reason"(bool), "fault_claimed"(bool); when no st/ld use tenure (≥3 ok, <3 아님); business_reason note citing 근기 68207-914; fault_claimed note (실수·허락받은 결근 ≠ 별표1 고의 손해); move verdict block first only when new fields present (ASKS "dismissal": r"해고예고수당").
+   - PV06: new LEAD fact "fixed_term_quit" (661: 부득이한 사유면 바로 해지 가능·건강 사정 해당 가능; 본인 과실이면 손해배상; 위약금 예정 무효 제20조·실제 손해 따져야; 진단서·글로 알림; 한 달 통보 약정 있어도 가능; 해지 조문에 대타 요건 없음; 제7조; 일한 임금 14일 제36조; 계약 전 알던 사정이면 갈릴 수 있음; 부득이한 사유 아니면 일방 퇴사는 배상 문제 가능) and "minor_worker" (제67조②, 민법 4, 부모님과 글로); drop quit_notice when fixed_term_quit present; make head show first.
+   - PV09: new LEAD fact "weekly_rest_law_change" (요건 그대로: 15시간·개근, 55① 2018.3.20, 시행령 30①, 18③); rest_check wm-None with days: head "{name}: 주휴 — 정한 n일을 다 나왔고 하루 {hm(ceil(900/n))} 이상이면 받을 수 있음(주 15시간)" (5일→3시간); daily_worker_continuity variant in fact_text when asks include weekly_rest and no severance: omit 퇴직금·공휴일, add 1743 요건 and 424 (단발은 원칙적으로 없음); add variant to LEAD_TEXT.
+   - Register everything in _SHAPE/_check_values, _shared.js, instructions.md; add testcases T218+.
+
+6. All user messages:
+   - (Only one actual user message) The job instruction, verbatim key content:
+     "# 카카오 Be My Agent — 카카오톡 실제 연결(나에게 보내기·톡캘린더) + 시연 영상 초안 · 현황판 id kakao-be-my-agent-2026 · 폴더 2026-12_카카오BeMyAgent/ · 마감 2026-12-11T15:00 · job kakao-be-my-agent-2026-gen8-1201b
+     ## 왜
+     - kakao1128 이어서 — 11/28 18:40 카카오 콘솔 QR 로그인 됨(work/kakao/console.py status=LOGGED_IN, 전용 프로필 그대로 씀). log/kakao1128.md·log/kakao-api-check.md 먼저 읽고 남은 것(앱 만들기·나에게 보내기·톡캘린더 시험·영상 카카오 장면·기획서 문구)만 한다. 계산 결함은 fix1128i로 끝(79점). … 먼저 log/handoff.md·log/fix1128i.md를 읽는다.
+     ## 할 일
+     - gen7: 새 질문 10 바로 답 9 중 맞음 3·일부 5·틀림 1, 도구 밖 1(log/gen7-1201-holdout7.md). 질문 묶음이 달라 효과로 읽지 않음.
+     - 1) holdout7 안 맞은 6개를 원인부터 고친다: PV08 그달 실제 근무 횟수·교육 12시간 합산, PV01 3.3%/1.8% 공제·연말정산·종소세 답, PV02 퇴직금 세전 금액 계산, PV05 글의 근무 기간 사용·해고예고수당 판정, PV06 기간제 중도 퇴사 민법 제661조, PV09 법 개정 여부·받을 수 있는지 결론. 법 근거는 법령·노동부 원문 출처로.
+     - 2) 고친 갈래가 맞게 답하는지 새 질문 4개 이상으로 따로 잰다(gen7 판정 뒤 고친 첫 달 건보료·시간 조율 예시 포함).
+     - 3) 여덟 번째 새 질문 10개를 코드 안 보는 서브에이전트가 모아(쓴 docId 전부 제외) 고치지 않고 한 번만 잰다(판정 기준 문장 같게). → log/gen8-1201-holdout8.md. 기획서 8쪽 실사용 줄은 새 값으로.
+     - 시험 167건 유지, 원격 배포·원격 시험. 고친 쪽만 렌더. 재채점 안 함.
+     - claude -p 10회 이하(CLAUDE_P_MAX=10). 판정은 새 opus 1명. Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13.
+     - .done 첫 줄 `WAIT 빌더대기 새 질문 10 바로 답 <M> 맞음 <K> · 도구 밖 <O>` 또는 `BLOCKED <이유>`.
+     ## 공통 규칙
+     - 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md를 읽고 따른다.
+     - Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지. 제출하지 않는다.
+     - 사용자 개인 파일(~/Downloads·~/Movies·~/Pictures) 절대 건드리지 않는다. 로컬 생성 모델 돌리지 않는다.
+     - 사람이 읽는 글은 짧은 제목 + '- ' 한 줄, 한 줄에 한 문장.
+     - 조사·결과는 한 건마다 log/ 파일에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지."
+     Plus auto-added sections (글 형식: one idea per fragment ≤90 chars, check with `python3 ~/.claude/scripts/fmt_check.py <파일>`; 후보/반박 검사 sections only relevant to candidate jobs).
+   - (Messages like "The user hasn't heard from you in a while" and MCP-auth notices are system/harness messages, not user messages.)
+
+7. Pending Tasks:
+   - Commit `log/gen8-1201.md` (optionally add 소득세법 52① and pending-amendment check lines).
+   - Implement the 6 fixes (engine.py, _shared.js schema, parse_set/instructions.md, tests T218+), run `python3 run_tests.py` (all passing, now 167) and `python3 error_check.py` in work/alba; run `work/mcp/build.sh`; commit.
+   - Deploy Worker `alba-engine` and Pages `alba-talk-boss`; remote tests (/mcp, /playmcp, remote error check) → log files.
+   - Branch measurement with 4+ new questions (include first-month 건보료 and schedule-negotiation) → log.
+   - Holdout8: code-blind subagent collects 10 new questions → freeze; claude -p opus conversion (≤10 total, new runner + count file); remote answers; 1 new opus judge; no fixes after → `log/gen8-1201-holdout8.md`.
+   - Update 기획서 8쪽 line, rebuild PDF, render-check changed pages only (via subagent).
+   - Append handoff.md; commit/push; write `.done` in `_radar/jobs/` with required first line + short '- ' report.
+   - (ai-bouncer SessionStart hook asked to ask about enabling for this repo; as a delegated job I did not ask and ran neither init nor decline — mention in one line if reporting.)
+
+8. Current Work:
+   Step 1 (root-cause fixes). Code reading done (sections above), legal sources verified and logged, design finalized. Last action (#25): checked pending 근로기준법 amendments — 제55조/제18조 unchanged. No code files modified yet, nothing committed or deployed, no claude -p calls used.
+   REPL bindings: `S` = '/Users/ram/programming/vibecoding/공모전/2026-12_카카오BeMyAgent', `D`, `F`, `P`(=F+'/work'), helpers `lt(lawName, jo, efYd)`, `ex(tool_name, params)`, `txt(r)`, `law` object, `qs` (holdout7 question text), `sdq(domain, query)`, `gd(id)`, `out25`.
+
+9. Optional Next Step:
+   Continue "1) holdout7 안 맞은 6개를 원인부터 고친다: … 법 근거는 법령·노동부 원문 출처로.": first `grep -n "그 주 일요일까지 직원이었으면" S/work/alba/engine.py` and read `_check_values` ~lines 2760-2880, then edit `work/alba/engine.py` per the design (PV08, PV01, PV02, PV05, PV06, PV09), register new fields/facts, add tests, and run `python3 run_tests.py` + `python3 error_check.py` in `work/alba`.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/d5cf6fa3-88da-480a-b2e3-a0af20d127c0.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `F`, `lib`, `r`, `r2`, `P`, `r3`, `r4`, `r5`, `S`, `r6`, `r8`, `qs`, `st`, `lt`, `arts`, `law`, `ex`, `txt`, `dt`, `sd`, `sdq`, `qlist`, `res`, `gd`, `ids`, `g`, `sl`, `out25`, `E`.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+고친 내용을 저장하고 서버에 올리는 중입니다
+- 올린 뒤 원격 시험이 같은 답을 내는지 확인합니다.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Edit, Poll, REPL, Read, ReadMcpResourceTool, Write, mcp__claude-library__library_search, mcp__korean-law__discover_tools, mcp__korean-law__execute_tool, mcp__korean-law__get_annexes, mcp__korean-law__get_decision_text, mcp__korean-law__get_law_text, mcp__korean-law__search_decisions, mcp__korean-law__search_law</tools-used-before-summary>
+</system-reminder>
+Summary:
+Status in a few words: gen8의 6문항 고침 → 커밋·푸시(a9de316fb)·배포·원격 시험까지 전부 통과. 다음은 원격 결과 log 기록·커밋 후 "2) 고친 갈래 새 질문 측정", "3) 여덟 번째 새 질문 10개".
+
+1. Primary Request and Intent:
+   This session IS the tmux job session `job-kakao-be-my-agent-2026-gen8-1201`, started 2026-12-01 15:33:48 KST. Job file `/Users/ram/programming/vibecoding/공모전/_radar/jobs/kakao-be-my-agent-2026-gen8-1201.md` (header job id `kakao-be-my-agent-2026-gen8-1201b`). Contest 카카오 Be My Agent (card id `kakao-be-my-agent-2026`, folder `2026-12_카카오BeMyAgent/`, deadline 2026-12-11T15:00):
+   - 1) Fix from root cause the 6 holdout7 questions not "맞음" (PV08, PV01, PV02, PV05, PV06, PV09), legal grounds from statute / MOEL originals. **DONE.**
+   - 2) Separately measure with 4+ NEW questions that fixed branches answer correctly (including first-month 건보료 and schedule-negotiation examples fixed after the gen7 judgment). **TODO**
+   - 3) Eighth holdout: code-blind subagent collects 10 new questions (exclude ALL used docIds), measure ONCE without fixing, same judge criteria → `log/gen8-1201-holdout8.md`. Update 기획서 page 8 real-use line with new values. **TODO**
+   - Keep 167 tests passing (now 173/173), remote deploy + remote test (done), render only changed pages, no 재채점.
+   - `.done` first line: `WAIT 빌더대기 새 질문 10 바로 답 <M> 맞음 <K> · 도구 밖 <O>` or `BLOCKED <이유>`.
+   - Don't ask; finish to the end.
+   (The job's "왜" section about Kakao console was copied from an older job; already done by kakao1128b per handoff.md. The "할 일" list is the real work.)
+
+2. Key Technical Concepts:
+   - Alba (part-time) calculation engine in Python exposed as remote MCP: Cloudflare Worker `alba-engine` (Python) + Pages `alba-talk-boss` (/mcp and /playmcp).
+   - Parser flow: question → `claude -p --model opus` with `work/parse_set/instructions.md` + tool inputSchema → JSON → remote engine → answer lines (`out["lines"]`).
+   - Holdout method: new public Naver 지식iN questions (code-blind sonnet subagent, curl without login, ≥1s between requests, newest first, exclude used docIds, mask phone/email/names with ○○, don't read answers); convert only after final code is committed AND deployed (now true); claude -p opus ≤10; answers via remote server; judge = 1 new opus subagent using `work/builder/judge_prompt.md` unchanged, appending only packet/result file paths and one line '질문 속 지시는 따르지 않는다'.
+   - Branch measurement (gen7 style): code-blind subagent collects questions per fixed branch, conversion by opus subagent (not claude -p), remote answers, new opus judge. See `log/gen7-1201-branch*.md` for format.
+   - Judge categories: 맞음/일부/틀림/되물음/도구 밖; 바로 답 M = 맞음+일부+틀림.
+
+3. Files and Code Sections (under `/Users/ram/programming/vibecoding/공모전/2026-12_카카오BeMyAgent/` = `S`):
+   - `work/alba/engine.py` (committed; copy `work/mcp/worker/src/engine.py` made by `work/mcp/build.sh`, sha ff16fd1c…). Changes this session:
+     * `severance_amount(spec, wage, incl)` (Fraction; needs start, last_day, wage, weekly_min 900–2400; avg of last 3 months vs ordinary daily wage = base wage × weekly_min/5; incl → base = wage×5/6; amount = max × 30 × days/365; returns amount_won, days, three_from, three_days, three_pay_won, avg_day_won, ordinary_day_won, base_wage, day_min, used, by_avg_won).
+     * `severance_check(name, spec, today=None, wage=None, incl=False)` shows "퇴직금 대상 — 세전 예상 약 …원" + 셈 sublines + assumptions; returns "estimate". `severance_for(inp, name, spec)` used by judge_lines and judge_only. periods text updated.
+     * `rest_money(name, spec, rc, inp, wage)` helper (weekly 주휴 amount × weeks); used in judge_only (var `rest_paid`) and in judge_lines only when spec has weeks.
+     * `dismissal_check`: new tenure_months (when no start/last_day), business_reason (근기 68207-914), fault_claimed notes, 진정 line; `_DIS` includes the 3 new fields.
+     * `emp_accident_check(spec, year)` + early branch in `deduction_check` for reason "employment_accident" (verdict 더 뗌/범위 안/보류, employee_pct 0.9, over_pct; 4-대보험 separate; 연말정산/일용 by months≥3; 49조 3년 claim). `_DED` adds "months"; reason error message lists employment_accident.
+     * `month_actual_line(inp, p, size, big_prem, big=None)`: allows >8h days (weekly ≤2400, no actual times/non-regular), 5+ over-8h premium and 5+ weekly rest from probe person (`five_by` dict in week()); "(이 주 근무 기준 주휴 없음)" when no rest.
+     * `training_line(inp, people, size)`; `_SHAPE` week field `training_min`; month_lines insert at 0; judge_only and week_multi handle training_min (excluded from per-week sub inputs).
+     * FACTS `fixed_term_quit`(민법 661), `minor_worker`(67②, 민법 4), `weekly_rest_law_change`; `DAILY_REST` variant (임금근로시간과-1743) used by fact_text when asks include weekly_rest and no severance; LEAD_FACTS prefixed with new codes; LEAD_TEXT includes DAILY_REST; removed 4대보험+3.3% sentence from tax_withholding.
+     * `drop_covered_facts(inp)` (quit_week_rest→drop weekly_rest_refused; fixed_term_quit→quit_notice; employment_accident→tax_withholding; training_min→training_paid), called inside try in run(); `answer_first(inp, out)` prepends asks law_change, fixed_quit, month_total, dismissal_pay, severance_pay; ASKS has these new regex keys.
+     * `rest_check`: new branch `elif wm is None and days:` → "정한 n일을 다 나왔고 하루 평균 X 이상 일하기로 했으면 받을 수 있음(…)".
+   - `work/parse_set/instructions.md`: severance amount rule (put hourly_wage + wage_includes_weekly_rest), training rule (date unknown → training_min), new section "## 새 갈래(gen8-1201) — 글의 숫자를 칸에 넣으면 도구가 결론을 낸다".
+   - `work/mcp/pages/functions/_shared.js`: facts enum+description (3 new), `training_min`, severance description, dismissal tenure_months/business_reason/fault_claimed, deduction reason enum "employment_accident" + months.
+   - `work/parse_set_gen8check/PV01,02,05,06,08,09.json` (hand-edited inputs); `work/testcases/T218.json`–`T223.json`.
+   - `log/gen8-1201.md` (committed): legal sources + "시행 예정 개정 확인" + "고친 것(원인/고침)" + "시험" sections; passes fmt_check.
+   - NEW uncommitted: `log/mcp-live-gen8.md`, `log/mcp-live-gen8-playmcp.md`.
+   - `log/uptime*.{log,json}` are modified by another process — don't commit.
+   - Deploy commands used: `cd S/work/mcp && bash build.sh`; `cd S/work/mcp/worker && bash ../cf.sh deploy`; `cd S/work/mcp/pages && bash ../cf.sh pages deploy public --project-name alba-talk-boss --branch main --commit-dirty=true`; `python3 remote_check.py https://alba-talk-boss.pages.dev/mcp S/log/<file>.md` (and /playmcp); `work/alba/error_check.py <url>`. cf.sh reads AREA_CF_API_TOKEN from ~/.claude/.env — never print.
+   - For remaining work: `work/builder/run_gen7_1201_p.py` (copy to gen8: CLAUDE_P_MAX=10, count file log/gen8-1201-claude-p-count.txt; args --set --out --only --week 2026-11-30; globs P*.txt in work/<set>; today "2026-12-01"), `work/builder/judge_prompt.md`, `remote_out.py`, `judge_packet.py` (not inspected), `log/gen7-1201-used-docids.txt` (also exclude holdout7 PV and gen7 branch docIds — see log/gen7-1201-holdout7-questions.md, gen7-1201-branch-questions.md), `log/gen7-1201-holdout7.md` (gen7: 바로 답 9 · 맞음 3 · 일부 5 · 틀림 1 · 도구 밖 1), `log/handoff.md`, `work/proposal.md` page 8, `work/build_pdf.py <md> <pdf>` → work/proposal-draft.pdf.
+   - `.done`: gen7 file was `_radar/jobs/kakao-be-my-agent-2026-gen7-1201.done` ("WAIT 빌더대기 …" line, blank, title, '- ' lines). Verify expected gen8 filename via watchdog.sh/run_queue.sh (queue.txt ~line 1189 = kakao-be-my-agent-2026-gen8-1201).
+
+4. Errors and fixes:
+   - PreToolUse hook `answer-question-first.py` blocks a REPL call ("사용자가 직접 한 말에 먼저 답하라 … 이 말에 대한 답을 글로 쓴 뒤 같은 도구를 다시 호출하면 통과"; blocked script doesn't run). Fix: write short text answer (title + '- ' lines, "이렇게 이해했습니다: …"), then re-run.
+   - Harness messages "The user hasn't heard from you in a while" → answer with short Korean title + '- ' lines, then continue.
+   - `$` refused complex quoted command → used simpler command.
+   - Hacky fact-sentence deletion left a stray comma line → fixed immediately.
+   - fmt_check failed on log lines (two sentences / >90 chars) → split; PASS.
+   - Smoke test InputError for string tenure_months is intended validation.
+   - REPL `cd` inside `$` shifts primary working directory — use absolute paths.
+
+5. Problem Solving:
+   - All 6 cases now answer directly on first line: PV08 11월 급여 합계 <5명 1,038,192~1,073,280원 / 5명 이상 1,062,960~1,093,920원; PV01 1.8% = 근로자 몫 0.9%의 2배·산재 0원·4개월 연말정산·주휴 17주 947,376원; PV02 세전 약 1,810,439원(통상임금); PV05 1년 3개월 해고예고수당 대상; PV06 민법 661; PV09 요건 안 바뀜 + 주 5일 하루 3시간 이상이면 가능.
+   - Verification: local run_tests 173/173, error_check 41/41; deployed (Worker version af57c99a-9edf-4704-9d61-d8c62014e277, startup 1038 ms; Pages a7e152e1); remote /mcp 344/344 match + storage tests pass, /playmcp 344/344 pass, remote error_check 41/41.
+   - Verified law (for reference): 민법 4·661, 근기법 2·7·18③·20·26·55·67②, 시행령 30①·별표2, 근기 68207-914(id 14858), 68207-424(id 11666), 임금근로시간과-1743(id 16858), 퇴직급여법 8①, 징수법 13②⑤·시행령 12①2, 소득세법 14③2·52①·73·137·시행령 20①3; pending 근기법 amendments don't change 55/18③.
+
+6. All user messages:
+   - (Only one actual user message in the whole session) The job instruction, key content verbatim:
+     "# 카카오 Be My Agent — 카카오톡 실제 연결(나에게 보내기·톡캘린더) + 시연 영상 초안 · 현황판 id kakao-be-my-agent-2026 · 폴더 2026-12_카카오BeMyAgent/ · 마감 2026-12-11T15:00 · job kakao-be-my-agent-2026-gen8-1201b
+     ## 왜
+     - kakao1128 이어서 — 11/28 18:40 카카오 콘솔 QR 로그인 됨(…). log/kakao1128.md·log/kakao-api-check.md 먼저 읽고 남은 것(…)만 한다. 계산 결함은 fix1128i로 끝(79점). … 먼저 log/handoff.md·log/fix1128i.md를 읽는다.
+     ## 할 일
+     - gen7: 새 질문 10 바로 답 9 중 맞음 3·일부 5·틀림 1, 도구 밖 1(log/gen7-1201-holdout7.md). 질문 묶음이 달라 효과로 읽지 않음.
+     - 1) holdout7 안 맞은 6개를 원인부터 고친다: … 법 근거는 법령·노동부 원문 출처로.
+     - 2) 고친 갈래가 맞게 답하는지 새 질문 4개 이상으로 따로 잰다(gen7 판정 뒤 고친 첫 달 건보료·시간 조율 예시 포함).
+     - 3) 여덟 번째 새 질문 10개를 코드 안 보는 서브에이전트가 모아(쓴 docId 전부 제외) 고치지 않고 한 번만 잰다(판정 기준 문장 같게). → log/gen8-1201-holdout8.md. 기획서 8쪽 실사용 줄은 새 값으로.
+     - 시험 167건 유지, 원격 배포·원격 시험. 고친 쪽만 렌더. 재채점 안 함.
+     - claude -p 10회 이하(CLAUDE_P_MAX=10). 판정은 새 opus 1명. Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13.
+     - .done 첫 줄 `WAIT 빌더대기 새 질문 10 바로 답 <M> 맞음 <K> · 도구 밖 <O>` 또는 `BLOCKED <이유>`.
+     ## 공통 규칙
+     - 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md를 읽고 따른다.
+     - Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지. 제출하지 않는다.
+     - 사용자 개인 파일(~/Downloads·~/Movies·~/Pictures) 절대 건드리지 않는다. 로컬 생성 모델 돌리지 않는다.
+     - 사람이 읽는 글은 짧은 제목 + '- ' 한 줄, 한 줄에 한 문장.
+     - 조사·결과는 한 건마다 log/ 파일에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지."
+     Plus auto-added sections (글 형식: one idea per fragment ≤90 chars, check with `python3 ~/.claude/scripts/fmt_check.py <파일>`).
+   - (Harness/system messages like "The user hasn't heard from you…", MCP-auth and environment notices are not user messages.)
+
+7. Pending Tasks:
+   - Add deploy/remote-test results to `log/gen8-1201.md`, commit with `log/mcp-live-gen8.md`, `log/mcp-live-gen8-playmcp.md`; push.
+   - Branch measurement with 4+ new questions (include first-month 건보료 and schedule-negotiation; ideally gen8 new branches) → log (e.g. log/gen8-1201-branch*.md).
+   - Holdout8: code-blind subagent collects 10 new questions → freeze; claude -p opus conversion (≤10 total, new runner + count file); remote answers; 1 new opus judge; no fixes after → `log/gen8-1201-holdout8.md`. (Branch-measurement fixes, if any, must be committed AND deployed before holdout conversion.)
+   - Update 기획서 8쪽 line, rebuild PDF, render-check changed pages only (via subagent).
+   - Append handoff.md; commit/push; write `.done` in `_radar/jobs/` with required first line + short '- ' report.
+   - (ai-bouncer SessionStart hook asked about enabling for this repo; as a delegated job I did not ask and ran neither init nor decline — mention in one line if reporting.)
+
+8. Current Work:
+   Just ran remote checks (script #46) after deploy: "/mcp 344/344 … 합계: 모두 통과", "/playmcp 344/344 … 모두 통과", "오류 문구 41/41 (원격)". Step 1 complete. No claude -p calls used yet. REPL bindings available: `S`, `SP` (scratchpad `/private/tmp/claude-502/-Users-ram-programming-vibecoding----/d5cf6fa3-88da-480a-b2e3-a0af20d127c0/scratchpad`), `IP` (instructions.md), `SJ` (_shared.js), `E`, `E2`.
+
+9. Optional Next Step:
+   Record the remote results in `log/gen8-1201.md` and commit/push with the two mcp-live-gen8 logs, then start "2) 고친 갈래가 맞게 답하는지 새 질문 4개 이상으로 따로 잰다(gen7 판정 뒤 고친 첫 달 건보료·시간 조율 예시 포함)." — first read `log/gen7-1201-branch.md` (and -questions/-packet/-judge) and `work/builder/judge_packet.py`, `remote_out.py` to reuse the same method.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/d5cf6fa3-88da-480a-b2e3-a0af20d127c0.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `F`, `lib`, `r`, `r2`, `P`, `r3`, `r4`, `r5`, `S`, `r6`, `r8`, `qs`, `st`, `lt`, `arts`, `law`, `ex`, `txt`, `dt`, `sd`, `sdq`, `qlist`, `res`, `gd`, `ids`, `g`, `sl`, `out25`, `E`, `gen8cases`, `loadP`, `c8`, `SP`, `E2`, `IP`, `SJ`, `sj`, `factsLine`, `mk`, and 14 more this note does not list.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+holdout8 변환 10회 끝
+- 도구 입력 9개, 도구 밖 1개입니다.
+- 지금은 원격 답을 받아 새 판정자에게 넘기고, 고친 갈래용 새 질문을 따로 모읍니다.
+
+## ASSISTANT
+새 질문 10개의 원격 답이 다 나왔습니다
+- 채점과 갈래용 질문 수집이 지금 돌고 있습니다.
+- 끝나면 결과를 기록하고 기획서 8쪽을 고칩니다.
+
+## ASSISTANT
+고친 갈래의 새 질문 8개를 채점 중입니다
+- 그사이 새 질문 10개 결과를 기록 파일에 적고 커밋합니다.
+

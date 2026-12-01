@@ -168,10 +168,12 @@ def main():
                     break
             else:
                 raise RuntimeError(f"editor focus failed (frontmost={front})")
-            key("kd:cmd", "t:a", "ku:cmd", "kp:delete")
+            # cliclick의 kd:cmd + t:x 조합은 ⌘ 없이 먹히지 않는 때가 있다(11/02) → System Events로 보낸다(위에서 frontmost 확인함)
+            c.osa('tell application "System Events" to keystroke "a" using command down')
+            key("kp:delete")
             time.sleep(0.5)
             subprocess.run(["pbcopy"], input=text.encode(), check=True)
-            key("kd:cmd", "t:v", "ku:cmd")
+            c.osa('tell application "System Events" to keystroke "v" using command down')
             time.sleep(2)
             got = js(tid, EDITOR_TEXT)
             if norm(got) == norm(text):
@@ -198,7 +200,7 @@ def main():
         ok = poll(tid, f"""if (document.readyState !== 'complete') return null;
           const t = document.body.innerText; const w = (t.match(/자동입력 ?방지|보안문자|일시적으로 제한|답변 등록이 제한/) || [''])[0];
           if (w) return {{warn: w}};
-          return [...document.querySelectorAll('[class*=answer]')].some(e => !e.closest('.se-content') && __vis(e)
+          return [...document.querySelectorAll('[class*=answer]')].some(e => !e.closest('.se-content') && !e.querySelector('.se-content') && __vis(e)
             && e.innerText.split(/\\s/).join('').includes({c.q(head)})) ? {{posted: true}} : null;""", 30)
         if ok.get("warn"):
             raise Blocked(f"WARN {ok['warn']}")

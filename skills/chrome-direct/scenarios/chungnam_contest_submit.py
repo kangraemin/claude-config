@@ -11,6 +11,8 @@ python3 chungnam_contest_submit.py --pssrp 10016 --info ~/Documents/oguri-works/
 4. --submit: <script>에서 FormData(#board) → fetch insert.do (alert '공모전 신청이 완료되었습니다' 응답 HTML 저장)
 5. 목록에서 작품명 1건 확인 → 상세는 rcptIdnty/login.do 비밀번호(searchWrd, loginCheck()) → 첨부 fileDown 받아 SHA256을 로컬 zip과 대조
 비밀번호는 --pw-env 이름으로 ~/.claude/.env에 둔다(없으면 만들어 넣음). 값은 출력하지 않는다.
+접수유형 칸 값은 공모마다 다르다(10016=P 사진, 10020 아이디어=E 기타만) — 폼 option 값 확인 후 --type.
+주소 칸(adres·adresDetail)은 --info 거주지로 자동 채움(우편번호는 --post-no, 서버 검사엔 안 걸림).
 김은미: --profile 'Profile 16' --info ~/Documents/oguri-works/개인정보-김은미.md --pw-env CHUNGNAM_CONTEST_PW_EM
 """
 import argparse, hashlib, json, os, re, secrets, string, sys, time, urllib.parse
@@ -46,7 +48,16 @@ def info(md):
     ph = re.search(r"(01\d)-(\d{3,4})-(\d{4})", g("휴대폰")).groups()
     return dict(name=g("이름"), birth=re.search(r"\d{4}-\d{2}-\d{2}", g("생년월일")).group(0),
                 sex="M" if g("성별").startswith("남") else "F", ph=ph,
-                email=re.search(r"[\w.+-]+@[\w.-]+", g("이메일")).group(0))
+                email=re.search(r"[\w.+-]+@[\w.-]+", g("이메일")).group(0), addr=addr_split(g("거주지")))
+
+
+def addr_split(raw):
+    """거주지 → (도로명 주소, 상세). 괄호 메모 빼고 '…로/길 N' 뒤를 상세로. 폼 주소 칸(2026-11-18 10020부터 필수 표시)용."""
+    a = re.sub(r"\s*\([^)]*\)", "", raw).strip()
+    if a.startswith("서울 "):
+        a = "서울특별시 " + a[3:]
+    m = re.match(r"(.+?(?:로|길)\s*\d+(?:-\d+)?)(.*)", a)
+    return (m.group(1).strip(), m.group(2).strip()) if m else (a, "")
 
 
 def main_js(tid, code):
@@ -65,6 +76,7 @@ def main():
     ap.add_argument("--title", required=True); ap.add_argument("--desc-file", required=True); ap.add_argument("--zip", required=True)
     ap.add_argument("--type", default="P"); ap.add_argument("--profile", default="Profile 1")
     ap.add_argument("--submit", action="store_true"); ap.add_argument("--contest-id"); ap.add_argument("--keep-tab", action="store_true")
+    ap.add_argument("--post-no", default="")
     a = ap.parse_args()
     I = info(a.info); pw = pw_get(a.pw_env); desc = Path(a.desc_file).read_text().strip()
     zpath = Path(a.zip).resolve(); zsha = hashlib.sha256(zpath.read_bytes()).hexdigest()
@@ -87,6 +99,10 @@ def main():
         e1, e2 = I["email"].split("@")
         V = dict(registerNm=I["name"], brthdy=I["birth"], ntcrEmad1=e1, ntcrEmad2=e2, ntcrTelno2=I["ph"][1], ntcrTelno3=I["ph"][2],
                  passwd=pw, pssrpSj=a.title, pssrpCn=desc)
+        if c.js_json(tid, "return !!document.getElementById('adres')"):  # 주소 칸 있는 폼(readonly — 값만 넣음, 우편번호는 --post-no)
+            V.update(adres=I["addr"][0], adresDetail=I["addr"][1] or "-")
+            if a.post_no:
+                V["postNo"] = a.post_no
         S = dict(ntcrTelno1=I["ph"][0], applycnTyCd=a.type, emailSelect=e2)
         chk = c.js_json(tid, "const V=" + json.dumps(V) + ";const S=" + json.dumps(S) + ";const sex=" + json.dumps(I["sex"]) + r""";
 const set=(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};

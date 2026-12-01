@@ -1,0 +1,40 @@
+## USER
+# 1004섬 분재정원 새 이름 공모 (강래민) — 제안서 작성 · 현황판 id shinan-bonsai-garden-naming-2026 · 폴더 2026-12_신안분재정원이름/ · 마감 2026-12-23 · job shinan-bonsai-garden-naming-2026-write1125
+- 사용자가 11/25 12:01 현황판에서 고른 안(강래민): slot shinan-bonsai-garden-naming-2026-1 후보 2번 「1004섬 분재예술정원」. 후보 lines 전부는 `_radar/db/slots/shinan-bonsai-garden-naming-2026-1.json` candidates[2]. 고르기 메모 없음.
+- 요강: 폴더 README.md·log/notice.md·docs/공고문.hwpx. 제출물 = docs/제안서.hwpx(붙임2) 1부 — 이름 국문·영문·영문 약자 + 이름 뜻. 심사 상징성40·창의성30·전달성30. **같은 이름은 먼저 온 메일만 유효** — 빨리 끝낸다(오늘 안).
+- 양식 칸을 그대로 채운다(양식 바꾸기 금지). 개인정보 칸은 ~/Documents/oguri-works/개인정보.md에서 패턴으로만 읽어 채우고 출력 금지. 이름 뜻은 처음 읽는 사람이 한 번에 이해하게, AI 티 없이 짧게. 서명 칸이 있으면 서명 규칙대로(본인 서명 파일만, 없으면 BLOCKED '서명 필요').
+- 짝 카드 shinan-bonsai-garden-naming-2026-em(김은미, 「천사섬 예술정원」)과 다른 이름이어야 한다(이미 다름). 상표·기존 시설명 겹침을 한 번 더 확인해 log/name-check-강래민.md에 적는다(KIPRIS·검색, 확인 범위 명시).
+- 1등 검증(opus, 지난 네이밍 수상작과 섞어) 80점 이상 log/win-check-강래민.md. 🚫 이미지 금지.
+- hwpx→PDF는 `_radar/tools/hwp_print.sh`만. 보드 PDF _radar/board/pdf/shinan-bonsai-garden-naming-2026.pdf(개인정보 가림, 실제 제출 파일 렌더)·_radar/submissions/shinan-bonsai-garden-naming-2026.json·`python3 _radar/board/submission_gate.py _radar/submissions/shinan-bonsai-garden-naming-2026.json --root . --stage ready` 통과. 메일 초안 submission/강래민/mail.txt(제목 '1004섬 분재정원 새 이름 공모-강래민', 본문에 전화번호 — 공고대로, 보내는 메일 remin1994@gmail.com).
+- 접수·발송은 하지 않는다(사용자 제출 버튼 뒤 별도 job).
+- 끝나면 _radar/jobs/shinan-bonsai-garden-naming-2026-write1125.done 첫 줄 READY <점수> 또는 BLOCKED <이유>.
+- CLAUDE.md·ROLES.md 따름. 집필·검증 서브에이전트 model opus. 메인 세션은 이미지를 직접 보지 않는다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫). 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트·잠금 명령은 id를 글자 그대로 쓴다. 개인정보 출력 금지, 개인정보 채운 원본은 커밋하지 않는다.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## ASSISTANT
+Asan platform naming is a near-perfect template. Let me look at it.
+
+## ASSISTANT
+진행 상황
+- 서명·개인정보 채우는 방식은 홍성 건 스크립트를 따라가기로 했어요
+- 이제 상표 재확인과 제안사유 집필을 동시에 띄워요
+
+## ASSISTANT
+제안사유 글이 나왔어요
+- 이제 양식에 채워 PDF로 뽑고 쪽 넘침을 확인해요
+
+## ASSISTANT
+진행 상황
+- 1등 검증(opus)이 돌고 있어요
+- 한글 뷰어 줄에서 PDF 인쇄를 기다리는 중이에요
+- 그 사이 제출 게이트 manifest를 준비해요
+

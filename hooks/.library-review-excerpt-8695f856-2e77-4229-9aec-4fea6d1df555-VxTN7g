@@ -1,0 +1,33 @@
+## USER
+# [한전KPS] AI 활용 전력설비 정비 및 안전지원 서비스 아이디어 공모전 — 착수(자격 확인→폴더→후보) · 현황판 id kps-ai-maintenance-idea-2026 · 마감 2026-12-06 · 원 공고 https://www.kps.co.kr/web/Board/47820/detailView.do?menu=2467
+- 사용자 11/26 09:41 리스트 '진행하기' 누름(지시사항 칸 비어 있음). 리스트 메모: 대국민 개인 또는 팀, 상 100만 1팀·50만 2팀·20만 5팀(8팀), 접수 네이버폼 https://naver.me/5Z1tnsAk, AI 포스터에 언급 없음(레이더 11/26).
+- 0) 자격 먼저: 링크 사이트는 요약이다 — 주최 누리집 공고·첨부 공고문(hwp는 `_radar/tools/hwp_print.sh` 줄 서기)을 찾아 원문으로 지원자격(지역 거주 한정 여부)·AI 사용 조항·1인 응모 수·접수 방법·마감 시각·발표(본선 PT·시상식 의무)를 확인하고 log/notice.md에 발췌. 서울 거주자 불가·AI 금지면 폴더를 만들지 말고 .done 첫 줄 `EXCLUDED 자격: 이유`.
+- 1) 통과면 `공모전/2026-12_한전KPS AI정비아이디어/` 폴더, docs/ 원문·양식, README.md(마감·상금·자격·제출물·심사·AI 조항·발표 여부)와 log/. pursuing.md 행은 지휘가 넣었다. `_radar/codex-needed-map.json`에 "kps-ai-maintenance-idea-2026": "2026-12_한전KPS AI정비아이디어" 한 줄.
+- 2) 카드 설명 `_radar/jobs/kps-ai-maintenance-idea-2026-card.json`에 {"about":["주최: …","무엇을 공모: …","내는 것: …","심사: …","상: …","꼭 알 조건: …","발표: …"],"method":"…","entry":"…","prize":"…","folder":"2026-12_한전KPS AI정비아이디어","solo":false}. 1인 여러 건 가능하면 강래민·김은미 각각 다른 안(발표 필수·1인1건 대리 금지면 solo:true).
+- 3) `contest-candidates` 스킬 순서대로 아이디어 후보 10개(문제·제안·효과 문장, 전력설비 정비 현장 근거 — 한전KPS 정비 업무·안전사고 사례 조사, 순위 검사·표시 줄 포함)를 `log/candidates.json`에 쓰고 candidate_gate.py PASS, .done 첫 줄 `CANDIDATES 10`. 제출하지 않는다.
+- 조사·읽기 결과는 한 건마다 log/ 파일에 적고 커밋(11/21 규칙).
+- 끝나면 _radar/jobs/kps-ai-maintenance-idea-2026-intake1126.done, 둘째 줄부터 폴더 경로·파일 경로.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md, ROLES.md, _radar/win-check-rubric.md, _radar/idea-guide.md, 폴더 README.md·docs/·log/ 를 읽고 따른다. 집필·1등 검증·AI티 검사·이해도 검사 서브에이전트는 model opus. 메인 세션은 이미지를 직접 보지 않는다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 수정 금지(지휘 세션 몫).
+- 개인정보는 ~/Documents/oguri-works/개인정보.md에서 패턴으로만(출력 금지). 서명·개인정보 채운 원본은 커밋하지 않는다.
+- 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트 명령은 변수 말고 id를 글자 그대로 쓴다.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## ASSISTANT
+원문 확인 중이에요. 공고 본문이 그림이라 포스터와 네이버폼 설문 원본을 받아 자격·AI 조항·접수 방법을 확인합니다.
+
+## ASSISTANT
+네이버폼 설문 원본(칸 6개, '중복 지원 불가')을 받았어요. 이제 포스터 글자를 서브에이전트에게 읽혀 자격·상금·AI 조항을 확인합니다.
+
+## ASSISTANT
+자격은 통과했고 원문·README·카드 설명을 커밋했어요. 다음은 후보 검사 규칙을 확인한 뒤 현장 근거·기존 서비스·수상작 조사를 돌립니다.
+

@@ -5,6 +5,7 @@
   ait_app_register.py push   <appName> [--to 서민구] [--submit]                 # 버전 내역 첫 행 '테스트' → '푸시 보내기'
   ait_app_register.py meta   <appName> --deployment <id> --store <store-text.md> --icon <600png> --shots a.png,b.png,c.png[,d.png]
                              --category 생활/콘텐츠/운세 [--dark-icon png] [--submit]
+  ait_app_register.py logo   <appName> --icon <600png> [--dark-icon png] [--age-all] [--submit]   # 반려 후 로고 교체·재검토
   ait_app_register.py review <appName> --version 20261022-3 --notes "출시 노트" [--submit]   # 업데이트 버전 검토 요청
 
 - create: 콘솔 화면의 '앱 만들기'는 appName이 이미 쓰이면(다른 워크스페이스 포함) 아무 표시 없이 실패한다.
@@ -18,6 +19,9 @@
   탭은 이미 workspace 탭이 열린 창에 연다(다른 프로필 창은 콘솔 로그아웃 상태).
 - MCP initial_review_submit 이 '등록되지 않은 요청입니다'로 막힐 때 이 meta --submit 으로 낸다(11/06 readreply·cheerspick 검토 중 확인).
   성공해도 MSG 에 '검토 중'이 없어 CHECK_SCREEN 으로 끝날 수 있다 → miniapp_meta_status reviewState 로 확인.
+게임 앱(11/15 screw-toktok): 1단계에 카테고리 칸이 없고(2단계에 이미 골라져 있음, 첫 combobox=키워드칩) --category 가 CATEGORY_NF 로 멈춘다 → meta 를 건너뛰고
+  ait_game_rating.py 로 바로 간다. 상세 설명은 400자 상한이라 초과분은 조용히 저장 안 됨(부제·상세 안 바뀌면 길이부터 본다). 2단계 가로 썸네일(1932x828)은
+  accept=.png 파일 칸 중 조상 글에 '1932' 가 든 것에 files_into 후 임시저장. 다른 세션이 탭을 열면 console_tab 이 엉뚱한 탭(인스타)을 집을 수 있다.
 검증: 2026-10-22 oneul-tarot-card(오늘타로) 손으로 같은 순서 성공. son-calendar(손없는날 달력)로 스크립트 create·push·meta --submit 전체 성공(검토 중 확인).
   새 앱 첫 meta 는 1단계 글(영어 이름·부제·상세·이메일)이 빈 채 CHECK_SCREEN 으로 끝날 수 있다 → 같은 명령 재실행으로 해결(10/22 ireum-match).
   카테고리 이름이 틀리면 CATEGORY_NF 와 고를 수 있는 목록을 출력(10/22 2단계: 음식·음료|교육|건강|교통|공공·행정|소셜|편의|쇼핑|AI|비즈니스|콘텐츠|여행|일상|정보|재테크, 편의→도구|구독·렌탈|기타).
@@ -266,6 +270,60 @@ def cmd_meta(a):
         c.close_tab(t)
 
 
+def cmd_logo(a):
+    """반려 후 로고 교체: app-build '수정하기' → meta/edit 의 앱 로고·다크 로고 X 로 지우고 새 파일 올림 → (--age-all 이면 사용 연령 전 연령) → 임시저장
+    → --submit 이면 '검토 요청하기'. (11/15 screw-toktok '배경 모서리가 둥근 형태' 반려)  출시 버튼은 안 누름."""
+    t = console_tab(f'https://apps-in-toss.toss.im/workspace/{a.ws}/mini-app/{a.app}/app-build')
+    try:
+        for _ in range(10):
+            try:
+                click_text(t, '수정하기'); break
+            except RuntimeError:
+                time.sleep(1.5)
+        else:
+            sys.exit('RESULT: NO_EDIT_BUTTON 반려 상태가 아니거나 수정하기 버튼 없음')
+        time.sleep(5)
+        c.js_json(t, "window.onbeforeunload=null;return 1")
+        print('REJECT', c.js_json(t, "var e=[...document.querySelectorAll('*')].filter(e=>e.childElementCount==0&&e.textContent.trim()=='반려사유').pop();return e?e.parentElement.parentElement.innerText.slice(0,300).replace(/\\n/g,' / '):'none'"))
+        field = ("var lab=[...document.querySelectorAll('label')].find(l=>l.textContent.trim()==%s);var p=lab;"
+                 "for(var i=0;i<8;i++){p=p.parentElement;if(p.querySelector('input[type=file]')||p.querySelector('[data-tds-desktop-field-readonly] svg'))break;}")
+        for label, path in [('앱 로고', a.icon), ('다크모드 앱 로고', a.dark_icon or a.icon)]:
+            L = json.dumps(label)
+            c.js_json(t, (field % L) + "var s=p.querySelector('[data-tds-desktop-field-box-addon-item=icon]');if(s&&p.querySelector('img'))(s.closest('span')||s).click();return 1")  # 올라간 로고의 X
+            time.sleep(2)
+            files_into(t, "(function(){" + (field % L) + "return p.querySelector('input[type=file]')})()", [path])
+        got = c.js_json(t, "return [...document.querySelectorAll('label')].filter(l=>/로고/.test(l.textContent)).map(l=>{var p=l;for(var i=0;i<8;i++){p=p.parentElement;if(p.querySelector('img'))break}var im=p.querySelector('img');return l.textContent.trim()+'='+(im?im.src.slice(-40):'NOIMG')}).join(' | ')")
+        print('LOGOS', got)
+        if a.age_all:  # 11/15 screw-toktok: 사용 연령 입력칸이 disabled(만 19세 이상 잠김) → 수정 화면에서 못 바꾼다
+            print('AGE', c.js_json(t, "var l=[...document.querySelectorAll('label')].find(l=>l.textContent.trim()=='사용 연령');var i=l&&document.getElementById(l.htmlFor);return i?i.value+(i.disabled?' (잠김, 못 바꿈)':' (바꿀 수 있음)'):'NOAGE'"))
+        click_text(t, '임시저장'); time.sleep(3)
+        st = xhr(t, 'GET', API.format(ws=a.ws) + '/mini-app/' + a.app)['success']
+        d = st.get('draft') or {}
+        print('DRAFT', json.dumps({'icon': d.get('iconUri'), 'dark': d.get('darkModeIconUri'), 'minAge': d.get('minAge'), 'maxAge': d.get('maxAge')}))
+        if not a.submit:
+            print('RESULT: DRY_RUN 임시저장까지'); return
+        for _ in range(4):  # '다음'으로 마지막 단계(게임 등급분류)까지 가면 '검토 요청하기'가 나오고, 확인 체크 5개를 켜야 켜진다('웹보드'는 안 켬)
+            try:
+                click_text(t, '다음'); time.sleep(3)
+            except RuntimeError:
+                break
+        c.js_json(t, "document.querySelectorAll('input[type=checkbox]').forEach(e=>{let p=e;for(let i=0;i<4;i++)p=p.parentElement;if(!e.checked&&!p.innerText.includes('웹보드'))e.click()});return 1")
+        time.sleep(1)
+        try:
+            click_text(t, '검토 요청하기', last=True)
+        except RuntimeError as e:
+            print('RESULT: REVIEW_DISABLED', e); return
+        time.sleep(5)
+        msg = c.js_json(t, "return [...document.querySelectorAll('[role=status],[role=alert],[role=dialog]')].map(e=>e.innerText).filter(Boolean).join(' | ')")
+        print('MSG', msg)
+        st = xhr(t, 'GET', API.format(ws=a.ws) + '/mini-app/' + a.app)['success']
+        print('STATE approvalType', st.get('approvalType'), 'hasInReview', st.get('hasInReview'))
+        print('RESULT:', 'REVIEW_REQUESTED' if '검토 중' in msg or st.get('approvalType') != 'REJECTED' else 'CHECK_SCREEN')
+    finally:
+        c.js_json(t, "window.onbeforeunload=null;return 1")
+        c.close_tab(t)
+
+
 def cmd_review(a):
     """업데이트 버전: 버전 내역의 그 행 '검토 요청하기' → 창에 출시 노트(--notes) → 요청. 상태 '검토 중' 확인."""
     t = console_tab(f'https://apps-in-toss.toss.im/workspace/{a.ws}/mini-app/{a.app}/app-build')
@@ -310,7 +368,7 @@ def cmd_review(a):
 
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument('cmd', choices=['create', 'push', 'meta', 'review'])
+ap.add_argument('cmd', choices=['create', 'push', 'meta', 'review', 'logo'])
 ap.add_argument('app')
 ap.add_argument('title', nargs='?')
 ap.add_argument('--ws', default='35273')
@@ -326,6 +384,7 @@ ap.add_argument('--category', default='생활/콘텐츠/운세')
 ap.add_argument('--cs-from', default='oneul-kkum')
 ap.add_argument('--version')
 ap.add_argument('--notes')
+ap.add_argument('--age-all', action='store_true', help='logo: 사용 연령을 전 연령으로')
 ap.add_argument('--to', help='push: 본인 말고 더 보낼 멤버 이름, 쉼표로(예: 서민구)')
 a = ap.parse_args()
 if a.app.isdigit():  # 11/06: miniAppId(90726)를 넣으면 draft API 가 None → appName 을 넣는다
@@ -333,4 +392,4 @@ if a.app.isdigit():  # 11/06: miniAppId(90726)를 넣으면 draft API 가 None �
 # 백그라운드 셸이 Chrome Apple Events 권한(-1743)이 없으면 Ghostty에서 같은 명령을 다시 돌린다
 from _common import relay_if_denied
 relay_if_denied()
-{'create': cmd_create, 'push': cmd_push, 'meta': cmd_meta, 'review': cmd_review}[a.cmd](a)
+{'create': cmd_create, 'push': cmd_push, 'meta': cmd_meta, 'review': cmd_review, 'logo': cmd_logo}[a.cmd](a)

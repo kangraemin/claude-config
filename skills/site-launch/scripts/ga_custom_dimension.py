@@ -33,12 +33,12 @@ try:
             if J(t, "document.querySelector('.cdk-overlay-container input')?'y':''"): break
             time.sleep(1)
         O = '.cdk-overlay-container '
-        c.fill(t, O + 'input', name)
+        c.fill(t, O + '#mat-input-1', name)
         if scope == 'USER':  # 범위 셀렉트: 이벤트 -> 사용자
             J(t, "document.querySelector('.cdk-overlay-container mat-select').click()"); time.sleep(1)
             J(t, "[...document.querySelectorAll('.cdk-overlay-container mat-option,[role=option]')].find(o=>o.innerText.trim().startsWith('사용자')).click()"); time.sleep(1)
         ins = J(t, "[...document.querySelectorAll('.cdk-overlay-container input')].map(e=>e.id).join()").split(',')
-        c.fill(t, O + '#' + ins[-1], 'app_platform'); time.sleep(1)
+        J(t, "document.querySelector('#mat-input-3').focus()"); time.sleep(1); c.fill(t, '#mat-input-3', 'app_platform'); time.sleep(1.5)
         if '--dry-run' in sys.argv: print('DRY', name, J(t, "[...document.querySelectorAll('.cdk-overlay-container input')].map(e=>e.value).join('|')")); continue
         # 저장 버튼엔 type 속성이 없어 [type=submit]으로 못 찾는다(상권.kr 11/7) — 글자로 찾는다
         print('save', J(t, "(()=>{const b=[...document.querySelectorAll('.cdk-overlay-container button')].find(x=>x.innerText.trim()=='저장');if(!b)return 'nobtn';if(b.disabled)return 'disabled';b.click();return 'clicked'})()"))

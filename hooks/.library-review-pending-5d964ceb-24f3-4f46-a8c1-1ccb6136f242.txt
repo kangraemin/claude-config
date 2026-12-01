@@ -1,0 +1,32 @@
+## USER
+# 세종사이버대 「AI 불씨」 김은미 웹툰 — 사용자 지적 인체 어색함 고치기(3·4·7·8·9컷) · 현황판 id sejong-ai-bulssi-em · 제출자 김은미 · 폴더 2026-11_세종사이버대AI불씨/ · 마감 2026-12-20 · job sejong-ai-bulssi-em-body1125
+## 사용자 지적 (11/25 채팅, 원문 그대로 — 최우선)
+```
+이거 3페이지 엎드려있는게 존너이상함 괴상함 팔이
+그리고 4페이지도 화분뒤에 발 다리가 어색함
+7페이지도 손가락이 너무긴게있음
+8페이지도 팔 개어색함
+9페이지도 다리가 이상해보임
+```
+- 페이지 = 제출 PDF 쪽 = 컷 번호(work/toon_em/out/03·04·07·08·09.jpg). 먼저 제출 PDF 쪽과 컷 번호가 정말 같은지 확인(다르면 PDF 쪽 기준).
+## 할 일
+1. 해당 5컷을 Codex(GPT 이미지)로 다시 그린다. 이야기·구도·소품·계절·얼굴 숨김 연출·G2 해결(5·9컷 시점 변경)은 그대로 두고 인체만 바로잡는다:
+   - 3컷: 엎드린 자세의 팔 — 어깨에서 팔꿈치·손목까지 관절 방향·길이가 자연스럽게, 팔이 몸 밑으로 꺾이거나 늘어나지 않게. 필요하면 엎드린 자세를 더 단순한 자세(팔베개·옆으로 누움)로.
+   - 4컷: 화분 뒤 발·다리 — 다리가 화분에 가려 끊기거나 엉뚱한 곳에서 나오지 않게, 안 보여도 되면 아예 가린다.
+   - 7컷: 손가락 길이·개수(다섯 개, 길이 정상).
+   - 8컷: 팔 — 어깨 연결·길이·굽힘.
+   - 9컷: 다리 — 길이·무릎 방향·발 위치.
+   - 인물 그림표 sheet.png·prompts/c0N.refs 참고 이미지를 넣고, 원본 프롬프트(prompts/c0N.txt·fix 판)에 인체 지시를 더한다. 옛 그림은 prompts/_pre_body1125/로 보존. 글자는 그림에 넣지 않고 bubbles.py로.
+   - 한 컷에 3번까지 다시 그려 보고, 가장 나은 판을 고른다. 고칠수록 이상해지면 손·팔이 덜 보이는 구도(소매·가림)로 바꾼다.
+2. 인체 검사: 참여 안 한 opus 서브에이전트 2명이 바꾼 컷 + 나머지 컷 전부를 보고 '팔·다리·손가락·관절·자세가 어색한 곳'을 컷·위치로 적는다(log/body-check-em-1125-*.md). 사용자 눈은 LLM보다 엄격하다(메모리 llm-design-score-not-user-taste) — '조금 어색' 수준도 고친다. 0건 될 때까지(컷당 상한 3회).
+3. 바꾼 컷 앞뒤 검사(원고만 받은 opus 1명, 소품·계절·옷) → log/consistency-김은미-1125-body.md 0건.
+4. 1등 검증은 다시 돌리지 않는다(내용 그대로) — 단 그림 품질 점수 줄만 바꾼 컷 기준으로 새 opus 1명이 확인해 81 이하로 안 떨어졌는지 log/win-check-em-1125-body.md에 한 줄.
+5. 제출 PDF(submission/em/form1124/) 다시 만들기, 보드 PDF _radar/board/pdf/sejong-ai-bulssi-em.pdf 다시 만들고 전 쪽 실물 검사(서브에이전트), manifest _radar/submissions/sejong-ai-bulssi-em.json 해시·visual review 갱신 → `python3 _radar/board/submission_gate.py _radar/submissions/sejong-ai-bulssi-em.json --root . --stage ready` 통과.
+6. 끝나면 _radar/jobs/sejong-ai-bulssi-em-body1125.done 첫 줄 `READY 점수 · 고친 컷 요약`(못 고친 곳 있으면 `BLOCKED 이유·남은 곳`). 제출은 하지 않는다.
+## 공통 규칙
+- 먼저 CLAUDE.md, ROLES.md, 폴더 README.md·log/handoff.md, handled/sejong-ai-bulssi-em-g2fix1124.done 을 읽고 따른다. 메인 세션은 이미지를 직접 보지 않는다(서브에이전트가 본다).
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫). 그림은 Codex로만.
+- 김은미 것만: 강래민 이름·계정·주소 금지(person_check). 짝 카드 sejong-ai-bulssi(강래민, toon_kr)는 건드리지 않는다.
+- 훅·게이트에 막히면 우회하지 말고 BLOCKED. 명령은 id 글자 그대로.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → git pull -q --no-rebase --no-edit && git push -q
+

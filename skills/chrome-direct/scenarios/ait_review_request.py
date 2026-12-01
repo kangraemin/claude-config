@@ -45,6 +45,11 @@ def main():
         if not a.submit:
             emit(info, "DRY_RUN", "검토 요청 가능 — --submit 으로 요청")
             return
+        # 테스트 빌드(메모 'test …')는 테스트 광고 ID가 들어 있어 반려된다(mukmap 20261025-35).
+        # 출시용은 실제 광고 ID로 빌드(예: npm run build:release)하고 deploy 메모를 'release …'로 단다
+        if any(c.strip().lower().startswith("test") for c in r["cells"]):
+            emit(info, "TEST_BUILD", "메모가 test인 버전 — 출시용 빌드(실제 광고 ID)로 다시 deploy 하고 메모를 'release …'로")
+            raise Blocked("TEST_BUILD")
         if js(tid, ROW + "const b = [...tr.querySelectorAll('button')].find(b => b.innerText.trim() === '검토 요청하기'); __press(b); return 1") != 1:
             raise RuntimeError("버튼 누르기 실패")
         dtext = poll(tid, DLG + "return d ? d.innerText : null", 15)

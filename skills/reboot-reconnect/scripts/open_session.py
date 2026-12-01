@@ -29,6 +29,8 @@ def norm(s):
 
 
 def find_dir(key):
+    if Path(key).expanduser().is_dir():  # 11/21 공모전 하위 폴더(6G 등)는 경로로 받는다
+        return Path(key).expanduser(), []
     k = norm(key)
     dirs = [d for d in BASE.iterdir() if d.is_dir()]
     exact = [d for d in dirs if norm(d.name) == k]
@@ -74,8 +76,9 @@ def launch(cwd, name):
 
 
 def main():
-    if len(sys.argv) < 2:
-        print('RESULT BLOCKED 프로젝트 키워드가 필요하다')
+    if len(sys.argv) < 2 or sys.argv[1].startswith('-'):
+        print(__doc__)
+        print('RESULT BLOCKED 프로젝트 키워드가 필요하다 (옵션 없음, -로 시작하는 인자 거부)')
         return 2
     key = ' '.join(sys.argv[1:])
     cwd, many = find_dir(key)

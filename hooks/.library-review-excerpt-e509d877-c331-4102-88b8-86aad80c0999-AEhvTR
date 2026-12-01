@@ -1,0 +1,47 @@
+## USER
+# Atlassian Codegeist 2026 — 데모 영상 유튜브 올리기 + Devpost 직전까지 · 현황판 id codegeist-2026 · 폴더 2026-10_Codegeist2026/ · 마감 2026-12-22T05:00(KST, 12/22 12:00 PT) · job codegeist-2026-yt1127 · CODEX_FREE
+## 배경
+- 앞 job(handled/codegeist-2026-forge.done)에서 앱·공개 레포·데모 영상(submission/video/promise-ledger-demo.mp4, 76초) 완성, 유튜브 링크만 남음(userAction로 멈춰 있었음).
+- 사용자 사전 동의(2026-10-22 "니가 하는 거 전부 동의할 테니까 멈추지 마라") + 11/27 "4개 동시에 안 함?" → Claude가 올린다.
+## 할 일
+1. **먼저 `sns-post` 스킬(~/.claude/skills/sns-post/SKILL.md)을 열고 따른다**(어느 채널로·중복 확인·게시 스크립트·텔레그램 알림). 유튜브 채널은 그 스킬이 정한 강래민 개인 채널. 공개 범위 '일부 공개(목록 미포함, unlisted)'. 제목·설명은 영어, 개인정보 없음.
+2. 업로드 뒤 링크를 시크릿 창(로그아웃)에서 열어 재생되는지 확인하고 캡처를 log/에 남긴다.
+3. Devpost(https://codegeist.devpost.com) 제출 페이지를 remin1994로 열어 프로젝트 초안을 영상 링크·레포·설치 링크·설명으로 **채워 저장까지만**(최종 Submit은 누르지 않음 — 지휘 세션이 실물검사·게이트 뒤 제출). 요강 원문의 제출 필수 항목 목록과 대조해 log/devpost-draft-1127.md에 칸별로 적는다.
+4. 앞 .done의 '주의'(Rovo 채팅 장면 없음 → Best Agents 근거 약함)를 풀 수 있는지 30분 안에서만 확인하고 결과를 log에 적는다.
+5. 끝나면 _radar/jobs/codegeist-2026-yt1127.done 첫 줄 `READY <영상 링크>` 또는 `BLOCKED: 이유`, 다음 줄부터 할 일 결과·파일 경로.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md, 폴더 README.md·docs/·log/ 를 읽고 따른다.
+- 구글 로그인은 실제 Chrome Profile 1에서만(chrome-direct). 쿠키 복사·Playwright 새 프로필로 구글 접속 금지.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫). 개인정보 출력 금지.
+- 조사·확인 결과는 한 건마다 log/ 파일에 적고 커밋. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지.
+
+## ASSISTANT
+Codegeist 데모 영상을 유튜브에 올리기 전 준비 중입니다. 이전 공모전에서 remin1994 채널에 일부 공개로 올린 방법을 찾고 있어요.
+
+## ASSISTANT
+Upload 스크립트를 만들었습니다. 지금 remin1994의 '강래민' 채널에 일부 공개로 올립니다.
+
+## ASSISTANT
+Studio에서 '강래민' 채널로 전환은 됐습니다. 업로드 창이 안 열려서 버튼을 확인하는 중이에요.
+
+## ASSISTANT
+업로드 완료: https://youtu.be/x9UkyMAfjDs. 이제 로그아웃 상태 브라우저에서 재생되는지 확인합니다.
+
+## ASSISTANT
+영상 링크를 제출 폼 문서에 채우고 커밋했습니다. 이제 Devpost 제출 페이지를 엽니다.
+
+## ASSISTANT
+Devpost에 remin1994로 로그인됐습니다. Codegeist 2026 참가 등록 상태를 확인합니다.
+
+## ASSISTANT
+Devpost Codegeist 2026 참가 등록을 마쳤습니다. 이제 프로젝트 초안을 만듭니다.
+
+## ASSISTANT
+Gallery 캡처 검사 결과 1~3번만 씁니다. Devpost 상세 단계 저장 결과를 기다리는 중이에요.
+
+## ASSISTANT
+상세 단계(소개·태그·GitHub·영상·캡처 3장)를 저장했습니다. 이제 심사용 추가 정보 칸을 확인합니다.
+
+## ASSISTANT
+Devpost 초안을 제출 직전 단계까지 저장했습니다(Submit은 안 누름). 소개문의 테스트 개수를 20개로 고치고 저장된 값을 다시 확인합니다.
+

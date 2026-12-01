@@ -1,0 +1,421 @@
+## USER
+# 홍성군 제안 아이디어 — 김은미 안 「반나절 농부」 제안서 · 현황판 id hongseong-idea-2026-em · 폴더 2026-11_홍성군제안아이디어/ · 마감 2026-11-27 18:00 · job hongseong-idea-2026-em-write1124b
+- 사용자가 고른 안(김은미, 11/24 현황판): slot hongseong-idea-2026-1 후보 1번 「반나절 농부」 — lines 전부 `_radar/db/slots/hongseong-idea-2026-1.json` candidates[1]. 김은미는 2건을 낸다(1인 최대 2건): 다른 한 건은 「쓰레기차가 길도 본다」(별도 job). 네 안(쓰레기차·반나절 농부·동행이모·2029 손님방)끼리 소재·문장 겹침 금지 — 공고 '유사 제안은 먼저 접수된 것 우선'.
+- 제출본은 submission/김은미/bannajeol/ 아래에. README·docs(공고 hwpx·붙임1~3) 원문을 먼저 읽는다. 공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED(요약 사이트·다른 양식으로 대체 금지).
+- 제출물: [붙임1] 별지 제1호 공모 제안서(①제목 ②종류 ③개요 ④현황·문제점 ⑤개선방안 ⑥기대효과 ⑦조치사항) hwpx + 같은 이름 PDF, 필요하면 제안내용 설명서·예산 산출내역, [붙임3] 개인정보 동의서(서명 칸). 인적사항·서명은 김은미 개인정보 파일 키(출력 금지, 없으면 지어내지 않고 BLOCKED).
+- 숫자·현황은 홍성군 공식 자료 원출처로 확인해 log/facts-김은미-bannajeol.md에 출처와 함께. 이미 채택된 홍성군 제안·비슷한 시책 확인(있으면 차별점 명시).
+- 분량: 양식 3~4쪽. 도식은 HTML·SVG 코드로. 1등 검증(_radar/win-check-rubric.md) 80점 이상 · AI티 블라인드 검사 · 이해도 검사 · 원고만 받은 opus 2명의 앞뒤·사실 모순 0건. Agent 호출엔 model: "opus".
+- hwp/hwpx→PDF는 _radar/tools/hwp_print.sh만. 보드 PDF는 이 카드 두 건을 제출 순서로 합쳐 _radar/board/pdf/hongseong-idea-2026-em.pdf(2MB 이하) — 다른 job이 먼저 만들었으면 합쳐서 갱신. manifest _radar/submissions/hongseong-idea-2026-em.json에 두 건 모두, `submission_gate.py ... --stage ready` 통과는 두 건 다 끝난 쪽 job이 한다.
+- 김은미 안: 접수는 나중에 김은미 계정으로. 파일에 강래민 이름·연락처·메일 금지.
+- 조사·결과는 log/write-김은미-bannajeol.md에 단계마다 적고 커밋.
+- 끝나면 _radar/jobs/hongseong-idea-2026-em-write1124b.done 첫 줄 READY <점수> 또는 BLOCKED <이유>. 제출 안 함.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## 후보 기준 (자동 추가 3 — 빼먹지 말 것)
+- 후보를 만들기 전에 _radar/idea-guide.md 전체를 읽고 따른다(유형별 규칙·고르는 단계 규칙).
+- 후보마다 lines 맨 끝에 `표시: 상 N개 · 선정률 x%(근거) · 주최 적중 예/일부/아니오 — <주최 핵심 관심 한 줄>`(선정률은 요강·전년 결과, 없으면 _radar/rubric-learn/selection-rates.json 같은 유형 median_entries로 계산).
+- 후보마다 `순위 검사: 통과|탈락 — 1판 N위·2판 N위(M편 중)` 줄(_radar/win-check-rubric.md '순위 검사' 하는 법: 수상작 3~5편과 섞어 새 opus 채점자 2판). 이 공모 수상작이 없으면 같은 유형·비슷한 주최 수상작으로 대리 묶음. 현황판 '심사 평균 N등'·정렬 버튼이 이 줄에서 나온다.
+- 표시 줄 '—' 뒤는 `주최 바람: a; b / 맞는 점: a; b / 안 맞는 점: a; b` — 세 칸 모두 필수, 항목은 ;로 나눔(현황판이 제목 아래 '- ' 줄로 보여 줌). 안 맞는 점도 솔직하게 1개 이상.
+- 후보 10개 이상, 점수 상위 3개에 주최 적중 '아니오' 금지, '일부'는 직설로 바꾼 판을 같이.
+- 결과 json은 `python3 _radar/board/candidate_gate.py <json>`이 PASS여야 끝낸다(현황판 올리기도 이 검사로 막힌다).
+
+## ASSISTANT
+이렇게 이해했습니다: 홍성군 공모의 김은미 안 「반나절 농부」 제안서를 써서 검증하고, 제출 직전(READY)까지 만들어 둡니다.
+
+## ASSISTANT
+Facts 확인 중입니다: 홍성 주요업무계획에서 인력중개센터 항목을 찾았고, 세부를 읽습니다.
+
+## ASSISTANT
+홍성 현황 자료는 받았습니다. 이제 충북 선례 자료를 읽고 원고를 씁니다.
+
+## ASSISTANT
+원고와 도식 2장을 만들었습니다. 이제 hwpx 양식에 채우는 스크립트를 만듭니다.
+
+## ASSISTANT
+hwpx 3종(빈칸·가림·완성)을 만들었습니다. 한글 뷰어 줄에 서서 PDF로 뽑아 쪽수를 봅니다.
+
+## ASSISTANT
+PDF 뽑기는 한글 뷰어 대기열에서 순서를 기다리는 중입니다. 그동안 원고 검사(앞뒤 모순·AI티·이해도)를 opus 서브에이전트로 돌립니다.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Poll, REPL, Read, WebFetch, WebSearch, Write, mcp__claude-library__library_search</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent (job instruction, verbatim key points):
+- 홍성군 제안 아이디어 공모전, 김은미 안 「반나절 농부」 제안서. 현황판 id hongseong-idea-2026-em, 폴더 2026-11_홍성군제안아이디어/, 마감 2026-11-27 18:00, job hongseong-idea-2026-em-write1124b.
+- 선택된 안은 slot hongseong-idea-2026-1 후보 1번이다. 그런데 슬롯 json의 lines가 비어 있었다. 실제 원문은 log/new10v2-1124-post.json displayLines에 있다.
+- 김은미는 2건을 낸다. 다른 건 「쓰레기차가 길도 본다」는 별도 job write1124a가 맡고 진행 중이다. 네 안(쓰레기차·반나절 농부·동행이모·2029 손님방)끼리 소재·문장이 겹치면 안 된다.
+- 제출본 위치는 submission/김은미/bannajeol/이다. 공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED로 끝낸다. 요약 사이트나 다른 양식으로 대체하지 않는다.
+- 제출물은 [붙임1] 별지 제1호 공모 제안서다. 칸은 ①제목 ②종류 ③개요 ④현황·문제점 ⑤개선방안 ⑥기대효과 ⑦조치사항이다. hwpx와 같은 이름 PDF를 함께 만든다. 필요하면 제안내용 설명서·예산 산출내역을 붙인다. [붙임3] 개인정보 동의서(서명 칸)도 낸다. 인적사항·서명은 김은미 개인정보 파일 키에서 가져온다. 출력 금지이고, 없으면 지어내지 않고 BLOCKED로 끝낸다.
+- 숫자·현황은 홍성군 공식 자료 원출처로 확인한다. 출처와 함께 log/facts-김은미-bannajeol.md에 적는다. 이미 채택된 제안·비슷한 시책도 확인하고 차별점을 밝힌다.
+- 분량은 양식 3~4쪽이다. 도식은 HTML·SVG 코드로 그린다.
+- 통과해야 할 검사:
+  - 1등 검증(_radar/win-check-rubric.md) 80점 이상
+  - AI티 블라인드 검사
+  - 이해도 검사
+  - 원고만 받은 opus 2명이 찾은 앞뒤·사실 모순 0건
+  - Agent 호출에는 model: "opus"를 넣는다.
+- hwpx→PDF 변환은 _radar/tools/hwp_print.sh만 쓴다.
+- 보드 PDF는 이 카드 두 건을 제출 순서로 합쳐 _radar/board/pdf/hongseong-idea-2026-em.pdf에 둔다. 2MB 이하이고, 다른 job이 먼저 만들었으면 합쳐서 갱신한다.
+- manifest _radar/submissions/hongseong-idea-2026-em.json에 두 건 모두 넣는다. `submission_gate.py ... --stage ready` 통과는 두 건 다 끝난 쪽 job이 한다.
+- 파일에 강래민 이름·연락처·메일(remin1994 등)을 넣지 않는다. 접수는 나중에 김은미 계정으로 하고, 이 job은 제출하지 않는다.
+- 조사·결과는 log/write-김은미-bannajeol.md에 단계마다 적고 커밋한다.
+- 끝나면 _radar/jobs/hongseong-idea-2026-em-write1124b.done의 첫 줄에 `READY <점수>` 또는 `BLOCKED <이유>`를 쓴다.
+- 금지·제약(원문 그대로): "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지."
+- 후보 기준 절(idea-guide, candidate_gate)도 지시문에 붙어 있다. 다만 이 job은 후보 만들기가 아니라 집필이다.
+- 기타 지켜야 할 것:
+  - 메인 세션에서 이미지를 보지 않는다. 렌더 확인은 서브에이전트가 한다.
+  - hwp 뷰어는 큐로만 쓴다.
+  - 결정사항: 인력 추가형 금지, 기존 담당자 업무를 줄이는 효율 개선형으로 쓴다. AI는 자연스러울 때만 넣는다.
+  - quality-directive-1123.md: 경제성·계속성 중점, 실측·공식·가정 구분, 기존 사업 중복 확인, 지어낸 수치 금지.
+
+2. Key Technical Concepts:
+- HWPX 채우기: 원본 zip을 복사하고 lxml로 셀 subList의 hp:p를 교체한다. linesegarray는 지운다. 본문 칸은 문단마다 행을 나눠 한컴 뷰어가 쪽을 넘길 수 있게 한다. 그림은 _arena/pipeline/hwpx_add_pic.pic_xml로 넣는다.
+- 모드는 blank / masked(○○○) / final 세 가지다. final은 gitignore 대상이고 개인정보를 채운다.
+- 제출본.md 섹션: ## 제안제목, 제안종류, 개요, 현황 및 문제점, 개선방안, 기대효과, 조치사항(`- 항목 | 내용`), 그림(`path | 섹션 | 줄 머리 | 캡션`), 출처.
+- 줄 형식: ○ 머리줄, - 세부줄, ※, 1) 번호줄, **굵게**.
+
+3. Files and Code Sections:
+- docs/notice.txt: 공고 전문이다. 심사 배점은 창의20·경제성(능률성)30·계속성20·적용범위15·노력도15이고, 70점 이상이면 채택이다.
+  - 접수: 국민생각함, 메일 kojjy04246@korea.kr(제목·파일명 "2026년 홍성군 제안 아이디어 공모전_참가자명"), 방문·우편.
+  - 붙임1 양식 칸과 붙임3 동의서(동의함 □, "성명 :  (서명 또는 날인)") 구조가 들어 있다.
+- docs/[붙임1] 공모제안 서식.hwpx, docs/[붙임3] 개인정보 수집활용 동의서.hwpx: 원본 양식이다.
+- work/강래민-sonnimbang/build_hwpx.py: 그대로 복사해 쓸 템플릿이다. 김은미용으로 바꿀 곳:
+  - SUB = D/"submission/김은미/bannajeol"
+  - BASE = "2026년 홍성군 제안 아이디어 공모전_김은미_공모제안서(반나절농부)"
+  - BASE3 = "…_김은미_개인정보동의서(반나절농부)"
+  - final 모드에서는 김은미 개인정보 파일(~/Documents/oguri-works/개인정보-김은미.md)과 서명 서명_김은미_crop.png를 쓴다. 쓰레기차 job 로그 기준으로 키(이름·생년월일·휴대폰·이메일·거주지·소속·직급·서명)는 있다.
+  - 하드코딩된 remin1994@gmail.com, "여기어때컴퍼니"/"개발자" 줄은 반드시 바꾼다. 이메일은 김은미 메일 eunmikim19950109@gmail.com이다. 소속·직급은 김은미 파일 값을 쓴다.
+  - 쓰레기차 job이 만든 김은미판 build 스크립트가 있으면 그것을 참고한다.
+  - 핵심 구조:
+    - tops[3]의 표가 앞쪽(C1 셀 좌표), tops[4]의 표가 뒤쪽이다.
+    - 앞쪽 셀: (1,2)=제목, (2,2)이름, (2,5)생일, (3,2)소속, (3,5)직급, (4,2)기여도 100, (4,5)이메일, (5,2)휴대폰, (5,5)팩스 "없음", (6,2)주소, (9,4)표창 "없음", (10,0)날짜·서명.
+    - 작성요령 tops[5:]는 지운다.
+    - 동의서는 "동의함 □"를 "■"로 바꾸고 날짜·성명을 채운다.
+  - 실행: `python3 build_hwpx.py [blank|masked|final]`
+- work/강래민-sonnimbang/render.py: playwright로 html의 #fig 영역을 png로 찍는다(device_scale_factor=1).
+- submission/강래민/sonnimbang/제출본.md: 문체·형식 견본이다(○/- 줄, 쉬운 말, 추정치에 "(추정)" 표시, 출처 절).
+- 만든 파일 log/write-김은미-bannajeol.md: 1단계 기록(시작, 양식, 주요업무계획 사실, 서브에이전트 2개)을 적었다. 아직 커밋하지 않았다.
+- 서브에이전트가 만든 파일: log/facts-김은미-bannajeol-rawA.md, rawB.md(아직 커밋 안 함).
+- work/김은미-bannajeol/workplan.txt: docs/hongseong-2026-workplan.pdf를 pdftotext로 뽑은 것이다. 커밋 여부는 판단 필요이며, 생성물이라 커밋하지 않아도 된다.
+
+4. Errors and fixes:
+- python heredoc에서 ${D}가 따옴표 안에 들어가 SyntaxError가 났다. 파일 하나를 인자로 넘기는 방식으로 우회했다.
+- 슬롯 json candidates[1]의 lines가 비어 있었다. log/new10v2-1124-post.json에서 원문을 찾아 해결했다.
+
+5. Problem Solving — 모은 사실(출처 포함):
+- 주요업무계획 2026(docs PDF):
+  - 인구전략담당관: 외국인계절근로자·공공형 계절근로 165백만원(국45·도22·군98). 2026.3~11 공공형 농촌인력중개센터(홍동농협) 운영 지원(본문 89쪽).
+  - 농업정책과: 농촌인력중개센터(농촌형) 80백만원(국40·도12·군28), 운영 (사)홍성군농어업회의소, 근로인력 모집·알선(본문 421쪽).
+  - 농업정책과: 농작업지원단 959백만원(도201·군470·자담288), 농협중앙회 홍성군지부, 농기계 작업비·교통비·센터운영비(421쪽).
+  - 농업기술센터 '건강한 농촌생활' 203백만원: 농작업안전관리관 양성·찾아가는 농작업안전교육(698쪽).
+  - 생활인구 확대 투트랙(내포 정주 + 생활인구), 읍·면 고령화·도농 불균형(본문 '- 2 -' 지역사회 절, txt 940~951행).
+  - 귀농귀촌 투어·농촌체험관광 사업도 있다.
+- 공공형 센터(홍동농협):
+  - 2024년 시작, 라오스 20명. 2024년 300농가·연인원 2,800명(내포뉴스 2025-03-28 idxno=42118).
+  - 2025년: 하루 단위 신청, 11만원(점심 1만원 포함), 07~17시.
+  - 홍성신문 2024-07-06(idxno=120440): "일주일 전에 예약하지 않으면 배치를 받을 수 없을 정도", 많은 농가가 한두 명만 원해 인솔이 어렵다.
+- 농어업회의소 사무국장(홍성신문 2026-09-14, idxno=133271): "농작업에 익숙하지 않은 분들이 많아 능률이 떨어지는 경우가 많다", 인건비 20~60% 군 지원 제안.
+- 계절근로자:
+  - 2025 배정 674명, 9월 말 120농가 504명(전국매일, 검색 요약만).
+  - 오마이뉴스 2025-09-01: 483명, 110명 추가.
+  - 2026 조건: 최대 8개월, 하루 7~8시간.
+- 농가 현황:
+  - 홍성 농가 9,338가구·농가인구 19,163명(2024, knsi.kr 2차 출처 — 확인 필요로 표시).
+  - 군 65세 이상 28.9%(홍성신문 2026-11-09).
+- 기존 일손돕기와 작물:
+  - 읍·면 공무원 20~30명 일손돕기 사례가 있다(고추대·사과·고구마·마늘 심기·들깨). 일반 주민 참여 창구는 못 찾았다.
+  - 딸기 407농가 153ha(충청일보 2026-10-26). 마늘은 일손 부족으로 기계화 중(아주경제 2024-06-18).
+- 충북형 도시농부(2023~):
+  - 4시간 6만원, 40%(2만4천원) 도·시군 보조, 60% 농가 부담.
+  - 대상 20~75세, 이틀 교육, 상해보험(2025부터 의무).
+  - 교통비: 2023년 5천~1만원, 2025년 천지일보 기준 1만5천원.
+  - 운영은 시군 농촌인력중개센터가 한다.
+  - 실적: 2023 6.55만 → 2024 15.66만(충북일보는 21.6만으로 상충) → 2025(10.16) 27.9만. 누적 50만(2025.10), 60만(2026.4).
+  - 음성군 연인원 2024 4,147 → 2025 13,644, 2026.10.10까지 10,773명·4,752농가(충청매일 idxno=1105200).
+- 다른 지역 사례:
+  - 옥천은 2026 예산 6억7,725만원이 8월 말에 소진돼 사업을 종료했다(옥천신문 idxno=302021).
+  - 횡성 시간제 농업인력 중개(2026.8.12~11.30): 농가가 농업인 안전보험·근로계약서를 갖춘다.
+  - 충남에는 도시농부 제도가 없어 보인다. 2026.11.5 지정근 도의원이 '충남형 도시농부' 도입을 촉구했다(news-home idxno=78591).
+  - 농협 도농인력이음사업은 하루 8시간 10만원이다.
+- 단가:
+  - 최저임금 2026년 10,320원, 4시간 41,280원.
+  - 버스: 인천환경공단 45인승 1일 495,000원(공고). 반일 단가는 미확인 → 견적 전제로 쓴다.
+  - 1일 상해보험 단가는 미확인 → 가정으로 표시한다.
+- 인구:
+  - 홍북읍 36,917·군 102,032(2026-10)는 출처 미확인이다. 웹검색은 jumin.mois.go.kr 링크만 나왔다.
+  - 확인하지 못하면 쓰지 않는다. 대신 주요업무계획의 '내포신도시 유입으로 인구 기반 유지' 문장을 쓴다.
+- 기존 채택 제안 중 일손 관련은 검색 2회에 못 찾았다(확인 범위 좁음).
+
+6. All user messages:
+- 유일한 사용자 메시지는 위 job 지시문 전체다(「반나절 농부」 제안서 작성, 제약 포함, 1번 참조). 그 밖에는 시스템의 "진행 상황 짧게 알려라" 알림뿐이었다.
+
+7. Pending Tasks:
+- facts-김은미-bannajeol.md 정리(rawA·rawB 중 쓸 수치만 출처와 함께)와 write 로그 갱신. 커밋한다.
+- 제출본.md 작성: submission/김은미/bannajeol/제출본.md, 3~4쪽.
+- 그림 HTML/SVG 작성과 렌더: img/fig1-flow 등.
+- build_hwpx.py를 work/김은미-bannajeol/로 복사해 김은미용으로 수정. blank·masked·final 생성.
+- hwp_print.sh로 PDF를 만든다. 같은 이름 PDF도 둔다.
+- 서브에이전트(opus) 검사:
+  - 전 페이지 렌더 실물 검사
+  - 1등 검증 80+
+  - 최종본 순위 검사
+  - AI티 블라인드
+  - 이해도
+  - 앞뒤·사실 모순 검사 2명, 0건까지
+- 보드 PDF hongseong-idea-2026-em.pdf: 쓰레기차와 합치고 2MB 이하.
+- manifest _radar/submissions/hongseong-idea-2026-em.json에 두 건을 넣는다. 두 건 다 끝났으면 submission_gate --stage ready까지 한다.
+- .done 파일을 쓰고, 커밋 → pull(--no-rebase) → push.
+
+8. Current Work:
+사실 조사를 마치고 원고 설계 직전이다. 마지막 동작은 홍성 인구 웹검색이다(유효한 수치 없음). 그리고 주요업무계획 936~956행의 생활인구 문장을 확인했다.
+
+원고 설계안(내가 고른 추천안):
+- 제목: "반나절 농부 — 홍성 주민이 토요일 오전 4시간, 농가 일손이 됩니다"
+- 제안종류: 공모제안(지역경제·농업)
+- 구조:
+  - 기존 농촌형 인력중개센터(농어업회의소)에 '반나절 농부' 메뉴를 더한다. 새 센터·인력은 없다.
+  - 주민은 읍·면 행정복지센터나 문자로 신청한다.
+  - 농가는 수요일까지 "반나절 n명"을 신청하고, 금요일에 배치표가 나온다.
+  - 토요일 08시에 내포·홍성읍 집결지에서 군 임차버스를 탄다. 마을회관에 내려 농가별로 1~5명씩 나눈다. 08:30~12:30 수확·선별·포장·고추대 정리·마늘 심기 같은 단순 작업을 한다.
+  - 품삯은 농가가 낸다. 4시간 5만원 기준(시간당 12,500원, 최저임금 10,320원 이상)이다.
+  - 군은 버스와 1일 상해보험을 부담한다.
+  - 첫 참여 때 농업기술센터 찾아가는 농작업안전교육을 받는다(기존 사업 활용).
+- 시범 규모: 2027년 봄(마늘 수확 6월 등)·가을(고구마·사과·마늘 심기) 각 4회, 총 8회 × 30명이다.
+- 예산(가정, 견적 전제): 8 × (버스 약 40만 + 30명 × 보험 5천원) ≈ 440만원. 공급량은 960 인·시간이다. 군 부담은 인·시간당 약 4,600원이다. 충북형(2만4천 + 교통비 1만5천)/4h ≈ 9,750원과 비교해 절반 이하다.
+- 농가 쪽 효과: 반나절 일감에 하루 품삯(공공형 11만원)을 내지 않아도 된다.
+- 차별점:
+  - 충남 첫 도입(도의원 촉구와 시기가 맞음)
+  - 직장인 토요일 오전 단체 회차
+  - 소농 1~2명 수요를 마을 단위로 묶어 인솔 문제를 줄임
+  - 보조금형이 아니라 옥천처럼 예산이 소진될 위험이 낮음
+- 측정 지표: 매칭 인·시간, 재참여율, 못 채운 농가 요청 수.
+- 조치사항: 예산확보, 업무프로세스 조정, 관련기관 협의(농어업회의소, 농협 홍성군지부 — 농작업지원단 인력중개와 중복 조정). 인력추가는 안 함.
+- 그림 1개: 신청→배치→토요일 버스→농가→정산 흐름.
+- 쓰레기차·동행이모·손님방과 소재 겹침 없음.
+
+9. Optional Next Step:
+facts-김은미-bannajeol.md를 작성하고 커밋한다. 이어서 위 설계대로 submission/김은미/bannajeol/제출본.md와 그림 HTML을 쓴다. 그다음 build_hwpx.py를 김은미용(이메일·소속·서명 경로·파일명 반나절농부)으로 복사해 blank·masked를 만든다. 이후 PDF 렌더와 opus 검사 단계로 진행한다. 지시문 원문: "제출본은 submission/김은미/bannajeol/ 아래에… 숫자·현황은 홍성군 공식 자료 원출처로 확인해 log/facts-김은미-bannajeol.md에 출처와 함께."
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/3ee42b98-b4ec-48ea-9f22-d749595396f3.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `r`, `L`, `r2`, `r3`, `r4`, `r5`, `wp`, `W`, `seg`, `LOGA`, `common`, `pA`, `pB`, `both`, `r9`, `ra`, `r34`, `ws`, `wpl`, `SUBD`, `md`.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+AI티·이해도 검사 결과가 나왔습니다. 모순 검사 2건과 1등 검증을 기다리는 중입니다.
+
+## ASSISTANT
+검사 결과 5건(1등 검증 79.5점)을 받아 원고를 고치는 중입니다. 근로기준법 휴게 조항부터 확인합니다.
+
+## ASSISTANT
+원고 2판으로 고치고 hwpx를 다시 만들었습니다. 2차 검사 5개를 돌립니다.
+
+## ASSISTANT
+2차 검사에서 1등 검증 83점이 나왔습니다. 남은 사실 대조 결과를 기다렸다가 한 번에 고칩니다.
+
+## ASSISTANT
+3판 반영 후 다시 만들었습니다. 3차 검사를 돌리고 중간 커밋합니다.
+
+## ASSISTANT
+1등 검증 84점이 나왔습니다. 앞뒤 모순 검사 2건(A3·B3)을 기다리는 중입니다.
+
+## ASSISTANT
+4판 원고로 PDF를 뽑는 중이고(한글 뷰어 줄 대기), 앞뒤 모순 4차 검사 2건을 돌리고 있습니다. 그동안 쓰레기차 쪽 진행 상태를 봅니다.
+
+## ASSISTANT
+모순 검사가 2건까지 줄었습니다. 고치고 마지막 대조 결과를 기다립니다.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Edit, Poll, REPL, Read, WebFetch, WebSearch, Write, mcp__claude-library__library_search, mcp__korean-law__get_law_text, mcp__korean-law__search_law</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent (job 지시문, 유일한 사용자 메시지):
+- 홍성군 제안 아이디어 공모전에 낼 김은미 안 「반나절 농부」 제안서를 쓴다.
+  - 현황판 id: hongseong-idea-2026-em
+  - 폴더: 2026-11_홍성군제안아이디어/
+  - 마감: 2026-11-27 18:00
+  - job 이름: hongseong-idea-2026-em-write1124b
+- 김은미의 다른 건 「쓰레기차가 길도 본다」는 job write1124a가 맡는다. 네 안(쓰레기차·반나절 농부·동행이모·2029 손님방)끼리 소재가 겹치면 안 된다.
+- 제출본 위치: submission/김은미/bannajeol/
+  - [붙임1] 공모 제안서 hwpx와 같은 이름 PDF
+  - [붙임3] 개인정보 동의서
+  - 공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED로 끝낸다.
+- 숫자는 원출처로 확인해 log/facts-김은미-bannajeol.md에 적는다.
+- 분량은 양식 3~4쪽이다. 도식은 HTML·SVG 코드로 그린다.
+- 통과해야 할 검사(검사 Agent는 model: "opus"):
+  - 1등 검증 80점 이상
+  - AI티 블라인드 검사
+  - 이해도 검사
+  - 원고만 받은 opus 2명의 앞뒤·사실 모순 검사, 0건까지
+- hwpx를 PDF로 바꿀 때는 _radar/tools/hwp_print.sh만 쓴다. 한글 뷰어는 대기열로만 쓰고, quit·kill하지 않는다.
+- 보드 PDF는 _radar/board/pdf/hongseong-idea-2026-em.pdf에 둔다.
+  - 쓰레기차 건과 제출 순서대로 합친다.
+  - 2MB 이하로 만든다.
+- manifest는 _radar/submissions/hongseong-idea-2026-em.json에 두 건 모두 넣는다. `submission_gate.py --stage ready`는 두 건 중 나중에 끝나는 job이 돌린다.
+- 기록 파일:
+  - log/write-김은미-bannajeol.md에 단계마다 적고 커밋한다.
+  - 끝나면 _radar/jobs/hongseong-idea-2026-em-write1124b.done의 첫 줄에 `READY <점수>` 또는 `BLOCKED <이유>`를 쓴다.
+- 제약(원문 그대로): "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지."
+- 파일에 강래민 이름·연락처·remin1994를 넣지 않는다. 이 job은 제출하지 않는다.
+- 메인 세션에서 이미지를 보지 않는다. 렌더 확인은 서브에이전트가 한다.
+
+2. Key Technical Concepts:
+- HWPX 채우기
+  - 원본을 복사한 뒤 lxml로 셀 문단만 교체한다.
+  - 그림은 hwpx_add_pic으로 넣는다.
+  - 모드는 blank / masked / final이다. final은 .gitignore의 `2026-11_홍성군제안아이디어/submission/*/*/final/` 규칙에 걸린다.
+- 제출본.md 섹션과 형식
+  - 섹션: 제안제목, 제안종류, 개요, 현황 및 문제점, 개선방안, 기대효과, 조치사항(`- 항목 | 내용`), 그림(`path | 섹션 | 앵커줄머리 | 캡션`), 출처.
+  - 줄 머리는 ○, -, 1)을 쓴다.
+- 김은미 개인정보
+  - `_common.personal_info_md(~/Documents/oguri-works/개인정보-김은미.md)`로 읽는다.
+  - 소속·직급은 정규식으로 따로 뽑는다.
+  - 서명 그림은 서명_김은미_crop.png다.
+  - 이메일은 eunmikim19950109@gmail.com이다.
+- REPL 변수
+  - ROOT=/Users/ram/programming/vibecoding/공모전
+  - D=2026-11_홍성군제안아이디어
+  - W=work/김은미-bannajeol 절대경로
+  - LOGA=log 절대경로
+  - SUBD=submission 절대경로
+  - MDP=SUBD/제출본.md
+  - FACTS=LOGA/facts-김은미-bannajeol.md
+  - R2=work/강래민-sonnimbang/render.py
+  - PR=hwp_print.sh
+  - mk(desc,prompt): opus Agent를 띄우는 도우미
+
+3. Files and Code Sections:
+- log/facts-김은미-bannajeol.md
+  - 제안서에 쓴 값과 출처를 적었다. "r2 추가" 절에 아래를 더했다:
+    - 근로기준법 제54조: 4시간이면 30분 휴게. MST 285279로 확인했다.
+    - 도농인력이음사업: 농민신문 2026-11-11, 창원 사례 하루 8시간 10만원.
+    - 횡성군 사례: 보조 여부는 기사에 없다.
+    - 사무국장의 "인건비 20~60% 군 지원" 발언.
+    - 계산: 1,440만원, 48~80곳.
+- submission/김은미/bannajeol/제출본.md
+  - 지금 3판에 aitell·comprehension 3차 지적까지 고친 상태다.
+  - 핵심 내용:
+    - 토요일 오전 4시간, 품삯 5만원은 농가가 낸다.
+    - 군은 버스(약 40만원)·보험(1인 5천원)·반장 수당(회당 2만원)을 낸다. 회당 57만원, 8회 456만원이다.
+    - 회당 30명, 농가 6~10곳(농가당 3~5명)이다.
+    - 일정: 내포 07:30, 홍성읍 07:50 출발 → 08:10 마을회관 → 08:30~13:00 작업(30분 휴게) → 13:10 귀가 → 월요일 품삯 지급. 금요일 18시까지 농가가 입금한다.
+    - 반장은 회차당 1명이다. 묶인 마을 중 한 곳의 이장이 맡는다.
+    - 일손 1시간당 군 부담은 4,750원, 충북형은 9,750원이다.
+    - 농가 부담은 최대 약 1,440만원 줄어든다(전제를 밝힘).
+    - 2028년 확대: 1,200명, 4,800시간, 2,280만원.
+    - '충북형 도시농부·횡성 시간제 중개와 다른 점' 절이 있다.
+    - "같은 주민이 같은 농가에 다시 감" 절이 있다.
+    - 출처는 파이낸셜뉴스(연합뉴스 제공)로 고쳤다. 횡성·농민신문·근로기준법도 출처에 넣었다.
+  - 그림 앵커:
+    - `img/fig1-flow.png | 개선방안 | 6) 13:10 이후`
+    - `img/fig2-compare.png | 현황 및 문제점 | 충남에는 충북형 같은`
+- img/fig1-flow.html·png, img/fig2-compare.html·png
+  - 1200px로 렌더했다.
+  - fig1 일정은 07:30~13:10, 농가 6~10곳, 월요일 지급으로 맞췄다.
+  - fig2는 라오스 상·하반기 20명씩으로 고쳤다. 마지막 칸은 "버스·보험 단가는 견적 전(가정), 참여 인원은 시범으로 확인"이다.
+- work/김은미-bannajeol/build_hwpx.py
+  - 손님방 스크립트를 복사해 바꿨다.
+  - SUB는 김은미/bannajeol, BASE는 "…_김은미_공모제안서(반나절농부)", BASE3는 "…_김은미_개인정보동의서(반나절농부)"다.
+  - personal_info_md를 쓰고, 이메일 칸은 김은미 메일이다.
+  - 강래민·remin1994·여기어때 문자열은 남아 있지 않다.
+  - 실행: `cd W && python3 build_hwpx.py blank && … masked && … final`. 최근 결과는 rows 83, pics 2, OK다.
+- 검사 로그(log/): 아래 파일이 있다. A3 결과는 아직 원고에 반영하지 않았다.
+  - consistency-김은미-bannajeol-A/B/A2/B2/A3.md
+  - aitell-김은미-bannajeol(-2,-3).md
+  - comprehension-(…,-2,-3).md
+  - wincheck-김은미-bannajeol-r1(79.5)/r2(83)/r3(84).md
+- log/write-김은미-bannajeol.md
+  - 1~3단계를 적었다. 검사 회차 기록을 더 넣어야 한다.
+- 커밋: e28a294fa "docs: 홍성 김은미 반나절 농부 3판·검사 r1~r2"(push함). 그 뒤의 수정은 아직 커밋하지 않았다.
+
+4. Errors and fixes:
+- 첫 pdfinfo 경로 오류: 인쇄가 아직 대기열에 있어 PDF가 없었다.
+- hwp_print.sh 백그라운드 작업(bkacm9zyv)이 실패했다.
+  - 오류: "FAIL window=…". 뷰어에 다른 job의 창이 많이 열려 있었고, 45초 안에 내 파일 창 이름이 맞지 않았다.
+  - 다시 실행해야 한다. 뷰어는 quit·kill하지 않는다.
+- 검사가 짚은 내용 반영
+  - 다 고친 것: 반장 자격, 농가 수와 인원 불일치, 일정 불성립, 센터 두 곳 구분, 출처 매체명, 횡성 보조 암시, 50만 명 누적 표기, 48~80곳 중복 표기, 1,440만원 전제, 라오스 인원, '내국인' 표현, 도비 단정, 귀농귀촌 줄 삭제, 농협 지부와 나누는 방식.
+  - 아직 안 고친 것: A3 지적 5건.
+
+5. Problem Solving — A3 지적 5건(아직 원고에 반영 안 함):
+- (1) 농가당 3~5명 규칙과 "한두 명만 필요한 농가도 받음"이 모순이다.
+  - 고칠 방향: 농가 8~12곳·1~5명으로 바꾸고 48~80곳을 64~96으로 다시 계산한다. 또는 표현을 맞춘다.
+  - 바꾸면 facts·그림 1을 함께 고친다.
+- (2) 농작업지원단·농협 홍성군지부가 현황에 없이 처음 나온다.
+  - 고칠 방향: 현황의 '두 갈래' 줄에 농작업지원단(농협중앙회 홍성군지부, 농기계 작업비·교통비 지원)을 더한다.
+- (3) "2027년 최저임금이 정해지면"이라고 썼지만 이미 정해졌다.
+  - 고칠 방향: "그해 최저임금보다 높게"로 바꾼다.
+- (4) 2026년 11월이면 2027년 본예산은 이미 심의 중인데 "예산 편성 전 견적"이라고 썼다.
+  - 고칠 방향: 견적으로 확정한 뒤 2027년 추경으로 마련한다고 쓴다. 조치사항에도 반영한다.
+- (5) 위 내용과 연결된 1,440만원 1:1 전제.
+- B3 사실 대조 결과는 아직 오지 않았다(실행 중).
+
+6. All user messages:
+- 유일한 사용자 메시지는 job 지시문 전체다(1번 참고).
+- 그 밖에는 시스템의 "진행 상황 짧게 알려라" 알림뿐이었다.
+
+7. Pending Tasks:
+- B3 결과를 받는다.
+- A3 5건과 B3 지적을 고친다.
+- fig·hwpx를 다시 빌드한다.
+- 모순 검사를 새로 돌려 0건이 될 때까지 반복한다. 원고만 받은 opus 2명이 필요하다.
+- 마지막 판으로 aitell·이해도·1등 검증을 확인한다(현재 84점).
+- hwp_print.sh로 PDF를 만든다.
+  - masked로 쪽수(3~4쪽)를 확인한다.
+  - 제출용 hwpx와 같은 이름의 PDF를 submission/김은미/bannajeol/에 둔다. 동의서도 같다.
+- 서브에이전트가 전체 쪽 렌더 실물 검사를 한다.
+- 보드 PDF hongseong-idea-2026-em.pdf를 만든다(쓰레기차 PDF와 합침, 2MB 이하).
+- manifest에 두 건을 넣는다. 쓰레기차 job이 끝났으면 `submission_gate.py --stage ready`를 돌린다.
+- write 로그를 갱신하고 .done을 쓴다(`READY <점수>`).
+- 커밋 → `git pull -q --no-rebase --no-edit` → push.
+
+8. Current Work:
+- 3판에 3차 검사(aitell·이해도) 지적을 고쳤다. 1등 검증 r3는 84점이었다.
+- A3가 실제 모순 5건을 보고했다(아직 미반영). B3 사실 대조는 실행 중이다.
+- 바로 전에 hwp_print 백그라운드 작업이 "FAIL window=…"로 끝난 것을 확인했다.
+
+9. Optional Next Step:
+- B3 결과를 받은 뒤 A3·B3 지적을 제출본.md에 반영하고 hwpx를 다시 빌드한다.
+- 새 opus 2명으로 모순 검사를 다시 돌린다.
+- 동시에 masked hwpx를 `bash _radar/tools/hwp_print.sh <masked hwpx> <W>/_masked/proposal.pdf`로 다시 인쇄해 쪽수를 확인한다. 실패하면 뷰어를 끄지 않고 기다렸다가 다시 시도한다.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/3ee42b98-b4ec-48ea-9f22-d749595396f3.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `r`, `L`, `r2`, `r3`, `r4`, `r5`, `wp`, `W`, `seg`, `LOGA`, `common`, `pA`, `pB`, `both`, `r9`, `ra`, `r34`, `ws`, `wpl`, `SUBD`, `md`, `css`, `fig1`, `fig2`, `R`, `out`, `r39`, `r40`, `ROOT`, `src`, `reps`, `b`, `PR`, `M1`, `p1`, `pc`, `MDP`, `FACTS`, `mk`, and 41 more this note does not list.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+A5 검사에서 4건이 나왔습니다. 반장 정의, 신청 겹침을 맞추는 상대, 비교 계산 기준, '3년 만' 표현입니다. 지금 고치는 중입니다.
+
+## ASSISTANT
+Andmeanwhile I'll check on the print job.
+
+## ASSISTANT
+사실 대조는 1건만 남아 고쳤습니다. 앞뒤 검사에서 나온 3건(재배치 조건, 토요일 아침 취소, 기술센터 역할)을 지금 고치고 있습니다.
+
+## ASSISTANT
+AI티 검사 결과는 '약간'입니다. 근거 없이 단정한 문장 2곳을 고치고 있습니다.
+
+## ASSISTANT
+앞뒤 검사에서 1건이 나와 농작업지원단 역할 설명을 고쳤습니다. 그 근거 기사를 출처 목록에 넣고 마지막 대조를 기다립니다.
+
+## ASSISTANT
+한글 뷰어 인쇄가 두 번 실패했습니다. 창이 열리지 않은 원인을 찾으려고 파일 구조를 검사합니다.
+
+## ASSISTANT
+원인을 찾았습니다. 제 hwpx는 version.xml을 압축해서 넣었는데, 한글 원본은 압축하지 않고 넣습니다. 손님방 빌드 스크립트와 비교해 고칩니다.
+
+## ASSISTANT
+PDF 인쇄는 대기열에서 돌고 있습니다. 마지막 사실 대조에서 5건이 나와 고치고 있습니다.
+

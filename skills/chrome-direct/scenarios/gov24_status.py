@@ -181,8 +181,8 @@ def save_doc(t):
     wait_js(t, "return location.href.includes('DocViewer')&&!!document.querySelector('#viewerFrame')", 60)
     shot = os.path.expanduser("~/.cache/gov24_viewer.png")
     js = """const d=document.querySelector('#viewerFrame').contentDocument;
-      const cs=d?[...d.querySelectorAll('canvas')].filter(x=>x.width==1490):[]; if(!cs.length) return 0;
-      const o=document.createElement('canvas');o.width=1490;o.height=cs.reduce((s,x)=>s+x.height,0);
+      const cs=d?[...d.querySelectorAll('canvas')].filter(x=>x.width>1000):[]; if(!cs.length) return 0;
+      const o=document.createElement('canvas');o.width=cs[0].width;o.height=cs.reduce((s,x)=>s+x.height,0);
       const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height);
       let y=0;cs.forEach(x=>{g.drawImage(x,0,y);y+=x.height});
       window.__jpg=o.toDataURL('image/jpeg',0.95).split(',')[1];return window.__jpg.length"""

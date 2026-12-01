@@ -1,0 +1,24 @@
+## USER
+# 제5회 대국민 K-water AI 경진대회 — 이어서(11/28 제출) · 현황판 id kwater-ai-contest-5 · 폴더 2026-12_Kwater AI경진대회5/ · 결과 제출 마감 2026-12-13 10:00 · job kwater-ai-contest-5-c1128 · CODEX_FREE
+- **11/27 19시 앞당겨 시작(사용자 "4개 동시에 안 함?")**: 실험·검증·T4 시간 재기는 지금 바로 한다. Kaggle 제출은 11/28 00:00 KST 이후에만(11/27 하루 2회 다 씀). 시각 확인: `TZ=Asia/Seoul date`.
+- 먼저 읽기: _radar/jobs/kwater-ai-contest-5-c1127.md·c1126b.md·c1126.md(앞 지시 전부 그대로 유효), _radar/jobs/handled/kwater-ai-contest-5-c1127.done, 폴더 log/c1127.md '다음 할 일'·log/submissions.md·work/upload/README.md.
+- 지금 최고: 3회 공개 48.16(2회 분류 + Qwen3-VL-4B 근거·예방 문장). 11/28 하루 제출 2회.
+- 할 일(로컬 검증이 받쳐 줄 때만 제출): ① Kaggle T4에서 같은 main.py로 200장 상당 실행 시간 재서 VLM이 시간 안에 전부 쓰는지 확인 ② 법령 출처(6점)를 VLM 문장으로 다시 검색 ③ 분류 OOF 더 올리기(이종 모델 앙상블) ④ 기반 모델·LoRA 사전학습 모델 12/6 신고 대상인지 원문 확인 후 기록.
+- **사용자 개인 파일(~/Downloads·~/Movies·~/Pictures, 특히 결혼식 영상) 절대 건드리지 않는다. 옮기기·지우기·압축·제안 모두 금지.** 공간은 이 폴더 안 중간 파일·다시 받을 수 있는 모델만. 디스크 3GB 아래면 멈춤. dev-bounce 스킬 쓰지 않는다.
+- library ml/·캐글 교훈 따름: LightGBM 단일 금지, 이종 모델 앙상블, 검증을 리더보드와 맞춤.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 개인정보 출력 금지. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지).
+- 조사·실험은 한 건마다 log/c1128.md에 적고 커밋.
+- 진행은 _radar/jobs/kwater-ai-contest-5.progress에 `PROGRESS <공개> <로컬>`로 이어 쓴다. 끝나면 _radar/jobs/kwater-ai-contest-5-c1128.done 첫 줄 `SUBMITTED <점수>` · `DONE <요약>` · `BLOCKED <이유>`.
+
+## ASSISTANT
+K-water 이어서 하고 있어요. 지금은 Kaggle T4에서 실제 main.py로 200장 시간을 재는 커널을 만드는 중이에요.
+
+## ASSISTANT
+Kaggle에서 200장 시간 재기가 도는 중이고, 맥에선 분류 이종 머리(kNN·LightGBM·SVM) OOF 실험을 돌리고 있어요. 그 사이 법령 출처 쪽을 봅니다.
+
+## ASSISTANT
+Log ④ while both run.
+
+## ASSISTANT
+모의 시험(가짜 VLM)으로 법령 재검색 경로가 10/10 유효하게 나오는 걸 확인했어요. 지금은 Kaggle 커널이 GPU 대기열에서 풀리길 기다리는 중이에요.
+

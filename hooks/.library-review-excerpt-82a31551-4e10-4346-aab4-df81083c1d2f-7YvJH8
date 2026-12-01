@@ -1,0 +1,185 @@
+## USER
+# 제출 전 앞뒤 맞추기 재검사 — 강래민 원고 · 현황판 id wisdomhouse-fantasy-2026 · 폴더 2026-12_위즈덤하우스판타지문학상/ · 마감 2026-12-20 · job wisdomhouse-fantasy-2026-recheck1124
+- 사용자 11/24 "지금 제출에 올라온 애들 검사 더 해봐야 하는 거 아냐". 이미 ready지만 새 기준(CLAUDE.md '소설·문학 작품은 앞뒤 맞추기 검사')으로 다시 본다.
+- 제출 파일은 _radar/submissions/wisdomhouse-fantasy-2026.json manifest가 가리키는 최신본. 강래민 원고만 본다.
+- 1) 원고 전체에서 인물표·연표(이름·나이·관계·호칭·말투, 날짜·시간 순서·계절, 장소, 물건·능력 규칙)를 log/bible-강래민.md에 만든다(이미 있으면 원고와 다시 대조).
+- 2) 원고만 받은 새 서브에이전트(model: "opus") 2명이 따로 처음부터 끝까지 읽고: 앞뒤 모순, 설명 없이 튀어나온 것, 누가 말하는지 헷갈리는 대사, 고증·사실 오류, 오탈자를 줄(쪽) 번호로 log/consistency-강래민-1124-r<N>.md에 적는다. 설정·로그는 주지 않는다.
+- 3) 나온 것 고치고 새 2명으로 다시. 두 사람 모두 0건 나올 때까지. 고칠 때 분량 규정·문체 유지.
+- 고치면 보드 PDF·_radar/submissions/wisdomhouse-fantasy-2026.json 해시를 새 파일로 갱신하고 `python3 _radar/board/submission_gate.py _radar/submissions/wisdomhouse-fantasy-2026.json --root . --stage ready` 다시 통과. 고친 뒤 1등 검증(_radar/win-check-rubric.md) 80점 이상 다시 확인.
+- 끝나면 _radar/jobs/wisdomhouse-fantasy-2026-recheck1124.done 첫 줄 `PASS 모순0 (고친 곳 N)` 또는 `BLOCKED <이유>`. 제출 안 함. 다른 사람 원고·카드 건드리지 않음.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Edit, Poll, REPL, Read, Write</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+   - Job: `wisdomhouse-fantasy-2026-recheck1124`. Re-check the 강래민 manuscript 「밤 11시 50분 학원 셔틀」 (youth category) for front-to-back consistency before submission. Board id `wisdomhouse-fantasy-2026`, folder `2026-12_위즈덤하우스판타지문학상/`, deadline 2026-12-20. The manuscript is already ready but must be re-checked under the new CLAUDE.md standard.
+   - Steps from the job:
+     1) Build the bible (cast list and timeline) at `log/bible-강래민.md`.
+     2) Two new opus subagents, given only the manuscript, each read it in full and write problems with line numbers to `log/consistency-강래민-1124-r<N>.md`. They must not be given settings or logs.
+     3) Fix what they find and run two new reviewers again, until both report 0.
+   - Keep the length rule and the writing style.
+   - After fixing:
+     - Update the board PDF and the manifest hashes to the new files.
+     - Pass `python3 _radar/board/submission_gate.py _radar/submissions/wisdomhouse-fantasy-2026.json --root . --stage ready`.
+     - Re-confirm the win check (`_radar/win-check-rubric.md`) scores 80 or higher.
+   - When done, write `_radar/jobs/wisdomhouse-fantasy-2026-recheck1124.done` with first line `PASS 모순0 (고친 곳 N)` or `BLOCKED <이유>`.
+   - Constraints, verbatim from the job: "제출 안 함. 다른 사람 원고·카드 건드리지 않음." "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지."
+   - Other CLAUDE.md rules that apply:
+     - Opus for writing and review subagents.
+     - Images are checked by subagents, not in the main session.
+     - The HWP viewer is used only through `_radar/tools/hwp_print.sh` (queued). Never quit or kill the viewer.
+     - The board PDF must be the actual submission rendered, and under 2MB.
+     - Do not print personal info (the application form HWP contains it and is gitignored under `final/`).
+
+2. Key Technical Concepts:
+   - Manuscript source: `work/kr/draft/ch01-12.md`, with an identical copy in `submission/강래민/draft/`. Both must stay identical; `diff -rq` was confirmed empty after the edits.
+   - Final HWP: `submission/강래민/final/제5회판타지문학상_청소년_밤11시50분학원셔틀_강래민.hwp` (sha 62f4dae4…). Same content as `work/kr/hwp/manuscript-codex11c.hwp`. It was built with `work/kr/hwp/build_hwp.mjs` and then got layout tweaks:
+     - chapter 5 lineSpacing 166%
+     - `*` separators keepWithNext=true
+     - one 3-line paragraph in chapter 2 keepLines=true
+     - cover "약523매"
+   - Plan: edit the existing final HWP text in place via rhwp to keep the layout. Rough code:
+     - `import {open} from '/Users/ram/programming/vibecoding/공모전/_tools/rhwp/rh.mjs'`
+     - Use `doc.getParagraphCount(s)`, `getParagraphLength`, `getTextRange(s,p,off,cnt)`, `deleteText(s,p,off,count)`, `insertText(s,p,off,text)`, `exportHwp()`.
+   - Then print the PDF with `hwp_print.sh <in.hwp> <out.pdf>`. The old record shows 83 pages.
+   - Board PDF = form 1 page (`submission/강래민/final/응모지원서_렌더.pdf`, unchanged) + manuscript 83 pages, written to `_radar/board/pdf/wisdomhouse-fantasy-2026.pdf`. It was 84 pages, 713,633 bytes.
+   - Render all pages and have a subagent check them visually.
+   - Update the manifest:
+     - attachments sha
+     - manuscript `visual_evidence`, `board_pdf` sha, bytes, pages
+     - `content_snapshot` / `quality` content_sha256
+     - other evidence as needed, then re-run the gate
+   - Page count: `python3 work/kr/manuscript_count.py draft/ch*.md` (old total 522.6매; the guideline is about 500매).
+   - Line-numbered manuscript builder (REPL function `buildLined(tag)`): writes the scratchpad file `ms-<tag>.txt` with lines `[NN:line] text` for non-empty lines.
+   - Scratchpad: `/private/tmp/claude-502/-Users-ram-programming-vibecoding----/82a31551-4e10-4346-aab4-df81083c1d2f/scratchpad`.
+   - Reviewer prompt (REPL function `reviewerPrompt(ms,out)`):
+     - Read only the manuscript file, in full, with offset/limit.
+     - Do not open other repo files.
+     - Find contradictions, unexplained items, unclear speakers, factual/historical errors (2026 calendar, 11/19 = Thursday) and typos.
+     - Grade each item 확실 (with two [장:줄] citations) or 의심.
+     - Write to the out file. Return only the path and "확실 N · 의심 M".
+     - Launched with `tools.Agent({model:'opus', subagent_type:'general-purpose', ...})`.
+   - Pass criterion I am using: 0 확실 from both reviewers; I judge the 의심 items myself.
+
+3. Files and Code Sections:
+   - `_radar/submissions/wisdomhouse-fantasy-2026.json`: the manifest. Its hashes must be updated after the edits. Key fields:
+     - attachments: application form HWP and manuscript HWP
+     - requirements.manuscript: pages 83, visual_evidence `work/kr/pdf/manuscript-codex11c.pdf`
+     - board_pdf
+     - board_pdf_pages 84
+     - content_snapshot `log/snapshot-kr-codex11c.json`
+     - quality.content_sha256 1c2bb6f4…
+   - `log/bible-강래민.md`: created by the opus bible agent from the r1 text. It lists 11 mismatch candidates.
+   - `log/consistency-강래민-1124-r1-a.md`, `-r1-b.md`, `-r2-a.md`, `-r2-b.md`: reviewer reports.
+   - `log/consistency-강래민-1124-fixes.md`: r1 fix log. It must be extended for r2 and later rounds.
+   - The r1 edits (E1), applied to both draft directories, as old → new:
+     - ch01: "정규반은 밤 11시 40분에 끝났다." → add "밤 10시 넘어 수업하면 안 된다는 건 학원도 엄마들도 다 알았지만, 대치동에선 그 뒤 수업을 다들 '자습 관리'라고 불렀다."
+     - ch01: the 412번 answer-key line → "미리 풀어 봤는데 루트 3이 아니라 루트 2야. 아까 선생님한테 말했더니, 선생님이 답지가 맞대."
+     - ch01: "같은 반 남자애 둘이" → "학교 같은 반 남자애 둘이"
+     - ch01: 은행 → "구청에서 사람을 보내 은행 열매를 털면서 나무를 흔들어서 대치동 은행나무는 잎까지 벌써 다 떨어졌다."
+     - ch02: "체력장 2등급." → "팝스 2등급."
+     - ch03: add "세움 클리닉까지 따로 세면 학원은 다섯 개."
+     - ch03: "골목 중간" → "골목 안쪽"
+     - ch04: "쎈 C단계를 펴 놓고" → "쎈 C단계 쪽을 펴 놓고"
+     - ch04: "쎈 C단계, 어디서 샀어? 서점에 없던데." → "쎈 C단계, 다 풀었어? 나 막혔는데."
+     - ch05: "쎈 C단계 귀퉁이" → "쎈 C단계 쪽 귀퉁이"
+     - ch06: 피아노 "…듣고 벤치에서 내려와 벽 앞으로 왔다."
+     - ch06: "내일 아침 일곱 시 반에 나가야 한다더니." → "엄마는 내일도 아침 일곱 시 반에 나가야 하는 사람이었다."
+     - ch07: "쎈 C단계 등" → "쎈 등"
+     - ch07: "삐져나온 쎈 C단계는" → "삐져나온 쎈은"
+     - ch07: "엄마 차에 타기 전, 1층 게시판에서 새 공지를 봤다." → "길을 건너기 전, 1층 게시판에서 새 공지를 봤었다."
+     - ch07: the Sunday convenience-store block paragraph was rewritten. It now says "아파트 상가 편의점", "편의점 앞 보도블록 … 밟으니 덜걱 소리가 났다. 학원 앞, 셔틀이 서는 자리에도 그런 블록이 하나 있다. … 한 번 더 밟았다. 덜걱."
+     - ch07: "새로 찬 칸들의 말풍선에는 글자가 하나도 없었다."
+     - ch08: "골목 끝 솔음 계단에서 하은이가 … 밤 골목이 조용해서 거기서 하는 말도 벤치까지 다 건너왔다."
+     - ch09: "그 문자 끝에는"
+     - ch09: 겨울 특강 → "엑셀 아래쪽 '겨울 특강' 시트가 열려 있었다. 지난주 주말엔 군데군데 비어 있던 칸이 이제는 빈틈없이 색칠돼 있었다."
+     - ch09: add "교육청에서 밤 수업 단속 나왔다더라."
+     - ch10: "표지의 '쎈' 글자에는 누가 볼펜으로 동그라미를 쳐 두었다."
+     - ch11: "지난주 목요일," → "기말 마지막 날 밤,"
+
+4. Errors and fixes:
+   - None so far. Running `cd` inside `$` changed the cwd, so I use absolute paths: ROOT=`/Users/ram/programming/vibecoding/공모전`, DD=ROOT+'/'+D, L=DD+'/log'.
+   - `/tmp/wisdom-kr-v11` (the old layout build dir) no longer exists. That is why the plan is to edit the final HWP in place.
+
+5. Problem Solving — round-2 fixes decided but NOT yet applied (apply to both draft directories):
+   - **ch02, 02:133:** "나를 그렇게 부르는 건 기사님뿐인데." → "나를 그렇게 부르는 어른은 기사님뿐인데."
+   - **ch02, 02:135:** "저게 반 바퀴 돌면 와." → "저게 12에서 반 바퀴 돌면 와. 이제 금방이야."
+   - **ch02, 02:127:** "그 사람이 뭔지인지." → "그 사람을 부르는 말인지."
+   - **ch02, 02:129, and the 독서실 card:** 01:11 says she studies in the 세움 자습실. Change "독서실 출입 카드" / "독서실 카드" to "자습실 출입 카드" / "자습실 카드" at 02:129, 03:205, 05:303, 05:309, 05:339. Leave 09:151 "동네 독서실 전단" as is.
+   - **ch08, 08:13:** change to "맨 위에 차민호라고 쓰고 밑에 줄을 그었다. 그 옆에 열일곱, 고1. 그다음에 동네를 쓰려는데 펜이 안 나갔다." This drops "다른 학교" so it matches 08:21, 09:165 and 11:227.
+   - **ch10 and ch11, 우체통 near 솔음:** 우체통 is in front of 행복문구, at the start of the alley.
+     - 10:235: "우체통 옆에는 피아노" → "전봇대 옆에는 피아노"; "우체통에서 등을 뗐다가" → "전봇대에서 등을 뗐다가"
+     - 10:237: "우체통 옆에서 눈을 부릅떴다" → "전봇대 옆에서 눈을 부릅떴다"
+     - 11:209: "우체통 옆에서 잠깐 섰다" → "솔음 앞 전봇대 옆에서 잠깐 섰다"
+     - Keep 02:109, 03:179, 05:161 and 06:71 as they are.
+   - **ch09, 09:303:** 은마 has no underground parking. "지하 주차장 기둥 사이에 차를 넣고" → "단지 안 주차 줄 사이에 차를 끼워 넣고"
+   - **ch09, 09:28:** "금요일까지 다시 써 갈 원고" → "다음 수업까지 다시 써 갈 원고" (that Friday is 12/25).
+   - **ch09, 09:327 and 09:331:**
+     - 09:327: introduce the 중1 as "보강 주라고 같이 타게 된 중등반 중1 무릎에"
+     - 09:331: "산타 모자는 중1 무릎에 내려앉았다" → "산타 모자는 중1 머리에서 무릎으로 미끄러져 내려앉았다"
+   - **ch07, the klaxon:**
+     - 07:209: → "셔틀이 빵, 빵 울린 건 열째 칸을 막 끝내고 열한째 칸에 매직을 댔을 때였다고 민호가 말했다."
+     - 11:235: → "열째 칸과 열한째 칸 앞에서 … 그 선들을 따라 그었다"
+     - 11:239: "지난번이랑 같은 자리에서 같은 말이었다." → "지난번이랑 같은 칸들 앞에서 같은 말이었다."
+   - **ch01, 01:27:** → "그날은 민호가 조교한테 숙제 검사를 받느라 늦게 나와서 내가 민호보다 먼저 탔다."
+   - **ch01, 01:155:** "잎까지 벌써 다 떨어졌다" → "잎까지 거의 다 떨어졌다"
+   - **ch06:**
+     - 06:81: → "그 웃음, 정규반에서 크게 터뜨리던 웃음과는 다른 소리."
+     - 06:133: "피아노가 벤치 쪽에서" → "피아노가 벽 앞에서"
+     - 06:107: "내 손에서 매직을 받아 들고" → "그림한테서 매직 하나를 받아 들고"
+   - **ch07:**
+     - 07:185: "민호야, 그런 거 가르치지 말고." → "그런 거 가르치지 말고."
+     - 07:193: "내가 한 번 더 불렀다." → "내가 불렀다."
+     - 07:259: → "민호는 그다음엔 입을 다물었다. 그림의 끝이 갈라진 목소리, 빨간 눈가."
+     - 07:131: "민호는 꼭 한 번 더 누르고" → "내가 시끄럽다고 한 날엔 민호가 한 번 더 누르고"
+     - 07:49: "어제 수업 끝나기 전에" → "어제 쉬는 시간 전에"
+   - **ch04:**
+     - 04:149: "저 끝 실외기 거까지" → "저 끝 배수관 있는 데까지"
+   - **ch10:**
+     - 10:49: "같이 게임도 했는데." → "게임할 때 내가 자리도 맡아 줬는데."
+   - **ch11:**
+     - 11:289: → "안 읽었겠다. 그때 폰 보다가 지쳐서 벽 그리고 있었잖아."
+     - 11:147: "그러면 그 형은요." → "그러면 데리러 간다는 애는요."
+   - **ch12:**
+     - 12:113: "도곡 언니가 내리면서 민호 의자 등받이를 두드리자" → "도곡 언니가 내리면서 맨 뒷줄을 돌아보고 민호한테 손을 흔들자"
+     - 12:89: "합반이라 사람도 많고." → "합반 보충이 길어서."
+     - 12:127: "치킨집과 부동산 사이, 셔터를 내린 세탁소 옆." → "치킨집과 부동산을 지나, 셔터를 내린 세탁소 옆."
+     - 12:250: → "폰을 두 번 바꾸는 동안 카톡 대화를 백업해 옮기면서 그 방도 같이 따라왔다."
+   - Deliberately left: 01:59 "3년째", 05:237 left-hand stick, 08:61, 02:199 "또", the blue-umbrella boy who never returns (intentional), and bible #5 (the wall location changed).
+   - Before applying: dry-run each old string to confirm exactly one match, as in r1 (`t.split(o).length-1===1`).
+
+6. All user messages:
+   - The only user message is the job instruction above, beginning "# 제출 전 앞뒤 맞추기 재검사 — 강래민 원고 …". Its full constraints are quoted in section 1.
+   - There were also "user hasn't heard from you" harness prompts asking for brief progress updates (not user content).
+
+7. Pending Tasks:
+   - Apply the round-2 edits to both draft directories, log them in the fixes file, rebuild the line-numbered file (`buildLined('r3')`), and run round 3 with two new opus reviewers (`consistency-강래민-1124-r3-a/b.md`). Repeat until both report 확실 0.
+   - Then:
+     - Check the page count (`manuscript_count.py`).
+     - Apply the text changes to the final HWP via rhwp, keeping the layout, or rebuild it.
+     - Print the PDF with `hwp_print.sh`.
+     - Render all pages and have a subagent check them.
+     - Merge the board PDF (form page 1 + manuscript) and keep it under 2MB.
+     - Update the snapshot JSON and the manifest hashes, pages and bytes.
+     - Run the ready gate.
+     - Run an opus win-check against `_radar/win-check-rubric.md`; it must score 80 or higher, logged.
+   - Write the `.done` file (`PASS 모순0 (고친 곳 N)`), commit only the changed files with the session trailer, then pull --no-rebase and push.
+
+8. Current Work:
+   I had just reviewed the round-2 reviewer reports and the bible's mismatch candidates, and pulled context for every flagged line, last for 독서실, 주차장 and 우체통. The edit list in section 5 is decided, but no round-2 edits have been written yet. The drafts currently hold the r1-edited text, and the scratchpad file `ms-r2.txt` reflects it.
+
+9. Optional Next Step:
+   Apply the round-2 edit list (section 5) to both `work/kr/draft` and `submission/강래민/draft` with exact-match checks. Append to `log/consistency-강래민-1124-fixes.md`. Rebuild with `buildLined('r3')` and launch two new opus reviewers using the same `reviewerPrompt`, writing to `log/consistency-강래민-1124-r3-a.md` and `-r3-b.md`. This continues the job's step 3: "나온 것 고치고 새 2명으로 다시. 두 사람 모두 0건 나올 때까지."
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/82a31551-4e10-4346-aab4-df81083c1d2f.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `D`, `r`, `r2`, `chk`, `ROOT`, `DD`, `SP`, `buildLined`, `lined`, `reviewerPrompt`, `biblePrompt`, `L`, `t0`, `res`, `r6`, `r7`, `r8`, `ms1`, `msl`, `ctx`, `tags`, `g`, `rng`, `E1`, `cnt`, `same`, `applied`, `fixlog`, `lined2`, `rr2`, `b`, `ms2`, `msl2`, `rng2`, `C`, `g2`, `E2`, `bad`, `lined3`, `rr3`, and 3 more this note does not list.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+

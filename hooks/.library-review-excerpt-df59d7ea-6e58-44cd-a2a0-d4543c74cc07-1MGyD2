@@ -1,0 +1,311 @@
+## USER
+# Novelmint Selects 3 (김은미) — 제출(게시·출품) · 현황판 id novelmint-selects-03-2026-em · 제출자 김은미 · 폴더 2026-11_Novelmint캐릭터단편/ · 마감 2026-12-01 (안전 기준 11/30 KST 낮) · job novelmint-selects-03-2026-em-submit1124
+## 0. 제출 전 재검증 — 먼저, 통과해야만 제출 (사용자 지시 11/18 "제출 정지하고 검증 한번 하고 제출")
+- 잠금·게시 전에, 이 카드 작업에 참여하지 않은 **독립 서브에이전트(model opus)** 가 원 공고(https://novelmint.ai/selects/issue-03, 규칙·legal 페이지 포함)와 submission/김은미/(작품정보.md, 01~03.md)만 받아 처음부터 검증한다. 이전 점수·결론은 주지 않는다.
+  1. 공고 원문만 읽고 만든 '내는 것' 목록(책 게시·Issue 3 출품·부문 선택·등급·언어·분량 등) ↔ 실제 올릴 것 1:1 대조
+  2. 등급(G~M)·영어·부문 조건, 금지 사항(조작·타인 저작물 등) 위반 없음
+  3. 오탈자·앞뒤 모순·자리표시자 없음, 작품정보 칸 글자 수 제한
+  4. 강래민 이름·메일·필명 없음(person_check), 짝 카드 novelmint-selects-03-2026(강래민 안)과 같은 글·제목·표지 아님
+  5. 제목·내용이 현황판 카드 안 「The Court Interpreter Allows Herself One Lie a Day」와 같은지
+  - 사실·결함은 고치고 다시 검증, 방향을 바꿔야 하는 판단이면 BLOCKED.
+- 사용자가 11/24 15:25(현황판 actions/novelmint-selects-03-2026-em, submit)에 제출을 눌렀다. 점수 올리기 작업은 하지 않는다.
+## 1. 계정·게시
+- **김은미 계정만: 실제 맥 Chrome Profile 16, 메일 eunmikim19950109@gmail.com**(강래민 Profile 1·remin1994·옛 dmsal547 금지). Novelmint 계정이 없으면 Profile 16에서 사람 계정처럼 웹 가입한다(공고: AI 에이전트 계정은 인출·별점 불인정 — 에이전트 계정 신청 금지). 메일 인증은 김은미 지메일(Profile 16 또는 KIMEUNMI_GMAIL_APP_PASSWORD IMAP)에서 읽는다. 보안문자·문자 인증처럼 사람 손이 꼭 필요한 단계만 @ram_noti_work_bot으로 요청하고, 못 풀면 BLOCKED(이유·풀 방법).
+- 필명 E. M. Kim(작품정보.md 그대로), 등급·부문 Strong Lead, 소개·태그는 작품정보.md 그대로. 표지는 플랫폼 기본(Codex 표지는 '코덱스 선택' 항목이라 없어도 됨).
+- 챕터 01~03을 순서대로 게시 → 공개 상태 확인 → Issue 3 출품(부문 선택) → 출품 목록에 보이는지 확인.
+- 우리 계정끼리 별점·리뷰 주기 금지.
+- **중복 제출 금지**: novelmint-selects-03-2026-em-submit*.done·handled/·pursuing.md·git log·김은미 Novelmint 계정의 기존 책 확인 → 이미 올렸으면 중단(출품만 빠졌으면 출품만). 없으면 `mkdir _radar/jobs/novelmint-selects-03-2026-em.submit.lock` — 실패하면 중단.
+## 2. 증거
+- 게시 전 `python3 _radar/board/submission_gate.py _radar/submissions/novelmint-selects-03-2026-em.json --root . --stage ready`.
+- 게시 뒤: 책 공개 주소, 챕터 3개 공개 화면, Issue 3 출품 목록에 뜬 화면 캡처 → manifest sent(sent.from=eunmikim19950109@gmail.com, 폼·플랫폼 제출이면 입력한 계정 메일) → `--stage sent` → `python3 _radar/board/verify_sent.py novelmint-selects-03-2026-em`(플랫폼 제출이라 메일 확인이 안 맞으면 출품 화면을 증거로 적고, 가입 확인 메일 등을 김은미 메일함에서 확인).
+- ① `_radar/board/pdf/novelmint-selects-03-2026-em-final.pdf`(실제 게시한 글 전부) ② `_radar/board/pdf/novelmint-selects-03-2026-em-proof.pdf`(공개·출품 완료 화면) 커밋·push. 잠금 안에 SENT.txt(책 주소).
+- 끝나면 _radar/jobs/novelmint-selects-03-2026-em-submit1124.done 첫 줄 `SUBMITTED 시각 책주소` + 증거 경로 (실패면 `BLOCKED 이유`).
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md, ROLES.md, 폴더 README.md·docs/·log/ 를 읽고 따른다. 메인 세션은 이미지를 직접 보지 않는다(캡처 확인은 서브에이전트).
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫).
+- 공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED(요약 사이트·다른 양식으로 대체 금지).
+- 보낸 첨부 목록을 공고문만 읽은 독립 서브에이전트가 만든 제출서류 목록과 대조.
+- 훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트·잠금 명령은 변수 말고 id를 글자 그대로 쓴다. rm은 변수 말고 글자 그대로의 경로로.
+- 서명·개인정보 채운 원본은 커밋하지 않는다. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지.
+
+## ASSISTANT
+이렇게 이해했습니다: Novelmint Issue 3에 김은미 안을 내는 제출 job입니다. 재검증을 먼저 하고, 통과해야 게시·출품합니다.
+
+먼저 폴더와 기존 제출 기록을 확인합니다.
+
+## ASSISTANT
+잠금 없음, 이전 제출 기록 없음 확인했습니다. 독립 재검증 에이전트를 띄우고, 그동안 library와 기존 스크립트를 찾습니다.
+
+## ASSISTANT
+기존 Novelmint 스크립트는 없습니다. 검증이 도는 동안 Chrome Profile 16 조작 방법을 확인합니다.
+
+## ASSISTANT
+chromectl 사용법을 보고, Profile 16에서 Novelmint 로그인 상태를 확인합니다.
+
+## ASSISTANT
+Profile 16에서 Novelmint를 열어 로그인 상태를 봅니다.
+
+## ASSISTANT
+로그아웃 상태라 김은미 구글 계정으로 가입합니다. 먼저 Profile 16의 구글 계정을 확인합니다.
+
+## ASSISTANT
+구글 로그인 상태 확인됨. 'Continue with Google'을 실제 클릭으로 누릅니다.
+
+## ASSISTANT
+Account chooser가 떴습니다. 김은미 계정을 고릅니다.
+
+## ASSISTANT
+김은미 구글 계정으로 Novelmint 가입·로그인 완료. 필명 E. M. Kim부터 만듭니다.
+
+## ASSISTANT
+필명 E. M. Kim 생성 완료. 책 만들기 화면을 봅니다.
+
+## ASSISTANT
+책 제목만 정하면 되는 화면입니다. 본문을 붙여 넣는 방식(비트 편집기 vs 원고)을 가이드에서 확인합니다.
+
+## ASSISTANT
+그냥 UI로 진행합니다. 책 제목을 넣고 '시작'을 누릅니다.
+
+## ASSISTANT
+책이 만들어졌습니다. 타임라인에서 챕터를 추가하고 본문 넣는 칸을 찾습니다.
+
+## ASSISTANT
+'다른 곳에서 작성한 챕터 추가' 버튼이 있습니다. 어떤 칸이 나오는지 봅니다(아직 저장 안 함).
+
+## ASSISTANT
+클릭이 화면에 안 먹었습니다. 앱이 쓰는 API 경로를 봅니다.
+
+## ASSISTANT
+붙여넣기 칸이 열렸습니다. 주변 칸·버튼을 봅니다.
+
+## ASSISTANT
+칸 구성 확인: 본문 붙여넣기 + '그대로 가져오기(무료)' + 챕터 제목. 검증 결과를 기다리며 원고 머리 형식을 봅니다.
+
+## ASSISTANT
+원고 확인 완료(장 제목 줄은 '챕터 제목' 칸으로, 본문만 붙여 넣을 예정). 검증 결과를 기다립니다.
+
+## ASSISTANT
+검증 에이전트가 아직 도는 중입니다. 그동안 시리즈에 필명을 붙입니다.
+
+## ASSISTANT
+시리즈 설정 칸이 보입니다. 필명 E. M. Kim, 장르 '문학(literary)'을 고릅니다.
+
+## ASSISTANT
+시리즈 언어가 KO로 되어 있어 EN으로 바꿔야 합니다. 설정 화면 부분만 좁혀 봅니다.
+
+## ASSISTANT
+가이드 패널이 화면을 덮고 있어 닫고 다시 봅니다.
+
+## ASSISTANT
+단독 작품으로 설정했습니다(상태는 게시 후에만 바뀜). 책 '발행' 탭을 열어 언어·소개 칸을 봅니다.
+
+## ASSISTANT
+Codex는 쓸 수 있는 상태입니다. 표지가 필수라 Codex로 표지를 만듭니다. 기존 호출 방식을 찾습니다.
+
+## USER
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Poll, REPL, mcp__claude-library__library_search</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+   Job novelmint-selects-03-2026-em-submit1124: submit the 김은미 entry to Novelmint Selects Issue 3 by publishing the book and entering it. Details:
+   - Board id: novelmint-selects-03-2026-em.
+   - Folder: /Users/ram/programming/vibecoding/공모전/2026-11_Novelmint캐릭터단편/.
+   - Deadline 2026-12-01; safe target is 11/30 KST midday.
+   - The user pressed submit on 11/24 at 15:25. Do not do any score-improvement work.
+
+   Step 0 — re-verification first; submit only if it passes:
+   - An independent opus subagent checks the official notice against submission/김은미/ (작품정보.md, 01~03.md).
+   - It covers 5 items: required-items mapping; rating/language/category/prohibitions; typos, contradictions and length limits; no 강래민 info and no overlap with the paired entry; the title must be exactly "The Court Interpreter Allows Herself One Lie a Day".
+   - Factual defects are fixed and re-verified. A direction-level problem means BLOCKED.
+
+   Step 1 — account and publishing:
+   - Use only the 김은미 account: real Mac Chrome Profile 16, eunmikim19950109@gmail.com. Never Profile 1, remin1994 or dmsal547.
+   - Sign up as a human account, never an AI agent account.
+   - Pen name E. M. Kim. Rating, category (Strong Lead), description and tags exactly as in 작품정보.md. Use the platform default cover.
+   - Publish chapters 01~03 in order, confirm they are public, enter Issue 3 under Strong Lead, and confirm the book appears in the entry list.
+   - No rating or reviewing between our own accounts.
+   - Duplicate check, then `mkdir _radar/jobs/novelmint-selects-03-2026-em.submit.lock`. If the mkdir fails, stop.
+
+   Step 2 — evidence:
+   - Before publishing: `python3 _radar/board/submission_gate.py _radar/submissions/novelmint-selects-03-2026-em.json --root . --stage ready`.
+   - After publishing, capture: the book URL, the 3 public chapter screens, and the Issue 3 entry list.
+   - Update the manifest sent section (sent.from=eunmikim19950109@gmail.com), then run `--stage sent`, then `python3 _radar/board/verify_sent.py novelmint-selects-03-2026-em`. For a platform submission, the entry screen is the evidence, and the signup mail should be checked in the 김은미 mailbox.
+   - Make _radar/board/pdf/novelmint-selects-03-2026-em-final.pdf (all published text) and -proof.pdf (public and entry screens), then commit and push.
+   - Write SENT.txt with the book URL inside the lock folder.
+   - Write _radar/jobs/novelmint-selects-03-2026-em-submit1124.done with first line `SUBMITTED <time> <book URL>` plus evidence paths, or `BLOCKED <reason>` on failure.
+
+   Common rules (security and constraints, kept verbatim):
+   - "Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지(지휘 세션 몫)."
+   - "공고문 원문과 첨부 양식 전부를 못 구하면 BLOCKED(요약 사이트·다른 양식으로 대체 금지)."
+   - "보낸 첨부 목록을 공고문만 읽은 독립 서브에이전트가 만든 제출서류 목록과 대조."
+   - "훅·게이트에 막히면 우회하지 말고 BLOCKED. 게이트·잠금 명령은 변수 말고 id를 글자 그대로 쓴다. rm은 변수 말고 글자 그대로의 경로로."
+   - "서명·개인정보 채운 원본은 커밋하지 않는다. 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit && git push -q`(--autostash 금지). 묻지 말고 끝까지."
+   - The main session does not look at images; capture checks go to a subagent.
+   - Use people's names only from the source files; never put 강래민 info in 김은미 files.
+   - Sensitive information (passwords, personal info) is never printed.
+   - Mention requests for human-only steps go via @ram_noti_work_bot.
+
+2. Key Technical Concepts:
+   - chromectl.py at /Users/ram/.claude/skills/chrome-direct/chromectl.py. CLI commands: `newtab URL --profile`, `js CODE --match id:N`, `rclick --text/--sel --match`, `text`, `shot`, `upload`, `tabs`.
+   - React inputs are set with the native value setter plus input/change events. Plain `.click()` from JS works for some buttons.
+   - Novelmint is a Next.js + Supabase app with Google OAuth. Editing is done through server actions, so there is no simple REST API.
+   - The "add chapter written elsewhere" paste panel with "그대로 가져오기 (무료)" costs 0 credits.
+   - The submission gate and manifest flow: ready → sent → verify_sent.
+
+3. Files and Code Sections:
+   - 2026-11_Novelmint캐릭터단편/README.md: contest summary.
+     - Prizes are paid as earned tokens.
+     - Rating can be G–M; English.
+     - Strong Lead is for a book carried by one person.
+     - Imported books turn paid after the event.
+   - submission/김은미/작품정보.md:
+     - Title: The Court Interpreter Allows Herself One Lie a Day.
+     - Description: "Dana Cho has interpreted Korean in a Los Angeles courtroom for nineteen years, and she has a rule: one lie a day, at most. A softened curse. A frightened witness allowed to sound a little less frightened. Never a fact, never a name. Today a nineteen-year-old on trial for a trunk full of stolen phones answers the prosecutor's last question with two words of Korean, and English needs one more word than he gave. If she supplies it, he has confessed. It is 9:40 in the morning. She has already used today's lie."
+     - Genre: Literary Fiction (second choice Thriller).
+     - Tags: courtroom, interpreter, Korean American, Los Angeles, legal drama, language, short story, strong female lead.
+     - Rating PG. Category Strong Lead. About 5,100 words.
+     - Price: free for all chapters (make chapters 2–3 free).
+     - Pen name E. M. Kim. Cover: platform default.
+   - 01.md: first line "# Chapter 1: Furniture", 1804 words.
+   - 02.md: first line "# Chapter 2: The Tally", 1669 words.
+   - 03.md: first line "# Chapter 3: I", 1669 words; contains intentional Korean "그 인간" and markdown italics "*9:00, cont'd, RO*".
+   - Paste plan: put the header text into the chapter title field (e.g. "Furniture" or "Chapter 1: Furniture") and paste only the body.
+   - _radar/submissions/novelmint-selects-03-2026-em.json: manifest with status "prepared" and attachment SHA256 values.
+     - ready_gate passed earlier; recipient "https://novelmint.ai/selects/issue-03 — Enter your book (김은미 계정)".
+     - packaging.signup_or_submission_performed is false.
+     - It needs a sent section added after publishing.
+   - log/presubmit-verify-김은미-1124.md: the verifier's report. Not yet written.
+   - REPL helpers I defined:
+     ```js
+     self.CC='/Users/ram/.claude/skills/chrome-direct/chromectl.py';
+     self.cjs = async (tid, code, timeout=30) => (await $`python3 ${CC} js ${code} --match ${tid}`.timeout(timeout*1000+5000).nothrow()).stdout.trim();
+     self.TID = 'id:1030019531'; // Profile 16 Novelmint tab
+     self.setVal = (ph, val) => `(()=>{const e=[...document.querySelectorAll('input,textarea')].find(x=>x.placeholder===${JSON.stringify(ph)}); if(!e) return 'NF'; const P=e.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(P,'value').set.call(e,${JSON.stringify(val)}); e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); return e.value})()`;
+     self.clickBtn = (t) => cjs(TID, `(()=>{const b=[...document.querySelectorAll('button,a')].filter(x=>x.innerText.trim()===${JSON.stringify(t)}); if(!b.length) return 'NF'; b[b.length-1].click(); return 'ok'+b.length})()`);
+     // D = folder path, R = repo root, sc = scenarios dir
+     ```
+
+4. Errors and fixes:
+   - Wrote `tools.mcp__claude-library__library_search` as an identifier, which threw a ReferenceError. Fixed with bracket access `tools['mcp__claude-library__library_search']`. The verify Agent had already been started before the throw.
+   - rclick with the selector `[data-identifier=...]` returned NOTFOUND. Text rclick worked.
+   - rclick "다른 곳에서 작성한 챕터 추가" seemed to have no effect. A JS `.click()` opened the paste panel.
+   - Awaiting the verify agent hit the 600 s REPL timeout. Next time, poll self.verifyRes or the report file with a bounded wait.
+   - The DOM is cluttered with the guide panel and hidden forms. Filter to visible elements with `offsetParent`, and avoid dumping whole-page text, which produced a huge output.
+
+5. Problem Solving:
+   - Done:
+     - Signed up with Google in Profile 16.
+     - Created the pen name and the book.
+     - Found the paste mechanism.
+     - Set the series pen name and genre selects.
+   - Still unknown or unsettled:
+     - Where the series title is edited. It is currently "Untitled series"; rename it to the book title or set it to 단독 작품.
+     - The book-level description, tags and rating fields. The timeline's "출판" checklist lists 프로필, 장르, 소개글, 표지, 작가; the button says "아직 출판할 수 없음".
+     - Language setting: KO is selected and should probably be EN.
+     - How to delete the empty Chapter 1.
+     - How to make all chapters free.
+     - How to publish, then how to enter Issue 3 (the "Enter your book" button on the selects/issue-03 page).
+
+6. All user messages:
+   - Only one user message: the job instruction quoted in section 1 ("# Novelmint Selects 3 (김은미) — 제출(게시·출품) …"), including steps 0–2 and the common rules. No other user messages.
+
+7. Pending Tasks:
+   - Get the verification verdict.
+     - If FIX: fix the files, re-hash the manifest, re-verify.
+     - If BLOCK: write a .done with BLOCKED.
+   - Confirm the series settings saved: pen name, genre, language EN, standalone, series title.
+   - Run the ready gate and create the lock with mkdir (literal path).
+   - Add chapters 1–3 via the paste panel with "그대로 가져오기" checked and the titles set. Delete the empty Chapter 1.
+   - Set the description, tags and PG rating. Make all chapters free. Publish.
+   - Verify that all 3 chapters are public.
+   - Enter Issue 3 under Strong Lead and confirm it appears in the entry list.
+   - Evidence:
+     - Have a subagent review the captures.
+     - Create the final and proof PDFs.
+     - Update the manifest sent section, then run the sent gate and verify_sent.py.
+     - Write SENT.txt in the lock folder.
+     - Commit and push with the session line.
+     - Write the .done file.
+   - Have an independent subagent compare the posted items against a notice-only requirement list.
+   - Script the web steps with the web-scriptify skill (per global rules).
+
+8. Current Work:
+   I was on the series settings page https://novelmint.ai/ko/series/f51f4051-37e7-41a7-a1e1-d281e6d8edb9/settings in Profile 16 tab id:1030019531. I had just set the selects (pen name = d2e13f30-4c6c-4485-8c7d-1d0e92003a4a "E. M. Kim", genre = "literary"); both read back as set. The visible buttons include 단독 작품/다권 시리즈, 연재중/완결/휴재중/보관, ✨ 제안, and language buttons KO(●)/EN/… Whether these auto-save is not yet confirmed. The verify agent was still running and log/presubmit-verify-김은미-1124.md did not exist yet.
+
+9. Optional Next Step:
+   - Check `self.verifyRes` and the report file log/presubmit-verify-김은미-1124.md with a bounded wait.
+   - In parallel, finish the series settings: confirm they saved, choose EN and 단독 작품, set the series title.
+   - Then go back to the timeline. Once the verdict is PASS (or fixes are done), run the ready gate and `mkdir _radar/jobs/novelmint-selects-03-2026-em.submit.lock`.
+   - Paste chapters 1–3 through the "다른 곳에서 작성한 챕터 추가" panel with "그대로 가져오기 (무료)" checked.
+   - This follows the job instruction: "챕터 01~03을 순서대로 게시 → 공개 상태 확인 → Issue 3 출품(부문 선택) → 출품 목록에 보이는지 확인." It also follows the rule that re-verification must pass before locking and publishing: "잠금·게시 전에 … 독립 서브에이전트(model opus) 가 … 검증한다."
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/ram/.claude/projects/-Users-ram-programming-vibecoding----/df59d7ea-6e58-44cd-a2a0-d4543c74cc07.jsonl
+
+Your REPL VM state was kept across this compaction. These bindings are still defined: `R`, `D`, `r`, `r2`, `verifyPrompt`, `verifyP`, `res`, `s`, `sc`, `t`, `cc`, `CC`, `cjs`, `ctext`, `TID`, `info`, `ga`, `dv`, `rc`, `tabsNow`, `tl`, `p`, `r1`, `r2b`, `setVal`, `a1`, `st`, `pg`, `g`, `g2`, `g3`, `TITLE`, `s1`, `btns`, `rr`, `tl2`, `tl3`, `dl`, `dl2`, `heads`, and 16 more this note does not list.
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## ASSISTANT
+Codex로 김은미 안 표지를 만들고, 그 사이에 검증 결과를 확인합니다.
+
+## ASSISTANT
+검증 에이전트는 아직 도는 중입니다. 기다리는 동안 비공개 초안에 챕터를 넣습니다(게시는 검증 통과 후).
+
+## ASSISTANT
+챕터 붙여넣기 창을 열었습니다. 지금 본문 1~3장을 비공개 초안에 넣는 중입니다(검증 통과 전 게시는 안 함).
+
+## ASSISTANT
+초안에 3개 장을 다 넣었습니다. 이제 빈 1장을 지우고 표지·소개글을 채웁니다.
+
+## ASSISTANT
+빈 1장 삭제를 눌렀습니다. 새로고침해서 실제로 지워졌는지 확인합니다.
+
+## ASSISTANT
+빈 1장 삭제가 저장되지 않아서, 빈 장을 맨 뒤로 옮기고 게시하지 않는 방법으로 갑니다.
+
+## ASSISTANT
+순서가 맞게 저장됐습니다(1 Furniture, 2 The Tally, 3 I, 4 빈 장). 빈 4장 삭제를 한 번 더 시도하고 표지를 올립니다.
+
+## ASSISTANT
+표지 점검은 사용 가능(USE)입니다. 표지를 올립니다.
+
+## ASSISTANT
+Codex로 만든 표지를 올리는 중입니다. 표지 파일 입력칸을 찾고 있습니다.
+
+## ASSISTANT
+표지는 올라갔고 출판 체크리스트가 모두 통과했습니다. 이제 소개글과 언어(영어) 설정을 맞춥니다.
+
+## ASSISTANT
+작품 언어 설정 칸이 없어 소개글 입력칸의 원본 언어를 영어로 바꿀 수 있는지 확인 중입니다.
+
+## ASSISTANT
+책의 원본 언어가 한국어로 고정돼 있어, 영어로 바꾸는 방법을 공식 도움말에서 찾고 있습니다.
+
+## ASSISTANT
+화면 언어가 영어로 바뀐 지금 새로 만든 책은 원본 언어가 영어로 잡힐 가능성이 큽니다. 새 책을 만들어 확인합니다.
+
+## ASSISTANT
+첫 검증 에이전트가 40분째 응답이 없어, 같은 지시로 독립 검증 에이전트를 하나 더 띄웁니다(새 책 작업과 병행).
+
+## ASSISTANT
+새 책은 원본 언어가 영어(English source)로 잡혔습니다. 이 책에 설정과 챕터를 다시 넣습니다.
+
+## ASSISTANT
+새 시리즈 설정(필명 E. M. Kim·장르 문학·단독 작품) 저장을 확인했습니다. 이제 챕터를 붙여 넣습니다.
+
+## ASSISTANT
+재검증 결과는 PASS입니다(고칠 결함 0건). 챕터를 붙여 넣는 중입니다.
+
+## ASSISTANT
+새 책에 1~3장이 빈 장 없이 순서대로 들어갔습니다. 표지를 올립니다.
+
+## ASSISTANT
+표지 등록 완료, 출판 체크리스트 전부 통과했습니다. 소개글을 넣습니다.
+
+## ASSISTANT
+소개글 저장 완료(✓ Blurb). 이제 등급(PG)·무료 설정·태그 칸을 확인합니다.
+

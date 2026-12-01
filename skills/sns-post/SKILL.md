@@ -46,7 +46,7 @@ description: 광고·홍보·마케팅(지식iN·카페·커뮤니티·SNS) 작�
 |---|---|---|
 | 개인 | 스레드·인스타 dev_ram_kang, X @dev_ram_, 링크드인 | Profile 1 |
 | 어디썼(동업자 공용) | eodi_sseot (인스타·스레드·X·유튜브) | Profile 4 |
-| 어디먹 | eodimeok (인스타·스레드, 10/24 어디썼에서 분리) | Profile 10 |
+| 어디먹 | eodimeok.kr (인스타·스레드, 10/28 eodimeok.kr로 통일. 옛 eodimeok·Profile 10은 쓰지 않음) | Profile 11 |
 | 오구리웍스(사업자) | oguriworks (인스타·스레드) | Profile 5 |
 | 글마감 | geulmagam | Profile 6 |
 | 먹맵 | mukmap_kr (10/24 mukmap.kr에서 바꿈) | Profile 7 |

@@ -1,0 +1,68 @@
+# 앱 실행. APP_ID=host.exp.Exponent 이면 Expo Go(Metro :8082)로 연다 — 로컬 Xcode 로 네이티브 빌드가 안 될 때.
+# CLEAN=true 면 저장 상태를 지우고 시작한다.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: ${APP_ID != 'host.exp.Exponent' && CLEAN == 'true'}
+    commands:
+      - clearState
+- runFlow:
+    when:
+      true: ${APP_ID != 'host.exp.Exponent'}
+    commands:
+      - launchApp
+- runFlow:
+    when:
+      true: ${APP_ID == 'host.exp.Exponent' && CLEAN == 'true'}
+    commands:
+      - clearState
+- runFlow:
+    when:
+      true: ${APP_ID == 'host.exp.Exponent'}
+    commands:
+      - stopApp
+      - openLink: ${EXPO_URL}
+      - tapOn:
+          text: "열기"
+          optional: true
+      - tapOn:
+          text: "Open"
+          optional: true
+      # 첫 실행이면 Expo Go 개발자 메뉴 안내가 앱을 덮는다
+      - extendedWaitUntil:
+          visible: "Continue"
+          timeout: 20000
+          optional: true
+      - tapOn:
+          text: "Continue"
+          optional: true
+      # Continue 뒤에도 개발자 메뉴가 남는다 → 우상단 X(접근성 라벨 없음, 좌표)로 닫는다
+      - runFlow:
+          when:
+            visible: "Go home"
+          commands:
+            - tapOn:
+                point: "89%,47%"
+      - extendedWaitUntil:
+          visible:
+            id: "screen-(onboarding|home)"
+          timeout: 60000
+      - waitForAnimationToEnd
+# 상태 유지 실행인데 온보딩이 남아 있으면(이전 flow 가 상태를 지웠을 때) 넘긴다
+- runFlow:
+    when:
+      true: ${CLEAN != 'true'}
+      visible:
+        id: screen-onboarding
+    commands:
+      - tapOn:
+          id: onboarding-next
+      - tapOn:
+          id: onboarding-next
+      - tapOn:
+          id: onboarding-next
+      - extendedWaitUntil:
+          visible:
+            id: screen-home
+          timeout: 15000

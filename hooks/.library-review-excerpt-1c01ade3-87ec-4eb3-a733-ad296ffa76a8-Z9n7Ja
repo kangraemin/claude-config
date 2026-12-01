@@ -1,0 +1,67 @@
+## USER
+# 삼성생명 배드민턴 포스터 — 셔틀콕 Codex로 다시 그리기 · 현황판 id samsung-badminton-poster-2027 · 폴더 2026-11_삼성생명배드민턴포스터/ · 마감 2026-12-09T23:59 · job samsung-badminton-poster-2027-codex1128
+## 왜
+- fix1128b가 코드 벡터 셔틀콕으로 블라인드 21회 실패(log/blind-1128b-summary.md). 되풀이 지적: 옆모습 '납작한 부채', 입구 그리면 '뚜껑', 깃털 끝 '부푼 자루', 코르크 명암 직선, 아래 띠 오른쪽 빈 자리.
+- 그림은 Codex로만(사용자 10/28). 지휘 결정(추천안): 셔틀콕만 Codex로 그리고 나머지 배치·공식 로고·글자는 f08 판(work/vec/flat8.json, out/f08.svg) 그대로.
+## 할 일
+1. codex exec로 셔틀콕 그림을 3~4장 만든다: 비스듬한 3/4 각도(입구 안쪽이 살짝 보임), 깃털 16장이 하나하나 열린 치마, 둥근 코르크, f08의 색·평면 스타일과 맞는 배경 없는 PNG, 글자 금지.
+2. f08 배치에 넣고 아래 띠 오른쪽 빈 자리도 채운다(공식 문구·로고는 요강대로, 임의 수정 금지).
+3. 그림마다 설명 없이 새 opus 서브에이전트 블라인드 확인(공식 자산 지적은 따로 기록하고 셈에서 뺌). 마지막 판은 새 확인자 2명 모두 0건일 때만 통과. 10회 넘으면 BLOCKED + 가장 적은 판.
+4. 통과하면 1등 검증 80 이상, submission_gate --stage ready, 제출본·보드 PDF(_radar/board/pdf/samsung-badminton-poster-2027.pdf) 다시 만들기·커밋.
+5. 끝나면 _radar/jobs/samsung-badminton-poster-2027-codex1128.done 첫 줄 `READY <점수>` 또는 `BLOCKED <이유>`.
+## 공통 규칙
+- 먼저 /Users/ram/programming/vibecoding/공모전/CLAUDE.md, 폴더 README.md·log/handoff.md·log/blind-1128b-summary.md를 읽고 따른다.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지.
+- 바꾼 파일만 개별 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → git pull -q --no-rebase --no-edit && git push -q. 묻지 말고 끝까지.
+
+## ASSISTANT
+셔틀콕 Codex 그림 4장을 동시에 만들기 시작하고, 그동안 f08 아래 띠 배치를 살펴봅니다.
+
+## ASSISTANT
+Codex 4장 생성 완료. 4장 모두 벡터로 추적하면서, 새 확인자에게 원화 비교를 맡깁니다.
+
+## ASSISTANT
+c4 선택(입구가 가장 자연스럽게 읽힘). f08 배치에 넣어 첫 판을 만들고 블라인드 확인을 띄웁니다.
+
+## ASSISTANT
+The notification was the comparison agent finishing, and it picked c4. Moving on to the first composite.
+
+## ASSISTANT
+That was the blind checker's g01 result coming in, which I summarized above. Now running the second Codex round.
+
+## ASSISTANT
+That was the second-round comparison result coming in, and it picked c6. Composing g02 now.
+
+## ASSISTANT
+That was the g02 blind result, summarized above. Running round three now.
+
+## ASSISTANT
+That was the round-three comparison coming in, and it picked c9. Now redrawing c9.
+
+## ASSISTANT
+That was the round-four comparison coming in, and it picked c13. Composing g03 now.
+
+## ASSISTANT
+That was the g03 blind result, summarized above. Now redrawing c13 and changing the trace settings.
+
+## ASSISTANT
+That was the round-five comparison coming in, and it picked c15. Making g04 now.
+
+## ASSISTANT
+That was the g04 blind result, summarized above. Running round six now.
+
+## ASSISTANT
+That was the round-six comparison coming in, and it picked c18. Comparing the trace settings now.
+
+## ASSISTANT
+That was the trace comparison coming in, and the current setting (s) won. Redrawing c18 now.
+
+## ASSISTANT
+8차 판정 c20: 코르크가 매끈한 공이 됐고 깃대도 고르며, 남은 건 작은 잡티 3개뿐입니다. 잡티를 지우는 값을 올려 g05로 블라인드 5회째를 보냅니다.
+
+## ASSISTANT
+That was the round-eight comparison coming in, and it picked c20. Making g05 now.
+
+## ASSISTANT
+That was the g05 blind result, summarized above. Running round nine now.
+

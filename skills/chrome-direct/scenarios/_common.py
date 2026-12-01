@@ -196,7 +196,8 @@ def submitted_evidence(cid):
         for p in hd.glob(f"{cid}*"):
             if "submit" not in p.name or sib(p):
                 continue
-            t = p.read_text(errors="ignore")[:500].strip()
+            # 지휘 세션이 앞에 붙인 'HANDLED …' 줄은 떼고 본다 — 11/25 울산항 제안서 BLOCKED가 HANDLED 머리줄 때문에 낸 기록으로 오판
+            t = re.sub(r"\AHANDLED[^\n]*\n\s*", "", p.read_text(errors="ignore").strip())[:500]
             if t.startswith("BLOCKED"):
                 continue
             hits.append(f"handled/{p.name}: {t[:80]}")

@@ -53,7 +53,7 @@ def leading_silence(f, thr_db=-40):
 # 화면 사건 → 어울리는 소리 가족 (사용자 12/01 "해당 화면에 해당 효과음이 어울리는지를 봐야지")
 # 사건 낱말이 하나라도 들어 있으면 그 줄의 소리만 허용한다. 표에 없는 사건이면 실패(새 줄을 근거와 함께 추가).
 FIT = [
-    (('rank', 'transition', 'next clip', 'scene change', '전환', '순위'), ('whoosh', 'pop', 'drumroll')),
+    (('rank', 'transition', 'next clip', 'scene change', '전환', '순위'), ('whoosh', 'pop', 'drumroll', 'dclick')),
     (('fall', 'trip', 'crash', 'bump', 'hit', 'slip', '넘어', '부딪', '충돌'), ('boing', 'scratch')),
     (('eat', 'bite', 'chew', 'swallow', 'munch', '먹', '씹', '삼키'), ('chomp', 'crunch', 'gulp', 'nom')),
     (('reveal', 'realize', 'answer', 'punchline', 'twist', '반전', '깨달', '정답'), ('ding', 'sparkle')),
@@ -250,13 +250,18 @@ def main():
 
     # ── 3-1) 순위 전환 타이밍·목록 개수 (참고 순위 쇼츠 4편 프레임 정렬)
     if c.get('genre') == 'an' and c.get('rank_starts') and any(x['type'] == 'black' for x in c.get('transitions', [])):
-        fails.append("동물 순위에 검은 화면+드럼 롤 전환(참고 동물사전은 소리까지 딱 끊는 하드컷, transition {type:cut, sfx:null})")
+        fails.append("동물 순위에 검은 화면+드럼 롤 전환(참고 동물사전은 하드컷 + 컷에 짧은 타격음, transition {type:cut, sfx:pop_0})")
     for x in c.get('transitions', []):
         if x['type'] == 'cut' and x.get('sfx_t') is None:
-            oks.append(f"하드컷 @{x['cut']:.2f}s: 전환 소리 없음")
+            # 12/02 사용자 "순위 넘어갈 때 소리가 없음": 참고(동물사전·돼지감자·K팝 순위) 모두 순위 컷에 짧은 타격음이 있다
+            (fails if c.get('rank_starts') else oks).append(f"하드컷 @{x['cut']:.2f}s: 전환 소리 없음" + (" — 순위 전환엔 짧은 타격음(pop) 필수" if c.get('rank_starts') else ''))
             continue
         if x['type'] == 'cut':
             lead = (x['cut'] - x['sfx_t']) * 30
+            if str(x.get('sfx', '')).startswith('dclick'):
+                # 동물사전 순위 전환 딸깍 두 번은 컷 직후 0.03~0.26초에 난다(4v0·jYnf·k2w0·DdVN 소리 측정, 12/02)
+                (fails if not -8 <= lead <= 1 else oks).append(f"전환 딸깍 @{x['cut']:.2f}s: 컷 기준 {-lead:+.1f}프레임")
+                continue
             if not 0.5 <= lead <= 3.5:
                 fails.append(f"전환 팝 @{x['cut']:.2f}s: 컷보다 {lead:.1f}프레임 앞(1~2프레임 앞이어야 함)")
             else:

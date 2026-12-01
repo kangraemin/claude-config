@@ -1,0 +1,36 @@
+## USER
+# 인천공항 여행영상 — c1(강래민)·c5(김은미) 3회차 고치기 · 현황판 id icn-travel-video-2026 · 둘째 카드 icn-travel-video-2026-em · 폴더 2026-11_인천공항여행영상/ · 마감 2026-11-29T23:59 · job icn-travel-video-2026-fix1127c
+- 지난 job(write1127) 결과: 1등 검증 2회차 c1 77·78, c5 74·71로 80 미달. 마감이 이틀 남아 3회차를 한 번 더 한다. 남은 지적은 log/write1127.md '남은 지적' 절과 log/wincheck1127-v*-r2-j*.md.
+- 고칠 것(남은 지적 전부):
+  - c1: 홍대 골목을 실제 한국 골목처럼(한글 간판 금지 — 글자 없는 간판·전선·좁은 골목·벽돌 상가), 홍대에서 캐리어 빼기(공항 보관 장면과 맞춤), s2 빈 종이·메모 장면 빈 소품 정리, 목소리와 주인공 성별 맞추기.
+  - c5: 제목 장면 겹침(c05)·이전 자막 잔상(c03) 없애기, 주인공 겉옷 모든 장면 같게, 공용 홀 목욕 소품 빼기, 불가마 앞 소나무 가지·공항 바닥 단풍잎 지우기.
+  - 둘 다: 정지 그림 느낌 줄이기 — 장면마다 카메라 움직임(밀기·옆으로 흐르기)·겹쳐 움직이는 앞 물체·현장 효과음(공항 안내 소리·발소리·물소리 등, 무료 사용 가능한 소리이거나 코드로 만든 짧은 소리, 출처 log에)·컷 길이 다양화.
+- 그림은 Codex(codex exec 그림 생성)로만, 다시 그린 장은 서브에이전트가 이미지로 확인(log/image-check1127-r3.md). 배경음은 레포에 이미 있는 곡 파일만(새 곡 받기 금지).
+- 렌더 뒤 tts_read_check·받아쓰기·소리 크기 확인, 서브에이전트가 영상 전부 보고 들어 봄.
+- 1등 검증: 새 opus 2명(log/wincheck1127-v*-r3-j*.md). 둘 다 80 이상이면 각 카드 제출 준비(보드 PDF·manifest·`python3 _radar/board/submission_gate.py _radar/submissions/<id>.json --root . --stage ready` 통과). 80 미달이면 고친 판과 점수만 남기고 BLOCKED.
+- 끝나면 _radar/jobs/icn-travel-video-2026-fix1127c.done 첫 줄 `READY <c1점수>/<c5점수>` 또는 `BLOCKED <이유>`. 접수·발송 안 함.
+- 김은미 안(c5)엔 강래민 이름·연락처·주소·계정 주소 금지. 개인정보 출력 금지. 영상 안 AI 사용 표시 유지.
+- Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지.
+- 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01V9yKUcXgWwSiPfDyTibej6') → `git pull -q --no-rebase --no-edit` → push(--autostash 금지). 묻지 말고 끝까지.
+
+## ASSISTANT
+Quick status: I've read the logs and found the cause of each remaining point. Next I'm redrawing the scenes with Codex: v1 s1·s2·s3·s5·s7 and v5 s8, then s0·s2·s4·s7.
+
+## ASSISTANT
+The redrawn images are done and a subagent is checking them. While it works, I'm updating the narration and the renderer: camera moves, moving foreground objects, sound effects and hard cuts.
+
+## ASSISTANT
+Every renderer change is in and the test frames rendered without errors. Now I'm doing the full renders of both videos (56.2s and 58.4s).
+
+## ASSISTANT
+Both videos are rendered (56.1s and 58.4s). In the transcripts every narration line reads correctly. Now two subagents are watching the frames, one per video.
+
+## ASSISTANT
+Fixing what the frame check found: overlay positions, camera framing, clock and step timing, the paper edges, and some subtitle wording. After that I'll re-render.
+
+## ASSISTANT
+Both final renders are done, and narration and subtitles match. Next, four new opus judges (two per video) are doing the winner check.
+
+## ASSISTANT
+Third-round result: c1 got 73·73 and c5 got 74·65, so none reach 80. As instructed, I'm keeping the fixed version and the scores, then writing BLOCKED, the log entry and the commit.
+

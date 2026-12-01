@@ -9,6 +9,7 @@
 
 사전 조건: 회원가입·참가등록(PIN)이 끝나 있어야 한다(registMstSeq는 '작품접수하기' onclick fnViewInsertSubmission(<n>)의 n).
   ~/.claude/.env PROJECT_SEOUL_EMAIL / PROJECT_SEOUL_PASSWORD. Chrome Profile 1.
+  김은미: --profile 'Profile 16' --email-env PROJECT_SEOUL_EM_EMAIL --pw-env PROJECT_SEOUL_EM_PASSWORD
 왜 화면 조작: 공개 API 없음. 업로드 위젯 DEXTUploadX5(EXNJ)는 숨은 input이 없어 일반 upload_file이 안 된다.
   → 업로드 팝업 iframe(#ifr_popup iframe, same-origin)에 base64 조각을 textarea로 넣고, iframe에 <script>를 꽂아
     main world에서 File→DataTransfer→dx5.get('dext5').addFileList(dt.files) 후 '파일 전송'(transfer()) 클릭.
@@ -66,7 +67,7 @@ def ok_jconfirm(t):
     J(t, "const b=[...document.querySelectorAll('.jconfirm button')].find(b=>b.textContent.trim()=='OK'); if(b) b.click(); return 1")
 
 
-def login(t, cptt):
+def login(t, cptt, ek='PROJECT_SEOUL_EMAIL', pk='PROJECT_SEOUL_PASSWORD'):
     J(t, f"location.href='{BASE}/view/viewDetailCptt.do?cpttMstSeq={cptt}'; return 1"); time.sleep(5)
     if J(t, "return !![...document.querySelectorAll('a')].find(a=>a.textContent.trim()=='로그아웃')"):
         return True
@@ -76,7 +77,7 @@ const em=vs.find(i=>i.type==='text'||i.type==='email'), p=vs.find(i=>i.type==='p
 const S=(e,v)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,v);e.dispatchEvent(new Event('input',{bubbles:true}));};
 S(em,%s);S(p,%s);
 const b=[...document.querySelectorAll('a,button')].filter(x=>x.offsetParent&&x.innerText.trim()==='로그인').pop(); b.click(); return 1""" % (
-        json.dumps(env('PROJECT_SEOUL_EMAIL')), json.dumps(env('PROJECT_SEOUL_PASSWORD')))
+        json.dumps(env(ek)), json.dumps(env(pk)))
     J(t, code); time.sleep(6)
     J(t, f"location.href='{BASE}/view/viewDetailCptt.do?cpttMstSeq={cptt}'; return 1"); time.sleep(5)
     return bool(J(t, "return !![...document.querySelectorAll('a')].find(a=>a.textContent.trim()=='로그아웃')"))
@@ -126,11 +127,16 @@ for(const ta of tas){const s=atob(ta.value); const u=new Uint8Array(s.length); f
 const dx=dx5.get('dext5'); dx.addFileList(dt.files); return dx.getTotalItemCount();"""
     n = main_world(t, add, "document.querySelector('#ifr_popup iframe').contentDocument", 120)
     if n != len(paths):
+        J(t, "const m=document.getElementById('ifr_popup'); const b=m&&[...m.querySelectorAll('button,a')].find(x=>x.classList.contains('close')||x.textContent.trim()=='닫기'); if(b) b.click(); return 1"); time.sleep(2)
         return f'{code}: added {n} != {len(paths)}'
     J(t, IF + "d.getElementById('btn-upload-auto').click(); return 1")
     for _ in range(100):
         time.sleep(3)
-        if not J(t, "return !!document.querySelector('#ifr_popup.in')"):
+        try:  # 큰 파일 전송 중엔 탭이 바빠 execute가 12초 넘게 걸린다(11/15 29MB 패널) — 다음 회차에 다시 본다
+            busy = J(t, "return !!document.querySelector('#ifr_popup.in')")
+        except Exception:
+            continue
+        if not busy:
             al = [x for x in jconfirm(t)]
             return f'{code}: uploaded {n}' + (f' alert={al}' if al else '')
     return f'{code}: upload timeout'
@@ -142,10 +148,11 @@ def main():
     ap.add_argument('--slot', action='append', default=[], help='FLTxxxx=file1,file2')
     ap.add_argument('--desc'); ap.add_argument('--proof-dir'); ap.add_argument('--status', action='store_true')
     ap.add_argument('--submit', action='store_true')
+    ap.add_argument('--profile', default='Profile 1'); ap.add_argument('--email-env', default='PROJECT_SEOUL_EMAIL'); ap.add_argument('--pw-env', default='PROJECT_SEOUL_PASSWORD')
     a = ap.parse_args()
-    t = c.new_tab(f'{BASE}/view/viewDetailCptt.do?cpttMstSeq={a.cptt}', profile='Profile 1')
+    t = c.new_tab(f'{BASE}/view/viewDetailCptt.do?cpttMstSeq={a.cptt}', profile=a.profile)
     try:
-        if not login(t, a.cptt):
+        if not login(t, a.cptt, a.email_env, a.pw_env):
             print('RESULT: BLOCKED login failed'); return
         st = page_state(t); print('state', st)
         if a.status or st.get('done'):
@@ -157,7 +164,10 @@ def main():
         for s in a.slot:
             code, files = s.split('=', 1)
             paths = [p for p in files.split(',') if os.path.basename(p) not in have]
-            print(upload_slot(t, code, paths) if paths else f'{code}: already on server')
+            if not paths:
+                print(f'{code}: already on server')
+            for p in paths:  # 한 팝업에 여러 장 넣으면 1장만 받는 일이 있다(11/15 FLT2002) — 한 장씩 올린다
+                print(upload_slot(t, code, [p]))
         if a.desc:
             txt = open(a.desc, encoding='utf-8').read().strip()
             J(t, f"const ta=document.querySelector('#insertModal textarea'); ta.value={json.dumps(txt)}; ['input','keyup','change'].forEach(e=>ta.dispatchEvent(new Event(e,{{bubbles:true}}))); return 1")

@@ -1,0 +1,19 @@
+## USER
+# ADVICE WANTED 글쓰기 공모전 — 강래민 안 다시 쓰기(사용자 거부 의견 반영) · 현황판 id advice-wanted-2026 · 폴더 2026-11_AdviceWanted/ · 마감 2027-01-01T16:59 KST · job advice-wanted-2026-rewrite1125
+- 사용자가 11/25 00:33 현황판 77점본을 거부하며 쓴 의견(원문 그대로, 최우선): "내 깃헙이나 이력서보고 하나 지어내 감동적이게"
+- 뜻: 강래민 본인의 실제 개발 이력에서 재료를 찾아, 감동적인 한 편의 이야기로 다시 쓴다. 사용자가 극화를 허락했다 — 뼈대(어떤 프로젝트·회사·기술·시기)는 실제 기록에서 가져오고, 장면·대사·감정은 이야기로 만들어도 된다.
+- 재료 찾기(먼저, log/material-강래민.md에 출처와 함께 적고 커밋):
+  - GitHub kangraemin: `gh repo list kangraemin --limit 200 --json name,description,createdAt,pushedAt,primaryLanguage`, 오래된 레포·첫 커밋·포기한 레포·README
+  - 개발 블로그 ~/programming/vibecoding/kangraemin.github.io/_posts (글 속 실제 경험·실패담)
+  - 로컬 프로젝트 목록 ~/programming/vibecoding/ (RunnersHi·coinbot·fridge-app 등 실제 만든 것들)
+  - 직장: 여기어때 개발자(소개 문구는 '여기어때 개발자'만, '오구리웍스 대표' 금지). 이력서 파일은 못 찾았으면 '이력서 없음'이라 적고 위 재료로.
+  - 개인정보(주소·전화·생년월일·회사 내부 정보)는 글에 넣지 않는다.
+- 쓰기: 주제(AI 시대에 겁먹은 신입에게)와 기존 제목 「I Read Every Error Message Twice」의 핵심(오류를 읽는 습관)은 살리되, 실제 재료로 장면을 세운 서사로 다시 쓴다. 2,400~2,900단어, 3,000단어 이하. 김은미 안(「You Were Always Going to Be the One Who Knew the Least」, work/essay-김은미*.md)과 각도·장면 겹치지 않게.
+- 검사: 참여 안 한 opus 블라인드 독자 3명 순위·지적 → 고쳐 쓰기 → 영어 원어민 기준 AI 티 블라인드 검사(em dash·삼단 나열·'It's not X, it's Y'·과한 은유 0) → 1등 검증 80점 이상(log/win-check-강래민-rewrite1125.md). 이전 77점본 work/essay-강래민.md는 essay-강래민-v77.md로 남긴다.
+- 통과하면 제출본 submission/강래민/*.docx·mail.txt, 보드 PDF _radar/board/pdf/advice-wanted-2026.pdf(2MB 이하), manifest _radar/submissions/advice-wanted-2026.json 해시 갱신, ready 게이트 통과.
+- 끝나면 _radar/jobs/advice-wanted-2026-rewrite1125.done 첫 줄 READY <점수> <단어 수> 또는 BLOCKED <이유>.
+- 가입·제출 안 함. Anthropic API(키·SDK) 호출 금지 — 사용자 지시 10/13. 현황판 db 수정 금지. 훅·게이트 우회 금지. 개인정보 출력 금지. 바꾼 파일만 git add → commit(끝 줄 'Claude-Session: https://claude.ai/code/session_01HapjVu6rA1gTpx54eKHjiA') → `git pull -q --no-rebase --no-edit` → push.
+
+## ASSISTANT
+The first draft is done at about 2,400 words. One blind reader has finished and gives it a 24% chance of placing in the top 5. I'm waiting for the other two before revising.
+
