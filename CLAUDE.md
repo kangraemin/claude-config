@@ -161,3 +161,7 @@
 - 스크립트에서 `claude -p`를 부르면 파일에 `CLAUDE_P_MAX=<총 호출 수>`를 적고 코드로 그 수에서 멈춘다. 100회가 넘으면 서브에이전트나 모델 없는 방식으로 줄인다.
 - `~/.local/bin/claude` 앞단이 호출을 세어 상한을 넘으면 막는다(스크립트 시간당 100·하루 400, Opus·모델 미지정 시간당 40·하루 150, 전체 시간당 200·하루 800, 동시 8). 풀기는 사용자가 직접 `! ~/.claude/scripts/headless-allow <호출자> <수>`.
 - 사용량·토큰 질문에는 먼저 `python3 ~/.claude/scripts/headless_watch.py --report`로 호출자를 보고 답한다. 세션 비용 표시에는 `-p` 호출이 안 잡힌다.
+
+## 크롬은 한 번에 한 작업 (12/01 "공모전조사·sns세션·스레드댓글이 크롬 즈그맘대로 왓다갓다")
+- 막는 장치: chromectl.py 크롬 잠금(먼저 온 순서로 기다림) + chrome-lock-guard.py(잠금 없이 osascript·open -a로 크롬 건드리면 막음)
+- 크롬 조작은 chromectl.py나 그걸 쓰는 스크립트로만 한다.

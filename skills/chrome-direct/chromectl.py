@@ -283,7 +283,152 @@ def setup(wait_js=False):
 
 
 
+# ── 크롬 한 번에 한 작업 (2026-12-01 "공모전조사하는거랑 sns세션이 크롬 즈그맘대로 왓다갓다", "스레드댓글다는거때문에 크롬난리다")
+# 다른 세션·루프가 같은 진짜 Chrome을 쓰는 동안 기다린다. 잠금은 프로세스가 크롬을 처음 건드릴 때 잡고
+# CHROME_LOCK_IDLE초(기본 45) 동안 크롬을 안 쓰면 놓는다(상주 루프가 잠금을 쥐고 안 놓는 일 방지).
+# 같은 작업 묶음(같은 git 폴더)의 단계별 CLI 호출 사이에는 CHROME_LOCK_GRACE초(기본 20) 동안 남이 끼지 못한다.
+# 자식 프로세스는 부모 잠금을 물려받는다(CHROME_LOCK_OWNER). 끄는 법은 없다 — 기다리기 싫으면 앞 작업을 끝내라.
+import fcntl, threading
+_LOCK_DIR = Path.home() / ".claude/state"
+_LOCK_FILE = _LOCK_DIR / "chrome.lock"
+_OWNER_FILE = _LOCK_DIR / "chrome.owner.json"
+_lock_fd = None
+_lock_last = 0.0
+_lock_mu = threading.Lock()
+
+
+def _lock_group():
+    """같은 Claude 세션(조상 중 claude 프로세스)이면 같은 묶음. 없으면 부모 pid."""
+    pid = os.getppid()
+    try:
+        for _ in range(12):
+            r = subprocess.run(["ps", "-o", "ppid=,comm=", "-p", str(pid)], capture_output=True, text=True, timeout=3)
+            if r.returncode or not r.stdout.strip():
+                break
+            ppid, comm = r.stdout.strip().split(None, 1)
+            if os.path.basename(comm.strip()) in ("claude", "codex", "tmux"):
+                return f"{os.path.basename(comm.strip())}:{pid}"
+            if int(ppid) <= 1:
+                break
+            pid = int(ppid)
+    except Exception:
+        pass
+    return f"pid:{os.getppid()}"
+
+
+def _pid_alive(pid):
+    try:
+        os.kill(int(pid), 0)
+        return True
+    except Exception:
+        return False
+
+
+def _read_owner():
+    try:
+        return json.loads(_OWNER_FILE.read_text())
+    except Exception:
+        return {}
+
+
+def _lock_release_idle():
+    global _lock_fd
+    idle = float(os.environ.get("CHROME_LOCK_IDLE", "45"))
+    while True:
+        time.sleep(3)
+        with _lock_mu:
+            if _lock_fd is None:
+                return
+            if time.time() - _lock_last > idle:
+                _release_chrome_lock()
+                return
+
+
+def _release_chrome_lock():
+    global _lock_fd
+    if _lock_fd is None:
+        return
+    try:
+        o = _read_owner()
+        if o.get("pid") == os.getpid():
+            o["released"] = time.time()
+            _OWNER_FILE.write_text(json.dumps(o, ensure_ascii=False))
+        fcntl.flock(_lock_fd, fcntl.LOCK_UN)
+        os.close(_lock_fd)
+    except Exception:
+        pass
+    _lock_fd = None
+    os.environ.pop("CHROME_LOCK_OWNER", None)
+
+
+def chrome_lock():
+    """진짜 Chrome을 건드리기 전에 부른다. 다른 작업이 쓰는 중이면 끝날 때까지 기다린다."""
+    global _lock_fd, _lock_last
+    inherited = os.environ.get("CHROME_LOCK_OWNER")
+    if inherited and inherited != str(os.getpid()) and _pid_alive(inherited):
+        return
+    with _lock_mu:
+        _lock_last = time.time()
+        if _lock_fd is not None:
+            return
+    _LOCK_DIR.mkdir(parents=True, exist_ok=True)
+    fd = os.open(str(_LOCK_FILE), os.O_RDWR | os.O_CREAT, 0o600)
+    group = _lock_group()
+    wait_max = float(os.environ.get("CHROME_LOCK_WAIT", "1800"))
+    grace = float(os.environ.get("CHROME_LOCK_GRACE", "20"))
+    t0 = time.time(); told = False
+    wdir = _LOCK_DIR / "chrome.wait"; wdir.mkdir(exist_ok=True)
+    me = wdir / f"{os.getpid()}.json"
+    me.write_text(json.dumps({"pid": os.getpid(), "group": group, "since": t0}))
+    try:
+        while True:
+            o = _read_owner()
+            waiters = []
+            for w in wdir.glob("*.json"):
+                try:
+                    d = json.loads(w.read_text())
+                except Exception:
+                    continue
+                if not _pid_alive(d.get("pid", 0)):
+                    w.unlink(missing_ok=True); continue
+                waiters.append(d)
+            waiters.sort(key=lambda d: d["since"])
+            oldest = waiters[0] if waiters else {"pid": os.getpid()}
+            starving = waiters and time.time() - waiters[0]["since"] > 60
+            in_grace = (o.get("group") and o.get("released") and time.time() - o["released"] < grace)
+            if in_grace and not starving:
+                may = o.get("group") == group  # 같은 작업 묶음이 이어서 쓴다
+            else:
+                may = oldest.get("pid") == os.getpid()  # 먼저 온 순서
+            if may:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    pass
+            if not told:
+                who = o.get("cmd") or "?"
+                print(f"[chrome-lock] 크롬 사용 중 — {who} ({o.get('group','?')}) 끝날 때까지 기다림", file=sys.stderr, flush=True)
+                told = True
+            if time.time() - t0 > wait_max:
+                os.close(fd)
+                raise RuntimeError(f"크롬 잠금 대기 {int(wait_max)}초 초과 — 쓰는 중: {o.get('cmd')} ({o.get('group')})")
+            time.sleep(0.5)
+    finally:
+        me.unlink(missing_ok=True)
+    with _lock_mu:
+        _lock_fd = fd
+        _lock_last = time.time()
+    os.environ["CHROME_LOCK_OWNER"] = str(os.getpid())
+    _OWNER_FILE.write_text(json.dumps({"pid": os.getpid(), "group": group, "cmd": " ".join(sys.argv)[:200],
+                                       "since": time.time()}, ensure_ascii=False))
+    threading.Thread(target=_lock_release_idle, daemon=True).start()
+    import atexit
+    atexit.register(_release_chrome_lock)
+
+
 def osa(script, timeout=20):
+    chrome_lock()
     r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, errors="replace", timeout=timeout)
     for _ in range(2):  # jxa()와 같은 일시 오류(-609 연결이 유효하지 않습니다 등)는 2초 뒤 다시
         if r.returncode and any(k in r.stderr for k in TRANSIENT + ("응용 프로그램이 실행 중이 아닙니다",)):
@@ -317,8 +462,9 @@ def chrome_pid():
 TRANSIENT = ("(-609)", "연결이 유효하지 않습니다", "대상체를 가져올 수 없습니다", "Connection is invalid", "Can't get object")
 
 
-def jxa(body, timeout=20):
+def jxa(body, timeout=120):
     """JXA로 진짜 Chrome에 명령. body는 `C`(Chrome 앱 객체)를 쓰고 return으로 값을 돌려준다."""
+    chrome_lock()
     pid = chrome_pid()
     app = str(pid) if pid else '"Google Chrome"'
     script = f"ObjC.import('Foundation'); var C = Application({app}); (function(){{ {body} }})()"
@@ -570,11 +716,12 @@ def rclick(match, sel=None, text=None):
     js = FIND + f"""(() => {{ const e = {pick}; if (!e) return 'NOTFOUND'; e.scrollIntoView({{block:'center',behavior:'instant'}});
   const b = e.getBoundingClientRect(); const top = window.outerHeight - window.innerHeight;
   return Math.round(window.screenX + b.left + b.width / 2) + ',' + Math.round(window.screenY + top + b.top + b.height / 2); }})()"""
-    _t, win = ref(match)
+    tref, win = ref(match)
     r = run_js(match, js)
     if r == "NOTFOUND":
         raise RuntimeError(f"rclick {sel or text}: NOTFOUND")
-    jxa(f"{win}.index = 1; C.activate()")
+    # 탭도 앞으로(11/7: 다른 세션이 같은 창의 다른 탭을 띄워 둔 사이 창만 올리고 눌러 엉뚱한 탭을 눌렀다). 색인은 그 순간 id로 다시 찾는다
+    jxa(f"const W = {win}, id = {tref}.id(); W.activeTabIndex = W.tabs.id().indexOf(id) + 1; W.index = 1; C.activate()")
     time.sleep(0.4)
     subprocess.run(["cliclick", f"c:{r}"], check=True, capture_output=True)
 
@@ -617,9 +764,9 @@ def shot(match, path):
     # 창 하나만 찍는다(-l): 영역(-R)으로 찍으면 위에 뜬 키체인·카톡 창까지 찍혀 증거로 못 씀(2026-10-28).
     wid = _chrome_window_id(x1, y1, x2, y2)
     if wid:
-        subprocess.run(["screencapture", "-x", "-o", "-l", str(wid), png], check=True)
+        subprocess.run(["/usr/sbin/screencapture", "-x", "-o", "-l", str(wid), png], check=True)
     else:
-        subprocess.run(["screencapture", "-x", "-R", f"{x1},{y1},{x2 - x1},{y2 - y1}", png], check=True)
+        subprocess.run(["/usr/sbin/screencapture", "-x", "-R", f"{x1},{y1},{x2 - x1},{y2 - y1}", png], check=True)
     if png != path:
         subprocess.run(["sips", "-s", "format", "pdf", png, "--out", path], check=True, capture_output=True)
         os.unlink(png)

@@ -197,3 +197,11 @@ Output: one JSON object, then a last line `RESULT: <STATUS> ...`. Exit codes: 0 
 Import `parser/tab/js/poll/emit/run/Blocked` from `_common`. `run(main, args, task)` hands the same goal to Codex when an exception occurs. Write `task` as a full instruction Codex can act on by itself, including read-only/no-click rules.
 - (11/24) remin1994 Gmail이 `access.workspace.google.com/remediate`("조직에서 액세스를 허용하지 않습니다")로 가면 로그아웃이 아니라 u/0(회사 계정)으로 열린 것 + remin1994 세션 만료다. `new_tab('https://accounts.google.com/AccountChooser?Email=remin1994@gmail.com&continue=https://mail.google.com/mail/?authuser=remin1994@gmail.com', profile='Profile 1')` → '다음' 클릭 → 패스키 시트 '계속'(google_relogin 좌표)으로 사용자 손 없이 다시 로그인된다(받은편지함은 u/1). 사용자에게 로그인을 넘기지 말 것.
 - (11/24) `gmail_reply.py`는 첨부 없는 답장도 보낸편지함 검사에서 ALREADY_SENT로 막는다(오탐). 보낸편지함에 같은 제목 답장이 없는지 gmail_search로 본 뒤 `--force-resend --submit`.
+
+## 크롬은 한 번에 한 작업 (2026-12-01)
+- chromectl.py가 크롬을 처음 건드릴 때 `~/.claude/state/chrome.lock`을 잡는다.
+- 다른 세션·루프가 쓰는 중이면 먼저 온 순서로 기다린다(`[chrome-lock] 크롬 사용 중` 출력).
+- 45초 크롬을 안 쓰면 놓는다.
+- 같은 Claude 세션의 단계별 호출 사이 20초는 다른 작업이 못 끼어든다(60초 넘게 기다린 작업이 있으면 그쪽 먼저).
+- 지금 쓰는 작업: `~/.claude/state/chrome.owner.json`.
+- 잠금 없이 osascript·`open -a "Google Chrome"`으로 직접 건드리는 Bash는 훅 `~/.claude/hooks/chrome-lock-guard.py`가 막는다.

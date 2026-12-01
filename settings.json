@@ -581,6 +581,15 @@
             "command": "python3 /Users/ram/.claude/hooks/block-sticker-part-rig.py"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /Users/ram/.claude/hooks/chrome-lock-guard.py"
+          }
+        ]
       }
     ],
     "SessionEnd": [
