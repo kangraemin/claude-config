@@ -124,6 +124,9 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 - `scripts/compare3.py 참고 원본 우리 --out cmp3_<ID>.mp4`로 셋을 한 화면에 놓는다. 소리는 참고 왼쪽, 우리 오른쪽.
 - 측정 자료 형식과 할 일은 쇼츠 레포 `docs/ref-copy-BRIEF.md`, 채널별 배운 것은 `docs/ref-<채널>/copy-learnings.md`.
 - 배운 규칙은 포맷별로 `references/our-format.md`(동물 순위는 "포맷 A-동물")와 `references/kr-foreign-clips.md`에 넣는다.
+- build_copy JSON에서 자주 쓰는 키: `header.title[].parts`(한 줄 여러 색), `bgm.segments[]`(배경음악 여러 구간), 자막 `ls`(글자 간격), 글꼴 `jua`·`blackhan`, 스타일 `sub`·`subpink`·`boxt`, `fade_in`·`fade_out`(참고에 있을 때만).
+- 시작 전에 `df -h /`로 여유 2GB 이상을 확인한다. 모자라면 렌더가 조용히 깨진다.
+- 원본 소리는 참고와 교차상관해 시각을, RMS로 음량을 맞춘다. 눈대중 동기는 0.1초씩 밀린다.
 
 ## 매일 학습
 매일 09:30 `daily_learn.sh`(launchd `com.ram.shorts-daily-learn`)가 돈다. 직접 돌릴 때도 같은 절차다.

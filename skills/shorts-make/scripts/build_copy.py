@@ -293,7 +293,7 @@ def main():
                 vf = (f'setpts=PTS/{sp},' if sp != 1 else '') + \
                      f'scale=w=trunc(iw*{s0}/2)*2:h=-2,pad=w=iw+{W * 2}:h=ih+{H * 2}:x={W}:y={H}:color=black,' \
                      f'crop={W}:{H}:{W - x0}:{H - y0},setsar=1,fps={FPS},format=yuv420p'
-            af = f'atempo={sp},' if sp != 1 else ''
+            af = (f'atempo={sp},' if sp >= 0.5 else f'atempo=0.5,atempo={sp / 0.5:.3f},') if sp != 1 else ''  # 0.5 미만은 두 번 걸기
             s_len = dur * sp
             run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', str(s_in), '-t', str(s_len + 0.1), '-i', src,
                  '-f', 'lavfi', '-t', str(dur), '-i', 'anullsrc=r=44100:cl=stereo',
@@ -319,6 +319,9 @@ def main():
     # 겹쳐 얹을 그림들
     ov = []  # (png, t0, t1)
     if d.get('header'):
+        old = [k for k in ('bait_box', 'line1', 'line2') if k in d['header']]
+        if old and not any(k in d['header'] for k in ('box', 'title', 'band')):
+            print(f'경고: header 옛 형식 키 {old}는 읽지 않는다. box/title[]/band 형식으로 바꿔야 제목 띠가 나온다')
         header_png(d['header'], os.path.join(tmp, 'hd.png'))
         ov.append((os.path.join(tmp, 'hd.png'), 0, total))
     ls = d.get('list') or {}
@@ -364,7 +367,9 @@ def main():
         path = {int(round(q[0] * FPS)): (q[1], q[2]) for q in t.get('path', [])}
         hid = {int(round(q * FPS)) for q in t.get('hidden', [])}
         path = {k: (v[0] + dx, v[1] + dy) for k, v in path.items()}
-        sprites.append((sp, int(round(t['t0'] * FPS)), int(round(t['t1'] * FPS)), (t['x'] + dx, t['y'] + dy), path, hid))
+        if t.get('fade_in') or t.get('fade_out') or t.get('alpha0') is not None:  # 새 키: 나타날 때 투명→불투명(초)
+            sp = sp.copy()
+        sprites.append((sp, int(round(t['t0'] * FPS)), int(round(t['t1'] * FPS)), (t['x'] + dx, t['y'] + dy), path, hid, t))
     old = [(pth, t0, t1) for pth, t0, t1 in ov if os.path.basename(pth).startswith('tx') and
            'style' not in d['texts'][int(os.path.basename(pth)[2:4])]]
     nfr = int(round(total * FPS))
@@ -398,15 +403,17 @@ def main():
         alabels.append(f'[s{j}]')
         na += 1
     bg = d.get('bgm') or {}
-    if bg.get('file') and os.path.exists(os.path.join(root, bg['file'])):
-        inputs += ['-i', os.path.join(root, bg['file'])]
-        st, en = float(bg.get('start', 0)), float(bg.get('end', total))
-        ms = int(st * 1000)
-        amix.append(f"[{na}:a]aresample=44100,aformat=channel_layouts=stereo,atrim={bg.get('offset', 0)}:"
-                    f"{float(bg.get('offset', 0)) + en - st},asetpts=PTS-STARTPTS,volume={bg.get('gain_db', -18)}dB,"
-                    f'adelay={ms}|{ms}[bgm]')
-        alabels.append('[bgm]')
-        na += 1
+    # 새 키 bgm.segments[]: 구간마다 {start,end,offset,gain_db}(file은 bgm.file 공용). 없으면 예전 단일 구간
+    for k, bgs in enumerate(([dict(bg, **sg_) for sg_ in bg['segments']] if bg.get('segments') else [bg])):
+        if bgs.get('file') and os.path.exists(os.path.join(root, bgs['file'])):
+            inputs += ['-i', os.path.join(root, bgs['file'])]
+            st, en = float(bgs.get('start', 0)), float(bgs.get('end', total))
+            ms = int(st * 1000)
+            amix.append(f"[{na}:a]aresample=44100,aformat=channel_layouts=stereo,atrim={bgs.get('offset', 0)}:"
+                        f"{float(bgs.get('offset', 0)) + en - st},asetpts=PTS-STARTPTS,volume={bgs.get('gain_db', -18)}dB,"
+                        f'adelay={ms}|{ms}[bgm{k}]')
+            alabels.append(f'[bgm{k}]')
+            na += 1
     amix.append(f"{''.join(alabels)}amix=inputs={len(alabels)}:duration=first:normalize=0,alimiter=limit=0.95[aout]")
     script = os.path.join(tmp, 'fc.txt')
     open(script, 'w').write(';\n'.join(fc + amix))
@@ -421,8 +428,17 @@ def main():
         for im, t0, t1 in static:
             if t0 <= tt < t1:
                 fr.alpha_composite(im)
-        for sp, f0, f1, xy, path, hid in sprites:
+        for sp, f0, f1, xy, path, hid, tt_ in sprites:
             if f0 <= i < f1 and i not in hid:
+                if tt_.get('fade_in') or tt_.get('fade_out'):
+                    al = 1.0
+                    if tt_.get('fade_in'):
+                        a0 = float(tt_.get('alpha0', 0.3))
+                        al = min(al, a0 + (1 - a0) * (i - f0) / max(1, tt_['fade_in'] * FPS))
+                    if tt_.get('fade_out'):
+                        al = min(al, (f1 - i) / max(1, tt_['fade_out'] * FPS))
+                    sp = sp.copy()
+                    sp.putalpha(sp.getchannel('A').point(lambda v, al=al: int(v * al)))
                 if path:
                     k = min(path, key=lambda q: abs(q - i))
                     xy = path[k]

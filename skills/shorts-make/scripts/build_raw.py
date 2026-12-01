@@ -41,8 +41,10 @@ def main():
             sp = float(c.get('speed') or 1)
             s_in = float(c['src_in'])
             s_len = float(c.get('src_out', s_in + dur * sp)) - s_in
+            if c.get('freeze'):   # 정지화면+스포트라이트는 편집자 효과: 원본만 보기에서는 원본이 그대로 흐른다
+                sp, s_len = 1.0, dur
             vf = f'setpts=PTS/{sp},' if sp != 1 else ''
-            af = f'atempo={sp},' if sp != 1 else ''
+            af = (f'atempo={sp},' if sp >= 0.5 else f'atempo=0.5,atempo={sp / 0.5:.3f},') if sp != 1 else ''
             run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', str(s_in), '-t', str(s_len), '-i', src,
                  '-f', 'lavfi', '-t', str(s_len / sp), '-i', 'anullsrc=r=44100:cl=stereo',
                  '-filter_complex', f'[0:v]{vf}{fit}[v];[0:a]{af}aresample=44100,aformat=channel_layouts=stereo[a0];'
