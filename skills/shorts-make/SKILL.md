@@ -123,7 +123,8 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 - 1과 2의 차이가 편집자가 한 일이고, 1과 3의 차이가 우리가 아직 못 따라 한 것이다.
 - `scripts/compare3.py 참고 원본 우리 --out cmp3_<ID>.mp4`로 셋을 한 화면에 놓는다. 소리는 참고 왼쪽, 우리 오른쪽.
 - 측정 자료 형식과 할 일은 쇼츠 레포 `docs/ref-copy-BRIEF.md`, 채널별 배운 것은 `docs/ref-<채널>/copy-learnings.md`.
-- 배운 규칙은 포맷별로 `references/our-format.md`(동물 순위는 "포맷 A-동물")와 `references/kr-foreign-clips.md`에 넣는다.
+- 배운 규칙은 포맷별로 `references/our-format.md`(동물 순위는 "포맷 A-동물"), `references/kr-foreign-clips.md`(해외바이럴·국뽕), `references/foreign-react-clips.md`(외국인3: 한국인 반응·외국인 한국 체험)에 넣는다.
+- build_copy로 안 되는 형식(해설 목소리, 컷별 리프레임, 띠 영상)은 채널 스크립트 `scripts/copy_<채널>_<ID 또는 형식>.py`를 복사해 쓴다. 한 이름을 여러 작업이 같이 쓰면 덮어쓴다.
 - build_copy JSON에서 자주 쓰는 키: `header.title[].parts`(한 줄 여러 색), `bgm.segments[]`(배경음악 여러 구간), 자막 `ls`(글자 간격), 글꼴 `jua`·`blackhan`, 스타일 `sub`·`subpink`·`boxt`, `fade_in`·`fade_out`(참고에 있을 때만).
 - 시작 전에 `df -h /`로 여유 2GB 이상을 확인한다. 모자라면 렌더가 조용히 깨진다.
 - 원본 소리는 참고와 교차상관해 시각을, RMS로 음량을 맞춘다. 눈대중 동기는 0.1초씩 밀린다.

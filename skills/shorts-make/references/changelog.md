@@ -122,3 +122,4 @@
 - SKILL.md에 3종 비교 절차 칸을 새로 만들었다.
 
 - 12/02 동물사전 5편 3종 비교 종합 반영: 30fps 시각 재측정, 해상도 환산, header parts·옛 형식 경고, RMS 윤곽 효과음 판정, 딸깍 쌍 검출, 재업로드 라벨 덮기, df 2GB 확인. eval(계획) 새 스킬 8/8 vs 이전 5/8.
+- 12/02 외국인3 6편·국뽕 5편·가무리 4편 3종 비교 반영: references/foreign-react-clips.md 새로 만듦, kr-foreign-clips.md에 국뽕·가무리 비교 규칙 추가, krabroad 형식 스크립트 4개 scripts/로, build_raw 임시폴더 삭제·2GB 확인. eval(계획) 새 7/9 vs 이전 2/9.

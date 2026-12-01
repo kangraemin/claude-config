@@ -5,7 +5,7 @@
 - clips[].src_file·src_in·src_out·speed를 쓴다. 원본 소리 그대로, 화면은 1080x1920 안에 맞춤(검은 여백).
 - 못 찾은 컷(found=false)은 참고 영상의 그 구간을 흑백으로 넣고 소리를 끈다(빈자리가 어디인지 보이게).
 """
-import argparse, json, os, subprocess, tempfile
+import argparse, json, os, shutil, subprocess, tempfile
 
 W, H, FPS = 1080, 1920, 30
 
@@ -27,6 +27,8 @@ def main():
     ref = next((os.path.join(root, d.get('ref_dir') or 'media/' + os.path.basename(os.path.dirname(os.path.dirname(os.path.abspath(a.json)))), vid + e) for e in ('_hd.mp4', '.mp4', '.webm')
                 if os.path.exists(os.path.join(root, d.get('ref_dir') or 'media/' + os.path.basename(os.path.dirname(os.path.dirname(os.path.abspath(a.json)))), vid + e))), None)
     out = a.out or os.path.join(root, 'media/out', f'raw_{vid}.mp4')
+    if shutil.disk_usage(root).free < 2 * 1024**3:
+        raise SystemExit('디스크 여유 2GB 미만: ffmpeg가 조용히 깨진 파일을 낸다. 먼저 비운다')
     tmp = tempfile.mkdtemp(prefix='raw_')
     parts = []
     fit = (f'scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:black,'
@@ -65,6 +67,7 @@ def main():
     os.makedirs(os.path.dirname(out), exist_ok=True)
     run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst,
          '-c:v', 'libx264', '-crf', '20', '-c:a', 'aac', '-ar', '44100', out])
+    shutil.rmtree(tmp, ignore_errors=True)  # 컷 조각을 남기면 여러 편 돌릴 때 디스크가 찬다
     n_found = sum(1 for c in d['clips'] if c.get('found'))
     print(f'{out} 컷 {len(d["clips"])}개 중 원본 {n_found}개')
 
