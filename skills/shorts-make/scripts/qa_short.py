@@ -62,6 +62,8 @@ FIT = [
     (('jump', 'rise', 'fly up', 'lift', '점프', '올라'), ('whistle_up', 'boing')),
     (('drop', 'fail', 'sink', 'sad', '떨어', '실패', '좌절'), ('whistle_down', 'boing')),
     (('freeze', 'awkward', 'silence', '정적', '어색'), ('scratch',)),
+    # 고개를 휙 돌리기·몸 돌리기는 빠른 움직임 = 바람 소리(만화 관례). 12/02 시바 거부 편
+    (('whip', 'spin', 'swing', '휙', '홱'), ('whoosh',)),
 ]
 
 
