@@ -289,7 +289,7 @@ def setup(wait_js=False):
 # 같은 작업 묶음(같은 git 폴더)의 단계별 CLI 호출 사이에는 CHROME_LOCK_GRACE초(기본 20) 동안 남이 끼지 못한다.
 # 자식 프로세스는 부모 잠금을 물려받는다(CHROME_LOCK_OWNER). 끄는 법은 없다 — 기다리기 싫으면 앞 작업을 끝내라.
 import fcntl, threading
-_LOCK_DIR = Path.home() / ".claude/state"
+_LOCK_DIR = Path(os.environ.get("CHROME_LOCK_DIR") or (Path.home() / ".claude/state"))
 _LOCK_FILE = _LOCK_DIR / "chrome.lock"
 _OWNER_FILE = _LOCK_DIR / "chrome.owner.json"
 _lock_fd = None
@@ -361,16 +361,40 @@ def _release_chrome_lock():
     os.environ.pop("CHROME_LOCK_OWNER", None)
 
 
+_lock_since = 0.0
+
+
 def chrome_lock():
     """진짜 Chrome을 건드리기 전에 부른다. 다른 작업이 쓰는 중이면 끝날 때까지 기다린다."""
-    global _lock_fd, _lock_last
+    global _lock_fd, _lock_last, _lock_since
     inherited = os.environ.get("CHROME_LOCK_OWNER")
     if inherited and inherited != str(os.getpid()) and _pid_alive(inherited):
         return
     with _lock_mu:
         _lock_last = time.time()
-        if _lock_fd is not None:
+        held = _lock_fd is not None
+    if held:
+        # 오래 쥐고 있고 다른 작업이 기다리면 차례를 넘긴다(12/01 K-water 14GB 올리기가 크롬을 40분 독점)
+        if time.time() - _lock_since < float(os.environ.get("CHROME_LOCK_SLICE", "90")):
             return
+        mine = _lock_group()
+        others = []
+        for w in (_LOCK_DIR / "chrome.wait").glob("*.json"):
+            try:
+                d = json.loads(w.read_text())
+            except Exception:
+                continue
+            if _pid_alive(d.get("pid", 0)) and d.get("group") != mine:
+                others.append(d)
+        if not others:
+            return
+        print(f"[chrome-lock] 기다리는 작업 {len(others)}개에 차례를 넘김", file=sys.stderr, flush=True)
+        _release_chrome_lock()
+        try:
+            o = _read_owner(); o["yielded"] = True
+            _OWNER_FILE.write_text(json.dumps(o, ensure_ascii=False))
+        except Exception:
+            pass
     _LOCK_DIR.mkdir(parents=True, exist_ok=True)
     fd = os.open(str(_LOCK_FILE), os.O_RDWR | os.O_CREAT, 0o600)
     group = _lock_group()
@@ -379,7 +403,7 @@ def chrome_lock():
     t0 = time.time(); told = False
     wdir = _LOCK_DIR / "chrome.wait"; wdir.mkdir(exist_ok=True)
     me = wdir / f"{os.getpid()}.json"
-    me.write_text(json.dumps({"pid": os.getpid(), "group": group, "since": t0}))
+    me.write_text(json.dumps({"pid": os.getpid(), "group": group, "since": t0, "resume": held}))
     try:
         while True:
             o = _read_owner()
@@ -394,10 +418,11 @@ def chrome_lock():
                 waiters.append(d)
             waiters.sort(key=lambda d: d["since"])
             oldest = waiters[0] if waiters else {"pid": os.getpid()}
-            starving = waiters and time.time() - waiters[0]["since"] > 60
-            in_grace = (o.get("group") and o.get("released") and time.time() - o["released"] < grace)
+            starving = waiters and (time.time() - waiters[0]["since"] > 60 or waiters[0].get("resume"))  # 차례를 넘겨 준 작업은 바로 이어 받음
+            in_grace = (o.get("group") and o.get("released") and not o.get("yielded") and time.time() - o["released"] < grace)
             if in_grace and not starving:
-                may = o.get("group") == group  # 같은 작업 묶음이 이어서 쓴다
+                same = [d for d in waiters if d.get("group") == group]
+                may = o.get("group") == group and (not same or same[0].get("pid") == os.getpid())  # 같은 작업 묶음이 먼저 온 순서로 이어서 쓴다
             else:
                 may = oldest.get("pid") == os.getpid()  # 먼저 온 순서
             if may:
@@ -419,6 +444,7 @@ def chrome_lock():
     with _lock_mu:
         _lock_fd = fd
         _lock_last = time.time()
+        _lock_since = _lock_last
     os.environ["CHROME_LOCK_OWNER"] = str(os.getpid())
     _OWNER_FILE.write_text(json.dumps({"pid": os.getpid(), "group": group, "cmd": " ".join(sys.argv)[:200],
                                        "since": time.time()}, ensure_ascii=False))
