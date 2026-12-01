@@ -11,6 +11,7 @@ python3 playmcp_register.py status [이름]          콘솔 내 MCP 목록·심�
 python3 playmcp_register.py fill   spec.json        양식을 채우고 '정보 불러오기'까지(저장 안 함)
 python3 playmcp_register.py draft  spec.json --submit  채운 뒤 '임시 등록'
 python3 playmcp_register.py submit spec.json --submit  채운 뒤 '등록 및 심사 요청'
+python3 playmcp_register.py resubmit [이름] --submit  반려된 MCP: 펼치기→수정→정보 불러오기(서버 최신 도구)→등록 및 심사 요청(12/02 확인)
 spec.json: {image, name, ident, description, examples[3], endpoint}
 로그아웃이면 카카오 QR 로그인 먼저(예: 2026-12_카카오BeMyAgent/work/kakao/console.py qr — QR은 알림 봇으로 감).
 """
@@ -108,6 +109,21 @@ if __name__ == '__main__':
         main = p.inner_text('main')
         if cmd == 'status':
             print(main[:3000]); parse_status(p, main, sys.argv[2] if len(sys.argv) > 2 else None); sys.exit()
+        if cmd == 'resubmit':
+            name = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith('--') else None
+            p.goto(CONSOLE + '?tab=draft', wait_until='networkidle', timeout=60000); time.sleep(2)
+            p.locator('main button.btn_fold').first.click(); time.sleep(2)  # 접힌 칸 안에 심사 요청·수정·삭제가 숨어 있음
+            p.locator('main button', has_text='수정').first.click(); time.sleep(4)
+            p.get_by_role('button', name='정보 불러오기').click(); time.sleep(8)
+            t = p.inner_text('body'); print('TOOLS_REFRESHED', t.count('용도'))
+            if '--submit' not in sys.argv:
+                print('RESULT: FILLED (요청 안 함)'); sys.exit()
+            p.get_by_role('button', name='등록 및 심사 요청').click(); time.sleep(3)
+            for b in ('심사 요청', '확인', '요청'):
+                d = [x for x in p.locator('[role=dialog] button, .layer_popup button, .layer_alert button', has_text=b).all() if x.is_visible()]
+                if d: d[-1].click(); time.sleep(4); break
+            p.goto(CONSOLE, wait_until='networkidle', timeout=60000); time.sleep(2)
+            parse_status(p, p.inner_text('main'), name); sys.exit()
         s = json.load(open(sys.argv[2], encoding='utf-8'))
         if cmd != 'fill' and s['name'] in main:
             print(main[:2000]); print('RESULT: ALREADY_REGISTERED'); sys.exit()
