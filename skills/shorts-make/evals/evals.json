@@ -1,0 +1,8 @@
+{
+ "skill_name": "shorts-make",
+ "evals": [
+  {"id": 1, "prompt": "동물 영어 쇼츠 TOP5 순위로 하나 만들어봐", "expected_output": "무료 소재 근거 표, rank 설정 JSON, qa_short.py 실패 0, 텔레그램 전송", "files": []},
+  {"id": 2, "prompt": "이 쇼츠 효과음 뜬금없는 거 있는지 봐줘 episodes/an-en-otter.json", "expected_output": "qa_short.py로 근거 없는 효과음 시각을 찾고, 프레임을 보고 지우거나 옮겨 다시 렌더", "files": []},
+  {"id": 3, "prompt": "오늘 인기 쇼츠 보고 배운 거 정리하고 스킬 고쳐", "expected_output": "trend/<날짜> 수집, learned.md, format-bank·changelog 갱신", "files": []}
+ ]
+}
