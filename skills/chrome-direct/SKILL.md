@@ -204,5 +204,6 @@ Import `parser/tab/js/poll/emit/run/Blocked` from `_common`. `run(main, args, ta
 - 45초 크롬을 안 쓰면 놓는다.
 - 같은 Claude 세션의 단계별 호출 사이 20초는 다른 작업이 못 끼어든다(60초 넘게 기다린 작업이 있으면 그쪽 먼저).
 - 지금 쓰는 작업: `~/.claude/state/chrome.owner.json`.
+- 화면을 안 바꾸는 탭 id 지정 동작(탭 목록·run_js·js_json·goto·close_tab)은 잠금 없이 돈다. 잠그는 건 앞 창 올리기·새 탭·마우스·키보드·캡처처럼 화면을 바꾸는 동작뿐이다(12/01 "뒤에서 도는데 왜 다른 애들이 대기해야 하냐").
 - 90초 넘게 쥔 작업은 다른 작업이 기다리면 차례를 넘기고, 그 작업이 끝나면 바로 이어 받는다(`CHROME_LOCK_SLICE`, 12/01 K-water 14GB 올리기가 크롬을 40분 독점).
 - 잠금 없이 osascript·`open -a "Google Chrome"`으로 직접 건드리는 Bash는 훅 `~/.claude/hooks/chrome-lock-guard.py`가 막는다.

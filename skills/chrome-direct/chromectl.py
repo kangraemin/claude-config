@@ -488,9 +488,11 @@ def chrome_pid():
 TRANSIENT = ("(-609)", "연결이 유효하지 않습니다", "대상체를 가져올 수 없습니다", "Connection is invalid", "Can't get object")
 
 
-def jxa(body, timeout=120):
-    """JXA로 진짜 Chrome에 명령. body는 `C`(Chrome 앱 객체)를 쓰고 return으로 값을 돌려준다."""
-    chrome_lock()
+def jxa(body, timeout=120, lock=True):
+    """JXA로 진짜 Chrome에 명령. body는 `C`(Chrome 앱 객체)를 쓰고 return으로 값을 돌려준다.
+    lock=False: 화면(앞 창·활성 탭·마우스·키보드)을 안 바꾸는 탭 id 지정 동작 — 크롬 잠금 없이 다른 작업과 동시에 돈다(12/01 "뒤에서 도는데 왜 다른 애들이 대기해야 하냐")."""
+    if lock:
+        chrome_lock()
     pid = chrome_pid()
     app = str(pid) if pid else '"Google Chrome"'
     script = f"ObjC.import('Foundation'); var C = Application({app}); (function(){{ {body} }})()"
@@ -532,7 +534,7 @@ def tabs(with_id=False):
 
 
 def _tabs_raw():
-    return jxa("""var w = C.windows.id(), ti = C.windows.tabs.title(), u = C.windows.tabs.url(), t = C.windows.tabs.id(), o = "";
+    return jxa(lock=False, body="""var w = C.windows.id(), ti = C.windows.tabs.title(), u = C.windows.tabs.url(), t = C.windows.tabs.id(), o = "";
 for (var i = 0; i < w.length; i++) for (var j = 0; j < t[i].length; j++)
   o += [i + 1, j + 1, String(ti[i][j]).replace(/[\\t\\n]/g, " "), u[i][j], t[i][j], w[i]].join("\\t") + "\\n";
 return o;""")
@@ -606,12 +608,12 @@ def front(match):
 
 def close_tab(match):
     tab, _w = ref(match)
-    jxa(f"{tab}.close()")
+    jxa(f"{tab}.close()", lock=False)
 
 
 def goto(match, url):
     tab, _w = ref(match)
-    jxa(f"{tab}.url = {q(url)}")
+    jxa(f"{tab}.url = {q(url)}", lock=False)
 
 
 def js_json(match, body, timeout=20):
@@ -639,7 +641,7 @@ def run_js(match, code, timeout=20):
                     with contextlib.suppress(Exception):
                         front(match)
                 try:
-                    return jxa(body, timeout if i == 0 else min(timeout, 12))
+                    return jxa(body, timeout if i == 0 else min(timeout, 12), lock=False)
                 except subprocess.TimeoutExpired:
                     # 다른 세션이 자기 창을 앞으로 가져가 이 탭이 가려지면 렌더가 멈춰 execute가 안 돌아온다(2026-10-22).
                     # 이 탭을 앞으로 올리고 다시 시도
