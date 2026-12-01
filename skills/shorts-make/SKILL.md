@@ -126,6 +126,9 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 - 배운 규칙은 포맷별로 `references/our-format.md`(동물 순위는 "포맷 A-동물"), `references/kr-foreign-clips.md`(해외바이럴·국뽕), `references/foreign-react-clips.md`(외국인3: 한국인 반응·외국인 한국 체험)에 넣는다.
 - build_copy로 안 되는 형식(해설 목소리, 컷별 리프레임, 띠 영상)은 채널 스크립트 `scripts/copy_<채널>_<ID 또는 형식>.py`를 복사해 쓴다. 한 이름을 여러 작업이 같이 쓰면 덮어쓴다.
 - build_copy JSON에서 자주 쓰는 키: `header.title[].parts`(한 줄 여러 색), `bgm.segments[]`(배경음악 여러 구간), 자막 `ls`(글자 간격), 글꼴 `jua`·`blackhan`, 스타일 `sub`·`subpink`·`boxt`, `fade_in`·`fade_out`(참고에 있을 때만).
+- 자막 재기·맞대기 도구: `measure_subs.py`(색 자막 프레임별 측정), `diff_subs.py`(참고와 우리 자막 시각·위치 차), `track_texts.py`(편집자 글자 경로 추적), `fit_texts.py`·`fit_font.py`(글꼴·크기·테두리 고르기), `diff_audio.py`(소리 크기 차로 배경음악·효과음 빈 곳 찾기), `spot_fit.py`(스포트라이트 값).
+- 채널 스크립트: 연예인 `copy_dwaejigamja.py`, 해외바이럴 `copy_gamuri.py`(+`gamuri_skeleton.py`·`gamuri_fill.py`·`gamuri_header.py`), 외국인3 `copy_krabroad_*.py`, 국뽕 `copy_gukppong_*.py`.
+- 연예인 규칙은 `references/our-format.md` "포맷 A-연예인" 안 "3종 비교에서 잰 값"에 있다.
 - 시작 전에 `df -h /`로 여유 2GB 이상을 확인한다. 모자라면 렌더가 조용히 깨진다.
 - 원본 소리는 참고와 교차상관해 시각을, RMS로 음량을 맞춘다. 눈대중 동기는 0.1초씩 밀린다.
 

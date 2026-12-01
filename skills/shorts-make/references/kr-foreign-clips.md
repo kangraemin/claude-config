@@ -72,7 +72,7 @@
 - 외국인 개인 브이로그 원본은 영어 대사 받아쓰기와 화면 속 핸들이 단서의 전부다. 영어 검색어를 5개 이상 먼저 돌린다.
 
 ## 측정·받기 요령 (국뽕·외국인3 공통)
-- 유튜브 쇼츠는 요즘 360p만 온다. `--extractor-args "youtube:player_client=android" -f 18`로 받고, 360x640에서 재서 3배로 환산한다. JSON에 `ref_dir`를 적는다.
+- 유튜브 쇼츠는 기본·android 클라이언트로는 360p만 온다. 먼저 `--extractor-args "youtube:player_client=tv_embedded"`로 1080p를 받아 본다(연예인 채널에서 됨). 안 되면 `player_client=android -f 18`로 받고, 360x640에서 재서 3배로 환산한다. JSON에 `ref_dir`를 적는다.
 - 쇼츠 후보는 ytsearch가 아니라 `/hashtag/<말>/shorts` 목록과 채널 `/shorts --flat-playlist`로 찾는다(조회수가 같이 나온다).
 - 소리 교차상관은 컷 구간마다 따로 잰다. 화면 원본과 소리 원본이 다르면 따로 적는다.
 - 자막이 40개 안팎이면 겹치기 필터를 줄줄이 걸지 말고 자막만 투명 영상(qtrle) 한 개로 만들어 한 번에 얹는다. 한 번에 다 합치면 ffmpeg가 멈춘 적이 있다.
