@@ -222,6 +222,30 @@ def main():
     per10 = len(c['sfx']) / max(c['total'], 1) * 10
     oks.append(f"효과음 {len(c['sfx'])}개(10초당 {per10:.1f}개)")
 
+    # ── 3-0) 연예인 순위 영상 짜임(12/01 사용자 "자막뿐만 아니라 영상 구성도 보라고", 돼지감자 13편 실측)
+    # 13편: 컷 평균 1.6~3.1초, 영상당 컷 15~36개, 항목 3~15초, 항목마다 말하는 사람·반응 얼굴·확대·끼워 넣은 장면으로 2~5컷
+    if c.get('layout') == 'rankfull' and any(s.get('style') in ('line', 'redbox', 'who') for s in subs):
+        cuts = sorted(set(round(x, 2) for x in c.get('cuts', []) if x > 0.05))
+        bounds = [0] + cuts + [c['total']]
+        shots = [b - a for a, b in zip(bounds, bounds[1:])]
+        avg = sum(shots) / len(shots)
+        (fails if avg > 3.2 else oks).append(f'연예인 순위 컷 평균 {avg:.1f}초(참고 1.6~3.1초)' + (' — 한 항목을 말하는 사람·반응 얼굴·확대 컷으로 나눠라' if avg > 3.2 else ''))
+        rs = c.get('rank_starts', []) + [c['total']]
+        items = [b - a for a, b in zip(rs, rs[1:])]
+        for k, d in enumerate(items):
+            n = sum(1 for x in cuts if rs[k] < x < rs[k + 1]) + 1
+            if n < 2:
+                warns.append(f'순위 항목 {k + 1}({d:.1f}초)이 한 컷짜리 — 참고는 항목마다 2~5컷')
+            if d > 16:
+                warns.append(f'순위 항목 {k + 1}이 {d:.1f}초(참고 3~15초)')
+        if any(x['type'] == 'black' for x in c.get('transitions', [])):
+            fails.append('연예인 순위에 검은 화면 전환(돼지감자 13편 모두 하드컷)')
+        line_t = sum(s['b'] - s['a'] for s in subs if s.get('style') in ('line', 'redbox'))
+        cov = line_t / max(c['total'], 1)
+        (fails if cov < 0.6 else oks).append(f'대사 자막이 영상의 {cov:.0%}를 덮음(참고는 거의 끝까지)')
+        if not c.get('has_bgm'):
+            warns.append('배경음악 없음(돼지감자 13편 모두 대사 밑에 작게 깔림)')
+
     # ── 3-1) 순위 전환 타이밍·목록 개수 (참고 순위 쇼츠 4편 프레임 정렬)
     if c.get('genre') == 'an' and c.get('rank_starts') and any(x['type'] == 'black' for x in c.get('transitions', [])):
         fails.append("동물 순위에 검은 화면+드럼 롤 전환(참고 동물사전은 소리까지 딱 끊는 하드컷, transition {type:cut, sfx:null})")
