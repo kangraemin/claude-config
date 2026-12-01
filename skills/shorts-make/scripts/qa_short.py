@@ -258,6 +258,9 @@ def main():
             continue
         if x['type'] == 'cut':
             lead = (x['cut'] - x['sfx_t']) * 30
+            if c.get('rank_starts') and not x.get('ref'):
+                # 12/02 사용자 "하나로 정할 게 아니라 참고할 만한 영상들의 효과음을 쓰는 게 맞지"
+                fails.append(f"전환 소리 @{x['cut']:.2f}s: 어느 참고 영상 소리인지 없음 → transition.ref에 참고영상@시각 적기(scripts/ref_sfx_match.py로 찾기)")
             if str(x.get('sfx', '')).startswith('dclick'):
                 # 동물사전 순위 전환 딸깍 두 번은 컷 직후 0.03~0.26초에 난다(4v0·jYnf·k2w0·DdVN 소리 측정, 12/02)
                 (fails if not -8 <= lead <= 1 else oks).append(f"전환 딸깍 @{x['cut']:.2f}s: 컷 기준 {-lead:+.1f}프레임")
