@@ -51,6 +51,7 @@ description: 광고·홍보·마케팅(지식iN·카페·커뮤니티·SNS) 작�
 | 글마감 | geulmagam | Profile 6 |
 | 먹맵 | mukmap_kr (10/24 mukmap.kr에서 바꿈) | Profile 7 |
 | 썸 판독기 | ssum.pandok (인스타·스레드) | Profile 8 |
+| 쇼츠 영어 Idol Unscripted | 인스타 idolunscripted(Profile 18), 유튜브 @idolunscripted(remin1994 브랜드, Profile 1) — 12/01 가입, 며칠 게시 금지, 나머지 2쌍은 날을 나눠 | Profile 18 / 1 |
 - 다른 프로필로 로그인하거나 게시하지 않는다. 페르소나가 섞인다.
 - 탭은 `--match id:`로 잡는다. URL로 잡으면 다른 프로필의 같은 사이트 탭을 잡는다.
 - 개인 프로필에는 "여기어때 개발자"라고 쓴다. "오구리웍스 대표"라고 쓰지 않는다.
