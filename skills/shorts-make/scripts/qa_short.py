@@ -50,6 +50,29 @@ def leading_silence(f, thr_db=-40):
     return 0.0
 
 
+# 화면 사건 → 어울리는 소리 가족 (사용자 12/01 "해당 화면에 해당 효과음이 어울리는지를 봐야지")
+# 사건 낱말이 하나라도 들어 있으면 그 줄의 소리만 허용한다. 표에 없는 사건이면 실패(새 줄을 근거와 함께 추가).
+FIT = [
+    (('rank', 'transition', 'next clip', 'scene change', '전환', '순위'), ('whoosh', 'pop', 'drumroll')),
+    (('fall', 'trip', 'crash', 'bump', 'hit', 'slip', '넘어', '부딪', '충돌'), ('boing', 'scratch')),
+    (('eat', 'bite', 'chew', 'swallow', 'munch', '먹', '씹', '삼키'), ('chomp', 'crunch', 'gulp', 'nom')),
+    (('reveal', 'realize', 'answer', 'punchline', 'twist', '반전', '깨달', '정답'), ('ding', 'sparkle')),
+    (('laugh', 'giggle', '웃음', '웃'), ('laugh', 'giggle')),
+    (('appear', 'pop up', 'enter', 'shows up', '등장', '나타'), ('pop', 'sparkle', 'whoosh')),
+    (('jump', 'rise', 'fly up', 'lift', '점프', '올라'), ('whistle_up', 'boing')),
+    (('drop', 'fail', 'sink', 'sad', '떨어', '실패', '좌절'), ('whistle_down', 'boing')),
+    (('freeze', 'awkward', 'silence', '정적', '어색'), ('scratch',)),
+]
+
+
+def fits_event(stem, event):
+    ev = event.lower()
+    rows = [snds for keys, snds in FIT if any(k in ev for k in keys)]
+    if not rows:
+        return None
+    return any(stem in snds for snds in rows)
+
+
 def main():
     mp4 = sys.argv[1]
     sheet = sys.argv[sys.argv.index('--sheet') + 1] if '--sheet' in sys.argv else os.path.splitext(mp4)[0] + '.subs.jpg'
@@ -75,12 +98,38 @@ def main():
         top = np.percentile(tops, 10) * sc
         bot = H - np.percentile(bots, 90) * sc
         diff = abs(top - bot)
-        msg = f'세로 배치: 위 여백 {top:.0f}px, 아래 여백 {bot:.0f}px, 차이 {diff:.0f}px'
-        (fails if diff > H * 0.06 else oks).append(msg)
+        msg = f'세로 배치: 위 여백 {top:.0f}px, 아래 여백 {bot:.0f}px'
+        # 묶음은 가운데보다 위(12/01 사용자 "가운데보다 좀 더 위"): 위 여백이 아래 여백의 20~70%
+        if c.get('layout') == 'stack':
+            ok = bot > 0 and 0.2 <= top / bot <= 0.7
+            (oks if ok else fails).append(msg + (' — 가운데보다 위' if ok else ' — 위 여백이 아래 여백의 20~70%여야 함'))
+        else:
+            (fails if diff > H * 0.06 else oks).append(msg + f', 차이 {diff:.0f}px')
 
     # ── 2) 자막 ─────────────────────────────────────────
     subs = sorted(c['subs'], key=lambda s: s['a'])
     words = set(w.strip().lower() for w in open('/usr/share/dict/words'))
+    # 맥 기본 사전(1934년판 웹스터)에 없는 현대 일상어. 오탐이 나오면 여기에 더한다.
+    words |= {'anymore', 'okay', 'ok', 'lol', 'gonna', 'wanna', 'gotta', 'kpop', 'idol', 'idols', 'vlog', 'selfie', 'emoji', 'online', 'email', 'livestream', 'fanchant', 'comeback', 'maknae', 'bias', 'oops', 'omg', 'yeah', 'nope', 'hmm'}
+    # 동물 순위 자막(12/01 사용자 "저 채널 영상 10개 볼때 자막 안봤어? 다시봐"): 참고 채널 10편은
+    # 이야기 설명 한 줄(narr·narry)이 1~2초마다 바뀌며 영상 내내 깔리고, 속마음(think)·효과(hit 등)는 그 위에 작게 얹힌다
+    if c.get('layout') == 'rankfull' and c['genre'] == 'an' and subs:
+        narr = [s for s in subs if s.get('style') in ('narr', 'narry')]
+        for s in subs:
+            if not s.get('style'):
+                fails.append(f"동물 자막에 style이 없음: '{s['text']}' — narr·narry·think·hit·sound 중 하나")
+            elif s['style'] in ('narr', 'narry'):
+                if len(s['text'].split()) > 8:
+                    fails.append(f"설명 자막이 8단어 넘음: '{s['text']}' — 한 줄로 짧게")
+            elif len(s['text'].split()) > 3:
+                fails.append(f"{s['style']} 자막이 3단어 넘음: '{s['text']}' — 이야기는 narr로")
+        cover = sum(s['b'] - s['a'] for s in narr) / max(c['total'], 1)
+        (oks if cover >= 0.6 else fails).append(f'설명 자막(narr)이 깔린 비율 {cover:.0%}' + ('' if cover >= 0.6 else ' — 참고 채널은 거의 끝까지 이야기 자막이 깔림(60% 이상)'))
+        gaps = [(a['b'], b['a']) for a, b in zip(sorted(narr, key=lambda s: s['a']), sorted(narr, key=lambda s: s['a'])[1:]) if b['a'] - a['b'] > 2.5]
+        if gaps:
+            warns.append(f'설명 자막이 2.5초 넘게 비는 곳 {len(gaps)}군데: ' + ', '.join(f'{a:.1f}~{b:.1f}s' for a, b in gaps[:4]))
+        if narr and not any(s['style'] == 'narry' for s in narr):
+            warns.append('노란 웃음 포인트(narry) 줄이 없음 — 구간 끝 펀치라인을 노랗게')
     for i, s in enumerate(subs):
         d = s['b'] - s['a']
         txt = s['text']
@@ -93,7 +142,7 @@ def main():
         for t in subs[i + 1:]:
             if t['a'] >= s['b'] - 0.05:
                 break
-            if abs(t['y'] - s['y']) < 110:
+            if abs(t['y'] - s['y']) < 110 and not (s.get('x') and t.get('x') and abs(s['x'] - t['x']) > 320):
                 fails.append(f"자막 두 개가 같은 자리에 겹침: '{txt}' / '{t['text']}' @{t['a']:.1f}s")
         if re.search(r'\b(the|a|an|of|to|and)\s*$', txt, re.I):
             warns.append(f"자막이 관사·접속사로 끝남(줄 나누기 이상): '{txt}'")
@@ -105,10 +154,11 @@ def main():
                 warns.append(f"사전에 없는 단어 {odd}: '{txt}' (오타인지 확인)")
     if subs:
         # 자막마다 가운데 순간을 한 장씩 모아 둔다(Claude가 Read로 보고 위치·가림·번역을 확인)
-        sel = '+'.join(f"between(t,{(s['a'] + s['b']) / 2:.2f},{(s['a'] + s['b']) / 2 + 0.09:.2f})" for s in subs[:40])
+        # 프레임 번호로 정확히 한 장씩(시간 창으로 고르면 창 하나에 2~3장이 걸려 뒤 장면이 밀린다)
+        sel = '+'.join(f"eq(n,{round((s['a'] + s['b']) / 2 * 30)})" for s in subs[:40])
         n = min(len(subs), 40)
         run(['ffmpeg', '-y', '-v', 'error', '-i', mp4, '-vf',
-             f"select='{sel}',scale=216:384,tile=8x{(n + 7) // 8}", '-frames:v', '1', '-vsync', 'vfr', sheet])
+             f"select='{sel}',scale=216:384,tile=8x{(n + 7) // 8}", '-frames:v', '1', '-fps_mode', 'vfr', sheet])
         oks.append(f'자막 {len(subs)}개, 장면 모음: {sheet}')
 
     # ── 3) 효과음 ───────────────────────────────────────
@@ -151,11 +201,16 @@ def main():
         used[stem] = used.get(stem, 0) + 1
         prev = t
     # jc-remotion-skills remotion-sfx 4.4 감사 기준(사용자 피드백으로 정해진 숫자)
-    n_sfx = len(c['sfx'])
+    # 순위 전환음은 같은 소리를 매번 쓰는 게 규칙이다(참고 순위 쇼츠 4편) → 반복 한도에서 뺀다
+    trans = [x for x in c['sfx'] if x.get('event') and fits_event(re.sub(r'_\d+$', '', x['name']), x['event']) and any(k in x['event'].lower() for k in FIT[0][0])]
+    for x in trans:
+        st = re.sub(r'_\d+$', '', x['name'])
+        used[st] = used.get(st, 0) - 1
+    n_sfx = len(c['sfx']) - len(trans)
     for stem, k in used.items():
         if n_sfx >= 4 and k / n_sfx > 0.35:
             warns.append(f'효과음 {stem}이 전체의 {k / n_sfx:.0%} (한 종류 35% 넘으면 연사처럼 들림)')
-    ts = sorted(c['sfx'], key=lambda x: x['t'])
+    ts = sorted([x for x in c['sfx'] if x not in trans], key=lambda x: x['t'])
     for i, s in enumerate(ts):
         stem = re.sub(r'_\d+$', '', s['name'])
         same = [x for x in ts[i:] if re.sub(r'_\d+$', '', x['name']) == stem and x['t'] - s['t'] <= 30]
@@ -166,6 +221,72 @@ def main():
         fails.append(f"효과음 밀도 {c['total'] / n_sfx:.1f}초에 1개 (2.5초보다 촘촘하면 시끄러움)")
     per10 = len(c['sfx']) / max(c['total'], 1) * 10
     oks.append(f"효과음 {len(c['sfx'])}개(10초당 {per10:.1f}개)")
+
+    # ── 3-1) 순위 전환 타이밍·목록 개수 (참고 순위 쇼츠 4편 프레임 정렬)
+    if c.get('genre') == 'an' and c.get('rank_starts') and any(x['type'] == 'black' for x in c.get('transitions', [])):
+        fails.append("동물 순위에 검은 화면+드럼 롤 전환(참고 동물사전은 소리까지 딱 끊는 하드컷, transition {type:cut, sfx:null})")
+    for x in c.get('transitions', []):
+        if x['type'] == 'cut' and x.get('sfx_t') is None:
+            oks.append(f"하드컷 @{x['cut']:.2f}s: 전환 소리 없음")
+            continue
+        if x['type'] == 'cut':
+            lead = (x['cut'] - x['sfx_t']) * 30
+            if not 0.5 <= lead <= 3.5:
+                fails.append(f"전환 팝 @{x['cut']:.2f}s: 컷보다 {lead:.1f}프레임 앞(1~2프레임 앞이어야 함)")
+            else:
+                oks.append(f"전환 팝 @{x['cut']:.2f}s: 컷 {lead:.1f}프레임 앞")
+        else:
+            gl = (x['gap_b'] - x['gap_a']) * 30
+            before = (x['gap_b'] - x['sfx_end']) * 30
+            if not 20 <= gl <= 26:
+                fails.append(f"검은 화면 @{x['gap_a']:.2f}s: {gl:.1f}프레임(23프레임 안팎이어야 함)")
+            if abs(x['sfx_t'] - x['gap_a']) > 1 / 30:
+                fails.append(f"드럼 롤 @{x['gap_a']:.2f}s: 검은 화면 시작과 안 맞음")
+            if not 1.5 <= before <= 5:
+                fails.append(f"드럼 롤 @{x['gap_a']:.2f}s: 클립 복귀 {before:.1f}프레임 전에 끝남(약 3프레임 전이어야 함)")
+            else:
+                oks.append(f"검은 화면 {gl:.0f}프레임 + 드럼 롤, 복귀 {before:.1f}프레임 전 끝")
+    if c.get('rank_labels'):
+        if c['rank_labels'] != c.get('rank_segments'):
+            fails.append(f"순위 목록 {c['rank_labels']}줄인데 순위 클립은 {c.get('rank_segments')}개(개수가 같아야 함)")
+        if len(c.get('transitions', [])) != max(0, c.get('rank_segments', 0) - 1):
+            fails.append(f"순위 전환 {len(c.get('transitions', []))}개, 클립 사이는 {c.get('rank_segments', 0) - 1}곳 (빠진 전환 있음)")
+        if not c.get('end_card'):
+            warns.append('끝 순위표 없음(참고 영상 4는 0.77초 완성 목록으로 끝남)')
+        else:
+            oks.append(f"끝 순위표 {c['end_card'][1] - c['end_card'][0]:.2f}초")
+
+    # ── 3-2) 그 화면에 그 소리가 어울리나 ─────────────────
+    # (1) 설정에 적은 화면 사건과 소리 가족이 맞는지 표로 본다.
+    # (2) 효과음마다 앞뒤 0.6초 5장을 한 줄로 뽑는다 → Claude가 Read로 보고 <완성>.sfx_review.json에
+    #     [{"t": 초, "name": 이름, "seen": "화면에서 실제로 본 것", "fit": true/false}]를 쓴다. 없거나 false면 실패.
+    review_p = os.path.splitext(mp4)[0] + '.sfx_review.json'
+    review = json.load(open(review_p)) if os.path.exists(review_p) else []
+    strip_dir = os.path.splitext(mp4)[0] + '_sfx'
+    os.makedirs(strip_dir, exist_ok=True)
+    for s in sorted(c['sfx'], key=lambda x: x['t']):
+        t, name = s['t'], s['name']
+        stem = re.sub(r'_\d+$', '', name)
+        ev = s.get('event', '')
+        if not ev:
+            fails.append(f'효과음 {name} @{t:.1f}s: 화면 사건이 안 적힘 → 설정 sfx를 [이름, 초, "화면 사건"]으로')
+        else:
+            ok = fits_event(stem, ev)
+            if ok is None:
+                fails.append(f'효과음 {name} @{t:.1f}s: 사건 "{ev}"이 어울림 표에 없음 → 표에 근거와 함께 추가하거나 소리를 바꿔라')
+            elif not ok:
+                fails.append(f'효과음 {name} @{t:.1f}s: "{ev}"에 {stem} 소리는 안 어울림')
+        strip = f'{strip_dir}/{t:06.2f}_{name}.jpg'
+        sel = '+'.join(f'eq(n,{max(0, round((t + d) * 30))})' for d in (-0.6, -0.3, 0, 0.3, 0.6))
+        run(['ffmpeg', '-y', '-v', 'error', '-i', mp4, '-vf', f"select='{sel}',scale=216:384,tile=5x1",
+             '-frames:v', '1', '-fps_mode', 'vfr', strip])
+        r = [x for x in review if x.get('name') == name and abs(x.get('t', -9) - t) <= 0.1]
+        if not r:
+            fails.append(f'효과음 {name} @{t:.1f}s: 화면을 보고 어울리는지 확인 안 함 → {strip} Read 후 {os.path.basename(review_p)}에 기록')
+        elif not r[0].get('fit'):
+            fails.append(f"효과음 {name} @{t:.1f}s: 화면 확인 결과 안 어울림({r[0].get('seen', '')}) → 지우거나 바꿔라")
+        else:
+            oks.append(f"효과음 {name} @{t:.1f}s: 화면 '{r[0].get('seen', '')}'에 어울림")
 
     print(f'# 검사: {os.path.basename(mp4)} ({c["total"]:.1f}초)')
     for k, lst in (('실패', fails), ('경고', warns), ('통과', oks)):
