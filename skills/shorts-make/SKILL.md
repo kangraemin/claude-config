@@ -118,6 +118,13 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 - 보고는 편마다: 제목, 원본 링크와 근거(배수), 길이, 검사 결과(실패 0·경고 수), 전송 여부, 포맷과 고른 이유 한 줄.
 - 동물 무료 소재는 attribution(작가·라이선스)을 JSON과 업로드 설명란에.
 
+## 참고 영상 3종 비교 (채널 틀을 배울 때)
+- 참고 한 편마다 영상 3개를 만들어 나란히 본다: 1 참고 그대로, 2 그 편이 쓴 원본만 같은 구간으로(`scripts/build_raw.py`), 3 2번에 참고처럼 편집한 우리 것(`scripts/build_copy.py`).
+- 1과 2의 차이가 편집자가 한 일이고, 1과 3의 차이가 우리가 아직 못 따라 한 것이다.
+- `scripts/compare3.py 참고 원본 우리 --out cmp3_<ID>.mp4`로 셋을 한 화면에 놓는다. 소리는 참고 왼쪽, 우리 오른쪽.
+- 측정 자료 형식과 할 일은 쇼츠 레포 `docs/ref-copy-BRIEF.md`, 채널별 배운 것은 `docs/ref-<채널>/copy-learnings.md`.
+- 배운 규칙은 포맷별로 `references/our-format.md`(동물 순위는 "포맷 A-동물")와 `references/kr-foreign-clips.md`에 넣는다.
+
 ## 매일 학습
 매일 09:30 `daily_learn.sh`(launchd `com.ram.shorts-daily-learn`)가 돈다. 직접 돌릴 때도 같은 절차다.
 - 수집: `daily_trend.py` → `trend/<날짜>/`에 장르별(kp 3, dr 2, an 3, 포맷 2) 하루 조회수 상위 10편과 장면 모음.
