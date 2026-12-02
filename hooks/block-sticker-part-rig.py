@@ -16,6 +16,7 @@ PART_WORDS = re.compile(
     r"(팔|arm)\S*\s*(부품|part)|(팔|arm)\S*\s*(회전|rotate)|부품.{0,20}(회전|이동|붙여|조립)|"
     r"조립\s*(한다|해|하라|방식)|\brig\b|rigging|puppet|cut-?out\s+anim", re.I)
 NEGATED = re.compile(r"(부품|parts?|rig|조립|회전)[^\n]{0,30}(금지|하지\s*마|않는다|말고|폐기|따르지|쓰지\s*않|\bno\b|\bnot\b|never|don't)", re.I)
+CODE_ALIGN = re.compile(r"(align|정렬|jitter|떨림|anchor|feet)[\s\S]{0,400}(np\.roll|\.paste\(|\.alpha_composite\(|translate|offset|dx\s*,\s*dy)|(np\.roll|dx\s*,\s*dy)[\s\S]{0,400}(align|jitter|anchor)", re.I)
 CODE_ROT = re.compile(r"(arm|팔|part|부품)\w*[^\n]{0,80}\.(rotate|transform)\(|affine.{0,40}(arm|part|팔|부품)", re.I)
 
 
@@ -48,6 +49,8 @@ def main():
             why = f"Codex 지시에 부품 조립·회전 지시: '{hit}'"
     elif CODE_ROT.search(body):
         why = "코드로 팔·부품을 돌려 붙임"
+    elif CODE_ALIGN.search(body):
+        why = "Claude가 코드로 프레임 위치를 맞춰 떨림을 잡으려 함(12/02 '코드로 맞추는거면 하지마라')"
     if not why:
         return 0
     sys.stderr.write(
