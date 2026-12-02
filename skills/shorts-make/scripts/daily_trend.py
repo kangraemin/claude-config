@@ -20,8 +20,8 @@ REPO = '/Users/ram/programming/vibecoding/쇼츠'
 GENRES = {
     'kp': (['kpop', 'kpopidol', 'kpopfunny', 'idol'], 3),
     'dr': (['kdrama', 'kdramaedit', 'kdramascenes'], 2),
-    'an': (['cuteanimals', 'funnyanimals', 'animals'], 3),
-    'fmt': (['ranking', 'top5', 'tierlist', 'funny'], 2),
+    'an': (['cuteanimals', 'funnyanimals', 'animals', 'animalrescue', 'wholesome'], 3),  # 웃김만 말고 감동도(사용자 12/02)
+    'fmt': (['ranking', 'top5', 'tierlist', 'funny', 'emotional'], 2),
 }
 
 
