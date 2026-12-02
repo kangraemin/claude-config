@@ -10,7 +10,7 @@ import numpy as np
 
 WIN = 0.5
 FLAT_MAX = 0.45
-DB_MIN = -50
+DB_MIN = -42  # 12/02 사용자 "동물쇼츠 첨 5위때 bgm 일부러안넣은거 ?": -50이면 -43dB로 거의 안 들리는 원본 음악에도 우리 배경음악을 꺼서 5위 구간이 음악 없이 나옴. -42면 동물 5위 39%(켜짐), 연예인 편 방송 음악 18/25구간(끔) 그대로.
 
 
 def _sep(src):
@@ -27,7 +27,7 @@ def _sep(src):
 
 
 def music_mask(src):
-    cache = src + '.music.json'
+    cache = src + f'.music{DB_MIN}.json'
     if os.path.exists(cache) and os.path.getmtime(cache) >= os.path.getmtime(src):
         return json.load(open(cache))
     import soundfile as sf
