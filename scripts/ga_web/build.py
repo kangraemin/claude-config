@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import ga_daily_report as G  # short()·channel(): 리포트와 같은 이름·같은 길 구분
 
 SRC = Path.home() / '.cache/ga-daily'
+KW = SRC / 'gsc-kw.json'
 TAIL = {'전부 0인 곳', '참고', '거의 안 들어온 곳'}
 
 
@@ -210,6 +211,9 @@ summary{cursor:pointer;font-size:15px;font-weight:600;min-height:32px;padding-to
 details ul{margin:6px 0;padding-left:18px}
 .back{font-size:15px;color:var(--sub);padding:0}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.kwtab{display:flex;gap:6px;margin:6px 0}.kwtab button{border:1px solid var(--line);background:none;color:var(--sub);border-radius:14px;padding:3px 10px;font-size:13px}.kwtab button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kwt td:first-child{word-break:break-all}.kwt td:not(:first-child),.kwt th:not(:first-child){text-align:right;white-space:nowrap}
+.kwr{display:grid;grid-template-columns:1fr 64px 92px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.kwr .q{font-size:14px;word-break:break-all}.kwr .n{text-align:right;font-size:13px}.kwr .n span{display:block;color:var(--sub);font-size:12px;white-space:nowrap}.kwr .n span.up{color:var(--up)}.kwr .n span.down{color:var(--down)}
 td,th{text-align:right;padding:7px 2px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{color:var(--sub);font-weight:400}
 </style></head><body><div class="wrap">
 <div class="head"><h1>방문 리포트</h1><button class="ref" id="refresh">지금 숫자로 갱신</button></div>
@@ -314,6 +318,16 @@ function render(){
   $('notes').innerHTML=top.length?`<details><summary>리포트 메모 ${top.reduce((t,b)=>t+b.items.length,0)}개</summary>${top.map(b=>`<h2>${esc(b.t)}</h2><ul>${b.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`:'';
   $('zero').innerHTML=zero.length?`<details><summary>방문 0인 곳 ${zero.length}개</summary><ul>${zero.map(z=>`<li>${esc(z)}</li>`).join('')}</ul></details>`:'';
 }
+// 사용자 12/2 "상세페이지에서도 구글검색 키워드 볼 수 있게, 상위 몇 개라던가 키워드 추이라던가"
+const KW=D.kw||{};let KWP='28';
+function kwBox(n){const k=KW[n];if(!k)return'';const L=k.top[KWP]||[];const ld=k.last.split('-');
+  const tabs=['7','28','90'].map(p=>`<button data-p="${p}" class="${p==KWP?'on':''}">${p}일</button>`).join('');
+  const tb=L.length?`<table class="kwt"><tr><th>검색어</th><th>노출</th><th>클릭</th><th>평균 순위</th></tr>${L.map(r=>`<tr><td>${esc(r[0])}</td><td>${f(r[1])}</td><td>${f(r[2])}</td><td>${r[3]==null?'-':r[3].toFixed(1)+'위'}</td></tr>`).join('')}</table>`:'<div class="ds">이 기간엔 검색어가 없어요</div>';
+  const w=k.weeks.map(x=>x.split('-')),wl=`${+w[0][1]}/${+w[0][2]}주 ~ ${+w[w.length-1][1]}/${+w[w.length-1][2]}주`;
+  const tr=k.trend.length?`<h2>검색어 추이</h2><div class="ds">노출 많은 검색어 ${k.trend.length}개의 주별 노출 · ${wl}</div>${k.trend.map(t=>{const lp=[...t.pos].reverse().find(x=>x!=null);const s=t.imp.slice(-4).reduce((a,b)=>a+b,0),p=t.imp.slice(-8,-4).reduce((a,b)=>a+b,0),c=pc(s,p);
+    return`<div class="kwr"><div class="q">${esc(t.q)}</div>${spark(t.imp)}<div class="n">${f(s)}회<span class="${c.c}">${p?c.t:(s?'새로':'-')}</span>${lp!=null?`<span>${lp.toFixed(0)}위</span>`:''}</div></div>`}).join('')}<div class="ds">숫자는 최근 4주 노출이에요. 그 아래는 앞 4주 대비와 마지막으로 나온 주의 평균 순위예요</div>`:'';
+  return`<div id="kw"><h2>구글 검색어</h2><div class="ds">${+ld[1]}/${+ld[2]}까지 ${KWP}일 · 노출 많은 순 ${L.length}개</div><div class="kwtab">${tabs}</div>${tb}${tr}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.kwtab button');if(!b)return;KWP=b.dataset.p;const box=$('kw');if(box&&OPEN!=null)box.outerHTML=kwBox(OPEN)});
 function detail(n){OPEN=n;const C=ctx();const keys=full.slice(-30).map(x=>x.key).concat(D.live?['live']:[]);const vs=keys.map(k=>val(n,k));
   const hi=keys.map((k,i)=>C.keys.includes(k)?i:-1).filter(i=>i>=0);const v=C.cur(n),pv=C.prev(n),p=pc(v,pv);
   const rows=keys.map((k,i)=>{const x=vs[i],b=i?vs[i-1]:null,d=x!=null&&b!=null&&k!='live'?x-b:null;const e=S[n][k]?S[n][k].eng:null;
@@ -324,7 +338,7 @@ function detail(n){OPEN=n;const C=ctx();const keys=full.slice(-30).map(x=>x.key)
     <div class="chg ${C.live?'':p.c}">${C.live?`어제 하루 ${f(pv)}명`:(pv==null?'비교할 앞 기간 없음':`${C.cmp} ${p.t}, ${MODE=='d'?'전날':'앞 기간'} ${f(pv)}명`)}</div>
     ${chart(keys,vs,hi)}</div>${srcBox(C.keys.filter((k,i)=>C.hi.includes(i)),[n])}${(()=>{const g=GS[n];if(!g)return'';const gk=full.slice(-30).map(x=>x.key),gv=gk.map(k=>g[k]==null?null:g[k]);if(gv.every(x=>x==null))return'';
       const end=C.keys[C.keys.length-1]=='live'?today:C.keys[C.keys.length-1],gh=gk.map((k,i)=>k<=end&&C.keys.includes(k)?i:-1).filter(i=>i>=0);
-      return`<h2>구글 검색 노출</h2><div class="sum">${chart(gk,gv,gh,'회')}<div class="ds">서치콘솔은 2~3일 늦게 들어와서 최근 며칠은 비어 있어요</div></div>`})()}<h2>날짜별 ${useWeb[n]?'웹':'토스'} 방문</h2><table><tr><th>날짜</th><th>방문</th><th>전날 대비</th><th>10초 넘게 본 방문</th></tr>${rows}</table>
+      return`<h2>구글 검색 노출</h2><div class="sum">${chart(gk,gv,gh,'회')}<div class="ds">서치콘솔은 2~3일 늦게 들어와서 최근 며칠은 비어 있어요</div></div>`})()}${kwBox(n)}<h2>날짜별 ${useWeb[n]?'웹':'토스'} 방문</h2><table><tr><th>날짜</th><th>방문</th><th>전날 대비</th><th>10초 넘게 본 방문</th></tr>${rows}</table>
     ${raw.length?`<details><summary>그날 리포트 원문</summary>${raw.map(b=>`${b.t?`<h2>${esc(b.t)}</h2>`:''}<ul>${b.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`:''}`;
   // 사용자 11/11 "상세갓다가 뒤로가기 스와이프로 뒤로가기가 안되네" — 상세를 열 때 방문 기록을 남겨 브라우저 뒤로가기·스와이프로 목록에 돌아온다
   if(!(history.state&&history.state.det)){LY=window.scrollY;history.pushState({det:n},'')}else history.replaceState({det:n},'');
@@ -358,7 +372,8 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     at = live['at'] if live else 0
-    data = json.dumps({'days': days, 'live': live, 'gsc': gsc()}, ensure_ascii=False).replace('</', '<\\/')
+    kw = json.loads(KW.read_text()) if KW.exists() else {}  # gsc_keywords.py가 만든 구글 검색어(사용자 12/2)
+    data = json.dumps({'days': days, 'live': live, 'gsc': gsc(), 'kw': kw}, ensure_ascii=False).replace('</', '<\\/')
     page = PAGE.replace('__DATA__', data).replace('__LIVEAT__', str(at))
     (out / 'index.html').write_text(page)
     (out / 'live.json').write_text(json.dumps({'at': at}))
