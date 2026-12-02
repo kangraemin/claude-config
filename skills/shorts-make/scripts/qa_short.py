@@ -227,7 +227,7 @@ def main():
             fails.append(f'효과음 {stem}을 30초 안에 {len(same)}번 씀(국소 반복)')
             break
     if n_sfx and c['total'] / n_sfx < 2.5:
-        fails.append(f"효과음 밀도 {c['total'] / n_sfx:.1f}초에 1개 (2.5초보다 촘촘하면 시끄러움)")
+        warns.append(f"효과음 밀도 {c['total'] / n_sfx:.1f}초에 1개 (참고 채널 근거 없음, 오픈소스 기준 2.5초보다 촘촘하면 시끄러움)")
     per10 = len(c['sfx']) / max(c['total'], 1) * 10
     oks.append(f"효과음 {len(c['sfx'])}개(10초당 {per10:.1f}개)")
 
