@@ -233,6 +233,15 @@ def main():
             break
     if n_sfx and c['total'] / n_sfx < 2.5:
         warns.append(f"효과음 밀도 {c['total'] / n_sfx:.1f}초에 1개 (참고 채널 근거 없음, 경고만)")
+    # 효과음 하나하나 크기(12/02 사용자 "지퍼 소리가 저것만 큰데 왜 못 잡았음", "평균으로 재면 안 되지, 각 효과음별 음향을 재야지")
+    # make_short.py가 sfx_level.py로 파일마다 잰 값을 cues에 남긴다. 그 자리 말소리보다 크면 실패, 값이 없으면(고정 볼륨) 실패.
+    for s in c['sfx']:
+        if 'placed_peak' not in s:
+            fails.append(f"효과음 {s['name']}@{s['t']:.2f}s: 크기를 안 잼(고정 볼륨) → make_short.py 효과음 크기 맞춤 거쳐야 함")
+        elif s['placed_peak'] > s['speech']:
+            fails.append(f"효과음 {s['name']}@{s['t']:.2f}s: 최대 {s['placed_peak']} > 주변 말소리 {s['speech']} (혼자 튐)")
+    if c['sfx'] and all('placed_peak' in s for s in c['sfx']):
+        oks.append('효과음 크기: ' + ', '.join(f"{s['name']} {s['placed_peak'] - s['speech']:+.0f}dB" for s in c['sfx']))
     per10 = len(c['sfx']) / max(c['total'], 1) * 10
     oks.append(f"효과음 {len(c['sfx'])}개(10초당 {per10:.1f}개)")
 
