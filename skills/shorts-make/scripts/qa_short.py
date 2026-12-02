@@ -5,10 +5,9 @@
 - make_short.py가 남긴 <완성>.cues.json(효과음·자막·내레이션 시각)을 같이 읽는다.
 - 실패 항목이 하나라도 있으면 종료 코드 1. 경고는 사람이(Claude가) 장면 모음을 보고 판단한다.
 
-효과음 검사 근거(herk-edit-kit short-form-edit + 사용자 교정 "효과음이 뜬금없이 들어간다"):
-- 효과음 파일 앞 무음이 길면 넣은 순간보다 늦게 들려 뜬금없어진다 → 앞 무음 60ms 넘으면 실패.
+효과음 검사 근거(사용자 교정 12/01 "효과음이 뜬금없이 들어간다", 12/02 "해당 화면에 어울리는지"):
 - 효과음은 화면 사건(컷, 큰 움직임) 또는 말(자막·내레이션 시작)에 붙어야 한다 → 둘 다 없으면 실패.
-- 원본 소리로 시작하는 장르(K팝·드라마)는 첫 0.8초 효과음 금지.
+- 앞 무음 60ms·첫 0.8초 효과음 금지·30초 안 반복·효과음 밀도는 오픈소스 스킬 숫자라 참고 채널 근거가 없다 → 경고로만 남긴다(12/02 감사).
 """
 import json
 import os
@@ -123,11 +122,14 @@ def main():
                 fails.append(f"동물 자막에 style이 없음: '{s['text']}' — narr·narry·think·hit·sound 중 하나")
             elif s['style'] in ('narr', 'narry'):
                 if len(s['text'].split()) > 8:
-                    fails.append(f"설명 자막이 8단어 넘음: '{s['text']}' — 한 줄로 짧게")
+                    # 근거 문서 없는 숫자라 실패가 아닌 경고(12/02 감사): 설명 줄 8단어
+                    warns.append(f"설명 자막이 8단어 넘음: '{s['text']}' — 한 줄로 짧게")
             elif len(s['text'].split()) > 3:
-                fails.append(f"{s['style']} 자막이 3단어 넘음: '{s['text']}' — 이야기는 narr로")
+                # 근거 문서 없는 숫자라 실패가 아닌 경고(12/02 감사): think·hit 3단어
+                warns.append(f"{s['style']} 자막이 3단어 넘음: '{s['text']}' — 이야기는 narr로")
         cover = sum(s['b'] - s['a'] for s in narr) / max(c['total'], 1)
-        (oks if cover >= 0.6 else fails).append(f'설명 자막(narr)이 깔린 비율 {cover:.0%}' + ('' if cover >= 0.6 else ' — 참고 채널은 거의 끝까지 이야기 자막이 깔림(60% 이상)'))
+        # 60%는 참고 10편 장면표 눈대중(문서 근거 없음) → 경고
+        (oks if cover >= 0.6 else warns).append(f'설명 자막(narr)이 깔린 비율 {cover:.0%}' + ('' if cover >= 0.6 else ' — 참고 채널은 거의 끝까지 이야기 자막이 깔림(60% 이상)'))
         gaps = [(a['b'], b['a']) for a, b in zip(sorted(narr, key=lambda s: s['a']), sorted(narr, key=lambda s: s['a'])[1:]) if b['a'] - a['b'] > 2.5]
         if gaps:
             warns.append(f'설명 자막이 2.5초 넘게 비는 곳 {len(gaps)}군데: ' + ', '.join(f'{a:.1f}~{b:.1f}s' for a, b in gaps[:4]))
@@ -182,9 +184,11 @@ def main():
         t, name = s['t'], s['name']
         lead = leading_silence(s['file'])
         if lead > 0.06:
-            fails.append(f'효과음 {name} @{t:.1f}s: 파일 앞 무음 {lead:.2f}s → 소리가 늦게 들림. 앞 무음 잘라라')
+            # 앞 무음 60ms는 오픈소스 스킬(herk-edit-kit) 숫자, 참고 채널 실측 아님 → 경고
+            warns.append(f'효과음 {name} @{t:.1f}s: 파일 앞 무음 {lead:.2f}s → 소리가 늦게 들림. 앞 무음 잘라라')
         if c['genre'] in ('kp', 'dr') and t < 0.8:
-            fails.append(f'효과음 {name} @{t:.1f}s: 원본 소리로 시작하는 장르는 첫 0.8초 효과음 금지')
+            # 첫 0.8초 효과음 금지는 오픈소스 스킬 기준이라 참고 채널 근거 없음 → 경고
+            warns.append(f'효과음 {name} @{t:.1f}s: 원본 소리로 시작하는 장르는 첫 0.8초 효과음 금지')
         i0, i1 = max(0, int((t - 0.35) * FPS)), int((t + 0.35) * FPS) + 1
         peak = motion[i0:i1].max() / base if i1 > i0 and i0 < len(motion) else 0
         near_cut = any(abs(t - x) <= 0.35 for x in cuts)
@@ -209,7 +213,7 @@ def main():
         stem = re.sub(r'_\d+$', '', name)
         used[stem] = used.get(stem, 0) + 1
         prev = t
-    # jc-remotion-skills remotion-sfx 4.4 감사 기준(사용자 피드백으로 정해진 숫자)
+    # 반복 집계(한 종류 35%는 오픈소스 숫자라 경고만)
     # 순위 전환음은 같은 소리를 매번 쓰는 게 규칙이다(참고 순위 쇼츠 4편) → 반복 한도에서 뺀다
     trans = [x for x in c['sfx'] if x.get('event') and fits_event(re.sub(r'_\d+$', '', x['name']), x['event']) and any(k in x['event'].lower() for k in FIT[0][0])]
     for x in trans:
@@ -224,10 +228,11 @@ def main():
         stem = re.sub(r'_\d+$', '', s['name'])
         same = [x for x in ts[i:] if re.sub(r'_\d+$', '', x['name']) == stem and x['t'] - s['t'] <= 30]
         if len(same) > 2:
-            fails.append(f'효과음 {stem}을 30초 안에 {len(same)}번 씀(국소 반복)')
+            # "30초 안 3번 이상 반복 금지"는 근거 없음(돼지감자는 같은 소리를 컷마다 반복) → 경고
+            warns.append(f'효과음 {stem}을 30초 안에 {len(same)}번 씀(국소 반복)')
             break
     if n_sfx and c['total'] / n_sfx < 2.5:
-        warns.append(f"효과음 밀도 {c['total'] / n_sfx:.1f}초에 1개 (참고 채널 근거 없음, 오픈소스 기준 2.5초보다 촘촘하면 시끄러움)")
+        warns.append(f"효과음 밀도 {c['total'] / n_sfx:.1f}초에 1개 (참고 채널 근거 없음, 경고만)")
     per10 = len(c['sfx']) / max(c['total'], 1) * 10
     oks.append(f"효과음 {len(c['sfx'])}개(10초당 {per10:.1f}개)")
 
@@ -251,7 +256,8 @@ def main():
             fails.append('연예인 순위에 검은 화면 전환(돼지감자 13편 모두 하드컷)')
         line_t = sum(s['b'] - s['a'] for s in subs if s.get('style') in ('line', 'redbox'))
         cov = line_t / max(c['total'], 1)
-        (fails if cov < 0.6 else oks).append(f'대사 자막이 영상의 {cov:.0%}를 덮음(참고는 거의 끝까지)')
+        # 돼지감자 분석.md는 "거의 끝까지"라고만 했고 60%는 문서에 없는 숫자 → 경고
+        (warns if cov < 0.6 else oks).append(f'대사 자막이 영상의 {cov:.0%}를 덮음(참고는 거의 끝까지)')
         if not c.get('has_bgm'):
             warns.append('배경음악 없음(돼지감자 13편 모두 대사 밑에 작게 깔림)')
 
@@ -280,11 +286,14 @@ def main():
             gl = (x['gap_b'] - x['gap_a']) * 30
             before = (x['gap_b'] - x['sfx_end']) * 30
             if not 20 <= gl <= 26:
-                fails.append(f"검은 화면 @{x['gap_a']:.2f}s: {gl:.1f}프레임(23프레임 안팎이어야 함)")
+                # 23프레임은 참고 영상 4 한 편(표본 1) 실측이라 경고
+                warns.append(f"검은 화면 @{x['gap_a']:.2f}s: {gl:.1f}프레임(23프레임 안팎이어야 함)")
             if abs(x['sfx_t'] - x['gap_a']) > 1 / 30:
-                fails.append(f"드럼 롤 @{x['gap_a']:.2f}s: 검은 화면 시작과 안 맞음")
+                # 검은 화면 전환은 참고 4편 중 영상 4 한 편(표본 1)이라 경고
+                warns.append(f"드럼 롤 @{x['gap_a']:.2f}s: 검은 화면 시작과 안 맞음")
             if not 1.5 <= before <= 5:
-                fails.append(f"드럼 롤 @{x['gap_a']:.2f}s: 클립 복귀 {before:.1f}프레임 전에 끝남(약 3프레임 전이어야 함)")
+                # 드럼 롤 3프레임 전 끊기는 참고 영상 4 한 편(표본 1) 실측이라 경고
+                warns.append(f"드럼 롤 @{x['gap_a']:.2f}s: 클립 복귀 {before:.1f}프레임 전에 끝남(약 3프레임 전이어야 함)")
             else:
                 oks.append(f"검은 화면 {gl:.0f}프레임 + 드럼 롤, 복귀 {before:.1f}프레임 전 끝")
     if c.get('rank_labels'):
@@ -314,9 +323,11 @@ def main():
         else:
             ok = fits_event(stem, ev)
             if ok is None:
-                fails.append(f'효과음 {name} @{t:.1f}s: 사건 "{ev}"이 어울림 표에 없음 → 표에 근거와 함께 추가하거나 소리를 바꿔라')
+                # 표에 없는 사건은 근거 미확인일 뿐 잘못이 아니다 → 경고
+                warns.append(f'효과음 {name} @{t:.1f}s: 사건 "{ev}"이 어울림 표에 없음 → 표에 근거와 함께 추가하거나 소리를 바꿔라')
             elif not ok:
-                fails.append(f'효과음 {name} @{t:.1f}s: "{ev}"에 {stem} 소리는 안 어울림')
+                # 어울림 표(FIT)는 참고 실측이 아니라 우리가 만든 표 일부. 사용자 12/01 "화면에 어울리는지" 확인은 아래 화면 확인 기록(실패)이 맡는다
+                warns.append(f'효과음 {name} @{t:.1f}s: "{ev}"에 {stem} 소리는 안 어울림')
         strip = f'{strip_dir}/{t:06.2f}_{name}.jpg'
         sel = '+'.join(f'eq(n,{max(0, round((t + d) * 30))})' for d in (-0.6, -0.3, 0, 0.3, 0.6))
         run(['ffmpeg', '-y', '-v', 'error', '-i', mp4, '-vf', f"select='{sel}',scale=216:384,tile=5x1",
