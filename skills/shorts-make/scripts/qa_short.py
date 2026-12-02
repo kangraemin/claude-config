@@ -273,6 +273,18 @@ def main():
         if not c.get('has_bgm'):
             warns.append('배경음악 없음(돼지감자 13편 모두 대사 밑에 작게 깔림)')
 
+    # ── 3-0) 배경음악 빈 구간·소리 최대치(12/02 사용자 "동물쇼츠 첨 5위때 bgm 일부러안넣은거 ?", "스킬수정해 기계적으로 하도록")
+    if c.get('has_bgm') and c.get('bgm_off_spans'):
+        fails.append(f"배경음악이 일부 구간만 꺼짐 {c['bgm_off_spans']} — 편 전체로 켜거나 꺼야 함")
+    if 'bgm_off_spans' not in c:
+        fails.append('cues에 bgm_off_spans 없음 — 최신 make_short.py로 다시 렌더')
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from level_out import true_peak, spread
+    tp = true_peak(mp4)
+    (fails if tp > -1 else oks).append(f'소리 최대 {tp:.1f}dBTP' + (' (-1 넘음, 찢어짐)' if tp > -1 else ''))
+    lo, hi = spread(mp4)
+    (fails if hi - lo > 9 else oks).append(f'장면별 소리 크기 퍼짐 {hi - lo:.1f}dB' + (' (9 넘음, level_out 필요)' if hi - lo > 9 else ''))
+
     # ── 3-1) 순위 전환 타이밍·목록 개수 (참고 순위 쇼츠 4편 프레임 정렬)
     if c.get('genre') == 'an' and c.get('rank_starts') and any(x['type'] == 'black' for x in c.get('transitions', [])):
         fails.append("동물 순위에 검은 화면+드럼 롤 전환(참고 동물사전은 하드컷 + 컷에 짧은 타격음, transition {type:cut, sfx:pop_0})")

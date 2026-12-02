@@ -28,6 +28,14 @@ def spread(path):
     return np.percentile(s, 10), np.percentile(s, 90)
 
 
+def true_peak(path):
+    """완성본 최대(dBTP). av_check 기준 -1 넘으면 실패."""
+    r = subprocess.run(['ffmpeg', '-nostats', '-i', path, '-vn', '-af', 'ebur128=peak=true', '-f', 'null', '-'],
+                       capture_output=True, text=True).stderr
+    m = re.findall(r'Peak:\s*(-?[\d.]+|-inf)\s*dBFS', r)
+    return float(m[-1]) if m and m[-1] != '-inf' else -99.0
+
+
 def level(path):
     tmp = tempfile.mktemp(suffix='.mp4', dir=os.path.dirname(os.path.abspath(path)))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-c:v', 'copy', '-af',
@@ -42,4 +50,7 @@ if __name__ == '__main__':
     if '--check' not in sys.argv:
         level(p)
     b = spread(p)
+    tp = true_peak(p)
+    print(f'최대 {tp:.1f}dBTP' + ('  ← -1 넘음, 실패' if tp > -1 else ''))
+    if tp > -1: sys.exit(1)
     print(f'{os.path.basename(p)}  전 p10~p90 {a[0]:.1f}~{a[1]:.1f} ({a[1]-a[0]:.1f}dB)  후 {b[0]:.1f}~{b[1]:.1f} ({b[1]-b[0]:.1f}dB)')
