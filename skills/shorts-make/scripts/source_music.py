@@ -60,3 +60,22 @@ if __name__ == '__main__':
     print(''.join('■' if x else '·' for x in m))
     if len(sys.argv) > 3:
         print(f'음악 비율 {music_ratio(src, float(sys.argv[2]), float(sys.argv[3])):.0%}')
+
+
+def speech_level(src, s0, s1):
+    """구간 말소리 크기(dB): 목소리만 떼어 낸 소리(vocals.wav)의 귀 기준 0.4초 크기 중 위쪽 75% 값.
+    원본 여러 편을 이으면 편마다 말소리 크기가 8~10dB 달라 장면마다 소리가 튄다(12/02 kp 편 실측) → 구간마다 맞춘다."""
+    _sep(src)
+    import soundfile as sf
+    from sfx_level import _kweight
+    v = os.path.join(src + '.sep', 'htdemucs', 'src', 'vocals.wav')
+    a, sr = sf.read(v, start=int(s0 * 44100), stop=int(s1 * 44100))
+    a = a.mean(1) if a.ndim > 1 else a
+    if sr != 48000:
+        from scipy.signal import resample_poly
+        a = resample_poly(a, 160, 147); sr = 48000
+    k = _kweight(a, sr)
+    w, h = int(0.4 * sr), int(0.1 * sr)
+    m = np.array([-0.691 + 10 * np.log10((k[i:i + w] ** 2).mean() + 1e-12) for i in range(0, max(1, len(k) - w), h)])
+    m = m[m > -50]
+    return float(np.percentile(m, 75)) if len(m) else None
