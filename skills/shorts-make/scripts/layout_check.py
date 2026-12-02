@@ -1,7 +1,8 @@
 """완성 쇼츠의 세로 배치 검사(2026-12-02, 사용자 지적 4회: "이게 가운데정렬된거냐").
 배경색(네 귀퉁이)과 다른 줄을 '내용'으로 보고, 위 빈칸과 아래 빈칸 차이를 잰다.
 - 위·아래 빈칸이 둘 다 150px 미만이면 통과(꽉 채운 화면, 검정 띠 안 제목 위 여백 포함)
-- 아니면 |위-아래| <= 60px 여야 통과(제목+영상 덩어리가 세로 가운데)
+- 아니면 덩어리가 가운데보다 조금 위: 위 빈칸 / 아래 빈칸 = 0.3~0.75 여야 통과
+  (12/01·12/02 사용자 "가운데보다 좀 더 위", 정가운데면 밑에 치우쳐 보인다)
 쓰기: python3 layout_check.py out.mp4 [--times 2,10,20]  → 실패하면 종료코드 1
 렌더러 종류와 상관없이 모든 편에 돌린다(qa_short.py는 make_short.py 편만 본다).
 """
@@ -40,9 +41,9 @@ def main():
         if m is None:
             print(f'{t:6.2f}s  빈 화면'); continue
         top, bot = m
-        ok = (top < 150 and bot < 150) or abs(top - bot) <= 60
+        ok = (top < 150 and bot < 150) or (bot > 0 and 0.3 <= top / bot <= 0.75)
         bad += not ok
-        print(f'{t:6.2f}s  위 {top}px  아래 {bot}px  {"OK" if ok else "FAIL 세로 가운데 아님"}')
+        print(f'{t:6.2f}s  위 {top}px  아래 {bot}px  {"OK" if ok else "FAIL 가운데보다 조금 위(위/아래 0.3~0.75)가 아님"}')
     print('LAYOUT', 'PASS' if not bad else 'FAIL')
     sys.exit(1 if bad else 0)
 

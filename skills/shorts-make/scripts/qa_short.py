@@ -53,7 +53,8 @@ def leading_silence(f, thr_db=-40):
 # 화면 사건 → 어울리는 소리 가족 (사용자 12/01 "해당 화면에 해당 효과음이 어울리는지를 봐야지")
 # 사건 낱말이 하나라도 들어 있으면 그 줄의 소리만 허용한다. 표에 없는 사건이면 실패(새 줄을 근거와 함께 추가).
 FIT = [
-    (('rank', 'transition', 'next clip', 'scene change', '전환', '순위'), ('whoosh', 'pop', 'drumroll', 'dclick')),
+    # thud_ref: 돼지감자 컷 '퍽' 타격음(docs/ref-dwaejigamja/분석.md 4절, 효과음 83%가 컷 자리). ref_sfx_match로 BLcnQ3D0qyY@3.517과 맞춘 소리(12/02 매일 학습)
+    (('rank', 'transition', 'next clip', 'scene change', '전환', '순위'), ('whoosh', 'pop', 'drumroll', 'dclick', 'thud_ref')),
     (('fall', 'trip', 'crash', 'bump', 'hit', 'slip', '넘어', '부딪', '충돌'), ('boing', 'scratch')),
     (('eat', 'bite', 'chew', 'swallow', 'munch', '먹', '씹', '삼키'), ('chomp', 'crunch', 'gulp', 'nom')),
     (('reveal', 'realize', 'answer', 'punchline', 'twist', '반전', '깨달', '정답'), ('ding', 'sparkle')),
@@ -144,6 +145,12 @@ def main():
         for t in subs[i + 1:]:
             if t['a'] >= s['b'] - 0.05:
                 break
+            # 화자 괄호(who)는 대사 박스 바로 위 85px에 붙는 짝이다(포맷 A-연예인). 12/02 subs.jpg로 안 겹침 확인
+            pair = {s.get('style'), t.get('style')}
+            if 'who' in pair and pair & {'line', 'redbox'}:
+                w, o = (s, t) if s.get('style') == 'who' else (t, s)
+                if 60 <= o['y'] - w['y'] < 110:
+                    continue
             if abs(t['y'] - s['y']) < 110 and not (s.get('x') and t.get('x') and abs(s['x'] - t['x']) > 320):
                 fails.append(f"자막 두 개가 같은 자리에 겹침: '{txt}' / '{t['text']}' @{t['a']:.1f}s")
         if re.search(r'\b(the|a|an|of|to|and)\s*$', txt, re.I):

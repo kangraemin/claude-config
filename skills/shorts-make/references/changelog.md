@@ -124,3 +124,13 @@
 - 12/02 동물사전 5편 3종 비교 종합 반영: 30fps 시각 재측정, 해상도 환산, header parts·옛 형식 경고, RMS 윤곽 효과음 판정, 딸깍 쌍 검출, 재업로드 라벨 덮기, df 2GB 확인. eval(계획) 새 스킬 8/8 vs 이전 5/8.
 - 12/02 외국인3 6편·국뽕 5편·가무리 4편 3종 비교 반영: references/foreign-react-clips.md 새로 만듦, kr-foreign-clips.md에 국뽕·가무리 비교 규칙 추가, krabroad 형식 스크립트 4개 scripts/로, build_raw 임시폴더 삭제·2GB 확인. eval(계획) 새 7/9 vs 이전 2/9.
 - 12/02 연예인(돼지감자) 5편 3종 비교 반영: our-format.md 포맷 A-연예인에 잰 값(박스 y1251·너비+48·잉크 1.17배·첫 자막 28px 슬라이드·목록 x22 y440), tv_embedded 1080p 받기, 자막 재기 도구와 채널 스크립트 목록을 SKILL.md에. eval(계획) 새 9/9 vs 이전 2/9.
+
+## 2026-12-02 매일 학습 (trend/2026-12-02)
+- 10편 표는 쇼츠 레포 trend/2026-12-02/learned.md에 있다.
+- format-bank.md에 3개 틀을 더했다: 같은 일 3번+마지막 어긋남(5편), 사건↔반응 얼굴 교차(3편), 결과 먼저(1편).
+- 근거: https://youtube.com/shorts/pTkmkmNAtNA , https://youtube.com/shorts/apIWvoJOeH4 , https://youtube.com/shorts/r3FcObQM1NU
+- 하루 근거라 SKILL.md 규칙으로는 아직 안 올렸다(3일 규칙).
+- 다시 만들기(kp): episodes/kp-en-family-calls-hook.json, 첫 2초에 2위 "Hmm... well." 미리 보기.
+- qa_short.py FIT 전환 줄에 thud_ref 추가: 돼지감자 BLcnQ3D0qyY@3.517 컷 '퍽'을 ref_sfx_match로 맞춘 소리(gulp_1.wav@1.510, 점수 0.16).
+- qa_short.py 자막 겹침: 대사 박스 바로 위 60~110px의 화자 괄호(who)는 짝으로 보고 겹침에서 뺐다. subs.jpg로 안 겹침 확인, 같은 높이 겹침은 계속 실패.
+- 만들다 막힌 곳: 예전 편(family-calls)은 화면 아래·위 한글 그래픽(글쎄!·울 엄마 못 말려·방송 로고) 가림 좌표가 실제 위치와 달랐다. 가림은 원본 프레임에 10% 격자를 그려 보고 잡는다.
