@@ -4,7 +4,7 @@ build_copy.py가 못 하는 것(컷마다 확대·이동, 목소리 해설 TTS, 
 사용: python3 docs/ref-krabroad/copy_krabroad_kantenna.py docs/ref-krabroad/sources/EvLT0uS50PY.json [--out media/out/copy_EvLT0uS50PY.mp4]
 JSON의 clips[].place(1080 기준 s,x,y), header, texts, narration, sfx를 읽는다.
 """
-import argparse, asyncio, json, math, os, subprocess, tempfile
+import sys, argparse, asyncio, json, math, os, subprocess, tempfile
 import numpy as np
 import cv2
 from PIL import Image, ImageDraw, ImageFont
@@ -144,7 +144,17 @@ def build_audio(d, tmp, total):
         fc.append(f'[{n}:a]aresample=44100,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{n}]')
         labs.append(f'[a{n}]')
         n += 1
-    fc.append(f"{''.join(labs)}concat=n={n}:v=0:a=1,volume={d['source_gain_db']}dB,volume=0:enable='{mute}'[src]")
+    # 12/02 사용자 "졸리 김치영상은 배경음악이잇는데 왜 새로배경음악을까 ?": 원본 자체 음악이 절반 넘게 깔리면 우리 배경음악을 끄고,
+    # 해설 구간도 원본을 0이 아니라 -15dB로만 줄여 음악이 끊기지 않게 한다(source_music.py로 클립별 음악 비율 측정).
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from source_music import music_ratio
+    tl = sum(c['src_out'] - c['src_in'] for c in d['clips'])
+    mr = sum(music_ratio(src, c['src_in'], c['src_out']) * (c['src_out'] - c['src_in']) for c in d['clips']) / tl
+    d['_source_music_ratio'] = round(mr, 2)
+    own_music = mr >= 0.5 and d.get('auto_bgm_off', True)
+    print(f'원본 음악 비율 {mr:.0%}' + (' → 우리 배경음악 끔' if own_music else ''))
+    duck = 0.18 if own_music else 0
+    fc.append(f"{''.join(labs)}concat=n={n}:v=0:a=1,volume={d['source_gain_db']}dB,volume={duck}:enable='{mute}'[src]")
     mix = ['[src]']
     for j, nr in enumerate(d['narration']):
         mp = os.path.join(tmp, f'n{j}.mp3')
@@ -161,6 +171,11 @@ def build_audio(d, tmp, total):
     fc.append(f"{''.join(mix)}amix=inputs={len(mix)}:duration=longest:normalize=0,atrim=0:{total},apad=whole_dur={total}[sp]")
     sp = os.path.join(tmp, 'speech.wav')
     run(cmd + ['-filter_complex', ';'.join(fc), '-map', '[sp]', '-t', str(total), '-ar', '44100', sp])
+    if own_music:
+        d['bgm']['_measured'] = dict(off='원본 음악 %d%%' % round(mr * 100))
+        out = os.path.join(tmp, 'audio.wav')
+        run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', sp, '-af', 'volume=-2dB,alimiter=limit=0.8:level=disabled', '-ar', '44100', out])
+        return out
     # 배경음악: 말소리 평균 음량보다 below dB 낮게
     bg = os.path.join(os.getcwd(), d['bgm']['file'])
     speech_db = meandb(['-i', sp])
