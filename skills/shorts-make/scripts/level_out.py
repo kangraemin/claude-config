@@ -31,7 +31,7 @@ def spread(path):
 def level(path):
     tmp = tempfile.mktemp(suffix='.mp4', dir=os.path.dirname(os.path.abspath(path)))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-c:v', 'copy', '-af',
-                    'dynaudnorm=f=300:g=5:p=0.9:m=8:s=0,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000',
+                    'dynaudnorm=f=300:g=5:p=0.9:m=8:s=0,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000,alimiter=limit=0.6:level=false:attack=1:release=50',
                     '-c:a', 'aac', '-b:a', '192k', tmp], check=True)
     shutil.move(tmp, path)
 
