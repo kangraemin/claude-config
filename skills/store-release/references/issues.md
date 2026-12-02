@@ -245,6 +245,18 @@
 - `age_rating.missing_field`(socialMediaAgeRestricted)가 떠도 socialMedia=false면 비어 있는 게 맞다. `asc age-rating audit --app ...`가 Ready=true면 무시한다(validate_all.sh가 걸러 냄).
 - 2026-09부터 신규 제출·업데이트마다 소셜미디어 문항 답이 필수다. audit에서 Missing이 나오면 그때 `asc age-rating edit`.
 
+### C20. 제출이 "Cannot submit version due to unfulfilled compliance requirement"로 막힘
+- 플랫폼: iOS
+- 단계: 반려 후 재제출(2026-12-02 먹맵·어디먹)
+- 원인: 판매국에 중국 본토가 있으면 새 '앱 규정 준수' 화면(distribution/compliance)의 '보안 평가'·'AI 생성 또는 합성 콘텐츠'가 비어서 막힌다. `asc review doctor`는 못 잡는다(NOT_CHECKED).
+- 적용한 해결: 중국은 ICP 비안 번호 없이는 어차피 못 판다 → `asc.sh pricing availability edit --app <ID> --territory CHN --available false`.
+- 그 뒤 반려 건(UNRESOLVED_ISSUES)이 있으면 `asc review submit`은 409 → `versions attach-build` 후 `SC/asc_resubmit.sh <앱> <반려 제출 ID>`.
+
+### C21. 반려 메시지는 맨 마지막 것만 보면 안 된다
+- 어디먹 1.0은 5.6 말고도 11/11 추가 메시지 'Guideline 4 - 길찾기에 애플 지도 선택지 없음'이 있었다.
+- 제출 상세 페이지의 메시지를 전부 읽는다(`document.body.innerText`로 'Guideline' 전부).
+- 지도·길찾기 앱은 iOS에서 애플 지도 선택지를 꼭 둔다(`https://maps.apple.com/?daddr=lat,lng&q=이름&dirflg=r`, Capacitor는 AppLauncher.openUrl로 열어야 지도 앱이 뜬다).
+
 ## D. 빌드·서명·업로드 (iOS)
 
 ### D1. 업로드·export 중 키체인 비밀번호 창에서 멈춤
