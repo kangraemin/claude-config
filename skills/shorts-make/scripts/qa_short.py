@@ -240,6 +240,9 @@ def main():
             fails.append(f"효과음 {s['name']}@{s['t']:.2f}s: 크기를 안 잼(고정 볼륨) → make_short.py 효과음 크기 맞춤 거쳐야 함")
         elif s['placed_peak'] > s['speech']:
             fails.append(f"효과음 {s['name']}@{s['t']:.2f}s: 최대 {s['placed_peak']} > 주변 말소리 {s['speech']} (혼자 튐)")
+        elif 'transition' in str(s.get('event', '')) and s['placed_peak'] < s['speech'] - 5:
+            # 12/02 사용자 "순위바뀔때 아무런효과음없어 ?": 동물 편 딸깍이 말소리보다 38dB 작게 들어가 안 들림. 참고는 2~3dB 작음.
+            fails.append(f"순위 전환 소리 {s['name']}@{s['t']:.2f}s: 최대 {s['placed_peak']}가 말소리 {s['speech']}보다 5dB 넘게 작음(안 들림)")
     if c['sfx'] and all('placed_peak' in s for s in c['sfx']):
         oks.append('효과음 크기: ' + ', '.join(f"{s['name']} {s['placed_peak'] - s['speech']:+.0f}dB" for s in c['sfx']))
     per10 = len(c['sfx']) / max(c['total'], 1) * 10

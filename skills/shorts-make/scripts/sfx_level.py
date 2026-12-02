@@ -54,9 +54,19 @@ class Bed:
         return min(float(np.percentile(v, 90)), self.overall) if len(v) else self.overall
 
 
-def vol_for(f, t, bed, below=BELOW):
-    """효과음 f를 t초에 넣을 볼륨(배율)과 기록용 값."""
-    pk, sp = file_peak(f), bed.around(t)
+TRANS_BELOW = 2.0  # 순위 전환 소리: 영상 전체 말소리 크기보다 이만큼만 작게
+
+
+def vol_for(f, t, bed, below=BELOW, transition=False):
+    """효과음 f를 t초에 넣을 볼륨(배율)과 기록용 값.
+    transition=True(순위 전환 컷 소리)면 그 자리 크기가 아니라 영상 전체 말소리(bed.overall) 기준으로 TRANS_BELOW만 작게.
+    12/02 사용자 "순위바뀔때 아무런효과음없어 ?": 참고(돼지감자·동물 jYnf) 전환 소리는 말소리보다 2~3dB 작음.
+    우리는 조용한 자리 기준 -4dB라 동물 편 딸깍이 -48dB(말소리 -10)로 들어가 안 들렸다."""
+    pk = file_peak(f)
+    if transition:
+        sp, below = bed.overall, TRANS_BELOW
+    else:
+        sp = bed.around(t)
     db = sp - below - pk
     return 10 ** (db / 20), {'sfx_peak': round(pk, 1), 'speech': round(sp, 1), 'gain_db': round(db, 1),
                              'placed_peak': round(pk + db, 1)}
