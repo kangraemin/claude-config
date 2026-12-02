@@ -69,7 +69,18 @@ def main():
         inputs += ['-i', f]
         fc.append(f"{last}[{j + 2}:v]overlay=0:0:enable='between(t,{t0:.3f},{t1 - 0.034:.3f})'[o{j}]"); last = f'[o{j}]'
     af = p.get('loudnorm')
-    fc.append(f"[ca]{'loudnorm=I=%s:TP=-1.5:LRA=9,' % af if af else ''}anull[fa]")
+    ca = '[ca]'
+    if p.get('bgm', 'episodes/assets/bgm-monkeys-spinning-monkeys.mp3'):
+        # 12/02 사용자 "국뽕영상 브금왜없음 ?": 참고 4채널 중 3곳이 음악 없이 원본 소리만 써서 뺐었다 → 배경음악 기본으로 깐다.
+        # 말소리 밑에 bgm_db(기본 -15dB)로 깔고, 말할 때 사이드체인으로 더 눌러 말이 묻히지 않게 한다.
+        bi = inputs.count("-i")
+        inputs += ['-stream_loop', '-1', '-i', p.get('bgm', 'episodes/assets/bgm-monkeys-spinning-monkeys.mp3')]
+        fc.append(f"[ca]asplit[cv1][cv2];[{bi}:a]aresample=44100,aformat=channel_layouts=stereo,volume={p.get('bgm_db', -15)}dB,"
+                  f"atrim=0:{total:.3f},afade=t=in:d=0.3,afade=t=out:st={total - 1.2:.3f}:d=1.2[bg0];"
+                  f"[bg0][cv2]sidechaincompress=threshold=0.05:ratio=2.5:attack=20:release=300[bgd];"
+                  f"[cv1][bgd]amix=inputs=2:normalize=0:duration=first[cam]")
+        ca = '[cam]'
+    fc.append(f"{ca}{'loudnorm=I=%s:TP=-1.5:LRA=9,' % af if af else ''}alimiter=limit=0.7:level=false:attack=1:release=50[fa]")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     scr = os.path.join(tmp, 'fc.txt'); open(scr, 'w').write(';\n'.join(fc))
     r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', *inputs, '-/filter_complex', scr, '-map', last, '-map', '[fa]',
