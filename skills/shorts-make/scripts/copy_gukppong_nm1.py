@@ -32,6 +32,35 @@ def draw_center(im, text, cy, fill, size, maxw, sw=0, name='Pretendard-Black.otf
            stroke_width=sw, stroke_fill=(0, 0, 0, 255))
 
 
+def follow(sp, bgf, total, gain, below, rec, lerp):
+    """말소리가 있는 구간(0.5초 창, 말소리 -35dB 초과)만 보고 음악을 말소리보다 below dB 작게 시간별로 맞춘다. 1초 간격 곡선(±12dB 한도)."""
+    import numpy as np
+    def dec(args):
+        return np.frombuffer(subprocess.run(['ffmpeg', '-nostdin', '-v', 'error'] + args + ['-ac', '1', '-ar', '44100', '-f', 'f32le', '-'], capture_output=True).stdout, dtype=np.float32)
+    s = dec(['-i', sp]); n = len(s); b = dec(['-stream_loop', '-1', '-i', bgf, '-t', f'{n / 44100:.3f}'])[:n]
+    b = b * 10 ** (gain / 20); w = 22050
+    db = lambda x: 10 * np.log10(float(np.mean(x ** 2)) + 1e-12)
+    rows = [((i + w / 2) / 44100, db(s[i:i + w]), db(b[i:i + w])) for i in range(0, n - w + 1, w)]
+    act = [(t, a - c) for t, a, c in rows if a > -35]
+    pts = []
+    for tk in np.arange(0, total + 2, 1.0):
+        near = [d for t, d in act if abs(t - tk) <= 0.8]
+        pts.append((float(tk), float(np.clip(np.mean(near) - below, -12, 12)) if near else (pts[-1][1] if pts else 0.0)))
+    expr = lerp([(round(t, 2), round(v, 2)) for t, v in pts], 't')
+    after = float(np.mean([d - np.interp(t, [x for x, _ in pts], [v for _, v in pts]) for t, d in act]))
+    cur = lambda t: float(np.interp(t, [x for x, _ in pts], [v for _, v in pts]))
+    for r0, r1 in [(0, 5.4), (5.4, 13.3), (13.3, 18.1), (18.1, 33.1), (33.1, 47.1)]:
+        z = [d - cur(t) for t, d in act if r0 <= t < r1]
+        if z: print(f'  음악 측정 {r0:.1f}-{r1:.1f}초: 말소리-음악 평균 {np.mean(z):.1f}dB (최소 {min(z):.1f}, 최대 {max(z):.1f}, 표준편차 {np.std(z):.1f}, 창 {len(z)}개)')
+    print(f'음악 시간별 보정(말소리 구간 평균 차 {np.mean([d for _, d in act]):.1f}dB -> {after:.1f}dB)')
+    return f"volume='{gain_to_expr(gain, expr)}':eval=frame", dict(speech_lufs=rec['speech_lufs'], bgm_lufs=round(rec['speech_lufs'] - after, 2))
+
+
+def gain_to_expr(gain, expr):
+    return f"pow(10,({gain:.2f}+({expr}))/20)"
+
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('json'); ap.add_argument('--out'); a = ap.parse_args()
     p = json.load(open(a.json)); out = a.out or f"media/out/{p['id']}.mp4"
@@ -55,24 +84,72 @@ def main():
     items = []
     for i, s in enumerate(p['subs']):
         im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        draw_center(im, s['text'], p.get('sub_y', 1440), WHITE, 76, 980, sw=7, name='Pretendard-ExtraBold.otf')
+        draw_center(im, s['text'], s.get('sub_y', p.get('sub_y', 1440)), WHITE, 76, 980, sw=7, name='Pretendard-ExtraBold.otf')
         f = os.path.join(tmp, f's{i}.png'); im.save(f)
         items.append((f, to_out(s['a']), to_out(s['b'])))
-    nx = p['crop'].get('x_center'); ch = p['crop']['h']; cw = round(ch * W / vh)
-    cx = max(0, min(p['src_w'] - cw, int(nx - cw / 2)))
+    def lerp(pts, T):
+        e = f'{pts[-1][1]:.2f}'
+        for (t0, v0), (t1, v1) in reversed(list(zip(pts, pts[1:]))):
+            e = f"if(lt({T},{t1}),{v0:.2f}+({v1 - v0:.2f})*({T}-{t0})/{t1 - t0:.4f},{e})"
+        return f"if(lt({T},{pts[0][0]}),{pts[0][1]:.2f},{e})"
     inputs = ['-i', p['src'], '-loop', '1', '-framerate', str(FPS), '-i', hp]
+    # seg.top_file{path, t0}: 위쪽 칸을 미리 손본 영상(영수증 안정화 클립)으로 대신한다. t0 = 그 파일 첫 프레임의 원본 초
+    topidx = {}
+    for i, s in enumerate(segs):
+        if s.get('top_file'): topidx[i] = 2 + len(topidx); inputs += ['-i', s['top_file']['path']]
     fc, vl, al = [], [], []
     for i, s in enumerate(segs):
-        fc.append(f"[0:v]trim={s['a']}:{s['b']},setpts=PTS-STARTPTS,fps={FPS},crop={cw}:{ch}:{cx}:{p['crop']['y']},scale={W}:{vh}:flags=lanczos[v{i}]")
-        d = s['b'] - s['a']
-        fc.append(f"[0:a]atrim={s['a']}:{s['b']},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=stereo,afade=t=in:d=0.02,afade=t=out:st={d - 0.02:.3f}:d=0.02[a{i}]")
+        # 선택 항목(없으면 예전과 똑같이 동작): seg.crop{x_center,y,h}, seg.video_h(영상 높이, 모자란 칸은 검정),
+        # seg.keys[[원본초, x_center, (y)]](카메라 따라가기, 선형), seg.mask{w,h,a,b,keys[[원본초, 가릴 가운데 x, y]]}(검정 가림 상자)
+        c = {**p['crop'], **s.get('crop', {})}; ch = c['h']; vhs = s.get('video_h', vh)
+        cw = round(ch * W / vhs); sc = W / cw
+        d = s['b'] - s['a']; vs = s.get('vsrc', s['a']); T = f"(t+{vs})"
+        if s.get('keys'):
+            ks = s['keys']
+            xe = f"max(0,min({lerp([(k[0], k[1] - cw / 2) for k in ks], T)},{p['src_w']}-{cw}))"
+            ye = lerp([(k[0], k[2] if len(k) > 2 else c['y']) for k in ks], T)
+            cx_s = None
+        else:
+            nx = c.get('x_center'); cx0 = max(0, min(p['src_w'] - cw, int(nx - cw / 2)))
+            xe, ye = str(cx0), str(c['y'])
+        ms = s.get('mask')
+        sc_tail = f"scale={W}:{vhs}:flags=lanczos"
+        if i in topidx:
+            t0 = s['a'] - s['top_file']['t0']
+            fc.append(f"[{topidx[i]}:v]trim={t0:.3f}:{t0 + d:.3f},setpts=PTS-STARTPTS,fps={FPS},scale={W}:{vhs}:flags=lanczos[vp{i}]")
+            src_v = f'[vp{i}]'
+        elif ms:
+            mw, mh = round(ms['w'] * sc), round(ms['h'] * sc)
+            mx = lerp([(k[0], k[1]) for k in ms['keys']], T); my = lerp([(k[0], k[2]) for k in ms['keys']], T)
+            fc.append(f"[0:v]trim={vs}:{vs + d:.3f},setpts=PTS-STARTPTS,fps={FPS},crop={cw}:{ch}:x='{xe}':y='{ye}',{sc_tail}[vm{i}]")
+            fc.append(f"color=black:s={mw}x{mh}:r={FPS}:d={d + 0.5:.3f}[mk{i}]")
+            fc.append(f"[vm{i}][mk{i}]overlay=x='(({mx})-{ms['w'] / 2}-({xe}))*{sc:.5f}':y='(({my})-{ms['h'] / 2}-({ye}))*{sc:.5f}':"
+                      f"eval=frame:enable='between({T},{ms['a']},{ms['b']})':shortest=1[vp{i}]")
+            src_v = f'[vp{i}]'
+        else:
+            fc.append(f"[0:v]trim={vs}:{vs + d:.3f},setpts=PTS-STARTPTS,fps={FPS},crop={cw}:{ch}:x='{xe}':y='{ye}',{sc_tail}[vp{i}]")
+            src_v = f'[vp{i}]'
+        if s.get('split'):
+            # 위 vhs 높이는 영수증, 아래 (슬롯-vhs)는 같은 원본의 음식 장면(흐림·검정 없음). split{vsrc, crop{x_center,y,h}}
+            sp_ = s['split']; bh = vh - vhs; bc = sp_['crop']; bch = bc['h']; bcw = round(bch * W / bh)
+            bx = max(0, min(p['src_w'] - bcw, int(bc['x_center'] - bcw / 2))); bv = sp_['vsrc']
+            fc.append(f"{src_v}setsar=1[vt{i}]")
+            fc.append(f"[0:v]trim={bv}:{bv + d:.3f},setpts=PTS-STARTPTS,fps={FPS},crop={bcw}:{bch}:x={bx}:y={bc['y']},scale={W}:{bh}:flags=lanczos,setsar=1[vb{i}]")
+            fc.append(f"[vt{i}][vb{i}]vstack=inputs=2[v{i}]")
+        else:
+            pad = f",pad={W}:{vh}:0:{0 if s.get('pad_top') else (vh - vhs) // 2}:black" if vhs < vh else ''
+            fc.append(f"{src_v}setsar=1{pad},setsar=1[v{i}]")
+        # 시간이 이어진 구간(앞 b == 뒤 a)은 소리 페이드를 넣지 않는다(소리 끊김 방지)
+        fi = '' if i > 0 and abs(segs[i - 1]['b'] - s['a']) < 1e-6 else ',afade=t=in:d=0.02'
+        fo = '' if i + 1 < len(segs) and abs(segs[i + 1]['a'] - s['b']) < 1e-6 else f",afade=t=out:st={d - 0.02:.3f}:d=0.02"
+        fc.append(f"[0:a]atrim={s['a']}:{s['b']},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=stereo{fi}{fo}[a{i}]")
         vl.append(f'[v{i}]'); al.append(f'[a{i}]')
     fc.append(''.join(x + y for x, y in zip(vl, al)) + f'concat=n={len(segs)}:v=1:a=1[cv][ca]')
     fc.append(f'color=black:s={W}x{H}:r={FPS}:d={total:.3f}[bg];[bg][cv]overlay=0:{vy}:shortest=1[l0];[l0][1:v]overlay=0:0:shortest=1[l1]')
     last = '[l1]'
     for j, (f, t0, t1) in enumerate(items):
         inputs += ['-i', f]
-        fc.append(f"{last}[{j + 2}:v]overlay=0:0:enable='between(t,{t0:.3f},{t1 - 0.034:.3f})'[o{j}]"); last = f'[o{j}]'
+        fc.append(f"{last}[{j + 2 + len(topidx)}:v]overlay=0:0:enable='between(t,{t0:.3f},{t1 - 0.034:.3f})'[o{j}]"); last = f'[o{j}]'
     af = p.get('loudnorm')
     ca = '[ca]'
     mix_rec, ratio = None, 0.0
@@ -90,7 +167,10 @@ def main():
         gain, mix_rec = fit(sp, bgf, total, p.get('bgm_below', 5))
         bi = inputs.count("-i")
         inputs += ['-stream_loop', '-1', '-i', bgf]
-        fc.append(f"[{bi}:a]aresample=44100,aformat=channel_layouts=stereo,volume={gain:.2f}dB,"
+        vol = f"volume={gain:.2f}dB"
+        if p.get('bgm_follow'):
+            vol, mix_rec = follow(sp, bgf, total, gain, p.get('bgm_below', 5), mix_rec, lerp)
+        fc.append(f"[{bi}:a]aresample=44100,aformat=channel_layouts=stereo,{vol},"
                   f"atrim=0:{total:.3f},afade=t=in:d=0.3,afade=t=out:st={total - 1.2:.3f}:d=1.2[bgd];"
                   f"[ca][bgd]amix=inputs=2:normalize=0:duration=first[cam]")
         ca = '[cam]'
