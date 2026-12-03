@@ -168,12 +168,12 @@ def main():
                     break
             else:
                 raise RuntimeError(f"editor focus failed (frontmost={front})")
-            # cliclick의 kd:cmd + t:x 조합은 ⌘ 없이 먹히지 않는 때가 있다(11/02) → System Events로 보낸다(위에서 frontmost 확인함)
-            c.osa('tell application "System Events" to keystroke "a" using command down')
+            # 한글 입력기에선 keystroke "v"가 ㅍ으로 바뀌어 ⌘V가 안 먹는다(12/03) → key code 9(v)·0(a). cliclick의 kd:cmd + t:x 조합은 ⌘ 없이 먹히지 않는 때가 있다(11/02) → System Events로 보낸다(위에서 frontmost 확인함)
+            c.osa('tell application "System Events" to key code 0 using command down')
             key("kp:delete")
             time.sleep(0.5)
             subprocess.run(["pbcopy"], input=text.encode(), check=True)
-            c.osa('tell application "System Events" to keystroke "v" using command down')
+            c.osa('tell application "System Events" to key code 9 using command down')
             time.sleep(2)
             got = js(tid, EDITOR_TEXT)
             if norm(got) == norm(text):
