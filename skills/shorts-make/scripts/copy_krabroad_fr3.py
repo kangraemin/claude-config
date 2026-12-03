@@ -132,6 +132,10 @@ def prep(d):
     return t
 
 
+def mr_of(d):
+    return d['_source_music_ratio']
+
+
 def build_audio(d, tmp, total):
     """원본 소리(해설 구간은 끔) + 한국어 해설 + 배경음악(말소리보다 bgm_below_db 낮게)."""
     src = os.path.join(os.getcwd(), d['src_file'])
@@ -172,16 +176,16 @@ def build_audio(d, tmp, total):
     sp = os.path.join(tmp, 'speech.wav')
     run(cmd + ['-filter_complex', ';'.join(fc), '-map', '[sp]', '-t', str(total), '-ar', '44100', sp])
     if own_music:
+        d['_mix'] = None
         d['bgm']['_measured'] = dict(off='원본 음악 %d%%' % round(mr * 100))
         out = os.path.join(tmp, 'audio.wav')
         run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', sp, '-af', 'volume=-2dB,alimiter=limit=0.8:level=disabled', '-ar', '44100', out])
         return out
     # 배경음악: 말소리 평균 음량보다 below dB 낮게
     bg = os.path.join(os.getcwd(), d['bgm']['file'])
-    speech_db = meandb(['-i', sp])
-    bg_db = meandb(['-t', str(total), '-i', bg])
-    gain = speech_db - d['bgm']['below_db'] - bg_db
-    d['bgm']['_measured'] = dict(speech_mean_db=speech_db, bgm_mean_db=bg_db, gain_db=round(gain, 2))
+    from mix_check import fit
+    gain, d['_mix'] = fit(sp, bg, total)
+    d['bgm']['_measured'] = dict(d['_mix'])
     out = os.path.join(tmp, 'audio.wav')
     run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', sp, '-stream_loop', '-1', '-i', bg, '-filter_complex',
          f"[1:a]aresample=44100,aformat=channel_layouts=stereo,atrim=0:{total},volume={gain}dB,afade=t=in:d=0.3,afade=t=out:st={total - 0.8}:d=0.8[b];"
@@ -280,6 +284,8 @@ def main():
               open(out.replace('.mp4', '.cues.json'), 'w'), ensure_ascii=False, indent=1)
     import shutil
     shutil.rmtree(tmp, ignore_errors=True)
+    from mix_check import write
+    write(out, total, mr_of(d), d['_mix'])
     print(out, total, d['bgm']['_measured'], 'sub_size', sz)
 
 

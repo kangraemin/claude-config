@@ -1,0 +1,42 @@
+"""gate.py 시험: 일부러 틀린 예는 막히고 맞는 예는 통과해야 한다. 쓰기: test_gate.py"""
+import json, os, subprocess, sys, tempfile
+import numpy as np
+D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
+import gate, mix_check
+t = tempfile.mkdtemp(); bad = []
+def case(n, got, want):
+    ok = bool(got) == want; print('OK ' if ok else 'XX ', n, '→', got or '통과'); ok or bad.append(n)
+E = lambda *x: {'title': ['A', 'B'], 'subs': [dict(a=i, b=i + 1, text=s) for i, s in enumerate(x)]}
+case('영어 채널 한글 자막', gate.lang_fail(E('안녕'), 'en'), True)
+case('영어 채널 구간 안 한글 자막', gate.lang_fail({'title': ['A'], 'segments': [{'subs': [[0, 1, '안녕']]}]}, 'en'), True)
+case('영어 채널 영어 자막', gate.lang_fail(E('hi'), 'en'), False)
+case('한국어 채널 영어 자막', gate.lang_fail(E('hi', 'yo'), 'ko'), True)
+case('자막 겹침', gate.overlap_fail({'subs': [dict(a=0, b=2, text='x'), dict(a=1, b=3, text='y')]}), True)
+case('자막 안 겹침', gate.overlap_fail(E('x', 'y')), False)
+r = np.random.default_rng(0)
+def pic(y0, y1, l, rr):
+    a = np.zeros((8, 480, 270)); a[:, y0:y1] = r.integers(0, 255, (8, y1 - y0, 270)); a[:, 30:60, l:rr] = 255; return a
+case('제목 왼쪽 붙음', gate.picture_fail(pic(100, 480, 1, 200)), True)
+case('제목 가운데', gate.picture_fail(pic(100, 480, 35, 235)), False)
+case('영상 작음(21%)', gate.picture_fail(pic(190, 290, 35, 235)), True)
+v = t + '/an-x.mp4'
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=s=1080x1920:d=5', '-f', 'lavfi', '-i', 'sine=d=5', '-shortest', v], check=True)
+def mix(**k): json.dump(dict(dict(duration=5, source_music_ratio=0), **k), open(v + '.mix.json', 'w')); return mix_check.check(v, v + '.mix.json')
+case('음악 기록 없음', mix_check.check(v, v + '.mix.json'), True)
+case('음악 너무 작음(15dB)', mix(speech_lufs=-15, bgm_lufs=-30), True)
+case('음악 5dB 작음', mix(speech_lufs=-15, bgm_lufs=-20), False)
+case('원본 음악 있는데 또 깖', mix(source_music_ratio=.72, speech_lufs=-15, bgm_lufs=-20), True)
+case('원본 음악 없는데 끔', mix(bgm_off='x'), True)
+case('원본 음악 있어 끔', mix(bgm_off='x', source_music_ratio=.72), False)
+def rev(n=8, h=None, ok=True, same=False):
+    json.dump({'sha256': h or gate.sha(v), 'seen': [{'what': '장면 설명 글입니다' + ('' if same else str(i)), 'ok': ok} for i in range(n)]}, open(v + '.review.json', 'w')); return gate.review_fail(v)
+case('안 봄', gate.review_fail(v), True)
+case('다시 렌더한 뒤 안 봄', rev(h='x'), True)
+case('3곳만 봄', rev(3), True)
+case('같은 말 복사', rev(same=True), True)
+case('문제 장면 있음', rev(ok=False), True)
+case('8곳 봄', rev(), False)
+case('모르는 채널', gate.check(t + '/zz.mp4'), True)
+p = subprocess.run([sys.executable, D + '/gate.py', '--all', v], capture_output=True, text=True)
+case('다섯 채널 중 하나만', p.returncode and '빠진 채널' in p.stdout, True)
+print('시험', '실패: ' + ', '.join(bad) if bad else '전부 통과'); sys.exit(bool(bad))

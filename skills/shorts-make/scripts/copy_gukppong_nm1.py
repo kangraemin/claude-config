@@ -3,11 +3,16 @@
 JSON: src, src_w, src_h, crop{x,y,h}(원본에서 자를 영역, 폭은 video_h 비율로 자동), cx(자를 가운데 x), video_y, video_h,
  title[2](흰, 주황), title_y(1줄 중심), segs[{a,b}](원본 초), subs[{a,b,text}](원본 초), sub_y, loudnorm
 """
-import argparse, json, os, subprocess, tempfile, shutil
+import argparse, json, os, re, subprocess, tempfile, shutil
 from PIL import Image, ImageDraw, ImageFont
 W, H, FPS = 1080, 1920, 30
 FD = os.path.expanduser('~/Library/Fonts/')
 BLACK, WHITE, ORANGE = (0, 0, 0, 255), (255, 255, 255, 255), (255, 140, 0, 255)
+
+
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mix_check import fit, own_music, write
 
 
 def fit_font(name, text, size, maxw, sw=0):
@@ -70,15 +75,24 @@ def main():
         fc.append(f"{last}[{j + 2}:v]overlay=0:0:enable='between(t,{t0:.3f},{t1 - 0.034:.3f})'[o{j}]"); last = f'[o{j}]'
     af = p.get('loudnorm')
     ca = '[ca]'
-    if p.get('bgm', 'episodes/assets/bgm-monkeys-spinning-monkeys.mp3'):
-        # 12/02 사용자 "국뽕영상 브금왜없음 ?": 참고 4채널 중 3곳이 음악 없이 원본 소리만 써서 뺐었다 → 배경음악 기본으로 깐다.
-        # 말소리 밑에 bgm_db(기본 -15dB)로 깔고, 말할 때 사이드체인으로 더 눌러 말이 묻히지 않게 한다.
+    mix_rec, ratio = None, 0.0
+    if True:
+        # 12/03 사용자 "전복 먹는 일본아저씨 영상 비지엠왤케작음 ?": -15dB 고정+사이드체인이라 안 들렸다.
+        # 11/07 지시(목소리보다 약 5dB만 작게)대로 말소리·음악 크기(LUFS)를 각각 재서 bgm_below(기본 5)dB 차이로 깐다. 말할 때 더 줄이지 않는다.
+        bgf = p.get('bgm', 'episodes/assets/bgm-monkeys-spinning-monkeys.mp3')
+        sp = os.path.join(tmp, 'sp.wav')
+        sel = '+'.join(f"between(t,{s['a']},{s['b']})" for s in segs)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', p['src'], '-vn', '-af', f"aselect='{sel}',asetpts=N/SR/TB", sp], check=True)
+        ratio = own_music(sp, total)
+    if ratio >= 0.5:
+        print(f'원본 음악 {ratio:.0%} → 우리 배경음악 끔'); mix_rec = None
+    else:
+        gain, mix_rec = fit(sp, bgf, total, p.get('bgm_below', 5))
         bi = inputs.count("-i")
-        inputs += ['-stream_loop', '-1', '-i', p.get('bgm', 'episodes/assets/bgm-monkeys-spinning-monkeys.mp3')]
-        fc.append(f"[ca]asplit[cv1][cv2];[{bi}:a]aresample=44100,aformat=channel_layouts=stereo,volume={p.get('bgm_db', -15)}dB,"
-                  f"atrim=0:{total:.3f},afade=t=in:d=0.3,afade=t=out:st={total - 1.2:.3f}:d=1.2[bg0];"
-                  f"[bg0][cv2]sidechaincompress=threshold=0.05:ratio=2.5:attack=20:release=300[bgd];"
-                  f"[cv1][bgd]amix=inputs=2:normalize=0:duration=first[cam]")
+        inputs += ['-stream_loop', '-1', '-i', bgf]
+        fc.append(f"[{bi}:a]aresample=44100,aformat=channel_layouts=stereo,volume={gain:.2f}dB,"
+                  f"atrim=0:{total:.3f},afade=t=in:d=0.3,afade=t=out:st={total - 1.2:.3f}:d=1.2[bgd];"
+                  f"[ca][bgd]amix=inputs=2:normalize=0:duration=first[cam]")
         ca = '[cam]'
     fc.append(f"{ca}{'loudnorm=I=%s:TP=-1.5:LRA=9,' % af if af else ''}alimiter=limit=0.7:level=false:attack=1:release=50[fa]")
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -87,7 +101,7 @@ def main():
                         '-t', f'{total:.3f}', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
                         '-c:a', 'aac', '-b:a', '192k', out], capture_output=True, text=True)
     if r.returncode: raise SystemExit(r.stderr[-1500:])
-    shutil.rmtree(tmp, ignore_errors=True); print(out, f'{total:.1f}s')
+    write(out, total, ratio, mix_rec); shutil.rmtree(tmp, ignore_errors=True); print(out, f'{total:.1f}s')
 
 
 if __name__ == '__main__':

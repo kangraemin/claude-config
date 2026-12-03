@@ -1,0 +1,51 @@
+"""보내기 전 배경음악 크기 검사. 렌더러가 남긴 <완성>.mix.json을 본다. 기록이 없으면 실패.
+기록: {"duration":초, "speech_lufs":x, "bgm_lufs":y(섞인 크기)} 또는 {"duration":초, "bgm_off":"이유", "source_music_ratio":0.72}
+기준: 음악이 말소리보다 3~7dB 작아야 한다(사용자 2026-11-07 약 5dB, 12/03 "비지엠왤케작음 ?"). ±2dB는 우리가 정한 여유.
+음악을 끄려면 원본 음악 비율 0.5 이상이어야 한다. 쓰기: mix_check.py 영상 [--mix 기록]"""
+import json, math, os, re, subprocess, sys
+BELOW = 5.0
+
+
+def lufs(f, d):
+    r = subprocess.run(['ffmpeg', '-nostats', '-t', str(d), '-i', f, '-vn', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    return float(re.findall(r'I:\s*(-?[\d.]+) LUFS', r)[-1])
+
+
+def fit(speech, bgm, total, below=BELOW):
+    """음악에 줄 gain(dB)과 기록. 말소리(섞기 전)와 음악을 각각 재서 below만큼만 작게 한다."""
+    s, b = lufs(speech, total), lufs(bgm, total)
+    g = s - below - b
+    print(f'말소리 {s:.1f} 음악 {b:.1f} LUFS → 음악 {g:+.1f}dB')
+    return g, dict(speech_lufs=s, bgm_lufs=round(b + g, 2))
+
+
+def own_music(wav, total):
+    """섞기 전 원본 소리의 음악 비율(0~1)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from source_music import music_ratio
+    return music_ratio(wav, 0, total)
+
+
+def write(out, total, ratio, rec=None):
+    r = dict(duration=round(total, 3), source_music_ratio=round(ratio, 3), **(rec or dict(bgm_off='원본 음악')))
+    json.dump(r, open(out + '.mix.json', 'w'), ensure_ascii=False)
+
+def check(v, mp):
+    if not os.path.exists(mp): return f'음악 크기 기록 없음: {mp}'
+    m = json.load(open(mp))
+    d = float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',v],capture_output=True,text=True).stdout)
+    if abs(d - m.get('duration', -9)) > 0.3: return '기록과 영상 길이가 다름(다른 영상의 기록)'
+    if m.get('bgm_off'):
+        r = m.get('source_music_ratio', 0)
+        return None if r >= 0.5 else f'배경음악을 껐는데 원본 음악이 {r:.0%}뿐'
+    if m.get('source_music_ratio') is None: return '원본 음악 비율을 안 잼'
+    if m['source_music_ratio'] >= 0.5: return f"원본 음악이 {m['source_music_ratio']:.0%}인데 우리 배경음악을 또 깔았음"
+    if 'speech_lufs' not in m or 'bgm_lufs' not in m: return '말소리·음악 크기가 안 적힘'
+    g = m['speech_lufs'] - m['bgm_lufs']
+    if not 3 <= g <= 7: return f'음악이 말소리보다 {g:.1f}dB 작음(3~7이어야 함)'
+
+if __name__ == '__main__':
+    v = sys.argv[1]
+    mp = sys.argv[sys.argv.index('--mix')+1] if '--mix' in sys.argv else v + '.mix.json'
+    e = check(v, mp)
+    print('MIX FAIL ' + e if e else 'MIX PASS'); sys.exit(1 if e else 0)
