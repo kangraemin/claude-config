@@ -56,11 +56,11 @@ def setv(tid, sel, val):
 
 
 def click_text(tid, pat):
-    return js(tid, DEEP + f"""const b=deep(document,'button').find(b=>/{pat}/.test(b.innerText)&&!b.disabled); if(!b)return 0; b.click(); return 1""")
+    return js(tid, DEEP + f"""const b=deep(document,'button').find(b=>/{pat}/.test(b.innerText.trim())&&!b.disabled); if(!b)return 0; b.click(); return 1""")
 
 
 def reddit_code():
-    r = subprocess.run([sys.executable, str(GMAIL_CODE), "from:reddit", "--newer", "10m", "--no-fallback", "--pattern", r"(\d{6}) is your Reddit"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(GMAIL_CODE), f"from:reddit to:{a.email}", "--newer", "10m", "--no-fallback", "--pattern", r"(\d{6}) is your Reddit"], capture_output=True, text=True)
     m = re.search(r"\b(\d{6})\b", r.stdout)
     return m.group(1) if m else None
 
@@ -84,7 +84,7 @@ def main(*_):
             emit({}, "OK", "dry-run 이메일 칸까지")
             return
         env_set(f"{a.persona}_REDDIT_PW", pw); env_set(f"{a.persona}_REDDIT_PROFILE", a.profile)
-        time.sleep(1); click_text(tid, "계속|Continue")
+        time.sleep(1); click_text(tid, "^(계속|Continue)$")
         code = None
         for _ in range(15):  # 10/30 BIZ: 코드 메일이 1분 넘게 걸려 48초로는 놓쳤다
             time.sleep(6)
@@ -94,15 +94,14 @@ def main(*_):
         if not code:
             raise Blocked("이메일 코드 못 찾음(재전송 금지)")
         setv(tid, "input[name=code],input[inputmode=numeric],input[type=text]", code)
-        time.sleep(1); click_text(tid, "계속|Continue")
+        time.sleep(1); click_text(tid, "^(계속|Continue)$")
         time.sleep(6)
         setv(tid, "input[name=username]", a.id)
         c.front(tid)
         setv(tid, "input[name=password],input[type=password]", pw)
-        time.sleep(1); click_text(tid, "계속|Continue")
+        time.sleep(1); click_text(tid, "^(계속|Continue)$")
         time.sleep(6)
         u = js(tid, "return location.href")
-        env_set(f"{a.persona}_REDDIT_ID", a.id)
         # 10/30: 다음 화면은 Chrome 패스키 저장 시트 → Esc, 그리고 '내 정보'·관심사 '건너뛰기' 2번
         subprocess.run(["cliclick", "kp:esc"]); time.sleep(2)
         for _ in range(3):
@@ -110,6 +109,13 @@ def main(*_):
                 break
             time.sleep(5)
         u = js(tid, "return location.href")
+        # 12/04: '계속'이 '전화번호로 계속하기'에 걸려 가입 화면 그대로인데 SUBMITTED로 적고 ID를 저장했다 → 화면·로그인 확인
+        js(tid, "window.__me='';fetch('/api/me.json',{credentials:'include'}).then(r=>r.json()).then(j=>{window.__me=(j.data&&j.data.name)||''}).catch(()=>{});return 1")
+        time.sleep(4)
+        me = js(tid, "return window.__me||''") or ""
+        if "/register" in (u or "") or me != a.id:
+            raise Blocked(f"가입 안 됨: 화면 {u.split('?')[0]}, 로그인 {me or '없음'}")
+        env_set(f"{a.persona}_REDDIT_ID", a.id)
         emit({"url": u}, "SUBMITTED", "로그인 상태 /user/%s/ 로 확인, 전화·얼굴 인증이 뜨면 멈춤" % a.id)
 
 
