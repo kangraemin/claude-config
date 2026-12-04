@@ -44,7 +44,7 @@ if [ ! -f "$KW" ] || [ $(( $(date +%s) - $(stat -f %m "$KW") )) -gt 21600 ]; the
   timeout 300 python3 "$D/gsc_keywords.py" >> "$LOG" 2>&1 || echo "gsc-kw FAIL" >> "$LOG"
 fi
 STAMP=$HOME/.cache/ga-web.deployed
-if [ -z "$(find "$C" -maxdepth 1 \( -name '20*.txt' -o -name 'live.json' -o -name 'gsc-kw.json' \) -newer "$STAMP" 2>/dev/null | head -1)" ] && [ -f "$STAMP" ] && [ "${FORCE:-0}" != 1 ]; then exit 0; fi
+if [ -z "$(find "$C" -maxdepth 1 \( -name '20*.txt' -o -name 'live.json' -o -name 'gsc-kw.json' \) -newer "$STAMP" 2>/dev/null | head -1)$(find $HOME/.cache/sns-stats -maxdepth 1 -name '20*.json' -newer "$STAMP" 2>/dev/null | head -1)" ] && [ -f "$STAMP" ] && [ "${FORCE:-0}" != 1 ]; then exit 0; fi
 python3 "$D/build.py" --out "$SITE/public" >> "$LOG" 2>&1 || exit 1
 cat > "$SITE/wrangler.jsonc" <<J
 {"name":"ga-report","main":"$D/worker.js","compatibility_date":"2026-10-01",

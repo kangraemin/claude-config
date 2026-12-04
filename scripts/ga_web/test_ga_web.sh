@@ -4,8 +4,10 @@ set -e
 O=$(mktemp -d)
 python3 ~/.claude/scripts/ga_web/build.py --out "$O" | grep -q 'RESULT: OK days='
 grep -q '지금 숫자로 갱신' "$O/index.html"
+grep -q 'data-t="yt"' "$O/index.html"
+! grep -q '방문 많은 순' "$O/index.html"
 python3 - <<'P'
-import sys; sys.path.insert(0, '/Users/ram/.claude/scripts/ga_web'); import build
+import sys, json, tempfile, pathlib; sys.path.insert(0, '/Users/ram/.claude/scripts/ga_web'); import build
 d = build.parse("11/09(월) 방문 리포트\n\n나빠진 것\n- 없음\n\n[글마감]\n\n웹\n- 어제 120명 (평소 100명)\n- 최근 30일 3,000명\n- 실제로 머문 방문 80회 (평소 70회)\n\n토스\n- 어제 5명\n\n전부 0인 곳\n- 상권.kr\n")
 assert d['svcs'][0]['name'] == '글마감', d
 s = build.summary(d['svcs'][0])
@@ -16,6 +18,12 @@ d = build.parse("12/04(금) 방문 리포트\n\n전부 0인 곳\n- 상권.kr\n\n
 assert [b['t'] for b in d['shorts']] == ['웃음배달', '놀람민국'], d['shorts']
 assert d['shorts'][0]['items'][1] == '총 조회 315회 (+315)'
 assert len(d['tail']) == 1
+# 유튜브 탭: 수집 파일(~/.cache/sns-stats)을 바로 읽는다(12/05 사용자 "유튜브/웹 탭, 채널 상세에 업로드 날짜·영상별 조회수")
+build.YT_SRC = pathlib.Path(tempfile.mkdtemp())
+(build.YT_SRC / '2026-12-04.json').write_text(json.dumps({'at': '2026-12-04T07:30', 'items': [{'site': 'yt', 'handle': 'useumbaedal', 'id': 'aaaaaaaaaaa', 'title': 'Cat&#39;s day #shorts', 'views': 10, 'likes': 1, 'comments': 0, 'date': '2026-12-03'}, {'site': 'th', 'handle': 'x', 'id': 'b'}]}))
+y = build.yt()
+assert y['snaps'][0]['ch']['useumbaedal']['aaaaaaaaaaa'] == [10, 1, 0, '2026-12-03', "Cat's day"], y
+assert y['names']['useumbaedal'] == '웃음배달'
 P
 # 새벽(아침판 전)에 누르면 어제 하루 칸과 오늘 0시~누른 시각 칸이 둘 다 있다(사용자 11/13 "05:36에 눌렀으면 오늘 0시부터 5시간가량 데이터랑 목요일 거랑 있어야")
 python3 - <<'P'

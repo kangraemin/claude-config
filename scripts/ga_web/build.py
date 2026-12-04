@@ -220,23 +220,23 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
 .kwt td:first-child{word-break:break-all}.kwt td:not(:first-child),.kwt th:not(:first-child){text-align:right;white-space:nowrap}
 .kwr{display:grid;grid-template-columns:1fr 64px 92px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.kwr .q{font-size:14px;word-break:break-all}.kwr .n{text-align:right;font-size:13px}.kwr .n span{display:block;color:var(--sub);font-size:12px;white-space:nowrap}.kwr .n span.up{color:var(--up)}.kwr .n span.down{color:var(--down)}
 td,th{text-align:right;padding:7px 2px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{color:var(--sub);font-weight:400}
+.vtab th{white-space:nowrap}.vtab td:first-child{white-space:nowrap}.vtab td.vt{text-align:left;word-break:break-all}.vtab td.vt a{color:inherit;text-decoration:none}.vtab .s{display:block;color:var(--sub);font-size:12px}
 </style></head><body><div class="wrap">
 <div class="head"><h1>방문 리포트</h1><button class="ref" id="refresh">지금 숫자로 갱신</button></div>
 <p class="msg" id="msg"></p>
 <div id="main">
+<div class="seg" id="tab"><button data-t="web" class="on">웹</button><button data-t="yt">유튜브</button></div>
 <div class="seg" id="mode"><button data-m="d" class="on">하루</button><button data-m="7">7일</button><button data-m="30">30일</button></div>
 <div class="nav" id="nav"><button id="prev" aria-label="이전">‹</button><label class="pk"><span id="when"></span><input type="date" id="pick" aria-label="날짜 고르기"></label><button id="next" aria-label="다음">›</button></div>
 <div class="sum" id="sum"></div>
-<div id="shorts" class="notes"></div>
-<div class="sort" id="sort"><button data-s="v" class="on">방문 많은 순</button><button data-s="up">늘어난 순</button><button data-s="down">줄어든 순</button></div>
-<p class="cap" id="cap"></p><p class="tip">서비스를 누르면 날짜별 방문·유입 경로를 볼 수 있어요<br>구글 검색 노출은 구글 검색 결과에 우리 사이트가 뜬 횟수예요. 구글이 2~3일 늦게 알려 줘서 2~3일 전 숫자예요</p>
+<p class="cap" id="cap"></p><p class="tip" id="tip">서비스를 누르면 날짜별 방문·유입 경로를 볼 수 있어요<br>구글 검색 노출은 구글 검색 결과에 우리 사이트가 뜬 횟수예요. 구글이 2~3일 늦게 알려 줘서 2~3일 전 숫자예요</p>
 <ul class="list" id="list"></ul>
 <div id="notes" class="notes"></div><div id="zero"></div>
 </div>
 <div id="det" class="det" hidden></div>
 </div>
 <script>
-const D=__DATA__;const LIVE_AT=__LIVEAT__;
+const D=__DATA__;const TIP0=document.getElementById('tip').innerHTML;const LIVE_AT=__LIVEAT__;
 const $=s=>document.getElementById(s);const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
 const f=n=>n==null?'-':Math.round(n).toLocaleString('ko-KR');
 const fa=n=>n!=null&&n<10&&n%1?(Math.round(n*10)/10).toString():f(n);
@@ -275,7 +275,42 @@ function gRow(n,C){const g=GS[n];if(!g)return null;const end=C.keys[C.keys.lengt
   return{v,p:pc(v,pv),sv:ks.slice(-Math.max(14,w)).map(k=>g[k]),last:ks[ks.length-1]}}
 const byKey={};days.forEach(k=>byKey[k.key]=k);
 const lab=key=>key=='live'?'지금':(d=>`${+d[1]}/${+d[2]}`)(key.split('-'));
-let MODE='d',IDX=0,SORT='v',OPEN=null,SH=0;
+let MODE='d',IDX=0,SORT='v',OPEN=null,SH=0,TAB='web',YIDX=0;
+try{TAB=localStorage.getItem('ga-tab')||'web'}catch(e){}
+// 사용자 12/05 "방문많은순 줄어든순 탭 빼고 유튜브/웹 탭으로, 유튜브 누르면 같은 양식으로 쇼츠 통계, 채널 누르면 상세(업로드 날짜·영상별 조회수)"
+const Y=D.yt||{snaps:[],names:{}},YS=Y.snaps,ytName=h=>Y.names[h]||h;
+const YH=[...new Set(YS.flatMap(s=>Object.keys(s.ch)))];
+const ytTot=(i,h)=>{const c=YS[i]&&YS[i].ch[h];return c?Object.values(c).reduce((t,x)=>t+(x[0]||0),0):null};
+// 그날 늘어난 조회수 = 그날 수집 - 앞 수집(앞 수집에 없던 영상은 조회수 전부)
+function ytGain(i,h){if(i<=0)return null;const c=YS[i].ch[h];if(!c)return null;const p=YS[i-1].ch[h]||{};return Object.entries(c).reduce((t,[id,x])=>t+Math.max(0,(x[0]||0)-((p[id]||[0])[0]||0)),0)}
+const ylab=i=>{const k=YS[i].key,d=k.split('-');return`${+d[1]}/${+d[2]} (${'일월화수목금토'[new Date(k+'T12:00:00').getDay()]})`};
+const rng=(a,b)=>{const r=[];for(let i=a;i<b;i++)r.push(i);return r};
+function yctx(){const L=YS.length;if(!L)return null;
+  if(MODE=='d'){YIDX=Math.max(0,Math.min(YIDX,L-1));const pos=L-1-YIDX,st=Math.max(0,pos>=L-14?L-14:pos-13),idx=rng(st,Math.min(L,st+14));
+    return{idx,hi:[pos-st],pos,when:ylab(pos),cur:h=>ytGain(pos,h),prev:h=>pos>1?ytGain(pos-1,h):null,cmp:'전날 대비',days:1}}
+  const n=+MODE;SH=Math.max(0,Math.min(SH,L-1));const e=L-SH,s0=Math.max(0,e-n),idx=rng(s0,e),pidx=rng(Math.max(0,s0-n),s0);
+  return{idx,hi:idx.map((x,i)=>i),pos:e-1,when:ylab(s0)+' ~ '+ylab(e-1),cur:h=>sum(idx.map(i=>ytGain(i,h))),prev:h=>pidx.length==n?sum(pidx.map(i=>ytGain(i,h))):null,cmp:`앞 ${n}일 대비`,days:idx.length}}
+function renderYT(){const C=yctx();$('cap').textContent='조회수가 많이 늘어난 채널부터';
+  $('tip').innerHTML='채널을 누르면 영상별 업로드 날짜와 조회수를 볼 수 있어요<br>숫자는 유튜브 스튜디오에서 하루 한 번 모아요';$('notes').innerHTML='';$('zero').innerHTML='';
+  if(!C){$('sum').innerHTML='<div class="lb">아직 쇼츠 수집 기록이 없어요</div>';$('list').innerHTML='';return}
+  const L=YS.length;$('when').textContent=C.when;$('prev').disabled=MODE=='d'?YIDX>=L-1:SH>=L-+MODE;$('next').disabled=MODE=='d'?YIDX<=0:SH<=0;
+  const pk=$('pick');pk.min=YS[0].key;pk.max=YS[L-1].key;pk.value=YS[C.pos].key;
+  const tot=sum(YH.map(C.cur)),ptot=sum(YH.map(C.prev)),tp=pc(tot,ptot),keys=C.idx.map(i=>YS[i].key),vals=C.idx.map(i=>sum(YH.map(h=>ytGain(i,h))));
+  $('sum').innerHTML=`<div class="lb">${MODE=='d'?'쇼츠 조회수 늘어난 수':MODE+'일 동안 늘어난 쇼츠 조회수'}</div><div class="big">${f(tot)}회</div>${MODE!='d'?`<div class="lb">하루 평균 ${f(tot/C.days)}회</div>`:''}<div class="chg ${tp.c}">${ptot==null?'비교할 앞 기간 없음':C.cmp+' '+tp.t}</div><div class="lb">전체 누적 ${f(sum(YH.map(h=>ytTot(C.pos,h))))}회 · ${esc(YS[C.pos].at.replace('T',' '))} 수집</div>${chart(keys,vals,C.hi,'회')}`;
+  const rows=YH.filter(h=>YS[C.pos].ch[h]).map(h=>{const v=C.cur(h),pv=C.prev(h),p=pc(v,pv),nv=Object.keys(YS[C.pos].ch[h]).length;
+    return{v:v||0,h:`<li class="row" data-h="${esc(h)}"><div><div class="nm">${esc(ytName(h))}</div><div class="ln"><div class="ds">쇼츠 ${nv}편 · 누적 ${f(ytTot(C.pos,h))}회</div>${spark(C.idx.map(i=>ytGain(i,h)))}<div><div class="v">${f(v)}회</div><div class="c ${p.c}">${p.t}</div></div></div></div><div class="go" aria-hidden="true">›</div></li>`}}).sort((a,b)=>b.v-a.v);
+  $('list').innerHTML=rows.map(r=>r.h).join('');document.querySelectorAll('#list .row').forEach(r=>r.onclick=()=>ytDetail(r.dataset.h))}
+function ytDetail(h){OPEN='yt:'+h;const C=yctx(),L=YS.length,f0=YS.findIndex(s=>s.ch[h]),ki=rng(Math.max(0,Math.min(f0,L-14),L-30),L);  // 새 채널도 14칸은 그려 막대 하나가 화면을 다 덮지 않게
+  const keys=ki.map(i=>YS[i].key),vs=ki.map(i=>ytGain(i,h)),hi=ki.map((i,j)=>C.idx.includes(i)?j:-1).filter(j=>j>=0);
+  const v=C.cur(h),pv=C.prev(h),p=pc(v,pv),c=YS[C.pos].ch[h]||{},pr=C.pos>0?(YS[C.pos-1].ch[h]||{}):null;
+  const vids=Object.entries(c).sort((a,b)=>(b[1][3]||'').localeCompare(a[1][3]||'')||b[1][0]-a[1][0]);
+  const rows=vids.map(([id,x])=>{const d=x[3]?x[3].split('-'):null,g=pr?(x[0]||0)-((pr[id]||[0])[0]||0):null;
+    return`<tr><td>${d?`${+d[1]}/${+d[2]}`:'-'}</td><td class="vt"><a href="https://youtube.com/shorts/${esc(id)}" target="_blank" rel="noopener">${esc(x[4]||id)}</a><span class="s">좋아요 ${f(x[1])} · 댓글 ${f(x[2])}</span></td><td>${f(x[0])}</td><td class="${g>0?'up':''}">${g==null?'-':(g>0?'+':'')+f(g)}</td></tr>`}).join('');
+  $('det').innerHTML=`<button class="back" id="back">‹ 목록으로</button><div class="sum"><div class="lb">${esc(ytName(h))} · ${esc(C.when)} 늘어난 조회수</div><div class="big">${f(v)}회</div>
+    <div class="chg ${p.c}">${pv==null?'비교할 앞 기간 없음':C.cmp+' '+p.t}</div><div class="lb">쇼츠 ${vids.length}편 · 누적 ${f(ytTot(C.pos,h))}회</div>${chart(keys,vs,hi,'회')}</div>
+    <h2>영상별 조회수</h2><div class="ds">${esc(YS[C.pos].at.replace('T',' '))} 수집 · 최근 올린 순 · 늘어남은 앞 수집 대비</div><table class="vtab"><tr><th>업로드</th><th>영상</th><th>조회</th><th>늘어남</th></tr>${rows}</table>`;
+  if(!(history.state&&history.state.det)){LY=window.scrollY;history.pushState({det:'yt:'+h},'')}else history.replaceState({det:'yt:'+h},'');
+  $('main').hidden=true;$('det').hidden=false;window.scrollTo(0,0);$('back').onclick=()=>history.back()}
 try{MODE=localStorage.getItem('ga-mode')||'d';const j=days.findIndex(k=>k.key==localStorage.getItem('ga-day'));if(j>=0)IDX=j}catch(e){}
 function ctx(){ // 지금 보는 기간: keys(차트·스파크라인 줄), 값, 비교값
   if(MODE=='d'){const k=days[IDX],live=k.key=='live';const fi=live?full.length:full.findIndex(x=>x.key==k.key);
@@ -300,7 +335,9 @@ function srcBox(keys,names){ // 사용자 11/10 "방문 경로별로 비율도 �
 function render(){
   try{localStorage.setItem('ga-mode',MODE);localStorage.setItem('ga-day',days[IDX].key)}catch(e){}
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m==MODE));
-  document.querySelectorAll('#sort button').forEach(b=>b.classList.toggle('on',b.dataset.s==SORT));
+  document.querySelectorAll('#tab button').forEach(b=>b.classList.toggle('on',b.dataset.t==TAB));
+  if(TAB=='yt'){renderYT();return}
+  $('tip').innerHTML=TIP0;
   const C=ctx();$('when').textContent=C.when;$('prev').disabled=MODE=='d'?IDX>=days.length-1:SH>=full.length-+MODE;$('next').disabled=MODE=='d'?IDX<=0:SH<=0;
   const pk=$('pick');pk.min=full[0].key;pk.max=days[0].key=='live'?today:full[full.length-1].key;pk.value=MODE=='d'?(days[IDX].key=='live'?today:days[IDX].key):C.keys[C.keys.length-1];
   const tp=C.live?{t:'',c:''}:pc(C.tot,C.ptot);
@@ -320,8 +357,6 @@ function render(){
   rows.sort(S2=='v'?(a,b)=>b.v-a.v:S2=='up'?(a,b)=>dk(b,1)-dk(a,1)||b.v-a.v:(a,b)=>dk(b,-1)-dk(a,-1)||b.v-a.v);
   $('list').innerHTML=rows.map(r=>r.h).join('');
   document.querySelectorAll('#list .row').forEach(r=>r.onclick=()=>detail(r.dataset.n));
-  const sh=C.doc&&C.doc.shorts?C.doc.shorts:[];
-  $('shorts').innerHTML=sh.length?`<h2>유튜브 쇼츠</h2>${sh.map(b=>`<details><summary>${esc(b.t)} · ${esc((b.items.find(x=>x.startsWith('총 조회'))||'').replace('총 조회 ',''))}</summary><ul>${b.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}`:'';
   const top=C.doc?C.doc.top.filter(b=>b.t&&b.items.length&&!(b.items.length==1&&b.items[0]=='없음')):[];
   $('notes').innerHTML=top.length?`<details><summary>리포트 메모 ${top.reduce((t,b)=>t+b.items.length,0)}개</summary>${top.map(b=>`<h2>${esc(b.t)}</h2><ul>${b.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`:'';
   $('zero').innerHTML=zero.length?`<details><summary>방문 0인 곳 ${zero.length}개</summary><ul>${zero.map(z=>`<li>${esc(z)}</li>`).join('')}</ul></details>`:'';
@@ -352,14 +387,15 @@ function detail(n){OPEN=n;const C=ctx();const keys=full.slice(-30).map(x=>x.key)
   if(!(history.state&&history.state.det)){LY=window.scrollY;history.pushState({det:n},'')}else history.replaceState({det:n},'');
   $('main').hidden=true;$('det').hidden=false;window.scrollTo(0,0);$('back').onclick=()=>history.back()}
 let LY=0;function closeDet(){OPEN=null;$('det').hidden=true;$('main').hidden=false;window.scrollTo(0,LY)}
-window.addEventListener('popstate',e=>{if(e.state&&e.state.det)detail(e.state.det);else if(OPEN!=null||!$('det').hidden)closeDet()});
+window.addEventListener('popstate',e=>{if(e.state&&e.state.det){const d=String(e.state.det);d.startsWith('yt:')?ytDetail(d.slice(3)):detail(d)}else if(OPEN!=null||!$('det').hidden)closeDet()});
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;SH=0;BK.length=0;render()});
-document.querySelectorAll('#sort button').forEach(b=>b.onclick=()=>{SORT=b.dataset.s;render()});
+document.querySelectorAll('#tab button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;SH=0;BK.length=0;try{localStorage.setItem('ga-tab',TAB)}catch(e){};render()});
 const BK=[];  // 30일 끝에서 덜 밀린 경우에도 › 가 원래 자리로 돌아오게
-$('prev').onclick=()=>{if(MODE=='d')IDX++;else{BK.push(SH);SH+=+MODE}render()};$('next').onclick=()=>{if(MODE=='d')IDX--;else SH=BK.length?BK.pop():Math.max(0,SH-MODE);render()};
+$('prev').onclick=()=>{if(MODE=='d'){if(TAB=='yt')YIDX++;else IDX++}else{BK.push(SH);SH+=+MODE}render()};$('next').onclick=()=>{if(MODE=='d'){if(TAB=='yt')YIDX--;else IDX--}else SH=BK.length?BK.pop():Math.max(0,SH-MODE);render()};
 // 사용자 11/11 "가운데 날짜 누르면 캘린더" — 하루는 그날로, 7일·30일은 그날로 끝나는 기간으로
 $('pick').onclick=e=>{try{e.target.showPicker()}catch(_){}};
-$('pick').onchange=e=>{const v=e.target.value;if(!v)return;if(MODE=='d'){const j=days.findIndex(k=>(k.key=='live'?today:k.key)==v);if(j>=0)IDX=j}
+$('pick').onchange=e=>{const v=e.target.value;if(!v)return;
+  if(TAB=='yt'){const j=YS.findIndex(x=>x.key==v);if(j>=0){if(MODE=='d')YIDX=YS.length-1-j;else{SH=YS.length-1-j;BK.length=0}}render();return}if(MODE=='d'){const j=days.findIndex(k=>(k.key=='live'?today:k.key)==v);if(j>=0)IDX=j}
   else{const j=full.findIndex(x=>x.key==v);SH=j<0?0:full.length-1-j;BK.length=0}render()};
 render();
 async function poll(req){for(let n=0;n<60;n++){await new Promise(r=>setTimeout(r,10000));
@@ -372,6 +408,30 @@ $('refresh').onclick=async()=>{$('refresh').disabled=true;$('msg').textContent='
 </script></body></html>'''
 
 
+YT_SRC = Path.home() / '.cache/sns-stats'
+YT_NAMES = dict(G.SHORTS, eodi_sseot='어디썼', mukmap_kr='먹맵')
+
+
+def yt():
+    """my-sns sns_stats.py가 날마다 남기는 ~/.cache/sns-stats/<날짜>.json에서 유튜브 쇼츠만.
+    리포트 본문이 아니라 수집 파일을 바로 읽는다: 아침 리포트(07:06)가 수집(07:3x)보다 먼저 돌아도 웹은 최신 숫자다(사용자 12/05 "왜 오늘은 안 됐음").
+    반환 {snaps:[{key, at, ch:{handle:{id:[조회, 좋아요, 댓글, 업로드일, 제목]}}}], names}"""
+    snaps = []
+    for f in sorted(YT_SRC.glob('20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json')):
+        try:
+            d = json.loads(f.read_text())
+        except Exception:
+            continue
+        ch = {}
+        for x in d.get('items', []):
+            if x.get('site') != 'yt' or not x.get('id'):
+                continue
+            ch.setdefault(x['handle'], {})[x['id']] = [x.get('views') or 0, x.get('likes'), x.get('comments'), x.get('date'), html.unescape(x.get('title') or '').replace(' #shorts', '')]
+        if ch:
+            snaps.append({'key': f.stem, 'at': d.get('at', ''), 'ch': ch})
+    return {'snaps': snaps, 'names': YT_NAMES}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=str(Path.home() / '.cache/ga-site'))
@@ -381,7 +441,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     at = live['at'] if live else 0
     kw = json.loads(KW.read_text()) if KW.exists() else {}  # gsc_keywords.py가 만든 구글 검색어(사용자 12/2)
-    data = json.dumps({'days': days, 'live': live, 'gsc': gsc(), 'kw': kw}, ensure_ascii=False).replace('</', '<\\/')
+    data = json.dumps({'days': days, 'live': live, 'gsc': gsc(), 'kw': kw, 'yt': yt()}, ensure_ascii=False).replace('</', '<\\/')
     page = PAGE.replace('__DATA__', data).replace('__LIVEAT__', str(at))
     (out / 'index.html').write_text(page)
     (out / 'live.json').write_text(json.dumps({'at': at}))
