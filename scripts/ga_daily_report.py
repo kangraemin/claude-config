@@ -187,7 +187,7 @@ def sns_by_service():
     prev = {(x['site'], x['id']): x['views'] for x in json.loads(prev_f.read_text())['items']}
     groups = {}
     for x in cur['items']:
-        if x['views'] is not None:
+        if x['views'] is not None and not (x['site'] == 'yt' and x['handle'] in SHORTS):  # 쇼츠 채널은 shorts_report() 칸에서 따로
             groups.setdefault((x['site'], x['handle']), []).append(x)
     out = {}
     for (site, handle), xs in groups.items():
@@ -207,6 +207,42 @@ def sns_by_service():
             line += f' 「{t18}」' if gain[best['id']] == tot else f' (제일 많이 본 글 「{t18}」 +{gain[best["id"]]:,}회)'  # 글 하나가 전부면 숫자를 두 번 안 쓴다
         out.setdefault(WHO.get(handle, handle), []).append((tot, line))
     return {k: [t for _, t in sorted(v, key=lambda u: -u[0])] for k, v in out.items()}, errs
+
+
+SHORTS = {'useumbaedal': '웃음배달', 'nollam-minguk': '놀람민국', 'thetinywildones': '동물(영어)', 'koreansfirstbite': '한국인 반응(영어)', 'idolunscripted': '아이돌(영어)'}  # 12/05 사용자 "ga report에 앞으로 쇼츠 채널별 조회수도 통계로, 영상별 조회수 등등도 전부"
+SHORTS_TG = 10  # 텔레그램엔 채널마다 조회 많은 영상 10편, 나머지는 긴 판 파일에
+
+
+def shorts_report():
+    """쇼츠 채널마다 총 조회·좋아요·영상 수와 영상별 조회(전날 수집 대비 증가). (텔레그램 줄, 긴 판 줄)."""
+    files = sorted(SNS.glob('*.json'))
+    if not files:
+        return [], []
+    cur = [x for x in json.loads(files[-1].read_text())['items'] if x['site'] == 'yt' and x['handle'] in SHORTS]
+    prev_f = SNS / f'{dt.date.fromisoformat(files[-1].stem) - dt.timedelta(days=1)}.json'
+    prev = {x['id']: x['views'] for x in json.loads(prev_f.read_text())['items'] if x['site'] == 'yt'} if prev_f.exists() else {}
+    tg, full = [], []
+    for h, name in SHORTS.items():
+        xs = sorted([x for x in cur if x['handle'] == h and x['views'] is not None], key=lambda x: -x['views'])
+        if not xs:
+            block = [f'- 영상 0편']
+            tg += ['', f'쇼츠 {name}'] + block
+            full += ['', f'쇼츠 {name}'] + block
+            continue
+        tot = sum(x['views'] for x in xs)
+        gain = sum(max(0, x['views'] - prev[x['id']]) if x['id'] in prev else x['views'] for x in xs)
+        likes = sum(x.get('likes') or 0 for x in xs)
+        cmts = sum(x.get('comments') or 0 for x in xs)
+        head = [f'- 영상 {len(xs)}편', f'- 총 조회 {tot:,}회 (+{gain:,})', f'- 총 좋아요 {likes:,}개', f'- 총 댓글 {cmts:,}개']
+        rows = []
+        for x in xs:
+            t = x['title'].replace('#shorts', '').strip()
+            t = t[:18] + '…' if len(t) > 18 else t
+            g = x['views'] - prev[x['id']] if x['id'] in prev else None
+            rows.append(f'- 「{t}」 {x["views"]:,}회' + (f' (+{max(0, g):,})' if g is not None else ' (새 영상)') + (f' · 좋아요 {x["likes"]:,}' if x.get('likes') is not None else '') + (f' · 댓글 {x["comments"]:,}' if x.get('comments') is not None else ''))
+        tg += ['', f'쇼츠 {name}'] + head + rows[:SHORTS_TG] + ([f'- 나머지 {len(rows) - SHORTS_TG}편은 긴 판에'] if len(rows) > SHORTS_TG else [])
+        full += ['', f'쇼츠 {name}'] + head + rows + [f'- {x["url"]} ({x.get("date") or "날짜 모름"})' for x in xs]
+    return tg, full
 
 
 def sns_span():
@@ -824,6 +860,8 @@ def main():
         note.append('- 할 일 분석 빠짐(AI 실패)')
     if errs:
         note.append(f'- GA 못 읽은 곳 {len(errs)}개')
+    sh_tg, sh_full = shorts_report()
+    out += sh_tg
     out += ['', '참고'] + note if note else []
     lowlist = {'웹 1~4명': quiet, '웹 0명': zero, 'SNS·토스앱만': other, '토스앱 0명': [short(t) for t in toss_zero]}
     full = [f'방문 리포트 {wd(day)} (긴 판)']
@@ -842,6 +880,7 @@ def main():
         full += v.get('sns') or []
         if n.get('할일'):
             full.append(f'- 할 일: {n["할일"]} (근거: {n.get("근거", "")})')
+    full += sh_full
     full += ['', '거의 안 들어온 곳'] + [f'- {k}: {", ".join(v)}' for k, v in lowlist.items() if v] + [f'- GA 오류 {e}' for e in errs]
     text = '\n'.join(out)
     OUT.mkdir(parents=True, exist_ok=True)

@@ -24,7 +24,7 @@ TAIL = {'전부 0인 곳', '참고', '거의 안 들어온 곳'}
 def parse(text):
     """본문을 {title, top:[{t,items}], svcs:[{name, blocks:[{t,items}]}], tail:[{t,items}]}로."""
     L = text.split('\n')
-    doc = {'title': L[0].strip(), 'top': [], 'svcs': [], 'tail': []}
+    doc = {'title': L[0].strip(), 'top': [], 'svcs': [], 'tail': [], 'shorts': []}
     cur, where = None, 'top'
     for l in L[1:]:
         s = l.rstrip()
@@ -39,6 +39,11 @@ def parse(text):
                 cur = {'t': '', 'items': []}
                 (doc['svcs'][-1]['blocks'] if where == 'svc' else doc[where]).append(cur)
             cur['items'].append(s[2:])
+        elif s.startswith('쇼츠 '):  # 쇼츠 채널별 통계(12/05 사용자 "ga-report ㅇㄷ" — 웹에 안 보였음)
+            where = 'shorts'
+            cur = {'t': s[3:], 'items': []}
+            doc['shorts'].append(cur)
+            continue
         else:
             if s in TAIL:
                 where = 'tail'
@@ -222,6 +227,7 @@ td,th{text-align:right;padding:7px 2px;border-bottom:1px solid var(--line)}td:fi
 <div class="seg" id="mode"><button data-m="d" class="on">하루</button><button data-m="7">7일</button><button data-m="30">30일</button></div>
 <div class="nav" id="nav"><button id="prev" aria-label="이전">‹</button><label class="pk"><span id="when"></span><input type="date" id="pick" aria-label="날짜 고르기"></label><button id="next" aria-label="다음">›</button></div>
 <div class="sum" id="sum"></div>
+<div id="shorts" class="notes"></div>
 <div class="sort" id="sort"><button data-s="v" class="on">방문 많은 순</button><button data-s="up">늘어난 순</button><button data-s="down">줄어든 순</button></div>
 <p class="cap" id="cap"></p><p class="tip">서비스를 누르면 날짜별 방문·유입 경로를 볼 수 있어요<br>구글 검색 노출은 구글 검색 결과에 우리 사이트가 뜬 횟수예요. 구글이 2~3일 늦게 알려 줘서 2~3일 전 숫자예요</p>
 <ul class="list" id="list"></ul>
@@ -314,6 +320,8 @@ function render(){
   rows.sort(S2=='v'?(a,b)=>b.v-a.v:S2=='up'?(a,b)=>dk(b,1)-dk(a,1)||b.v-a.v:(a,b)=>dk(b,-1)-dk(a,-1)||b.v-a.v);
   $('list').innerHTML=rows.map(r=>r.h).join('');
   document.querySelectorAll('#list .row').forEach(r=>r.onclick=()=>detail(r.dataset.n));
+  const sh=C.doc&&C.doc.shorts?C.doc.shorts:[];
+  $('shorts').innerHTML=sh.length?`<h2>유튜브 쇼츠</h2>${sh.map(b=>`<details><summary>${esc(b.t)} · ${esc((b.items.find(x=>x.startsWith('총 조회'))||'').replace('총 조회 ',''))}</summary><ul>${b.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}`:'';
   const top=C.doc?C.doc.top.filter(b=>b.t&&b.items.length&&!(b.items.length==1&&b.items[0]=='없음')):[];
   $('notes').innerHTML=top.length?`<details><summary>리포트 메모 ${top.reduce((t,b)=>t+b.items.length,0)}개</summary>${top.map(b=>`<h2>${esc(b.t)}</h2><ul>${b.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`:'';
   $('zero').innerHTML=zero.length?`<details><summary>방문 0인 곳 ${zero.length}개</summary><ul>${zero.map(z=>`<li>${esc(z)}</li>`).join('')}</ul></details>`:'';

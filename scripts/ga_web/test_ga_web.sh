@@ -11,6 +11,11 @@ assert d['svcs'][0]['name'] == '글마감', d
 s = build.summary(d['svcs'][0])
 assert s == {'web': 120, 'web_usual': 100, 'web30': 3000, 'eng': 80, 'eng_usual': 70, 'toss': 5}, s
 assert d['tail'][0]['t'] == '전부 0인 곳'
+# 쇼츠 채널 통계는 웹 '유튜브 쇼츠' 칸으로(12/05 사용자 "ga-report ㅇㄷ")
+d = build.parse("12/04(금) 방문 리포트\n\n전부 0인 곳\n- 상권.kr\n\n쇼츠 웃음배달\n- 영상 1편\n- 총 조회 315회 (+315)\n\n쇼츠 놀람민국\n- 총 조회 820회\n")
+assert [b['t'] for b in d['shorts']] == ['웃음배달', '놀람민국'], d['shorts']
+assert d['shorts'][0]['items'][1] == '총 조회 315회 (+315)'
+assert len(d['tail']) == 1
 P
 # 새벽(아침판 전)에 누르면 어제 하루 칸과 오늘 0시~누른 시각 칸이 둘 다 있다(사용자 11/13 "05:36에 눌렀으면 오늘 0시부터 5시간가량 데이터랑 목요일 거랑 있어야")
 python3 - <<'P'
