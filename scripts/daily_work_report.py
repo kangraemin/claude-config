@@ -4,6 +4,7 @@
   python3 daily_work_report.py build [YYYY-MM-DD]   # 그날 05:00 ~ 다음 날 05:00 커밋 → ~/.cache/daily-work/<날짜>.txt
   python3 daily_work_report.py send  [YYYY-MM-DD]   # 만든 파일을 텔레그램으로(없으면 먼저 build)
   python3 daily_work_report.py show  [YYYY-MM-DD]   # 출력만
+  python3 daily_work_report.py web                  # 최근 60일을 today-work.remin1994.workers.dev 에 올림(12/05부터 이걸로 봄, 메시지 발송은 끔)
 
 - 날짜를 안 주면 '어제'(지금이 05시 전이면 그제) 구간.
 - 대상: ~/programming 아래 git 레포(깊이 4) + ~/claude-library + ~/.claude. 모든 브랜치 커밋 제목(머지·워크로그 자동 커밋 제외).
@@ -151,7 +152,7 @@ def sessions(start, end):
     return out
 
 
-PROMPT = '''아래는 하루 동안 레포(프로젝트)별 git 커밋 제목이다. 사용자가 아침에 텔레그램으로 읽을 하루 작업 정리로 줄여라.
+PROMPT = '''아래는 하루 동안 레포(프로젝트)별 git 커밋 제목이다. 사용자가 웹페이지에서 볼 하루 작업 정리로 줄여라.
 형식(이것만 출력, 머리말·맺음말·마크다운 굵게 금지):
 프로젝트이름
 - 한 일 한 줄
@@ -159,7 +160,8 @@ PROMPT = '''아래는 하루 동안 레포(프로젝트)별 git 커밋 제목이
 
 규칙:
 - 프로젝트마다 2~5줄. 비슷한 커밋(오타 정정·이력 추가·되돌림)은 합쳐 결과만 쓴다. 되돌린 건 안 한 것으로 본다.
-- 한 줄은 30자 안팎, 쉬운 한국어, '~함/~추가' 같은 짧은 끝맺음. 커밋에 없는 내용은 지어내지 않는다.
+- 한 줄은 25자 안팎, 쉬운 한국어, '~함/~추가' 같은 짧은 끝맺음. 커밋에 없는 내용은 지어내지 않는다.
+- 군더더기는 뺀다: '진행', '관련', '작업', '부분', '등', '기록함', 날짜·회차 번호, 내부 파일·스크립트 이름, 괄호 설명. 결과만 남긴다.
 - 많이 한 프로젝트부터. claude-library(지식·결정 기록)와 claude-config(도구 설정)는 맨 끝에 각각 1~2줄로만.
 - '커밋 없음 — 사용자 요청 기준' 프로젝트는 요청들을 보고 실제로 한 작업을 짐작해 1~3줄로 쓴다(질문·잡담만 있으면 그 프로젝트는 뺀다).\n- 프로젝트 사이엔 빈 줄 하나.
 
@@ -235,11 +237,46 @@ def send(arg):
     print(f'RESULT: OK {d} {len(chunks)}개 메시지')
 
 
+WEB = HOME / '.claude/scripts/today_web'
+
+
+def parse(txt):
+    """build()가 만든 <날짜>.txt → [{name, items}] (12/05 웹페이지로 옮김)."""
+    projects = []
+    for block in txt.split('\n\n'):
+        lines = [l.strip() for l in block.strip().splitlines() if l.strip()]
+        lines = [l for l in lines if not l.startswith(('📋', '(자동 요약 실패'))]
+        if not lines:
+            continue
+        if lines[0].startswith('기록·설정:'):
+            projects.append({'name': '기록·설정', 'items': [x.strip() for x in lines[0].split(':', 1)[1].split(',')]})
+            continue
+        name = re.sub(r'\s*\(\d+건?\)$', '', lines[0])
+        items = [re.sub(r'^-\s*', '', l) for l in lines[1:] if l.startswith('-')]
+        if items:
+            projects.append({'name': name, 'items': items})
+    return projects
+
+
+def web(days=60):
+    """~/.cache/daily-work/*.txt 최근 days일 → today_web/public/data.json → Cloudflare 워커 today-work 배포."""
+    out = []
+    for f in sorted(OUT.glob('????-??-??.txt'), reverse=True)[:days]:
+        d = dt.date.fromisoformat(f.stem)
+        out.append({'date': f.stem, 'wd': '월화수목금토일'[d.weekday()], 'projects': parse(f.read_text())})
+    (WEB / 'public/data.json').write_text(json.dumps({'days': out}, ensure_ascii=False))
+    r = subprocess.run([str(WEB / 'cf.sh'), 'deploy'], capture_output=True, text=True, timeout=600)
+    print(r.stdout[-400:], r.stderr[-400:])
+    print('RESULT:', 'OK' if r.returncode == 0 else 'FAIL', len(out), '일')
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'show'
     arg = sys.argv[2] if len(sys.argv) > 2 else None
     if cmd == 'build':
         print('RESULT: OK', build(arg))
+    elif cmd == 'web':
+        web()
     elif cmd == 'send':
         send(arg)
     else:

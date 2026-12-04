@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f4f6">
+<title>한 일</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#f2f4f6;--card:#fff;--t1:#191f28;--t2:#4e5968;--t3:#8b95a1;--line:#e5e8eb;--blue:#3182f6;--blue-bg:#e8f3ff;--blue-t:#1b64da}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t1);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 0 64px}
+header{padding:0 20px}
+h1{font-size:26px;font-weight:700;letter-spacing:-.4px;margin:0}
+.sum{margin:6px 0 0;font-size:15px;color:var(--t3);font-variant-numeric:tabular-nums}
+.days{display:flex;gap:8px;overflow-x:auto;padding:20px 20px 4px;scrollbar-width:none;scroll-snap-type:x proximity}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;border:0;border-radius:12px;padding:9px 14px;font:inherit;font-size:15px;font-weight:600;background:var(--card);color:var(--t2);cursor:pointer;scroll-snap-align:start;font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
+.day[aria-pressed=true]{background:var(--blue-bg);color:var(--blue-t)}
+.list{display:flex;flex-direction:column;gap:12px;padding:16px 20px 0}
+.card{background:var(--card);border-radius:20px;padding:22px 22px 20px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.name{font-size:18px;font-weight:700;letter-spacing:-.3px;margin:0;word-break:keep-all}
+.n{font-size:14px;color:var(--t3);font-weight:500;font-variant-numeric:tabular-nums}
+ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+li{position:relative;padding-left:14px;font-size:15.5px;line-height:1.55;color:var(--t2);word-break:keep-all;overflow-wrap:anywhere}
+li::before{content:"";position:absolute;left:2px;top:.72em;width:4px;height:4px;border-radius:2px;background:#b0b8c1}
+.empty{padding:48px 20px;text-align:center;color:var(--t3);font-size:15px}
+@media (min-width:700px){main{padding-top:48px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title">한 일</h1>
+    <p class="sum" id="sum"></p>
+  </header>
+  <nav class="days" id="days"></nav>
+  <section class="list" id="list"></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let DAYS = [];
+function label(d){const [y,m,dd]=d.date.split("-");return `${+m}/${+dd} ${d.wd}`}
+function show(date){
+  const d = DAYS.find(x => x.date === date) || DAYS[0];
+  if (!d) { $("list").innerHTML = '<p class="empty">기록 없음</p>'; return; }
+  document.querySelectorAll(".day").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === d.date));
+  const n = d.projects.reduce((a,p)=>a+p.items.length,0);
+  $("title").textContent = `${label(d)}`;
+  $("sum").textContent = `프로젝트 ${d.projects.length} · ${n}건`;
+  $("list").innerHTML = d.projects.length ? d.projects.map(p => `<article class="card"><div class="top"><h2 class="name">${esc(p.name)}</h2><span class="n">${p.items.length}</span></div><ul>${p.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></article>`).join("") : '<p class="empty">기록 없음</p>';
+  if (location.hash.slice(1) !== d.date) history.replaceState(null, "", "#" + d.date);
+}
+fetch("/data.json", {cache:"no-store"}).then(r => r.json()).then(j => {
+  DAYS = j.days || [];
+  $("days").innerHTML = DAYS.map(d => `<button class="day" data-d="${d.date}">${label(d)}</button>`).join("");
+  $("days").onclick = e => { const b = e.target.closest(".day"); if (b) show(b.dataset.d); };
+  show(location.hash.slice(1));
+}).catch(() => { $("list").innerHTML = '<p class="empty">불러오지 못함</p>'; });
+</script>
+</body>
+</html>
