@@ -5,6 +5,14 @@
 - 채널 표와 원본 구하는 곳: 쇼츠 레포 `docs/ref-krabroad/분석.md`
 - 편별 배운 것: `docs/ref-krabroad/copy-learnings-<ID>.md` (CGJ-Kt-zz28, ZtslxNLxS1Y, KW-lPlDqUGE, EvLT0uS50PY, 3Z5_zIMdbas, e3R3atYZ2QY)
 
+채널이 뭔가 (Koreans' First Bite, 영어)
+- 한국인이 외국 음식·문화를 처음 겪는 반응을 외국인에게 보여 주는 채널이다(`docs/channel-profiles/react.md`).
+- 반응하는 사람은 매번 바꾼다: 할머니·할아버지·10대·군인·아이·엄마아빠·시골 어르신.
+- 한 원본 시리즈를 연달아 두 번 쓰지 않는다(사용자 12/05 "왜 할머니가 한입 먹는 영상만 올리는건데").
+  - 첫 두 편이 둘 다 ReacThing "Korean Grandma Tries" 시리즈였다(피자 7.9배, 소울푸드 19배).
+  - 배수만 보고 같은 검색어로 고른 탓이다.
+  - 새 편을 고르기 전에 채널 최근 3편의 원본 채널·시리즈를 보고 겹치면 다음 후보로 넘어간다.
+
 따라 할 형식 두 가지
 - 둘 다 build_copy.py만으로는 안 된다. 형식별 스크립트를 쓴다.
 - 어썸월드형(가로 긴 영상을 세로로 자름): `scripts/copy_krabroad_aw.py`
