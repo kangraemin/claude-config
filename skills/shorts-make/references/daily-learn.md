@@ -5,7 +5,7 @@
 
 ## 1. 보기 (trend/<날짜>/)
 - `index.md`를 읽고, 편마다 `<id>_sheet.jpg`(0.5초 간격 장면 60칸)를 Read로 본다.
-- `<id>_audio.txt`로 원본 소리·음악·내레이션을 가른다(받아쓰기 모델 없음, 화면 자막으로 대사를 읽는다).
+- `<id>_audio.txt`로 원본 소리·음악·내레이션을 가른다(대사는 화면 자막이나 아래 받아쓰기로 읽는다).
 - 편마다 적는다:
   - 첫 1~3초에 무엇으로 붙잡는가(질문·결과 먼저·이상한 장면·숫자)
   - 반복 틀(편마다 그대로인 것: 화면 배치, 자막 모양, 순위 숫자, 고정 문구, 끝맺음)
@@ -29,3 +29,9 @@
 - 만들다가 막힌 곳, 검사에서 반복해 걸린 곳을 SKILL.md나 스크립트에 고친다.
 - 쇼츠 레포는 설정 JSON·스크립트만 커밋한다. 스킬 폴더 변경은 changelog로 남긴다.
 - 끝나면 `python3 ~/.claude/scripts/sns_tg.py done --msg "..."` 대신 위 텔레그램 영상 캡션으로 끝낸다(게시가 아니므로 SNS 봇 아님).
+
+## 받아쓰기 (12/03 확인)
+- 실행: `uv run -q --no-project --with mlx-whisper python <스크립트>`, 모델 `mlx-community/whisper-large-v3-turbo`(내려받아 둠), `language="ko"`.
+- 노래가 깔린 장면은 `uv run -q --no-project --with demucs --with torchcodec --with soundfile demucs --two-stems vocals`로 목소리를 나눠 한 번 더 듣는다.
+- 두 번 결과가 다른 대사는 자막을 달지 않고 그 구간을 뺀다(추측 번역 금지).
+- 이 ffmpeg에는 drawtext 필터가 없다.

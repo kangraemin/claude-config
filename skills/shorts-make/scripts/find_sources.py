@@ -36,6 +36,9 @@ def channel_median(ch_url, tab):
 
 
 def main():
+    if '-h' in sys.argv or '--help' in sys.argv or not {'--channel', '--search'} & set(sys.argv):
+        print(__doc__ or '--channel <주소> | --search <말>')
+        return
     a = sys.argv[1:]
     n = int(a[a.index('--n') + 1]) if '--n' in a else 20
     rows = []

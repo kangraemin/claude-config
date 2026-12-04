@@ -34,17 +34,27 @@
 - 우리: our-format.md 포맷 B
 
 ## 같은 일 3번 + 마지막 어긋남 (매일 학습 12/02)
-- 본 횟수: 5 (2026-12-02 trend 10편 중)
+- 본 횟수: 11 (12-04 4편 ECwAhmpguh4 259.8만·dM5P9cejmcc 174만·Hwjai8X7v04 116.7만·7e8UWnhVOKs 111만 / 2026-12-02 5편, 12-03 2편 nOP0j3Y-oIU 하루 43만·5fvCFWI3b4Y 80만)
 - 대표: pTkmkmNAtNA(하루 295만, 누적 4.8억), nwSqIlnc_tA(740만), cG-cf7ajXFE(445만), apIWvoJOeH4(175만), mVZIqT6nka0(232만)
 - 고정: 같은 장소·같은 동작을 2~3번 반복, 자막 없음 또는 고정 문구 한 줄
 - 바뀌는 것: 반복마다 물건·인물, 마지막 1번만 결과가 다름
 - 우리: 포맷 A·L의 순서를 '점점 세게, 마지막 어긋남'으로 짜 시험해 본다(추천안, trend 10편 중 5편 관찰이 근거 `trend/2026-12-02/`)
 
 ## 사건 컷 ↔ 반응 얼굴 교차 (매일 학습 12/02)
-- 본 횟수: 3 (r3FcObQM1NU 하루 641만, wSw9H6l1GwQ 108만, 7QEDfxf-7O4 73만 위아래 나눈 화면)
+- 본 횟수: 9 (12-04: Hwjai8X7v04 116.7만, 8_MgRhXMmzM 61.5만, mt0JopzTwNk 43.3만 / 12-03: -dNwdwcHfPM 75.2만, PfFIPDvhRTc 3,676만 위아래 나눈 화면, 5fvCFWI3b4Y 80만 / 12-02: r3FcObQM1NU 하루 641만, wSw9H6l1GwQ 108만, 7QEDfxf-7O4 73만 위아래 나눈 화면)
 - 고정: 사건 0.5~1.5초 → 다른 대상의 놀란 얼굴 1~2초, 두 번 반복
 - 우리: 순위 클립 웃긴 순간 뒤에 반응 얼굴을 붙여 시험해 본다(추천안, 3편 관찰)
 
 ## 결과 먼저 + 끝이 처음 구도로 (매일 학습 12/02)
-- 본 횟수: 결과 먼저 1(apIWvoJOeH4), 처음 구도로 끝 3(apIW·7QED·r3Fc)
+- 본 횟수: 결과 먼저 2(apIWvoJOeH4, 12-03 9KLYMYN3Dj0 91만), 처음 구도로 끝 6(apIW·7QED·r3Fc, 12-03 -dNw·duVo·9KLY)
 - 우리: 한 편 관찰이라 규칙으로 올리지 않는다(daily-learn 2번)
+
+## 나쁜 일·이별 → 따뜻한 결말 (매일 학습 12/03)
+- 본 횟수: 4 (12-04 7e8UWnhVOKs 111만·k4uIPBH7eDg 104.5만 / 12-03 gSv9uzdAH-Q 하루 204만 누적 1.69억, PfFIPDvhRTc 3,676만 적이 한편이 됨)
+- 고정: 나쁜 일을 길게 쌓음(gSv9는 우는 얼굴 약 9초) → 마지막에 뒤집음 → gSv9는 끝 1초 한 단어 자막
+- 바뀌는 것: 사람, 나쁜 일, 선물
+- 우리: 포맷 I 드라마 한 신에 시험(추천안, `episodes/dr-en-1988-dad-bag.json`)
+
+## 고정 문구 하나로 끝까지 (매일 학습 12/02~04)
+- 본 횟수: 6 (12-04 ECwAhmpguh4 259.8만·M1fL0s-Oc3g 93.4만·m3tXxtov5tc 37.3만 / 12-02 mVZIqT6nka0 232만, 12-03 I2N3LF0iN0k 96만 "WAIT FOR IT..", PfFIPDvhRTc 3,676만)
+- 우리: 3일 관찰이라 our-format.md '3일 연속 확인된 틀'로 올렸다

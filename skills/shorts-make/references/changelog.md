@@ -141,3 +141,20 @@
 - 참고 분석 1번 "왜 재밌나"를 "왜 인기 있나"로 바꿨다.
 - clip_catalog.py에 `--why`(인기 이유) 칸을 필수로 넣었다.
 - daily_trend.py 동물·포맷 태그에 animalrescue·wholesome·emotional을 더했다.
+
+## 2026-12-03 매일 학습
+- 근거: `trend/2026-12-03/learned.md`(https://youtube.com/shorts/gSv9uzdAH-Q , https://youtube.com/shorts/PfFIPDvhRTc , https://youtube.com/shorts/I2N3LF0iN0k 등 10편).
+- format-bank: 새 틀 2개(나쁜 일·이별 → 따뜻한 결말, 고정 문구 하나), 기존 틀 3개 횟수 늘림. 3일 반복이 없어 SKILL.md로 올린 틀은 없음.
+- SKILL.md·daily-learn.md: "받아쓰기 모델 없음"은 틀린 말이라 고침. mlx-whisper·demucs 실행법을 적음.
+- SKILL.md: 나레이션 구간은 나레이션 길이에서 잘린다는 줄을 더함(만들다 걸림).
+- 만든 편: dr-en-1988-dad-bag (원본 https://www.youtube.com/watch?v=amjHSdDS17A ).
+- find_sources.py: -h나 빈 실행이 ValueError로 죽던 것을 사용법 출력으로 고침.
+
+## 2026-12-04 매일 학습
+- 근거: `trend/2026-12-04/learned.md`(https://youtube.com/shorts/ECwAhmpguh4 , https://youtube.com/shorts/Hwjai8X7v04 , https://youtube.com/shorts/M1fL0s-Oc3g 등 10편).
+- format-bank: 4개 틀의 본 횟수를 늘렸다.
+- our-format.md: 3일 연속 틀 3개(반복+마지막 어긋남, 사건↔반응 얼굴, 고정 문구)를 올렸다.
+- SKILL.md 1단계: 틱톡 찾기와 허용 확인, 원본 노래 분리, 박힌 글씨 자르기, 구간 첫 자막 네 줄을 더했다.
+- scripts/tiktok_find.py를 새로 만들었다(정적 HTML에는 영상 링크가 없어 브라우저로 읽음).
+- 만든 편: an-en-forgot-owner-top5. 영어권 검수에서 자막 3곳을 고쳤다.
+- tg_send_video.sh: 50MB 넘는 파일은 보내기 전에 멈추고 줄이는 법을 알려 준다(50.8MB 전송 실패).

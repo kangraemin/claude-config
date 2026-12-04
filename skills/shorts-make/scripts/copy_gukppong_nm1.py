@@ -25,11 +25,20 @@ def fit_font(name, text, size, maxw, sw=0):
     return f, b
 
 
+# 12/05 사용자 "자막위치가왜이래": 폰 유튜브는 아래 22%(y>1480)를 채널명·제목·구독 버튼이 덮고 양옆 약 100px을 잘라 간다.
+# 어떤 글자도 y 1480 아래, x 110 안쪽·970 바깥으로 못 나가게 막는다(넘으면 렌더 거부).
+SAFE_L, SAFE_R, SAFE_B, MAXW = 110, 970, 1480, 860
+
+
 def draw_center(im, text, cy, fill, size, maxw, sw=0, name='Pretendard-Black.otf'):
+    maxw = min(maxw, MAXW)
     f, b = fit_font(name, text, size, maxw, sw)
     d = ImageDraw.Draw(im)
-    d.text(((W - (b[2] - b[0])) / 2 - b[0], cy - (b[3] - b[1]) / 2 - b[1]), text, font=f, fill=fill,
-           stroke_width=sw, stroke_fill=(0, 0, 0, 255))
+    x, y = (W - (b[2] - b[0])) / 2 - b[0], cy - (b[3] - b[1]) / 2 - b[1]
+    d.text((x, y), text, font=f, fill=fill, stroke_width=sw, stroke_fill=(0, 0, 0, 255))
+    l, t, r, bt = d.textbbox((x, y), text, font=f, stroke_width=sw)
+    if l < SAFE_L or r > SAFE_R or bt > SAFE_B:
+        raise SystemExit(f'글자가 안전 구역 밖: "{text}" x {l}-{r} (110~970), 아래 {bt} (1480 이하)')
 
 
 def follow(sp, bgf, total, gain, below, rec, lerp):
@@ -69,8 +78,8 @@ def main():
     # 제목 띠(영상 내내 고정)
     hd = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(hd).rectangle((0, 0, W, vy), fill=BLACK)
     ty = p['title_y']
-    draw_center(hd, p['title'][0], ty, WHITE, 78, 980)
-    draw_center(hd, p['title'][1], ty + 112, ORANGE, 78, 980)
+    draw_center(hd, p['title'][0], ty, WHITE, 78, MAXW)
+    draw_center(hd, p['title'][1], ty + 112, ORANGE, 78, MAXW)
     hp = os.path.join(tmp, 'hd.png'); hd.save(hp)
     # 출력 시각 매핑
     segs, acc, mp = p['segs'], 0.0, []
@@ -84,7 +93,7 @@ def main():
     items = []
     for i, s in enumerate(p['subs']):
         im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        draw_center(im, s['text'], s.get('sub_y', p.get('sub_y', 1440)), WHITE, 76, 980, sw=7, name='Pretendard-ExtraBold.otf')
+        draw_center(im, s['text'], s.get('sub_y', p.get('sub_y', 1350)), WHITE, 76, MAXW, sw=7, name='Pretendard-ExtraBold.otf')
         f = os.path.join(tmp, f's{i}.png'); im.save(f)
         items.append((f, to_out(s['a']), to_out(s['b'])))
     def lerp(pts, T):
