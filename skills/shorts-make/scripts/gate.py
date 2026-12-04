@@ -8,7 +8,7 @@ D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 REPO = '/Users/ram/programming/vibecoding/쇼츠'
 # 채널 이름(파일 앞글자) → (채널, 보는 사람 언어)
 CH = {'kp': ('연예인', 'en'), 'ce': ('연예인', 'en'), 'dr': ('연예인', 'en'), 'an': ('동물', 'en'), 'fr3': ('외국인3', 'en'),
-      'vb': ('해외바이럴', 'ko'), 'gp': ('해외바이럴', 'ko'), 'nm': ('국뽕', 'ko')}
+      'vb': ('해외바이럴', 'ko'), 'gp': ('해외바이럴', 'ko'), 'nm': ('국뽕', 'ko'), 'via': ('Viral in Asia', 'en')}
 
 
 def channel(name):
