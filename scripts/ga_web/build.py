@@ -305,10 +305,10 @@ function ytDetail(h){OPEN='yt:'+h;const C=yctx(),L=YS.length,f0=YS.findIndex(s=>
   const v=C.cur(h),pv=C.prev(h),p=pc(v,pv),c=YS[C.pos].ch[h]||{},pr=C.pos>0?(YS[C.pos-1].ch[h]||{}):null;
   const vids=Object.entries(c).sort((a,b)=>(b[1][3]||'').localeCompare(a[1][3]||'')||b[1][0]-a[1][0]);
   const rows=vids.map(([id,x])=>{const d=x[3]?x[3].split('-'):null,g=pr?(x[0]||0)-((pr[id]||[0])[0]||0):null;
-    return`<tr><td>${d?`${+d[1]}/${+d[2]}`:'-'}</td><td class="vt"><a href="https://youtube.com/shorts/${esc(id)}" target="_blank" rel="noopener">${esc(x[4]||id)}</a><span class="s">좋아요 ${f(x[1])} · 댓글 ${f(x[2])}</span></td><td>${f(x[0])}</td><td class="${g>0?'up':''}">${g==null?'-':(g>0?'+':'')+f(g)}</td></tr>`}).join('');
+    return`<tr><td>${d?`${+d[1]}/${+d[2]}`:'-'}</td><td class="vt"><a href="https://youtube.com/shorts/${esc(id)}" target="_blank" rel="noopener">${esc(x[4]||id)}</a></td><td>${f(x[0])}</td><td class="${g>0?'up':''}">${g==null?'-':(g>0?'+':'')+f(g)}</td></tr>`}).join('');
   $('det').innerHTML=`<button class="back" id="back">‹ 목록으로</button><div class="sum"><div class="lb">${esc(ytName(h))} · ${esc(C.when)} 늘어난 조회수</div><div class="big">${f(v)}회</div>
     <div class="chg ${p.c}">${pv==null?'비교할 앞 기간 없음':C.cmp+' '+p.t}</div><div class="lb">쇼츠 ${vids.length}편 · 누적 ${f(ytTot(C.pos,h))}회</div>${chart(keys,vs,hi,'회')}</div>
-    <h2>영상별 조회수</h2><div class="ds">${esc(YS[C.pos].at.replace('T',' '))} 수집 · 최근 올린 순 · 늘어남은 앞 수집 대비</div><table class="vtab"><tr><th>업로드</th><th>영상</th><th>조회</th><th>늘어남</th></tr>${rows}</table>`;
+    <h2>영상별 조회수</h2><table class="vtab"><tr><th>업로드</th><th>영상</th><th>조회</th><th>늘어남</th></tr>${rows}</table>`;
   if(!(history.state&&history.state.det)){LY=window.scrollY;history.pushState({det:'yt:'+h},'')}else history.replaceState({det:'yt:'+h},'');
   $('main').hidden=true;$('det').hidden=false;window.scrollTo(0,0);$('back').onclick=()=>history.back()}
 try{MODE=localStorage.getItem('ga-mode')||'d';const j=days.findIndex(k=>k.key==localStorage.getItem('ga-day'));if(j>=0)IDX=j}catch(e){}
