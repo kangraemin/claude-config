@@ -31,8 +31,15 @@ def center(s):
     return s['y'] if s.get('style') else s['y'] + 130  # 스타일 자막 y는 가운데, 검정 박스 자막 y는 png 위 끝
 
 
-def hit(fs, cy, half=HALF):
-    return [f for f in fs if f[1] < cy + half and f[3] > cy - half]
+def hit(fs, cy, half=HALF, xr=None):
+    # xr=(왼, 오른): 가로 범위를 아는 자막(make_short.py가 w를 적음)은 가로로도 겹친 얼굴만 센다(12/05 왼쪽 해설이 오른쪽 캠 얼굴 높이에 있다고 실패)
+    return [f for f in fs if f[1] < cy + half and f[3] > cy - half and (xr is None or (f[0] < xr[1] and f[2] > xr[0]))]
+
+
+def xrange_(s):
+    if not s.get('w') or s.get('x') is None:
+        return None
+    return (s['x'], s['x'] + s['w']) if s.get('align') == 'left' else (s['x'] - s['w'] / 2, s['x'] + s['w'] / 2)
 
 
 def cues_of(v):
@@ -48,11 +55,13 @@ def scan(v):
         return None, []
     bad = []
     for i, s in enumerate(c['subs']):
+        if s.get('style') == 'animlabel':  # 원본 이름표를 같은 자리에 다시 쓴 것(12/05) — 자리를 옮기면 원본과 어긋난다
+            continue
         fs = []
         for k in range(4):  # haar는 한 장에서 놓치기 쉬워 4장을 합친다
             t = s['a'] + (s['b'] - s['a']) * (k + 0.5) / 4
             fs += faces(v, min(t, s['b'] - 0.05))
-        if hit(fs, center(s)):
+        if hit(fs, center(s), xr=xrange_(s)):
             bad.append((i, s, fs))
     return c, bad
 
