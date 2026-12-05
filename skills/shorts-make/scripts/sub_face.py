@@ -81,7 +81,7 @@ def fix(ep, v):
         lows = [min(SAFE_BOTTOM - 45, max(f[3] for f in fs) + HALF + 20)]       # 턱 아래
         cands = lows + [top + HALF + 30]                                             # 제목 띠 바로 밑
         cy = next((y for y in cands if not hit(fs, y) and y <= SAFE_BOTTOM - 45), cands[-1])
-        seg['line_y'] = cy
+        seg['line_y'] = cy = int(cy)
         seg['sub_y'] = cy - 130
         changed.add(k)
         print(f'  구간 {k}: 자막 가운데 y {center(s)} → {cy}')
