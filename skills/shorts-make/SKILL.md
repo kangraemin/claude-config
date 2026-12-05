@@ -17,6 +17,7 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
 - `clip_catalog.py` 본 영상 목록(`쇼츠/clips/catalog.csv`) 추가·검색·주제별 개수·사용 표시
 - `qa_short.py` 3·4단계 자동 검사(세로 가운데, 자막, 효과음)
 - `daily_trend.py`, `daily_learn.sh` 매일 학습
+- `douyin.py` 더우인 영상 찾기·받기(로그인 없이 바이두 site:douyin.com 검색 → 영상 페이지 <video> 주소 curl, 12/05. 더우인 웹 검색은 로그인 필수, +82 문자 로그인은 '앱으로 로그인'으로 막힘). `find "汉服 喷火"`, `get <id> --out dir`
 - `source_music.py` 원본에 자체 배경음악이 있는 구간 찾기(make_short.py가 자동으로 불러 그 구간 우리 배경음악을 끈다, 사용자 12/02)
 
 ## 1단계: 조회수 날 원본을 근거와 함께 찾기
