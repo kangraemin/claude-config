@@ -210,9 +210,10 @@ def submitted_evidence(cid):
     return hits
 
 
-def guard_and_lock(cid, force_resubmit=False, held=False):
+def guard_and_lock(cid, force_resubmit=False, held=False, part=None):
     """Before the final click. Raises Blocked if already submitted or locked.
-    held=True: 지휘 세션이 잠금을 먼저 걸어 둔 제출 job — 잠금이 있고 SENT.txt가 없을 때만 이어받는다."""
+    held=True: 지휘 세션이 잠금을 먼저 걸어 둔 제출 job — 잠금이 있고 SENT.txt가 없을 때만 이어받는다.
+    part="2/2"(12/05 호남 반도체 1인 2건을 메일 2통으로): SENT.txt에 이 part 줄이 없을 때만 다음 통을 이어 보낸다."""
     if not cid:
         return None
     if not force_resubmit:
@@ -221,8 +222,11 @@ def guard_and_lock(cid, force_resubmit=False, held=False):
             raise Blocked("ALREADY_SUBMITTED " + " / ".join(ev))
     lock = JOBS / f"{cid}.submit.lock"
     if held:
-        if not lock.is_dir() or (lock / "SENT.txt").exists():
-            raise Blocked(f"LOCK_HELD_INVALID {lock} 없음 또는 이미 SENT.txt 있음")
+        sent = lock / "SENT.txt"
+        if not lock.is_dir():
+            raise Blocked(f"LOCK_HELD_INVALID {lock} 없음")
+        if sent.exists() and (not part or f"part={part}" in sent.read_text() or "part=" not in sent.read_text()):
+            raise Blocked(f"LOCK_HELD_INVALID {lock} 이미 SENT.txt 있음(part {part or '없음'})")
         (lock / "owner.txt").write_text(f"chrome-direct {Path(sys.argv[0]).name} (held) pid={os.getpid()} {datetime.now():%Y-%m-%d %H:%M:%S}\n")
         return lock
     try:

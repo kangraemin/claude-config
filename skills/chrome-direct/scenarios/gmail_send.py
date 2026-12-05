@@ -37,6 +37,7 @@ ap.add_argument("--force-resend", action="store_true", help="보낸편지함에 
 ap.add_argument("--compose-only", action="store_true")
 ap.add_argument("--web", action="store_true", help="앱 비밀번호가 있어도 웹으로")
 ap.add_argument("--held", action="store_true", help="지휘 세션이 <id>.submit.lock을 먼저 걸어 둔 제출 job — 그 잠금을 이어받음")
+ap.add_argument("--part", help="한 공모 여러 통으로 나눠 보낼 때 '1/2'·'2/2' — SENT.txt에 part 줄을 더하고 같은 part는 다시 안 보냄(12/05)")
 a = ap.parse_args()
 BODY = Path(a.body_file).read_text()
 FILES = [Path(p).resolve() for p in a.attach]
@@ -161,7 +162,7 @@ def main():
         if not a.submit:
             emit(plan, "DRY_RUN", "--submit 으로 발송")
             return
-        lock = guard_and_lock(a.contest_id, held=a.held)
+        lock = guard_and_lock(a.contest_id, held=a.held, part=a.part)
         try:
             if pw:
                 send_smtp(pw)
@@ -176,7 +177,8 @@ def main():
             mark_not_sent(lock, f"발송 전 실패: {e}")
             raise
         if lock:
-            (lock / "SENT.txt").write_text(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {plan['route']} to={','.join(a.to)}\n")
+            with open(lock / "SENT.txt", "a") as fh:
+                fh.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {plan['route']} to={','.join(a.to)}" + (f" part={a.part}" if a.part else "") + "\n")
         # verify in Sent (search again from a fresh Gmail view)
         # 2026-10-23 모비스: 보낸 뒤 이 단계에서 AppleScript -1728로 죽어 FAIL로 끝남 → '안 보냄'으로 읽혀 재발송 위험. 여기서 나는 오류는 UNCONFIRMED.
         rows = []
