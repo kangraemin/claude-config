@@ -39,6 +39,10 @@ def on_prompt(d):
     q = d.get("prompt") or ""
     if q.lstrip().startswith(("<", "정기 점검")):
         return 0
+    # 12/06 공모전 job 지시문(# … 현황판 id …)의 '중복 제출 금지'·'Profile 1 금지'·'Codex 한글 글자 금지'를
+    # 사용자 금지로 오인해 경찰청·아산 job이 멈춤 → 사람 말이 아닌 job 지시문은 기록하지 않는다
+    if q.lstrip().startswith("#") and "현황판 id" in q[:600]:
+        return 0
     bans = load(d.get("session_id"))
     changed = False
     for sent in re.split(r"[\n.!?]|(?<=[요다])\s", q):
