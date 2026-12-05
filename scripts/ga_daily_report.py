@@ -185,6 +185,7 @@ def sns_by_service():
     if not prev_f.exists():
         return {}, errs + ['전날 기록 없음']
     prev = {(x['site'], x['id']): x['views'] for x in json.loads(prev_f.read_text())['items']}
+    prevc = {(x['site'], x['id']): x.get('comments') for x in json.loads(prev_f.read_text())['items']}
     groups = {}
     for x in cur['items']:
         if x['views'] is not None and not (x['site'] == 'yt' and x['handle'] in SHORTS):  # 쇼츠 채널은 shorts_report() 칸에서 따로
@@ -197,7 +198,9 @@ def sns_by_service():
         tot, nv = sum(gain.values()), sum(x['views'] for x in new)
         if tot <= 0 and not nv:
             continue
-        line = f'- {SNS_NAME[site]} ' + ', '.join(([f'조회 +{tot:,}회'] if tot else []) + ([f'새 글 {len(new)}개 조회 {nv:,}회'] if new else []))
+        # 12/05 사용자 "인스타 조회수나 댓글수도 그 ga레포트에": 댓글 늘어난 수(수집한 곳만, 지금은 인스타)
+        cg = sum(max(0, (x.get('comments') or 0) - (prevc.get((site, x['id'])) or 0)) for x in xs if x.get('comments') is not None)
+        line = f'- {SNS_NAME[site]} ' + ', '.join(([f'조회 +{tot:,}회'] if tot else []) + ([f'새 글 {len(new)}개 조회 {nv:,}회'] if new else []) + ([f'댓글 +{cg:,}개'] if cg else []))
         gain.update({x['id']: x['views'] for x in new})
         tot += nv
         best = max(xs, key=lambda x: gain[x['id']])
