@@ -158,3 +158,7 @@
 - scripts/tiktok_find.py를 새로 만들었다(정적 HTML에는 영상 링크가 없어 브라우저로 읽음).
 - 만든 편: an-en-forgot-owner-top5. 영어권 검수에서 자막 3곳을 고쳤다.
 - tg_send_video.sh: 50MB 넘는 파일은 보내기 전에 멈추고 줄이는 법을 알려 준다(50.8MB 전송 실패).
+
+## 2026-12-05 스킬 전체 검토
+- 12/05 전체 검토(skill-creator): 유튜브 받기 규칙을 tv_embedded 1080p로 고침(기본 -f는 360p만 옴), 참고 쇼츠 구간 찾기 `ref_locate.py` 추가(via2 산타 편에서 참고 43초가 쓴 원본 7구간을 찾음), 재업로드 쇼츠를 받으면 공식 원본 + 참고 구간을 뼈대로 하는 절차를 1단계에 넣음, scripts/-h.sep 빈 폴더 지움.
+- 12/05 전체 검토(독립 에이전트 20건): 순위 포맷·화면 배치를 references/rank-format.md로, 소리 규칙을 references/audio-rules.md(포맷별 배경음악 표)로 옮김. 영상 크기 기준 표(실패 40%·목표 60%·연예인 75%), 흐림 기본 0·최대 5%, 확대로 원본 자막 치우기 금지 통일. 구간 끄기 bgm_off·효과음 고정 vol 지시 삭제. Viral in Asia 이름 정리, 포맷 N·도구 목록·description 트리거(외국에 보내·더우인·원본 구간) 추가.
