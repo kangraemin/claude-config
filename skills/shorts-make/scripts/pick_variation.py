@@ -14,7 +14,7 @@ CELLS = {
     'an-story':    dict(open=['narr1', 'cold'], bgm=['late', 'full'], subs=['narr', 'narr+green']),
     'celeb-rank':  dict(open=['cold', 'hook'], bgm=['full'], subs=['line'], trans=['cut']),
     'kpop-fancam': dict(open=['cold'], bgm=['off'], subs=['none', 'line'], frame=['full']),
-    'gukppong':    dict(open=['redbox', 'narrsetup', 'cold'], bgm=['late', 'full', 'off'], subs=['line'], end=['remark', 'ask', 'plain']),
+    'gukppong':    dict(open=['redbox', 'narrsetup', 'narrhook', 'cold'], bgm=['late', 'full', 'off'], subs=['line', 'narrchunk'], end=['remark', 'ask', 'plain']),
     'viral':       dict(open=['cold', 'narrsetup'], bgm=['off', 'late'], subs=['line'], end=['remark', 'ask', 'plain']),
     'science':     dict(open=['cold'], bgm=['off', 'full'], subs=['boxnote'], frame=['white', 'band']),
     'one-scene':   dict(open=['cold'], bgm=['off'], subs=['line'], frame=['white', 'band']),
@@ -38,7 +38,7 @@ def infer(c):
     endtxt = ' '.join(map(str, last.get('narr', []))).rstrip()
     return dict(open='redbox' if c.get('intro') else 'narr1' if 0 < c.get('bgm_in', 0) <= 1.5 and narr else 'narrsetup' if setup else 'narrhook' if first_narr and not c.get('bgm_in') and not c.get('hook') else 'hook' if c.get('hook') else 'cold',
                 bgm='off' if ('bgm' in c and c['bgm'] is None) or c.get('bgm_mode') == 'off' else 'late' if c.get('bgm_mode') == 'late' or c.get('bgm_in', 0) > 1.5 else 'full',
-                subs='narrbox' if c.get('narr_style') == 'box' else 'boxnote' if 'boxnote' in styles else 'narr+green' if narr and vc[1] > 180 and vc[0] < 100 else 'narr+think' if 'narr' in styles and 'think' in styles else 'narr' if 'narr' in styles else 'think' if 'think' in styles else 'line',
+                subs='narrchunk' if c.get('narr_chunk') else 'narrbox' if c.get('narr_style') == 'box' else 'boxnote' if 'boxnote' in styles else 'narr+green' if narr and vc[1] > 180 and vc[0] < 100 else 'narr+think' if 'narr' in styles and 'think' in styles else 'narr' if 'narr' in styles else 'think' if 'think' in styles else 'line',
                 frame='white' if c.get('page') == 'white' else 'full' if not c.get('title') or c.get('layout') == 'fancam' else 'band',
                 end='ask' if endtxt.endswith('?') else 'remark' if endtxt else 'plain',
                 mark=next((m[2] for g in segs for m in g.get('marks', []) if m[2] in ('circle', 'spot')), 'none'),

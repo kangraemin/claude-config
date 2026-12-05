@@ -10,7 +10,7 @@
 - 직캠에 내레이션을 넣거나 감동 사연에 괄호 농담을 넣으면 그 종류가 주는 감정이 깨진다.
 - 그래서 종류마다 어울리는 칸만 열어 두고 그 안에서 편마다 바꾼다.
 
-## 1. 오늘(12/05) 좋다고 한 참고 13편
+## 1. 오늘(12/05) 좋다고 한 참고 14편
 | 번호 | 참고 | 사용자 말 | 무엇을 배우나 | 분석 |
 |---|---|---|---|---|
 | R1 | ahi3-EpO1MI 국뽕 | "브금 안 넣다가 넣는 것도 괜찮고, 텍스트 나올 땐 텍스트 소리만" | 빨간 상자 글자 펼침 + 글자 소리만, 음악은 7초부터 | `references/audio-rules.md` 소리 베리에이션 |
@@ -26,6 +26,7 @@
 | R11 | OhQktPfokrE 요즘한국(150.9만) | "처음에 시작할 때 말하는 것도 좋고 영상도 국뽕처럼 좋고" | 샌드위치: 내레이션 예고 → 원본 대사 → 이유 내레이션 → 소감 끝, 제목 흰+연두 | `docs/ref-yojeumhanguk/분석.md` |
 | R12 | lY8juZv1cnI 별개다이쓔(1,096만) | "이것도" | 샌드위치 + 외국 댓글 카드 + 질문 끝, 대사 위 작은 화자 이름 | `docs/ref-byeolgaedaissu/분석.md` 둘째 편 |
 | R13 | -bSzFnUw7Gk 국뽕엔돌핀(127.5만) | "이것도" | 샌드위치 + 화자별 색 대사 + 한마디 소감 끝, 음악 없음 | `docs/ref-gukppongendorphin/분석.md` |
+| R14 | cUlrsewKIiU 요즘한국(35.5만, 구독 8,340의 43배) | (링크만) | 여러 원본 몽타주 + 소문 말투 내레이션만, 노란 자막 2~4단어씩 약 1초마다, 민트 속마음, 전환점 효과음 | `docs/ref-yojeumhanguk/분석.md` 둘째 편 |
 
 ## 2. 고를 축과 설정 키
 시작(open)
@@ -52,6 +53,8 @@
 - `narr+green`: 내레이션 자막(흰) + 원본 사람 말은 초록(R2). make_short.py `"narr_color": [255,255,255]`, `"voice_color": [0,230,0]`.
 - `narr_color` 기본은 초록([0,255,0])이다. 흰 내레이션 자막이 필요하면 꼭 적는다.
 - `narrbox`: 내레이션만, 작은 흰 굵은 글씨(48px) + 줄마다 검정 둥근 띠, 핵심어 `*노랑*`(R10). make_short.py stack 화면은 `"narr_style": "box"`, rankfull 화면은 기본 내레이션(dark_png 검정 박스)이 이 모양이다. 구간마다 `"orig_vol": 0`, 배경음악 없음. 12/05 시험본 nm-vt-explain을 R10과 compare_ref로 대조함.
+- `narrchunk`: 내레이션 자막을 상자 없이 노란 굵은 글씨 + 검은 테두리로, 2~4단어씩 약 1초마다 바꾼다. 속마음은 민트 `•…•`(R14). make_short.py 편에 `"narr_chunk": 9`(한 조각 글자 수), `"sub_box": false`, `"narr_color": [255,230,0]`, 두꺼운 글꼴 `"title_font": "blackhan"`·`"sub_font": "blackhan"`·`"sub_size": 84`, 통영처럼 원본 아래 자막이 박혀 있으면 그 구간 `"box"`로 잘라 낸다. 속마음은 자막 4번째 `{"style": "thought", "x":540, "y":1060}`. 12/05 시험본 nm-vt-montage.
+- 몽타주(R14): 구간마다 `"source"`를 적으면 그 구간만 다른 원본을 쓴다. 내레이션 한 마디마다 그 말을 그대로 보여 주는 화면을 붙인다. 고를 칸이 아니라 국뽕·해외바이럴에서 원본 여러 개를 엮을 때 쓴다.
 - `none`: 글자 없음(R4).
 
 화면 틀(frame)
@@ -81,7 +84,7 @@
 | 동물 감동·구조 사연(C·C2) | narr1, cold | late, full | narr, narr+green | - |
 | 연예인 순위(A-연예인) | cold, hook | full | line | cut |
 | K팝 직캠(E)·아이돌 한 장면(M) | cold | off | none, line | - |
-| 국뽕(놀람민국) | redbox, narrsetup, cold | late, full, off | line | - |
+| 국뽕(놀람민국) | redbox, narrsetup, narrhook, cold | late, full, off | line, narrchunk | - |
 | 해외 사회현상 소개 | narrhook | off | narrbox | - |
 | 해외바이럴(웃음배달)·Viral in Asia·한중일 영상 소개 | cold, narrsetup | off, late | line | - |
 | 신기한 현상·지식 | cold | off, full | boxnote | - |
