@@ -171,7 +171,9 @@ def main():
         sel = '+'.join(f"between(t,{s['a']},{s['b']})" for s in segs)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', p['src'], '-vn', '-af', f"aselect='{sel}',asetpts=N/SR/TB", sp], check=True)
         ratio = own_music(sp, total)
-    if ratio >= 0.5:
+    # 12/05 사용자 "놀람민국 저거 브금 넣으니까 존나 번잡한데": 원본 음악 31%에 말소리까지 있는데 우리 음악을 또 깔아 세 겹이 됐다.
+    # 원본에 음악이 25% 이상 깔려 있으면 우리 음악을 끈다. "bgm": null이면 항상 끈다.
+    if p.get('bgm', '') is None or ratio >= p.get('bgm_off_ratio', 0.25):
         print(f'원본 음악 {ratio:.0%} → 우리 배경음악 끔'); mix_rec = None
     else:
         gain, mix_rec = fit(sp, bgf, total, p.get('bgm_below', 5))
