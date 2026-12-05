@@ -860,11 +860,13 @@ def rtype(env=None, value=None, enter=False):
     v = secret(env) if env else value
     if v is None or "\n" in v:
         raise RuntimeError("rtype: --value 또는 --env 가 필요하고, 줄바꿈은 넣을 수 없음")
-    cmds = f"t:{v}\n" + ("kp:return\n" if enter else "")
+    # 12/05 사용자 "다른거 걸릴만한건": 글자마다 0.04초로 똑같이 치면 기계 티가 난다 → 글자마다 60~180ms, 가끔 쉬었다 친다
+    import random
+    cmds = "".join(("kp:space" if c == " " else f"t:{c}") + f"\nw:{random.randint(60, 180) + (random.random() < .08) * random.randint(200, 500)}\n" for c in v) + ("kp:return\n" if enter else "")
     # 한글 입력기가 켜져 있으면 cliclick이 "hello"를 "ㅗ디ㅣㅐ"로 친다(2026-10-22 실측) → 잠깐 ASCII 자판으로
     prev = input_source() if v.isascii() else None
     try:
-        subprocess.run([*CLI, "-w", "40", "-f", "-"], input=cmds, text=True, check=True, capture_output=True)
+        subprocess.run([*CLI, "-f", "-"], input=cmds, text=True, check=True, capture_output=True)
     finally:
         if prev:
             input_source(prev)
