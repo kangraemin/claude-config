@@ -67,6 +67,15 @@ def open_fail(e):
         return '내레이션 시작 이유(open_why) 없음 — 맥락 없이는 못 알아듣는 영상만 내레이션으로 연다(references/variations.md 시작)'
 
 
+JOB = re.compile(r'actress|actor|idol|singer|배우|아이돌|가수|女優|俳優|アイドル|歌手', re.I)
+def identity_fail(e):
+    """12/06 치어리더 하지원을 배우로 착각해 'Actress' 제목으로 보냄: 제목에 직업을 쓰면 원본 설명·태그로 확인한 근거(identity_note)를 적는다."""
+    t = e.get('title') or (e.get('channel') or {}).get('title') or ''
+    t = ' '.join(t) if isinstance(t, list) else str(t)
+    if JOB.search(t) and not e.get('identity_note'):
+        return f'제목에 직업({JOB.search(t).group(0)})을 썼는데 확인 근거(identity_note) 없음 — 원본 설명·태그로 누구인지 확인한다(동명이인)'
+
+
 def must_show_fail(e):
     """12/05 "30초 부근에 정답안보여주고 넘어가지는거같은데 ?", "다른거짤린건없니": 원본의 정답·이름표·반전 화면을 컷에서 빼먹음.
     make_short 편은 원본에서 꼭 보여야 할 순간을 must_show [[원본 시작, 끝, "무엇"]]으로 적는다(색·장면 검출로 찾은 것 전부).
@@ -146,7 +155,7 @@ def check(v, ep=None, mix=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(identity_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')

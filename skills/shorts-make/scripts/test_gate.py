@@ -7,6 +7,10 @@ t = tempfile.mkdtemp(); bad = []
 def case(n, got, want):
     ok = bool(got) == want; print('OK ' if ok else 'XX ', n, '→', got or '통과'); ok or bad.append(n)
 E = lambda *x: {'title': ['A', 'B'], 'subs': [dict(a=i, b=i + 1, text=s) for i, s in enumerate(x)]}
+case('직업 제목 근거 없음', gate.identity_fail({'title': ['Actress Ha Ji-won', 'x']}), True)
+case('직업 제목 일본어 근거 없음', gate.identity_fail({'title': ['女優ハ・ジウォンが']}), True)
+case('직업 제목 근거 있음', gate.identity_fail({'title': ['Actress X'], 'identity_note': '태그 #배우'}), False)
+case('직업 없는 제목', gate.identity_fail({'title': ['Cheerleader Ha Ji-won']}), False)
 case('영어 채널 한글 자막', gate.lang_fail(E('안녕'), 'en'), True)
 case('영어 채널 구간 안 한글 자막', gate.lang_fail({'title': ['A'], 'segments': [{'subs': [[0, 1, '안녕']]}]}, 'en'), True)
 case('영어 채널 영어 자막', gate.lang_fail(E('hi'), 'en'), False)
