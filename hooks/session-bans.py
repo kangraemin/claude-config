@@ -49,7 +49,11 @@ def on_prompt(d):
         for k, (word, _) in TABLE.items():
             if not re.search(word, sent, re.I):
                 continue
-            if BAN.search(sent) and not re.search(r"(안|못) ?하지 ?마|하지 ?마(세요)?\?|하지 ?말까", sent):
+            # 12/06 "코덱스 다시 써도 돼 — 금지는 오인이었어"가 다시 금지로 기록됨 → 풀기 말이 있으면 풀기 우선
+            if UNBAN.search(sent) and not re.search(r"(안|못) ?(해|써)도 ?돼|허락 ?(없이|전|받기 ?전|하기 ?전)|하라고 ?하기 ?전", sent):
+                if k in bans:
+                    bans.pop(k); changed = True
+            elif BAN.search(sent) and not re.search(r"(안|못) ?하지 ?마|하지 ?마(세요)?\?|하지 ?말까", sent):
                 bans[k] = {"at": time.time(), "said": sent.strip()[:80]}; changed = True
             elif UNBAN.search(sent) and k in bans:
                 bans.pop(k); changed = True
