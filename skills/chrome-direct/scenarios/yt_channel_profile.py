@@ -2,6 +2,7 @@
 """[유튜브] 브랜드 채널 프로필 사진·배너·설명·키워드·거주 국가 채우기 (스튜디오).
 
   yt_channel_profile.py --handle H --id UC... --pic a.png --desc "글" [--banner b.png] [--keywords "a,b"] [--country 대한민국] [--profile "Profile 1"] [--submit]
+  yt_channel_profile.py ... --new-name "새 이름" --new-handle newhandle   # 이름·핸들도 같이 바꿈(핸들은 14일에 2번, 12/05 koreansfirstbite→viralinasia)
   yt_channel_profile.py --handle H --id UC... --settings-only --keywords "a,b" --country 대한민국 --submit   # 키워드·나라만
 
 흐름: youtube.com/channel_switcher에서 채널 전환 → 스튜디오 프로필 → 사진(두 번째 file-selector)·완료 → 설명 insertText → 게시 → 새로고침 확인.
@@ -16,6 +17,7 @@ for k in ("handle", "id"): ap.add_argument("--" + k, required=True)
 ap.add_argument("--pic"); ap.add_argument("--desc"); ap.add_argument("--settings-only", action="store_true")
 ap.add_argument("--profile", default="Profile 1"); ap.add_argument("--submit", action="store_true"); ap.add_argument("--shot")
 ap.add_argument("--banner"); ap.add_argument("--keywords"); ap.add_argument("--country")
+ap.add_argument("--new-name"); ap.add_argument("--new-handle")
 a = ap.parse_args()
 if not a.settings_only and not (a.pic and a.desc): ap.error("--pic --desc 필요")
 if a.settings_only and not a.submit: ap.error("--settings-only는 --submit과 함께")
@@ -46,15 +48,27 @@ if js("return V('input').some(i=>i.value===" + json.dumps(a.handle) + ")?'ok':'n
 time.sleep(3)
 NORM = lambda t: ' '.join(str(t).split())
 if not a.settings_only:
-    # 파일칸 순서: 0 배너, 1 프로필 사진, 2 워터마크. shadow 밖이면 upload_file로 바로 들어간다.
+    # 12/05 완료 버튼은 열린 자르기 창 안의 마지막 버튼만 누른다(첫 버튼을 누르면 배너가 안 바뀐 채 게시됨). 파일칸 순서: 0 배너, 1 프로필 사진, 2 워터마크. shadow 밖이면 upload_file로 바로 들어간다.
     print("사진:", c.upload_file(m, a.pic, selector="input#file-selector", idx=1))
     time.sleep(5)
-    if not wait("const b=V('button').find(b=>b.innerText.trim()==='완료');if(!b)return 'no';b.click();return 'ok'", 15): fail("사진 완료 버튼 없음")
+    if not wait("const bs=V('ytcp-button,button').filter(b=>(b.innerText||'').trim()==='완료'&&b.closest('tp-yt-paper-dialog,ytcp-dialog,[role=dialog]'));const b=bs[bs.length-1];if(!b)return 'no';b.click();return 'ok'", 45): fail("사진 완료 버튼 없음")  # 12/05 다른 작업이 크롬 잠금을 쥐면 자르기 창이 15초 넘게 늦게 뜬다
     time.sleep(3)
     if a.banner:
         print("배너:", c.upload_file(m, a.banner, selector="input#file-selector", idx=0)); time.sleep(6)
-        if not wait("const b=V('button').find(b=>b.innerText.trim()==='완료');if(!b)return 'no';b.click();return 'ok'", 20): fail("배너 완료 버튼 없음")
+        if not wait("const bs=V('ytcp-button,button').filter(b=>(b.innerText||'').trim()==='완료'&&b.closest('tp-yt-paper-dialog,ytcp-dialog,[role=dialog]'));const b=bs[bs.length-1];if(!b)return 'no';b.click();return 'ok'", 20): fail("배너 완료 버튼 없음")
         time.sleep(4)
+    # 이름·핸들 칸: 아이디 없는 input 중 핸들 값을 가진 칸이 핸들, 그 바로 앞 칸이 이름(12/05 실측)
+    FLD = "const ins=V('input').filter(i=>!i.id);const hi=ins.findIndex(i=>i.value===" + json.dumps(a.handle) + ");"
+    def setf(k, v):
+        return js(FLD + "const i=ins[hi+" + str(k) + "];if(!i)return 'no';i.focus();i.select();document.execCommand('insertText',false," + json.dumps(v) + ");i.dispatchEvent(new Event('input',{bubbles:true,composed:true}));i.dispatchEvent(new Event('change',{bubbles:true,composed:true}));return i.value")
+    if a.new_name:
+        r = setf(-1, a.new_name); print("이름:", r)
+        if r != a.new_name: fail("이름 칸 " + str(r))
+    if a.new_handle:
+        r = setf(0, a.new_handle); print("핸들:", r)
+        if r != a.new_handle: fail("핸들 칸 " + str(r))
+        time.sleep(6)
+        print("핸들 확인 글:", js("return V('ytcp-channel-editing-handle-input, #handle-container, .handle-input').map(e=>e.innerText).join(' | ').slice(0,300)"))
     r = js(BOX + "b.focus();document.execCommand('selectAll');document.execCommand('insertText',false," + json.dumps(a.desc) + ");b.dispatchEvent(new InputEvent('input',{bubbles:true,composed:true}));b.blur();return b.innerText.trim()")
     if NORM(r) != NORM(a.desc): fail("설명 " + str(r))
     if not a.submit: print("RESULT: DRY", m); sys.exit(0)
@@ -63,6 +77,10 @@ if not a.settings_only:
     time.sleep(15)
     if not load(): fail("새로고침")
     time.sleep(4)
+    if a.new_name or a.new_handle:
+        vals = js("return JSON.stringify(V('input').filter(i=>!i.id).map(i=>i.value))"); print("이름·핸들 칸:", vals)
+        for v in (a.new_name, a.new_handle):
+            if v and json.dumps(v, ensure_ascii=False) not in vals: fail("저장 안 됨 " + v)
     d = js(BOX + "return b.innerText.trim()"); im = js("return JSON.stringify(V('img').map(i=>i.src).filter(s=>/ggpht|googleusercontent/.test(s)).slice(0,5))")
     print("설명:", d); print("사진 주소:", im)
     if a.shot: c.shot(m, a.shot)

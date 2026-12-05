@@ -5,7 +5,7 @@
 - 채널 표와 원본 구하는 곳: 쇼츠 레포 `docs/ref-krabroad/분석.md`
 - 편별 배운 것: `docs/ref-krabroad/copy-learnings-<ID>.md` (CGJ-Kt-zz28, ZtslxNLxS1Y, KW-lPlDqUGE, EvLT0uS50PY, 3Z5_zIMdbas, e3R3atYZ2QY)
 
-채널이 뭔가 (@koreansfirstbite, 영어)
+채널이 뭔가 (Viral in Asia @viralinasiatv, 옛 @koreansfirstbite, 영어)
 - 한국·일본·중국 등에서 지금 잘나가는 영상·유행을 영어권 사람들에게 보여 주는 채널이다(사용자 11/06, 12/05).
 - 틱톡·더우인 등에서 뜬 것도 소재다.
 - '처음 한 입 먹는 반응' 채널이 아니다(사용자 12/05 "이게 어떻게 한입 먹은 반응 보여주기가 되냐고").
