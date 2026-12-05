@@ -42,9 +42,10 @@ def check(v, mp):
         return '원본 배경 판정을 옛 기준(음악만)으로 잼 — 큰 배경 소리도 세는 지금 렌더러로 다시 렌더(12/05 "자체배경이랑 겹치는데")'
     if m.get('bgm_off'):
         r = m.get('source_music_ratio', 0)
-        return None if r >= 0.5 else f'배경음악을 껐는데 원본 음악이 {r:.0%}뿐'
+        th = m.get('off_ratio', 0.5)   # 렌더러가 적은 끄는 기준(국뽕 0.25, 12/05 "브금 넣으니까 번잡")
+        return None if r >= th else f'배경음악을 껐는데 원본 음악이 {r:.0%}뿐(기준 {th:.0%})'
     if m.get('source_music_ratio') is None: return '원본 음악 비율을 안 잼'
-    if m['source_music_ratio'] >= 0.5: return f"원본 자체 배경(음악·큰 배경 소리)이 {m['source_music_ratio']:.0%}인데 우리 배경음악을 또 깔았음"
+    if m['source_music_ratio'] >= m.get('off_ratio', 0.5): return f"원본 자체 배경(음악·큰 배경 소리)이 {m['source_music_ratio']:.0%}인데 우리 배경음악을 또 깔았음"
     if 'speech_lufs' not in m or 'bgm_lufs' not in m: return '말소리·음악 크기가 안 적힘'
     g = m['speech_lufs'] - m['bgm_lufs']
     if not 3 <= g <= 7: return f'음악이 말소리보다 {g:.1f}dB 작음(3~7이어야 함)'
