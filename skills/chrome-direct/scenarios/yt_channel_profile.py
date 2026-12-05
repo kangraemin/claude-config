@@ -59,8 +59,8 @@ if not a.settings_only:
         time.sleep(4)
     # 이름·핸들 칸: 아이디 없는 input 중 핸들 값을 가진 칸이 핸들, 그 바로 앞 칸이 이름(12/05 실측)
     FLD = "const ins=V('input').filter(i=>!i.id);const hi=ins.findIndex(i=>i.value===" + json.dumps(a.handle) + ");"
-    def setf(k, v):
-        return js(FLD + "const i=ins[hi+" + str(k) + "];if(!i)return 'no';i.focus();i.select();document.execCommand('insertText',false," + json.dumps(v) + ");i.dispatchEvent(new Event('input',{bubbles:true,composed:true}));i.dispatchEvent(new Event('change',{bubbles:true,composed:true}));return i.value")
+    def setf(k, v):  # 12/05 select()가 안 먹어 옛 이름 뒤에 붙음(韓国ちょいネタちょいネタ図鑑) → 다르면 값 직접 넣기
+        return js(FLD + "const i=ins[hi+" + str(k) + "];if(!i)return 'no';i.focus();i.select();i.setSelectionRange&&i.setSelectionRange(0,i.value.length);document.execCommand('insertText',false," + json.dumps(v) + ");if(i.value!==" + json.dumps(v) + "){Object.getOwnPropertyDescriptor(Object.getPrototypeOf(i),'value').set.call(i," + json.dumps(v) + ")}" + "i.dispatchEvent(new Event('input',{bubbles:true,composed:true}));i.dispatchEvent(new Event('change',{bubbles:true,composed:true}));return i.value")
     if a.new_name:
         r = setf(-1, a.new_name); print("이름:", r)
         if r != a.new_name: fail("이름 칸 " + str(r))

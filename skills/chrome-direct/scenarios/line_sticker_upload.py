@@ -4,7 +4,7 @@
   line_sticker_upload.py <png_dir> --en-title T --en-desc D [--ja-title T --ja-desc D] [--zh-title T --zh-desc D] [--areas JP,TW,HK]
                          [--style 6] [--character 14] [--creator "Raemin Kang"] [--submit]
 
-- png_dir: 01.png..24.png(370×320) + main.png(240×240) + tab.png(96×74). drafts/set-kb/line 처럼.
+- png_dir: 01.png..NN.png(370×320, NN=--count 8/16/24/32/40, 기본 24) + main.png(240×240) + tab.png(96×74). drafts/set-kb/line 처럼.
 - 새 항목 폼 → 제목·설명(영/일)·저작권·AI 사용=예·카테고리 → 저장 → 수정 화면에서 판매 지역(선택 국가만) → 이미지 ZIP 업로드.
 - --submit 이 있을 때만 「Request」(심사 요청, 동의 체크 → OK)를 누른다.
 - 멱등: Manage Items 목록에 같은 영어 제목이 있으면 새로 만들지 않고 그 항목의 남은 단계만 한다.
@@ -224,14 +224,14 @@ def fix_areas(t, root, sid, areas):
     raise SystemExit(f"RESULT: BLOCKED 지역 저장 안 됨(수정 화면에 머묾, OK={ok})")
 
 
-def upload(t, root, sid, files, replace=False):
+def upload(t, root, sid, files, replace=False, count=24):
     c.goto(t, f"{BASE}{root}/sticker/{sid}/image")
     time.sleep(5)
     c.shot(t, "/tmp/line_upload_front.png")  # 뒤 탭에선 개수 칸·확인창이 안 그려진다
     close_notices(t)
     # 개수 칸은 한 번도 심사 요청 안 한 항목에만 있다. 8개로 요청되면 고칠 수 없어 항목을 지우고 새로 만들어야 한다
-    n = jj(t, """const s=document.querySelector('[data-test=select-image-amount]');if(!s)return null;const o=[...s.options].find(o=>o.text.trim()=='24');
-      if(s.value==o.value)return 'same';s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));return 'set'""")
+    n = jj(t, """const s=document.querySelector('[data-test=select-image-amount]');if(!s)return null;const o=[...s.options].find(o=>o.text.trim()=='%d');
+      if(s.value==o.value)return 'same';s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));return 'set'""" % count)
     if n is None and replace:  # 이미 요청된 적 있는 항목: 개수는 고정(24)이고 그림만 바꾼다. 개수는 호출한 쪽이 상세 화면에서 확인
         n = "locked"
     if n is None:
@@ -241,8 +241,8 @@ def upload(t, root, sid, files, replace=False):
         click_ok(t, "number of stickers")
         time.sleep(4)
     got = jj(t, "const s=document.querySelector('[data-test=select-image-amount]');return s?s.selectedOptions[0].text.trim():null")
-    if got != "24" and n != "locked":
-        raise SystemExit(f"RESULT: BLOCKED 개수 24 설정 실패({got}) {sid}")
+    if got != str(count) and n != "locked":
+        raise SystemExit(f"RESULT: BLOCKED 개수 {count} 설정 실패({got}) {sid}")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         for p in files:
@@ -284,11 +284,12 @@ def main():
     ap.add_argument("--character", default="16", help="14 Birds, 16 Other, 10 Cats ...")
     ap.add_argument("--creator", default="Raemin Kang")
     ap.add_argument("--no-ai", dest="ai", action="store_false")
+    ap.add_argument("--count", type=int, default=24, choices=[8, 16, 24, 32, 40], help="세트 장수")
     ap.add_argument("--submit", action="store_true")
     ap.add_argument("--keep", action="store_true")
     a = ap.parse_args()
     D = Path(a.png_dir).expanduser()
-    files = [D / f"{i:02d}.png" for i in range(1, 25)] + [D / "main.png", D / "tab.png"]
+    files = [D / f"{i:02d}.png" for i in range(1, a.count + 1)] + [D / "main.png", D / "tab.png"]
     miss = [p.name for p in files if not p.exists()]
     if miss:
         print("RESULT: BLOCKED 파일 없음", miss)
@@ -316,15 +317,15 @@ def main():
             sid = create(t, root, a)
             print("created", sid)
         fix_areas(t, root, sid, a.areas.split(","))
-        empty = upload(t, root, sid, files)
+        empty = upload(t, root, sid, files, count=a.count)
         st, body = status(t, root, sid)
         print("empty slots", empty, "status", st)
         if "required images have not been uploaded" in body:
             print("RESULT: BLOCKED 이미지 업로드 미완료", sid)
             return
         m = re.search(r"No\. of Stickers per Set\s*(\d+)", body)
-        if not m or m.group(1) != "24":
-            print("RESULT: BLOCKED 세트 개수가 24가 아님", m and m.group(1), sid)
+        if not m or m.group(1) != str(a.count):
+            print(f"RESULT: BLOCKED 세트 개수가 {a.count}가 아님", m and m.group(1), sid)
             return
         if not a.submit:
             print("RESULT: FILLED", sid, "(--submit 없음, Request 안 누름)")

@@ -17,7 +17,7 @@ while time.time() - t0 < 40 and not code:
         except OSError: break
         if "\x1b[6n" in buf: os.write(fd, b"\x1b[1;1R"); buf = buf.replace("\x1b[6n", "")
         if "(Y/n)" in buf and "_yn" not in globals(): _yn = 1; os.write(fd, b"Y\r")
-        m = re.search(r"code:\s*([A-Z0-9]{4}-[A-Z0-9]{4})", buf)
+        m = re.search(r"code:\s*([A-Z0-9]{4}-[A-Z0-9]{4})", re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", buf))  # gh가 코드에 색상 코드를 붙인다(12/03)
         if m: code = m.group(1)
         if "Press Enter" in buf: os.write(fd, b"\n")
 if not code: print(buf[-500:]); print("RESULT: FAIL no device code"); sys.exit(1)
@@ -28,16 +28,47 @@ time.sleep(4)
 txt = c.page_text(tab)
 if "Sign in" in txt and "Username or email" in txt:
     c.close_tab(tab); print("RESULT: BLOCKED github 로그아웃 상태(" + a.profile + ")"); sys.exit(2)
-# 코드 칸 8개(또는 1개)에 넣기
-c.js_json(tab, """const v=%r.replace('-','');const ins=[...document.querySelectorAll('input[name^="user-code-"], input#user-code-0, input[type=text]')].filter(i=>i.offsetParent);
-if(ins.length>=8){ins.slice(0,8).forEach((i,k)=>{i.value=v[k];i.dispatchEvent(new Event('input',{bubbles:true}))});}else if(ins[0]){ins[0].value=%r;ins[0].dispatchEvent(new Event('input',{bubbles:true}))}
-return ins.length;""" % (code, code))
-c.js_json(tab, "const b=[...document.querySelectorAll('button,input[type=submit]')].find(b=>/Continue|계속/.test(b.innerText||b.value));if(b)b.click();return !!b;")
+# 12/03: 새 탭이 먼저 계정 선택(select_account)을 띄운다 → Continue로 넘긴 뒤 코드 칸에 넣는다
+FILL = """const v=%r.replace('-','');const ins=[...document.querySelectorAll('input[name^="user-code-"], input#user-code-0, input[type=text]')].filter(i=>i.offsetParent);
+const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+if(ins.length>=8){ins.slice(0,8).forEach((i,k)=>{set.call(i,v[k]);i.dispatchEvent(new Event('input',{bubbles:true}))});}else if(ins[0]){set.call(ins[0],%r);ins[0].dispatchEvent(new Event('input',{bubbles:true}))}
+return ins.length;""" % (code, code)
+CONT = "const b=[...document.querySelectorAll('button,input[type=submit]')].find(b=>/^\\s*(Continue|계속)\\s*$/.test(b.innerText||b.value));if(b)b.click();return !!b;"
+for _ in range(6):
+    txt = c.page_text(tab)
+    if re.search(r"Authorize GitHub CLI|Confirm access", txt): break
+    if "Enter the code" in txt:
+        c.js_json(tab, FILL)
+    c.js_json(tab, CONT); time.sleep(4)
+# sudo 모드 'Confirm access'(GitHub Mobile 승인)가 뜨면 폰 승인을 최대 5분 기다린다. 시간 초과면 Retry를 눌러 다시 보낸다(12/03)
+t2 = time.time(); _said = False
+while time.time() - t2 < 300:
+    time.sleep(3); txt = c.page_text(tab)
+    if "Confirm access" not in txt: break
+    if not _said: print("NEED_MOBILE 휴대폰 GitHub 앱에서 로그인 승인", flush=True); _said = True
+    if re.search(r"timed out|could not verify", txt, re.I):
+        c.js_json(tab, "const b=[...document.querySelectorAll('button,a')].find(b=>/^\\s*Retry\\s*$/.test(b.innerText));if(b)b.click();return !!b;")
+        time.sleep(5)
 for _ in range(10):
     time.sleep(3); txt = c.page_text(tab)
     if re.search(r"Authorize github", txt, re.I):
-        c.js_json(tab, "const b=[...document.querySelectorAll('button')].find(b=>/Authorize/.test(b.innerText)&&!b.disabled);if(b)b.click();return !!b;")
+        # 12/03: Authorize 버튼은 탭이 화면 앞에 있어야 켜진다 → rclick(탭을 앞으로 + 실제 마우스 클릭)
+        st = c.js_json(tab, "const b=[...document.querySelectorAll('button')].find(b=>/^\\s*Authorize/.test(b.innerText));return b?(b.disabled?'disabled':'enabled'):'none';")
+        print("AUTH_BTN", st, flush=True)
+        try: c.rclick(tab, text="Authorize github")
+        except Exception as e: print("rclick", e, flush=True)
     if re.search(r"device is now connected|Congratulations|all set", txt, re.I): break
+    # 12/03: Authorize를 누른 뒤에 sudo 'Confirm access'가 뜬다 → 'Use GitHub Mobile'을 누르고 폰 승인을 최대 5분 기다린다
+    if "Confirm access" in txt:
+        print("NEED_MOBILE 휴대폰 GitHub 앱에서 로그인 승인", flush=True)
+        c.js_json(tab, "const b=[...document.querySelectorAll('button,a')].find(b=>/Use GitHub Mobile|^\\s*Retry\\s*$/.test(b.innerText));if(b)b.click();return !!b;")
+        t3 = time.time()
+        while time.time() - t3 < 300:
+            time.sleep(3); txt = c.page_text(tab)
+            if "Confirm access" not in txt: break
+            if re.search(r"timed out|could not verify", txt, re.I):
+                c.js_json(tab, "const b=[...document.querySelectorAll('button,a')].find(b=>/^\\s*Retry\\s*$/.test(b.innerText));if(b)b.click();return !!b;")
+                time.sleep(5)
 t1 = time.time()
 while time.time() - t1 < 30:
     r, _, _ = select.select([fd], [], [], 1)
