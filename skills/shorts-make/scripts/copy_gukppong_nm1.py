@@ -92,7 +92,9 @@ def main():
     segs, acc, mp = p['segs'], 0.0, []
     for s in segs:
         mp.append((s['a'], s['b'], acc)); acc += s['b'] - s['a']
-    total = acc
+    # 12/05 사용자 "맨끝마무리가 개같은데": 원본이 말 끝나자마자 끊겨 툭 잘렸다. end_hold초 동안 마지막 장면을 멈춰 두고 배경음악이 줄어들며 끝낸다.
+    hold = p.get('end_hold', 0)
+    total = acc + hold
     def to_out(t):
         for a0, b0, o in mp:
             if a0 - 1e-6 <= t <= b0 + 1e-6: return o + t - a0
@@ -103,7 +105,8 @@ def main():
         draw_center(im, s['text'], s.get('sub_y', p.get('sub_y', 1350)), WHITE, p.get('sub_size', 76), MAXW, sw=0 if p.get('sub_box') else 7,
                     name='Pretendard-ExtraBold.otf', box=p.get('sub_box'))
         f = os.path.join(tmp, f's{i}.png'); im.save(f)
-        items.append((f, to_out(s['a']), to_out(s['b'])))
+        e = to_out(s['b']); e = total if hold and e >= acc - 0.05 else e   # 마지막 자막은 멈춘 장면 끝까지
+        items.append((f, to_out(s['a']), e))
     # 12/05 사용자 "첨에 텍스트 촤라락 나올 땐 텍스트 나오는 소리만 나오는 것도 괜찮은 듯"(참고 ahi3-EpO1MI 0~1.5초·6.5초).
     # intro{text, dur, reveal, y, sfx}: 처음 dur초 동안 빨간 상자 글자를 reveal초에 걸쳐 한 글자씩 펼치고, 그동안 원본 소리는 끄고 글자 소리만 낸다.
     # 글자 소리는 참고 0.4초를 ref_sfx_match로 맞춘 1위 textpop_1(점수 0.87). 끝난 뒤 원본 소리가 돌아온다.
@@ -184,7 +187,8 @@ def main():
         fo = '' if i + 1 < len(segs) and abs(segs[i + 1]['a'] - s['b']) < 1e-6 else f",afade=t=out:st={d - 0.02:.3f}:d=0.02"
         fc.append(f"[0:a]atrim={s['a']}:{s['b']},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=stereo{fi}{fo}[a{i}]")
         vl.append(f'[v{i}]'); al.append(f'[a{i}]')
-    fc.append(''.join(x + y for x, y in zip(vl, al)) + f'concat=n={len(segs)}:v=1:a=1[cv][ca]')
+    fc.append(''.join(x + y for x, y in zip(vl, al)) + f'concat=n={len(segs)}:v=1:a=1[cv0][ca0]')
+    fc.append(f"[cv0]tpad=stop_mode=clone:stop_duration={hold:.3f}[cv];[ca0]apad=pad_dur={hold:.3f}[ca]")
     fc.append(f'color=black:s={W}x{H}:r={FPS}:d={total:.3f}[bg];[bg][cv]overlay=0:{vy}:shortest=1[l0];[l0][1:v]overlay=0:0:shortest=1[l1]')
     last = '[l1]'
     for j, (f, t0, t1) in enumerate(items):
