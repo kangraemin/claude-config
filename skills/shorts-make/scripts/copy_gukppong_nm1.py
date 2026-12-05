@@ -105,8 +105,14 @@ def main():
         draw_center(im, s['text'], s.get('sub_y', p.get('sub_y', 1350)), WHITE, p.get('sub_size', 76), MAXW, sw=0 if p.get('sub_box') else 7,
                     name='Pretendard-ExtraBold.otf', box=p.get('sub_box'))
         f = os.path.join(tmp, f's{i}.png'); im.save(f)
-        e = to_out(s['b']); e = total if hold and e >= acc - 0.05 else e   # 마지막 자막은 멈춘 장면 끝까지
+        e = to_out(s['b']); e = (acc if p.get('end_text') else total) if hold and e >= acc - 0.05 else e   # 마지막 자막은 멈춘 장면 끝까지(end_text가 있으면 그 전까지)
         items.append((f, to_out(s['a']), e))
+    # 12/05 사용자 "주제가뭔지맞춰보라며": 원본이 퀴즈를 내고 답 없이 끝났다. end_text는 멈춘 끝 장면(hold)에 크게 띄우는 답.
+    if p.get('end_text') and hold:
+        et = p['end_text']; im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        draw_center(im, et['text'], et.get('y', p.get('sub_y', 1350)), tuple(et.get('color', [255, 214, 0, 255])), et.get('size', 84), MAXW, sw=0,
+                    name='Pretendard-ExtraBold.otf', box=et.get('box', p.get('sub_box')))
+        fe = os.path.join(tmp, 'end.png'); im.save(fe); items.append((fe, acc, total + 0.034))
     # 12/05 사용자 "첨에 텍스트 촤라락 나올 땐 텍스트 나오는 소리만 나오는 것도 괜찮은 듯"(참고 ahi3-EpO1MI 0~1.5초·6.5초).
     # intro{text, dur, reveal, y, sfx}: 처음 dur초 동안 빨간 상자 글자를 reveal초에 걸쳐 한 글자씩 펼치고, 그동안 원본 소리는 끄고 글자 소리만 낸다.
     # 글자 소리는 참고 0.4초를 ref_sfx_match로 맞춘 1위 textpop_1(점수 0.87). 끝난 뒤 원본 소리가 돌아온다.
