@@ -4,6 +4,8 @@
 음악을 끄려면 원본 자체 배경 비율(음악 또는 -35dBFS 넘는 배경 소리, source_music.py) 0.5 이상이어야 한다. 0.5 이상인데 깔면 실패(12/05). 쓰기: mix_check.py 영상 [--mix 기록]"""
 import json, math, os, re, subprocess, sys
 BELOW = 5.0
+SILENT = -60.0      # 이보다 작으면 원본 소리 없음
+MUSIC_ONLY = -14.0  # 음악만 깔 때 크기(유튜브 재생 기준 -14 LUFS)
 
 
 def lufs(f, d):
@@ -14,6 +16,10 @@ def lufs(f, d):
 def fit(speech, bgm, total, below=BELOW):
     """음악에 줄 gain(dB)과 기록. 말소리(섞기 전)와 음악을 각각 재서 below만큼만 작게 한다."""
     s, b = lufs(speech, total), lufs(bgm, total)
+    if s <= SILENT:   # 12/06 하지원 TOP5: 원본 노래(음원 소유권 주장 위험)를 통째로 빼서 말소리가 없다 → 음악만 MUSIC_ONLY 크기로
+        g = MUSIC_ONLY - b
+        print(f'말소리 없음({s:.1f}) 음악 {b:.1f} LUFS → 음악만 {MUSIC_ONLY} LUFS로 {g:+.1f}dB')
+        return g, dict(speech_lufs=s, bgm_lufs=round(b + g, 2), music_only=True)
     g = s - below - b
     print(f'말소리 {s:.1f} 음악 {b:.1f} LUFS → 음악 {g:+.1f}dB')
     return g, dict(speech_lufs=s, bgm_lufs=round(b + g, 2))
@@ -47,6 +53,9 @@ def check(v, mp):
     if m.get('source_music_ratio') is None: return '원본 음악 비율을 안 잼'
     if m['source_music_ratio'] >= m.get('off_ratio', 0.5): return f"원본 자체 배경(음악·큰 배경 소리)이 {m['source_music_ratio']:.0%}인데 우리 배경음악을 또 깔았음"
     if 'speech_lufs' not in m or 'bgm_lufs' not in m: return '말소리·음악 크기가 안 적힘'
+    if m.get('music_only'):
+        if m['speech_lufs'] > SILENT: return '음악만이라고 적었는데 원본 소리가 있음'
+        return None if abs(m['bgm_lufs'] - MUSIC_ONLY) <= 2 else f"음악만인데 크기 {m['bgm_lufs']} LUFS(목표 {MUSIC_ONLY}±2)"
     g = m['speech_lufs'] - m['bgm_lufs']
     if not 3 <= g <= 7: return f'음악이 말소리보다 {g:.1f}dB 작음(3~7이어야 함)'
 
