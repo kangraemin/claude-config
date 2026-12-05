@@ -119,6 +119,8 @@ def check(v, ep=None, mix=None):
     if make:                                                    # 효과음 하나하나·순위 전환·자막·배경음악 끊김
         r = run('python3', f'{D}/qa_short.py', v)
         if r.returncode: add('qa_short: ' + '; '.join(l.strip() for l in (r.stdout + r.stderr).splitlines() if '실패' in l)[:200])
+        r = run('python3', f'{D}/speech_snap.py', ep)         # "사람이 말을 하다가 말어 전부 다"(12/05)
+        if r.returncode: add('말 잘린 컷: ' + '; '.join(l.strip() for l in r.stdout.splitlines() if '한가운데' in l)[:200] + ' → speech_snap.py --fix')
     add(review_fail(v))                                         # "보내기 전에 봐"
     return f
 
