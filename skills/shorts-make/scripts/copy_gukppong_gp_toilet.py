@@ -59,6 +59,7 @@ def note_png(n, path):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('json'); ap.add_argument('--out'); a = ap.parse_args()
+    __import__('sys').path.insert(0, '/Users/ram/.claude/skills/shorts-make/scripts'); __import__('speech_snap').ensure(a.json)  # 컷은 항상 문장 끝에서(12/05)
     d = json.load(open(a.json)); c = d['card']
     out = a.out or f"media/out/{d['id']}.mp4"
     tmp = tempfile.mkdtemp(prefix='gk_')

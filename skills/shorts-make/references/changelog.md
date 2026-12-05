@@ -162,4 +162,18 @@
 ## 2026-12-05 스킬 전체 검토
 - 12/05 전체 검토(skill-creator): 유튜브 받기 규칙을 tv_embedded 1080p로 고침(기본 -f는 360p만 옴), 참고 쇼츠 구간 찾기 `ref_locate.py` 추가(via2 산타 편에서 참고 43초가 쓴 원본 7구간을 찾음), 재업로드 쇼츠를 받으면 공식 원본 + 참고 구간을 뼈대로 하는 절차를 1단계에 넣음, scripts/-h.sep 빈 폴더 지움.
 - 12/05 전체 검토(독립 에이전트 20건): 순위 포맷·화면 배치를 references/rank-format.md로, 소리 규칙을 references/audio-rules.md(포맷별 배경음악 표)로 옮김. 영상 크기 기준 표(실패 40%·목표 60%·연예인 75%), 흐림 기본 0·최대 5%, 확대로 원본 자막 치우기 금지 통일. 구간 끄기 bgm_off·효과음 고정 vol 지시 삭제. Viral in Asia 이름 정리, 포맷 N·도구 목록·description 트리거(외국에 보내·더우인·원본 구간) 추가.
+
+## 2026-12-05 매일 학습
+- 근거: `trend/2026-12-05/learned.md`(https://youtube.com/shorts/QwepCa6rtRU , https://youtube.com/shorts/pgKkPzz3a8k , https://youtube.com/shorts/Jd4RWwcGNgI 등 10편).
+- format-bank: 기존 틀 5개 횟수를 늘렸다(반복+어긋남 16, 반응 얼굴 12, 고정 문구 9, 따뜻한 결말 6, 처음 구도로 끝 7).
+- format-bank: 새 틀 3개(단계 번호 1.0→2.0→3.0, 줄마다 색 낱말, 자막 3단 기대→현실→과부하)를 하루 관찰로 넣었다.
+- our-format.md '3일 연속 확인된 틀': "나쁜 일 → 따뜻한 결말"을 올렸다(12/03~05).
+- 만든 편: kp-en-nakyung-hockey-handicap (원본 https://www.youtube.com/watch?v=j1jva6KxyGE ). 코치 핸디캡 1.0~4.0 반복, 끝까지 짐.
+- make_short.py credit_png: 긴 출처가 520px 상자 밖으로 잘리던 것을 글자를 줄여 넣게 고쳤다("ee Nakyung ... EP.0" 잘림).
+- 만들다 막힌 곳: 원본에 움직이는 작은 한글 괄호 글씨((삐빅))는 cover 좌표가 프레임마다 어긋났다. 그 구간을 빼고 앞 장면으로 바꿨다.
 - 12/05 재확인 반영: 구간 bgm_off·고정 vol 남은 곳 삭제, kp 편 예시 값을 실제 파일 값으로, 배경음악 8·12dB는 참고 실측이고 우리 규칙은 5dB±2(gate.py)로 명시, 포맷 N 배경음악 줄 추가.
+
+## 12/05 컷은 항상 문장 끝에서
+- 사용자: "사람이 말을 하다가 말어 전부 다", "항상 문장끝으로 짜르도록해 스킬수정해".
+- speech_snap.py가 렌더러 8개 설정 형식을 다 읽는다.
+- 렌더러가 시작할 때 경계를 자동으로 고치고, gate.py가 모든 편을 다시 검사한다.

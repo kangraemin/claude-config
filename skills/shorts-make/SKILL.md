@@ -21,7 +21,7 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
 - `tiktok_find.py` 틱톡 후보 찾기·다운로드 허용 확인, `top_comments.py` 원본 인기 댓글
 - 렌더러: `build_fancam.py` 직캠, `build_gamuri.py` 한국인 타겟, `build_copy.py`·`build_raw.py`·`compare3.py` 참고 3종 비교, `copy_<채널>_*.py` 채널 복제(아래 "참고 영상 3종 비교")
 - `douyin.py` 더우인 영상 찾기·받기(로그인 없이 바이두 site:douyin.com 검색 → 영상 페이지 <video> 주소 curl, 12/05. 더우인 웹 검색은 로그인 필수, +82 문자 로그인은 '앱으로 로그인'으로 막힘). `find "汉服 喷火"`, `get <id> --out dir`
-- `speech_snap.py <에피소드.json> [--fix]` 구간 경계가 말 한가운데면 문장 끝까지 늘림(gate.py가 검사)
+- `speech_snap.py <설정.json> [--fix]` 컷 경계가 말 한가운데면 문장 끝까지 늘림. 모든 렌더러가 시작할 때 자동으로 고치고, gate.py가 다시 검사
 - `ref_locate.py 참고.mp4 원본.mp4` 참고 쇼츠가 긴 원본의 몇 초를 썼는지 소리로 찾는다(12/05 사용자 "저부분 잘 찾아낼수있지"). 끝에 `SPAN 원본 a~b`가 나온다. 배경음악이 깔린 참고는 상관이 0.2~0.4로 낮아도 원본 시각이 고르게 이어지면 같은 구간이다.
 - `source_music.py` 원본에 자체 배경음악이 있는 구간 찾기(make_short.py가 자동으로 불러 그 구간 우리 배경음악을 끈다, 사용자 12/02)
 
@@ -111,7 +111,18 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
 python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 ```
 - **모든 편(렌더러 상관없이) `scripts/layout_check.py <완성.mp4>` 필수**. 위·아래 빈칸이 둘 다 150px 미만이거나, 덩어리가 가운데보다 조금 위(위 빈칸/아래 빈칸 0.3~0.75)여야 통과. 정가운데는 밑으로 치우쳐 보인다(12/01·12/02 "가운데보다 좀 더 위"). 쇼츠 레포 `tg_send_video.sh`가 보내기 전에 자동으로 돌려 실패면 안 보낸다(12/02 "이게 가운데정렬된거냐", 같은 지적 4회).
-- **컷이 사람 말 한가운데를 자르면 실패**(12/05 사용자 "사람이 말을 하다가 말어 전부 다"). 1.5초씩 초 단위로 잘라 문장이 끊겼다. `scripts/speech_snap.py <에피소드.json> --fix`가 원본 목소리를 받아써 경계를 문장 끝까지 늘리고, gate.py가 같은 검사로 막는다. 목소리 크기로는 예능 말이 쉬지 않아 못 찾는다.
+- **컷은 항상 문장 끝에서 자른다. 어느 렌더러든 같다**(12/05 사용자 "사람이 말을 하다가 말어 전부 다", "항상 문장끝으로 짜르도록해").
+  - 하키 편은 1.5초씩 초 단위로 잘라서 문장 18곳이 끊겼다.
+  - 렌더러가 시작할 때 `speech_snap.ensure()`가 원본 목소리를 받아써 경계를 문장 끝까지 늘린 뒤 설정 파일에 다시 쓴다.
+  - 고쳐도 남으면 렌더가 멈춘다. 그때는 구간을 손으로 옮긴다.
+  - 붙여 둔 렌더러: make_short.py, ce1_make.py, vb1_build.py, build_gamuri.py, copy_gukppong_nm1.py, copy_gukppong_gp_toilet.py, copy_krabroad_fr3(en).py, build_fancam.py.
+  - 읽는 설정 형식: segments[].src, segs[{a,b}], keep[[a,b]], clips[{src_in,src_out}], cut[a,b], src_in+dur, start+dur.
+  - 구간이 바뀌면 자막·나레이션 시각도 따라 옮긴다. 출력 기준(t0·t1)은 밀린 만큼 옮기고, 원본 기준(a·b·src0·src1)은 구간 안으로 자른다.
+  - 원본 조각을 잘라 이어 붙이는 동물 스크립트(an_*.py)는 자르기 전에 `speech_snap.snap_span(원본, a, b)`로 맞추고 설정에 `"speech_snap": "pre"`를 적는다(예 an_forgot_owner.py).
+  - 형식을 못 읽거나 원본 파일이 없으면 검사가 실패한다. 조용히 통과시키지 않는다.
+  - 참고 복제 렌더러(`clips[{ref_in,...}]`를 쓰는 copy_* 11개·build_copy)는 3종 비교 전용이다. 참고 시각에 묶여 있어 경계를 못 옮기니 새 편에 쓰지 않는다.
+  - 새 렌더러를 만들면 설정을 읽기 전에 같은 한 줄을 넣는다. 새 설정 형식이면 `speech_snap.cuts()`에 더한다.
+  - 목소리 크기로는 못 찾는다. 예능은 말이 쉬지 않아 40초가 한 덩어리로 잡힌다.
 - 원본 자막 흐림(cover)은 기본 0, 최대 5%(COVER_MAX). make_short.py `COVER_MAX=0.05`가 넘으면 렌더를 거부한다(참고 12곳 288장 실측, 흐리는 곳도 자막 한 줄 띠만). 원본 자막은 아래 줄만 잘라 내거나 우리 자막 박스로 덮는다. 못 하면 그 구간을 뺀다(12/02 "흐림을 최소화해야지 20퍼 이지랄").
 - 확대 상한: make_short.py가 원본 높이 720 미만이면 `zoom` > 1을 거부한다(12/02).
 - 직캠 편(포맷 E)은 `scripts/build_fancam.py`로 만든다. 얼굴 따라 세로 자르기·제목 첫 3초·배경음악 없음·mix 기록까지 한다(`references/our-format.md` 포맷 E).

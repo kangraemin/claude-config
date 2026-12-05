@@ -86,6 +86,7 @@ def main():
     ap.add_argument('plan')
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
+    __import__('sys').path.insert(0, '/Users/ram/.claude/skills/shorts-make/scripts'); __import__('speech_snap').ensure(a.plan)  # 컷은 항상 문장 끝에서(12/05)
     p = json.load(open(a.plan))
     tmp = tempfile.mkdtemp(prefix='gamuri_')
     vy = p.get('video_y', 520)

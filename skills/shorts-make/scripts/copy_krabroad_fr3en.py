@@ -202,6 +202,7 @@ def main():
     ap.add_argument('json')
     ap.add_argument('--out')
     a = ap.parse_args()
+    __import__('sys').path.insert(0, '/Users/ram/.claude/skills/shorts-make/scripts'); __import__('speech_snap').ensure(a.json)  # 컷은 항상 문장 끝에서(12/05)
     d = json.load(open(a.json))
     out = a.out or f"media/out/{d['id']}.mp4"
     total = prep(d)

@@ -112,6 +112,7 @@ def text_png(ep, path):
 
 
 def main():
+    __import__('sys').path.insert(0, '/Users/ram/.claude/skills/shorts-make/scripts'); __import__('speech_snap').ensure(sys.argv[1])  # 컷은 항상 문장 끝에서(12/05)
     ep = json.load(open(sys.argv[1]))
     src, start, dur = ep['source'], float(ep['start']), float(ep['dur'])
     sw, sh = probe(src)
