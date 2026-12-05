@@ -2,6 +2,7 @@
 1) demucs(htdemucs, --two-stems vocals, CPU)로 원본 소리를 목소리 / 나머지로 나눈다(원본 옆 <원본>.sep/ 에 한 번만 만들어 둔다).
 2) 나머지 소리를 0.5초씩 잘라, 음이 있는 소리(스펙트럼 평탄도 < 0.45)이고 -50dBFS보다 크면 '음악'으로 본다.
    측정(Weekly Idol·Boys Planet 원본): 잡음·현장음 구간 평탄도 0.59~0.73, 방송 배경음악 구간 0.12~0.42.
+   12/05부터 음이 없어도 -35dBFS 넘는 배경 소리(기계음·현장음)도 센다. 음악만 세다가 via1 모기 편에서 원본 기계음 위에 우리 음악을 깔았다.
 3) make_short.py가 구간마다 음악 칸 비율을 보고 50% 이상이면 그 구간 우리 배경음악을 끈다(bgm_off 자동).
 쓰기: python3 source_music.py <원본.mp4> [시작 끝]  → 0.5초 칸별 표시와 구간 음악 비율
 """
@@ -10,6 +11,8 @@ import numpy as np
 
 WIN = 0.5
 FLAT_MAX = 0.45
+BED_DB = -35  # 12/05 사용자 "비지엠이랑 자체배경이랑 좆같이겹치는데": 음이 없는 배경 소리(기계음·현장음·효과음)도 크면 원본 자체 배경이다.
+# 실측(목소리 뺀 소리 0.5초 칸 중 -35dBFS 넘는 비율): via1 모기 원본 100%(배경 중앙 -26dB, 말소리와 1.7dB 차) / 배경음악 괜찮던 편 an-hide 15%·kp-illit 23%·kp-family 15%.
 DB_MIN = -42  # 12/02 사용자 "동물쇼츠 첨 5위때 bgm 일부러안넣은거 ?": -50이면 -43dB로 거의 안 들리는 원본 음악에도 우리 배경음악을 꺼서 5위 구간이 음악 없이 나옴. -42면 동물 5위 39%(켜짐), 연예인 편 방송 음악 18/25구간(끔) 그대로.
 
 
@@ -27,7 +30,7 @@ def _sep(src):
 
 
 def music_mask(src):
-    cache = src + f'.music{DB_MIN}.json'
+    cache = src + f'.music{DB_MIN}bed{BED_DB}.json'
     if os.path.exists(cache) and os.path.getmtime(cache) >= os.path.getmtime(src):
         return json.load(open(cache))
     import soundfile as sf
@@ -42,7 +45,8 @@ def music_mask(src):
         db = 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
         S = np.abs(np.fft.rfft(x * np.hanning(w)))[band] + 1e-9
         flat = float(np.exp(np.log(S).mean()) / S.mean())
-        flags.append(1 if (flat < FLAT_MAX and db > DB_MIN) else 0)
+        # 음악(음이 있음) 또는 큰 배경 소리면 '원본 자체 배경'. 둘 다 우리 배경음악과 겹쳐 들린다(12/05).
+        flags.append(1 if ((flat < FLAT_MAX and db > DB_MIN) or db > BED_DB) else 0)
     json.dump(flags, open(cache, 'w'))
     return flags
 

@@ -21,13 +21,16 @@ case('제목 가운데', gate.picture_fail(pic(100, 480, 35, 235)), False)
 case('영상 작음(21%)', gate.picture_fail(pic(190, 290, 35, 235)), True)
 v = t + '/an-x.mp4'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=s=1080x1920:d=5', '-f', 'lavfi', '-i', 'sine=d=5', '-shortest', v], check=True)
-def mix(**k): json.dump(dict(dict(duration=5, source_music_ratio=0), **k), open(v + '.mix.json', 'w')); return mix_check.check(v, v + '.mix.json')
+def mix(**k): json.dump(dict(dict(duration=5, source_music_ratio=0, ratio_rule=mix_check.RULE), **k), open(v + '.mix.json', 'w')); return mix_check.check(v, v + '.mix.json')
 case('음악 기록 없음', mix_check.check(v, v + '.mix.json'), True)
 case('음악 너무 작음(15dB)', mix(speech_lufs=-15, bgm_lufs=-30), True)
 case('음악 5dB 작음', mix(speech_lufs=-15, bgm_lufs=-20), False)
 case('원본 음악 있는데 또 깖', mix(source_music_ratio=.72, speech_lufs=-15, bgm_lufs=-20), True)
 case('원본 음악 없는데 끔', mix(bgm_off='x'), True)
 case('원본 음악 있어 끔', mix(bgm_off='x', source_music_ratio=.72), False)
+case('옛 기준(음악만)으로 잰 기록', mix(ratio_rule=None, speech_lufs=-15, bgm_lufs=-20), True)
+# 12/05 via1 모기 편: 원본 기계음이 내내 깔렸는데(배경 큰 칸 100%) 우리 음악을 깖
+case('원본 자체 배경 위에 또 깖(via1)', mix(source_music_ratio=1.0, speech_lufs=-13.9, bgm_lufs=-18.9), True)
 def rev(n=8, h=None, ok=True, same=False):
     json.dump({'sha256': h or gate.sha(v), 'seen': [{'what': '장면 설명 글입니다' + ('' if same else str(i)), 'ok': ok} for i in range(n)]}, open(v + '.review.json', 'w')); return gate.review_fail(v)
 case('안 봄', gate.review_fail(v), True)

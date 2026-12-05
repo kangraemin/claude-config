@@ -1,7 +1,7 @@
 """보내기 전 배경음악 크기 검사. 렌더러가 남긴 <완성>.mix.json을 본다. 기록이 없으면 실패.
 기록: {"duration":초, "speech_lufs":x, "bgm_lufs":y(섞인 크기)} 또는 {"duration":초, "bgm_off":"이유", "source_music_ratio":0.72}
 기준: 음악이 말소리보다 3~7dB 작아야 한다(사용자 2026-11-07 약 5dB, 12/03 "비지엠왤케작음 ?"). ±2dB는 우리가 정한 여유.
-음악을 끄려면 원본 음악 비율 0.5 이상이어야 한다. 쓰기: mix_check.py 영상 [--mix 기록]"""
+음악을 끄려면 원본 자체 배경 비율(음악 또는 -35dBFS 넘는 배경 소리, source_music.py) 0.5 이상이어야 한다. 0.5 이상인데 깔면 실패(12/05). 쓰기: mix_check.py 영상 [--mix 기록]"""
 import json, math, os, re, subprocess, sys
 BELOW = 5.0
 
@@ -26,8 +26,11 @@ def own_music(wav, total):
     return music_ratio(wav, 0, total)
 
 
+RULE = 'music+bed-35'  # source_music.py 판정 기준. 옛 기준(음악만) 기록은 실패로 본다(12/05 via1).
+
+
 def write(out, total, ratio, rec=None):
-    r = dict(duration=round(total, 3), source_music_ratio=round(ratio, 3), **(rec or dict(bgm_off='원본 음악')))
+    r = dict(duration=round(total, 3), source_music_ratio=round(ratio, 3), ratio_rule=RULE, **(rec or dict(bgm_off='원본 음악')))
     json.dump(r, open(out + '.mix.json', 'w'), ensure_ascii=False)
 
 def check(v, mp):
@@ -35,11 +38,13 @@ def check(v, mp):
     m = json.load(open(mp))
     d = float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',v],capture_output=True,text=True).stdout)
     if abs(d - m.get('duration', -9)) > 0.3: return '기록과 영상 길이가 다름(다른 영상의 기록)'
+    if m.get('ratio_rule') != RULE:
+        return '원본 배경 판정을 옛 기준(음악만)으로 잼 — 큰 배경 소리도 세는 지금 렌더러로 다시 렌더(12/05 "자체배경이랑 겹치는데")'
     if m.get('bgm_off'):
         r = m.get('source_music_ratio', 0)
         return None if r >= 0.5 else f'배경음악을 껐는데 원본 음악이 {r:.0%}뿐'
     if m.get('source_music_ratio') is None: return '원본 음악 비율을 안 잼'
-    if m['source_music_ratio'] >= 0.5: return f"원본 음악이 {m['source_music_ratio']:.0%}인데 우리 배경음악을 또 깔았음"
+    if m['source_music_ratio'] >= 0.5: return f"원본 자체 배경(음악·큰 배경 소리)이 {m['source_music_ratio']:.0%}인데 우리 배경음악을 또 깔았음"
     if 'speech_lufs' not in m or 'bgm_lufs' not in m: return '말소리·음악 크기가 안 적힘'
     g = m['speech_lufs'] - m['bgm_lufs']
     if not 3 <= g <= 7: return f'음악이 말소리보다 {g:.1f}dB 작음(3~7이어야 함)'
