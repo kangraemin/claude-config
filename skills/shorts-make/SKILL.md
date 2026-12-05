@@ -118,7 +118,9 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
   - 붙여 둔 렌더러: make_short.py, ce1_make.py, vb1_build.py, build_gamuri.py, copy_gukppong_nm1.py, copy_gukppong_gp_toilet.py, copy_krabroad_fr3(en).py, build_fancam.py.
   - 읽는 설정 형식: segments[].src, segs[{a,b}], keep[[a,b]], clips[{src_in,src_out}], cut[a,b], src_in+dur, start+dur.
   - 구간이 바뀌면 자막·나레이션 시각도 따라 옮긴다. 출력 기준(t0·t1)은 밀린 만큼 옮기고, 원본 기준(a·b·src0·src1)은 구간 안으로 자른다.
-  - 원본 조각을 잘라 이어 붙이는 동물 스크립트(an_*.py)는 자르기 전에 `speech_snap.snap_span(원본, a, b)`로 맞추고 설정에 `"speech_snap": "pre"`를 적는다(예 an_forgot_owner.py).
+  - 원본 조각을 잘라 이어 붙이는 동물 스크립트(an_*.py)는 자르기 전에 `speech_snap.snap_span(원본, a, b, prev_end=같은 원본 앞 조각 끝)`로 맞추고 설정에 `"speech_snap": "pre"`를 적는다.
+  - 이때 조각 길이가 바뀌니 편 JSON 구간·자막 시각은 이어 붙인 위치(marks)에서 계산한다. 시각 숫자를 박아 두면 어긋난다.
+  - 구간 효과음(`sfx`의 시작 기준 초)도 시작이 옮겨진 만큼 자동으로 옮긴다.
   - 형식을 못 읽거나 원본 파일이 없으면 검사가 실패한다. 조용히 통과시키지 않는다.
   - 참고 복제 렌더러(`clips[{ref_in,...}]`를 쓰는 copy_* 11개·build_copy)는 3종 비교 전용이다. 참고 시각에 묶여 있어 경계를 못 옮기니 새 편에 쓰지 않는다.
   - 새 렌더러를 만들면 설정을 읽기 전에 같은 한 줄을 넣는다. 새 설정 형식이면 `speech_snap.cuts()`에 더한다.

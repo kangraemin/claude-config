@@ -70,8 +70,8 @@ def snap(a, b, R, prev_end=None):
 
 class Cut:
     """원본 기준 [a, b] 한 구간. 읽기·쓰기를 설정 형식마다 감싼다."""
-    def __init__(self, get, put, subs=None):
-        self.get, self.put, self.subs = get, put, subs
+    def __init__(self, get, put, subs=None, seg=None):
+        self.get, self.put, self.subs, self.seg = get, put, subs, seg
     a = property(lambda s: s.get()[0]); b = property(lambda s: s.get()[1])
 
 
@@ -82,7 +82,7 @@ def cuts(e):
     src = lambda *ks: next((e[k] for k in ks if isinstance(e.get(k), str)), None)
     if any('src' in x for x in e.get('segments', [])):
         L = [x for x in e['segments'] if 'src' in x]
-        return src('source', 'src'), [Cut(lambda x=x: x['src'], lambda a, b, x=x: x.__setitem__('src', [a, b]), x.get('subs')) for x in L]
+        return src('source', 'src'), [Cut(lambda x=x: x['src'], lambda a, b, x=x: x.__setitem__('src', [a, b]), x.get('subs'), x) for x in L]
     if e.get('segs') and isinstance(e['segs'][0], dict) and 'a' in e['segs'][0]:
         return src('src', 'src_file', 'source'), [pair(x, 'a', 'b') for x in e['segs']]
     if e.get('keep'):
@@ -134,6 +134,9 @@ def fix(e, C, R):
         if pe is not None and na < pe and a0 >= pe - 1.0: na = pe
         pe = nb
         c.put(na, nb)
+        for f in (c.seg or {}).get('sfx', []):     # 구간 효과음은 시작 기준 초(음수는 끝 기준이라 둠)
+            if isinstance(f, list) and len(f) > 1 and isinstance(f[1], (int, float)) and f[1] >= 0:
+                f[1] = round(max(0, f[1] - (na - a0)), 3)
         S = c.subs
         if S:                                    # make_short 구간 자막(원본 기준 초)
             for u in S:
@@ -179,10 +182,13 @@ def run(path, do_fix=False, quiet=False):
     return len(B)
 
 
-def snap_span(src, a, b, lang=''):
-    """원본 파일 한 조각 [a, b]를 문장 끝으로 맞춰 돌려준다. 조각을 잘라 이어 붙이는 스크립트(an_*.py)용."""
+def snap_span(src, a, b, lang='', prev_end=None):
+    """원본 파일 한 조각 [a, b]를 문장 끝으로 맞춰 돌려준다. 조각을 잘라 이어 붙이는 스크립트(an_*.py)용.
+    같은 원본의 앞 조각 끝을 prev_end로 주면 겹치지 않게 한다(같은 말 두 번 방지).
+    조각 길이가 바뀌므로 편 JSON의 구간·자막 시각은 이어 붙인 위치(marks)로 계산해야 한다. 숫자를 박아 두지 않는다."""
     R = [u[:2] for u in utterances(src, max(0, (a - 5) // 30 * 30), (b // 30 + 1) * 30, lang)]
-    na, nb = snap(a, b, R)
+    na, nb = snap(a, b, R, prev_end)
+    if prev_end is not None and na < prev_end: na = prev_end
     if inside(na, R) or inside(nb, R):
         sys.exit(f'{src} {a}~{b} 말 한가운데서 잘림이 남음. 구간을 손으로 옮기세요')
     return na, nb
