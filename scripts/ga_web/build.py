@@ -282,8 +282,11 @@ try{TAB=localStorage.getItem('ga-tab')||'web'}catch(e){}
 const Y=D.yt||{snaps:[],names:{},lang:{}},YS=Y.snaps,ytName=h=>Y.names[h]||h,YL=Y.lang||{},YG=['한국','영어','일본','기타'];
 const YH=[...new Set(YS.flatMap(s=>Object.keys(s.ch)))];
 const ytTot=(i,h)=>{const c=YS[i]&&YS[i].ch[h];return c?Object.values(c).reduce((t,x)=>t+(x[0]||0),0):null};
-// 그날 늘어난 조회수 = 그날 수집 - 앞 수집(앞 수집에 없던 영상은 조회수 전부)
-function ytGain(i,h){if(i<=0)return null;const c=YS[i].ch[h];if(!c)return null;const p=YS[i-1].ch[h]||{};return Object.entries(c).reduce((t,[id,x])=>t+Math.max(0,(x[0]||0)-((p[id]||[0])[0]||0)),0)}
+// 그날 늘어난 조회수 = 그날 끝(다음 날 첫 수집, 없으면 그날 마지막 수집) - 그날 시작(그날 첫 수집, 없으면 전날 마지막 수집). 시작에 없던 영상은 조회수 전부
+const ytS=(i,h)=>YS[i].first?(YS[i].first[h]||{}):i>0?(YS[i-1].ch[h]||{}):null;
+const ytE=(i,h)=>YS[i+1]&&YS[i+1].first&&YS[i+1].first[h]?YS[i+1].first[h]:YS[i].ch[h];
+const ytWin=i=>{const a=YS[i].first?YS[i].fat:i>0?YS[i-1].at:'',b=YS[i+1]&&YS[i+1].first?YS[i+1].fat:YS[i].at,t=x=>{const d=x.split(/[-T:]/);return`${+d[1]}/${+d[2]} ${+d[3]}시`};return a?t(a)+' ~ '+t(b):''};
+function ytGain(i,h){const c=ytE(i,h),p=ytS(i,h);if(!c||!p)return null;return Object.entries(c).reduce((t,[id,x])=>t+Math.max(0,(x[0]||0)-((p[id]||[0])[0]||0)),0)}
 const ylab=i=>{const k=YS[i].key,d=k.split('-');return`${+d[1]}/${+d[2]} (${'일월화수목금토'[new Date(k+'T12:00:00').getDay()]})`};
 const rng=(a,b)=>{const r=[];for(let i=a;i<b;i++)r.push(i);return r};
 function yctx(){const L=YS.length;if(!L)return null;
@@ -297,16 +300,16 @@ function renderYT(){const C=yctx();$('cap').textContent='조회수가 많이 늘
   const L=YS.length;$('when').textContent=C.when;$('prev').disabled=MODE=='d'?YIDX>=L-1:SH>=L-+MODE;$('next').disabled=MODE=='d'?YIDX<=0:SH<=0;
   const pk=$('pick');pk.min=YS[0].key;pk.max=YS[L-1].key;pk.value=YS[C.pos].key;
   const tot=sum(YH.map(C.cur)),ptot=sum(YH.map(C.prev)),tp=pc(tot,ptot),keys=C.idx.map(i=>YS[i].key),vals=C.idx.map(i=>sum(YH.map(h=>ytGain(i,h))));
-  $('sum').innerHTML=`<div class="lb">${MODE=='d'?'쇼츠 조회수 늘어난 수':MODE+'일 동안 늘어난 쇼츠 조회수'}</div><div class="big">${f(tot)}회</div>${MODE!='d'?`<div class="lb">하루 평균 ${f(tot/C.days)}회</div>`:''}<div class="chg ${tp.c}">${ptot==null?'비교할 앞 기간 없음':C.cmp+' '+tp.t}</div><div class="lb">전체 누적 ${f(sum(YH.map(h=>ytTot(C.pos,h))))}회 · ${esc(YS[C.pos].at.replace('T',' '))} 수집</div>${chart(keys,vals,C.hi,'회')}`;
+  $('sum').innerHTML=`<div class="lb">${MODE=='d'?'쇼츠 조회수 늘어난 수':MODE+'일 동안 늘어난 쇼츠 조회수'}</div><div class="big">${f(tot)}회</div>${MODE!='d'?`<div class="lb">하루 평균 ${f(tot/C.days)}회</div>`:''}<div class="chg ${tp.c}">${ptot==null?'비교할 앞 기간 없음':C.cmp+' '+tp.t}</div><div class="lb">전체 누적 ${f(sum(YH.map(h=>ytTot(C.pos,h))))}회 · ${MODE=='d'&&ytWin(C.pos)?esc(ytWin(C.pos))+' 사이 늘어난 수':esc(YS[C.pos].at.replace('T',' '))+' 수집'}</div>${chart(keys,vals,C.hi,'회')}`;
   const rows=YH.filter(h=>YS[C.pos].ch[h]).map(h=>{const v=C.cur(h),pv=C.prev(h),p=pc(v,pv),nv=Object.keys(YS[C.pos].ch[h]).length;
     return{v:v||0,h:`<li class="row" data-h="${esc(h)}"><div><div class="nm">${esc(ytName(h))}</div><div class="ln"><div class="ds">쇼츠 ${nv}편 · 누적 ${f(ytTot(C.pos,h))}회</div>${spark(C.idx.map(i=>ytGain(i,h)))}<div><div class="v">${f(v)}회</div><div class="c ${p.c}">${p.t}</div></div></div></div><div class="go" aria-hidden="true">›</div></li>`,g:YL[h]||'기타'}}).sort((a,b)=>b.v-a.v);
   $('list').innerHTML=YG.map(g=>{const rs=rows.filter(r=>r.g==g);return rs.length?`<li class="gh">${g} 채널</li>`+rs.map(r=>r.h).join(''):''}).join('');  // 12/06 사용자 "한국채널 영어채널 일본채널 구분해서"
   document.querySelectorAll('#list .row').forEach(r=>r.onclick=()=>ytDetail(r.dataset.h))}
 function ytDetail(h){OPEN='yt:'+h;const C=yctx(),L=YS.length,f0=YS.findIndex(s=>s.ch[h]),ki=rng(Math.max(0,Math.min(f0,L-14),L-30),L);  // 새 채널도 14칸은 그려 막대 하나가 화면을 다 덮지 않게
   const keys=ki.map(i=>YS[i].key),vs=ki.map(i=>ytGain(i,h)),hi=ki.map((i,j)=>C.idx.includes(i)?j:-1).filter(j=>j>=0);
-  const v=C.cur(h),pv=C.prev(h),p=pc(v,pv),c=YS[C.pos].ch[h]||{},pr=C.pos>0?(YS[C.pos-1].ch[h]||{}):null;
+  const v=C.cur(h),pv=C.prev(h),p=pc(v,pv),c=YS[C.pos].ch[h]||{},pr=ytS(C.pos,h),ce=ytE(C.pos,h)||{};
   const vids=Object.entries(c).sort((a,b)=>(b[1][3]||'').localeCompare(a[1][3]||'')||b[1][0]-a[1][0]);
-  const rows=vids.map(([id,x])=>{const d=x[3]?x[3].split('-'):null,g=pr?(x[0]||0)-((pr[id]||[0])[0]||0):null;
+  const rows=vids.map(([id,x])=>{const d=x[3]?x[3].split('-'):null,g=pr?((ce[id]||x)[0]||0)-((pr[id]||[0])[0]||0):null;
     return`<tr><td>${d?`${+d[1]}/${+d[2]}`:'-'}</td><td class="vt"><a href="https://youtube.com/shorts/${esc(id)}" target="_blank" rel="noopener">${esc(x[4]||id)}</a></td><td>${f(x[0])}</td><td class="${g>0?'up':''}">${g==null?'-':(g>0?'+':'')+f(g)}</td></tr>`}).join('');
   $('det').innerHTML=`<button class="back" id="back">‹ 목록으로</button><div class="sum"><div class="lb">${esc(ytName(h))} · ${esc(C.when)} 늘어난 조회수</div><div class="big">${f(v)}회</div>
     <div class="chg ${p.c}">${pv==null?'비교할 앞 기간 없음':C.cmp+' '+p.t}</div><div class="lb">쇼츠 ${vids.length}편 · 누적 ${f(ytTot(C.pos,h))}회</div>${chart(keys,vs,hi,'회')}</div>
@@ -430,7 +433,19 @@ def yt():
                 continue
             ch.setdefault(x['handle'], {})[x['id']] = [x.get('views') or 0, x.get('likes'), x.get('comments'), x.get('date'), html.unescape(x.get('title') or '').replace(' #shorts', '')]
         if ch:
-            snaps.append({'key': f.stem, 'at': d.get('at', ''), 'ch': ch})
+            s = {'key': f.stem, 'at': d.get('at', ''), 'ch': ch}
+            ff = f.with_name(f.stem + '-first.json')  # 그날 첫 수집(sns_stats.py가 남김). 하루 = 그날 첫 수집 ~ 다음 날 첫 수집(12/06 "전날이랑 비교하는거맞지")
+            if ff.exists():
+                try:
+                    fd = json.loads(ff.read_text())
+                    fc = {}
+                    for x in fd.get('items', []):
+                        if x.get('site') == 'yt' and x.get('id'):
+                            fc.setdefault(x['handle'], {})[x['id']] = [x.get('views') or 0]
+                    s['first'], s['fat'] = fc, fd.get('at', '')
+                except Exception:
+                    pass
+            snaps.append(s)
     return {'snaps': snaps, 'names': YT_NAMES, 'lang': G.SHORTS_LANG}
 
 
