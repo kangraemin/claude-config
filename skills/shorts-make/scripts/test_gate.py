@@ -29,6 +29,29 @@ def pic(y0, y1, l, rr):
 case('제목 왼쪽 붙음', gate.picture_fail(pic(100, 480, 1, 200)), True)
 case('제목 가운데', gate.picture_fail(pic(100, 480, 35, 235)), False)
 case('영상 작음(21%)', gate.picture_fail(pic(190, 290, 35, 235)), True)
+# 12/06 RESCENE: 둘로 나뉜 화면 가운데(띠+벽)만 확대해 얼굴 0 → 1초 넘게 이어지면 막는다
+case('사람 없는 프레임 1초 이어짐', gate.faceless_runs([True, False, False, True]), True)
+case('사람 없는 프레임 0.5초만', gate.faceless_runs([True, False, True]), False)
+case('끝까지 사람 없음', gate.faceless_runs([False, False, False]), True)
+_src = '/Users/ram/programming/vibecoding/쇼츠/media/idol-rescene/ijkXse3qPG4.mp4'
+if os.path.exists(_src):
+    fl = t + '/kp-faceless.mp4'   # 원본 878초 가운데 띠·벽 부분만 잘라 세로 영상으로(틀린 예)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '878', '-t', '3', '-i', _src, '-vf', 'crop=iw*0.14:ih*0.76:iw*0.43:0,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920', '-an', fl], check=True)
+    case('얼굴 없는 가운데 확대(RESCENE)', gate.faceless_fail(fl), True)
+    ok_ = t + '/kp-face.mp4'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '862', '-t', '3', '-i', _src, '-vf', 'crop=iw*0.45:ih*0.76:iw*0.03:0,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920', '-an', ok_], check=True)
+    case('얼굴 보이는 한쪽 자르기', gate.faceless_fail(ok_), False)
+_hk = '/Users/ram/programming/vibecoding/쇼츠/media/idol-nakyung/j1jva6KxyGE.mp4'
+if os.path.exists(_hk):
+    # 12/06 하키: 원본에 박힌 "아이스하키 5점 내기"가 영상 칸에 크게 보임(틀린 예)
+    hg = t + '/kp-en-hangul.mp4'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '788.6', '-t', '6', '-i', _hk, '-vf', 'crop=iw*0.5:ih:iw*0.05:0,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920', '-an', hg], check=True)
+    case('원본 한글 보임(하키 내기)', bool(gate.hangul_fail(hg, {'lang': 'en'})), True)
+    case('한국어 채널은 예외', bool(gate.hangul_fail(hg, {'lang': 'ko'})), False)
+    hc = t + '/kp-en-clean.mp4'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '796', '-t', '3.2', '-i', _hk, '-vf', 'crop=iw*0.5:ih*0.6:iw*0.3:0,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920', '-an', hc], check=True)
+    case('한글 없는 컷', bool(gate.hangul_fail(hc, {'lang': 'en'})), False)
+case('동물 채널 예외', gate.faceless_fail(t + '/an-zoo.mp4'), False)
 v = t + '/an-x.mp4'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=s=1080x1920:d=5', '-f', 'lavfi', '-i', 'sine=d=5', '-shortest', v], check=True)
 def mix(**k): json.dump(dict(dict(duration=5, source_music_ratio=0, ratio_rule=mix_check.RULE), **k), open(v + '.mix.json', 'w')); return mix_check.check(v, v + '.mix.json')
@@ -41,6 +64,10 @@ case('원본 음악 있어 끔', mix(bgm_off='x', source_music_ratio=.72), False
 case('옛 기준(음악만)으로 잰 기록', mix(ratio_rule=None, speech_lufs=-15, bgm_lufs=-20), True)
 # 12/05 via1 모기 편: 원본 기계음이 내내 깔렸는데(배경 큰 칸 100%) 우리 음악을 깖
 case('원본 자체 배경 위에 또 깖(via1)', mix(source_music_ratio=1.0, speech_lufs=-13.9, bgm_lufs=-18.9), True)
+# 12/06 하지원 TOP5: 원본 노래를 통째로 빼고 음악만 깖
+case('음악만 -14', mix(speech_lufs=-70, bgm_lufs=-14.2, music_only=True), False)
+case('음악만인데 너무 작음', mix(speech_lufs=-70, bgm_lufs=-30, music_only=True), True)
+case('음악만이라면서 원본 소리 있음', mix(speech_lufs=-20, bgm_lufs=-14, music_only=True), True)
 def rev(n=8, h=None, ok=True, same=False):
     json.dump({'sha256': h or gate.sha(v), 'seen': [{'what': '장면 설명 글입니다' + ('' if same else str(i)), 'ok': ok} for i in range(n)]}, open(v + '.review.json', 'w')); return gate.review_fail(v)
 case('안 봄', gate.review_fail(v), True)
