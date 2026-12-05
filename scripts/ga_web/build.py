@@ -152,7 +152,7 @@ def load():
         doc['top'] = [b for b in doc['top'] if b['t'] not in ('나빠진 것', '좋아진 것')]  # 하루가 안 끝나 평소와 견주면 다 나빠 보인다
         live = {'key': 'live', 'label': '지금', 'range': f'{at.month}/{at.day} 0시 ~ {at:%H:%M}', 'doc': doc,
                 'sum': [summary({'blocks': [{'t': b['t'], 'items': [i.replace('오늘 ', '어제 ', 1) for i in b['items']]} for b in s['blocks']]}) for s in doc['svcs']],
-                'at': meta['at']}
+                'at': meta['at'], 'rt': meta.get('rt')}
     return days, live
 
 
@@ -346,7 +346,7 @@ function render(){
   const C=ctx();$('when').textContent=C.when;$('prev').disabled=MODE=='d'?IDX>=days.length-1:SH>=full.length-+MODE;$('next').disabled=MODE=='d'?IDX<=0:SH<=0;
   const pk=$('pick');pk.min=full[0].key;pk.max=days[0].key=='live'?today:full[full.length-1].key;pk.value=MODE=='d'?(days[IDX].key=='live'?today:days[IDX].key):C.keys[C.keys.length-1];
   const tp=C.live?{t:'',c:''}:pc(C.tot,C.ptot);
-  $('sum').innerHTML=`<div class="lb">${C.lbl}</div><div class="big">${f(C.tot)}명</div>${MODE!='d'?`<div class="lb">하루 평균 ${f(C.tot/C.days)}명</div>`:''}<div class="chg ${tp.c}">${C.live?`어제 하루 ${f(C.ptot)}명`:(C.ptot==null?'비교할 앞 기간 없음':`${C.cmp} ${tp.t}`)}</div>${chart(C.keys,C.keys.map(webTot),C.hi)}`+srcBox(C.keys.filter((k,i)=>C.hi.includes(i)),order.filter(n=>useWeb[n]));
+  $('sum').innerHTML=`<div class="lb">${C.lbl}</div><div class="big">${f(C.tot)}명</div>${MODE!='d'?`<div class="lb">하루 평균 ${f(C.tot/C.days)}명</div>`:''}<div class="chg ${tp.c}">${C.live?`어제 하루 ${f(C.ptot)}명`+(D.live&&D.live.rt!=null?`<br>갱신한 때 최근 30분 접속 ${f(D.live.rt)}명 · GA는 오늘 숫자를 몇 시간 늦게 채워요`:''):(C.ptot==null?'비교할 앞 기간 없음':`${C.cmp} ${tp.t}`)}</div>${chart(C.keys,C.keys.map(webTot),C.hi)}`+srcBox(C.keys.filter((k,i)=>C.hi.includes(i)),order.filter(n=>useWeb[n]));
   const rows=[],zero=[];
   order.forEach(n=>{const v=C.cur(n);if(v==null)return;const sv=C.keys.map(k=>val(n,k));if(!v&&!sv.some(x=>x)){zero.push(n);return}
     const p=pc(v,C.prev(n)),pv=C.prev(n),dd=C.live||pv==null?null:v-pv;const e=MODE=='d'&&S[n][days[IDX].key]?S[n][days[IDX].key].eng:null;

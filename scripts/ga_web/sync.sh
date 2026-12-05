@@ -33,6 +33,7 @@ if [ "$REQ" -gt "$DONE" ]; then
   for s in "" -full -detail; do [ -f "$C/$T$s.txt" ] && cp -p "$C/$T$s.txt" "$B/"; done
   if python3 "$HOME/.claude/scripts/ga_daily_report.py" --day "$T" --dry-run --no-ai --force >> "$LOG" 2>&1 && [ -f "$C/$T.txt" ]; then
     cp "$C/$T.txt" "$C/live.txt"; echo "{\"at\": $NOW}" > "$C/live.json"
+    timeout 120 python3 "$D/realtime.py" "$C/live.json" >> "$LOG" 2>&1 || echo "rt FAIL" >> "$LOG"
   else echo "live FAIL" >> "$LOG"; fi
   for s in "" -full -detail; do rm -f "$C/$T$s.txt"; [ -f "$B/$T$s.txt" ] && cp -p "$B/$T$s.txt" "$C/"; done
   rm -rf "$B"
