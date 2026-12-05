@@ -80,7 +80,22 @@
       "ReadMcpResourceDirTool",
       "FetchInboxMessage",
       "SendFeedback",
-      "ReportFindings"
+      "ReportFindings",
+      "mcp__claude-artifacts__*",
+      "mcp__plugin_ait_ait-console__*",
+      "mcp__plugin_ait_apps-in-toss-docs__*",
+      "mcp__plugin_openseo_openseo__*",
+      "mcp__plugin_productivity_asana__*",
+      "mcp__plugin_productivity_atlassian__*",
+      "mcp__plugin_productivity_clickup__*",
+      "mcp__plugin_productivity_linear__*",
+      "mcp__plugin_productivity_monday__*",
+      "mcp__plugin_productivity_notion__*",
+      "mcp__plugin_productivity_slack__*",
+      "EnterPlanMode",
+      "ExitPlanMode",
+      "SendToProject",
+      "SendToProjectContext"
     ],
     "deny": [],
     "ask": [],
@@ -89,6 +104,7 @@
       "/Users/ram/claude-library"
     ]
   },
+  "model": "opus",
   "skillOverrides": {
     "accessibility-compliance": "user-invocable-only",
     "airflow-dag-patterns": "user-invocable-only",
@@ -465,16 +481,6 @@
       }
     ],
     "PreToolUse": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/answer-question-first.py",
-            "timeout": 5
-          }
-        ]
-      },
       {
         "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
         "hooks": [

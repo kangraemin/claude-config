@@ -1,7 +1,7 @@
 # Global Rules
 
 ## 사용자 말 받는 법 (최우선) <!-- why: decisions/_global/process/answer-users-last-message-first-hooks-never-hijack-reply.md -->
-- 막는 장치: answer-question-first.py(답 먼저), ram-proxy-gate.py check_understood(욕·'아니' 뒤 '이해했어요' 줄 없으면 막음)
+- 막는 장치: ram-proxy-gate.py check_understood(욕·'아니' 뒤 '이해했어요' 줄 없으면 막음)
 - 답 첫 줄은 사용자의 **마지막 메시지**에 대한 답이다. 백그라운드 작업·훅·기록 점검 얘기로 시작하지 않는다(10/30~31 교정 70건 중 13건이 이것: "시장조사 해와" → "library 점검 띄웠어요").
 - library 점검·기록 에이전트의 시작과 완료는 사용자에게 말하지 않는다. 사용자 일의 결과만 말한다.
 - 짧은 말("1,2 합치라고", "이전 기록 누가 갖고 있어")이 가리키는 것은 **사용자의 직전 메시지들**에서 찾는다. 내 직전 답에서 찾지 않는다.
