@@ -27,6 +27,7 @@
 - `cold`: 첫 프레임부터 사건, 소개 없음(R4·R5·R6). 설정 없음.
 - `redbox`: 빨간 상자 글자가 한 글자씩 펼쳐지고 그동안 원본 소리 끄고 글자 소리만(R1). copy_gukppong_nm1.py `"intro": {"text","dur","reveal"}`. 이 렌더러(놀람민국)에만 있다. make_short.py의 자막 스타일 `redbox`와는 다른 것이다.
 - `narr1`: 처음 1초는 내레이션만, 그 뒤 음악(R2). make_short.py `"bgm_in": 1.0`.
+- `narrhook`: 음악은 처음부터 깔고 첫 2초 내레이션 한 문장으로 기대를 건다(R8 "페이커급 무빙을 보여주는 남자라는데요"). make_short.py 첫 구간 `narr`, `bgm_in` 없음.
 - `hook`: 제목 위 흰 상자 한 줄 훅(동물사전, our-format.md 포맷 A-동물). make_short.py `"hook"`.
 
 배경음악(bgm)
@@ -38,6 +39,7 @@
 
 장면 자막(subs)
 - `narr+think`: 설명 줄이 1~2초마다 + 작은 괄호 속마음(동물사전). make_short.py style `narr`·`think`.
+- `narr`: 설명 줄이나 내레이션 자막만, 속마음 없음(옛 동물 편 dog-baby, R2 앞 16초). make_short.py style `narr`.
 - `think`: 설명 줄 없이 괄호 속마음 하나만(R3). make_short.py style `think`만 쓴다. qa의 '설명 줄 60% 미만' 경고는 이 선택이면 무시한다.
 - `line`: 대사 번역(돼지감자·R6). 
 - `boxnote`: 흰 둥근 박스 두 줄 해설이 2~3초마다(R7). 지금 렌더러에 전용 스타일이 없다, 쓰려면 먼저 만든다.
@@ -66,18 +68,19 @@
 ## 3. 종류별로 열어 둔 칸
 | 종류(포맷) | 시작 | 배경음악 | 장면 자막 | 전환 |
 |---|---|---|---|---|
-| 동물 순위(A-동물) | hook, cold | full, late | narr+think, think | cut, black |
-| 동물 감동·구조 사연(C·C2) | narr1, cold | late, full | narr+green | - |
+| 동물 순위(A-동물) | hook, cold | full, late | narr+think, narr, think | cut, black |
+| 동물 감동·구조 사연(C·C2) | narr1, cold | late, full | narr, narr+green | - |
 | 연예인 순위(A-연예인) | cold, hook | full | line | cut |
 | K팝 직캠(E)·아이돌 한 장면(M) | cold | off | none, line | - |
 | 국뽕(놀람민국) | redbox, cold | late, full, off | line | - |
 | 해외바이럴(웃음배달)·Viral in Asia·한중일 영상 소개 | cold | off, late | line | - |
 | 신기한 현상·지식 | cold | off, full | boxnote | - |
-| 동물 한 장면(놀라움·웃음) | narr1, cold | full | think | - |
+| 동물 한 장면(놀라움·웃음) | narrhook, narr1, cold | full | narr+think | - |
 | 한 장면 그대로(N) | cold | off | line | - |
 - 화면 틀(frame)은 한 장면 그대로(N)·신기한 현상에 `white`·`band`, K팝 직캠에 `full`을 연다. 나머지 종류는 `band`다.
 - 한중일 영상 소개(사용자 12/05 RUBbs1FvXV4 "이런 것도 외국에 보내면 되잖아")는 Viral in Asia 줄을 쓴다.
-- 끝(end)과 짚기(mark)는 한 장면형(동물 한 장면·국뽕·해외바이럴·신기한 현상)에만 연다. 동물 한 장면은 end `ask`·`plain`, mark `circle`·`spot`·`none`.
+- 끝(end)과 짚기(mark)는 지금 동물 한 장면에만 연다: end `ask`·`plain`, mark `circle`·`spot`·`none`. 다른 종류에 열려면 참고를 찾아 근거를 적고 pick_variation.py CELLS도 같이 고친다.
+- end `ask`는 내레이션으로 만들므로 자막에 `narr`가 들어간 칸(`narr+think`)과 같이 쓴다.
 - 칸에 없는 조합은 쓰지 않는다.
 - 예: 직캠에 narr1·redbox를 넣지 않는다(R4는 글자 0개가 매력이다).
 - 예: 동물 순위엔 내레이션 목소리가 없어 narr1을 쓸 수 없다(SKILL.md 동물 순위 줄).
@@ -88,6 +91,9 @@
 - 편 설정에 고른 것을 적는다: `"variation": {"open": "narr1", "bgm": "late", "subs": "think", "trans": "black"}`(한 장면형은 `"end"`·`"mark"`도).
 - 그 값에 맞는 실제 키(`bgm_in`·`intro`·`bgm_mode`·`transition`·자막 style)도 같이 넣는다. `variation`은 기록일 뿐 렌더러가 읽지 않는다.
 - 고르기 전에 `python3 scripts/pick_variation.py <종류> <채널 접두어>`를 돌린다.
+- 접두어는 그 종류 편만 잡히게 준다. 편 파일 이름도 종류가 드러나게 짓는다.
+  - 동물 순위 `an-en-`(…-top5), 동물 한 장면 `an-en-moment-`, 동물 사연 `an-en-story-`.
+  - 놀람민국 `nm`, 웃음배달 `vb`, Viral in Asia `via`, K팝 직캠 `kp-en-fancam-`, 연예인 순위 `kp-en-`.
 - 이 스크립트는 그 채널 최근 편들이 쓴 조합을 보여 주고, 직전 편과 다른 조합을 하나 추천한다.
 - 같은 채널에서 직전 편과 같은 조합을 연달아 쓰지 않는다(사용자 12/05 "여러 베리에이션으로 할 수 있게 선택하자").
 - 장면에 맞는지가 먼저다. 추천이 장면과 안 맞으면(예: 첫 장면이 바로 터지는 사건인데 narr1) 칸 안의 다른 것을 고른다.

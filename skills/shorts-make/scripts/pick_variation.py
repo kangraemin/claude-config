@@ -8,15 +8,15 @@
 import glob, itertools, json, os, sys
 
 CELLS = {
-    'an-rank':     dict(open=['hook', 'cold'], bgm=['full', 'late'], subs=['narr+think', 'think'], trans=['cut', 'black']),
-    'an-story':    dict(open=['narr1', 'cold'], bgm=['late', 'full'], subs=['narr+green']),
+    'an-rank':     dict(open=['hook', 'cold'], bgm=['full', 'late'], subs=['narr+think', 'narr', 'think'], trans=['cut', 'black']),
+    'an-story':    dict(open=['narr1', 'cold'], bgm=['late', 'full'], subs=['narr', 'narr+green']),
     'celeb-rank':  dict(open=['cold', 'hook'], bgm=['full'], subs=['line'], trans=['cut']),
     'kpop-fancam': dict(open=['cold'], bgm=['off'], subs=['none', 'line'], frame=['full']),
     'gukppong':    dict(open=['redbox', 'cold'], bgm=['late', 'full', 'off'], subs=['line']),
     'viral':       dict(open=['cold'], bgm=['off', 'late'], subs=['line']),
     'science':     dict(open=['cold'], bgm=['off', 'full'], subs=['boxnote'], frame=['white', 'band']),
     'one-scene':   dict(open=['cold'], bgm=['off'], subs=['line'], frame=['white', 'band']),
-    'an-moment':   dict(open=['narr1', 'cold'], bgm=['full'], subs=['think'], end=['ask', 'plain'], mark=['circle', 'spot', 'none']),
+    'an-moment':   dict(open=['narrhook', 'narr1', 'cold'], bgm=['full'], subs=['narr+think'], end=['ask', 'plain'], mark=['circle', 'spot', 'none']),
 }
 NOT_BUILT = {'boxnote', 'narr+green', 'circle', 'spot', 'white'}   # circle·spot은 다른 렌더러에만 있음   # 렌더러 스타일이 아직 없음
 
@@ -26,9 +26,10 @@ def infer(c):
     tr = (c.get('transition') or {}).get('type')
     narr = any(isinstance(g, dict) and g.get('narr') for g in c.get('segments', []))
     styles = {s[3].get('style') for g in c.get('segments', []) for s in (g.get('subs', []) if isinstance(g, dict) else []) if len(s) > 3 and isinstance(s[3], dict)}
-    return dict(open='redbox' if c.get('intro') else 'narr1' if 0 < c.get('bgm_in', 0) <= 1.5 and narr else 'hook' if c.get('hook') else 'cold',
+    return dict(open='redbox' if c.get('intro') else 'narr1' if 0 < c.get('bgm_in', 0) <= 1.5 and narr else 'narrhook' if narr and isinstance((c.get('segments') or [None])[0], dict) and c['segments'][0].get('narr') and not c.get('bgm_in') and not c.get('hook') else 'hook' if c.get('hook') else 'cold',
                 bgm='off' if ('bgm' in c and c['bgm'] is None) or c.get('bgm_mode') == 'off' else 'late' if c.get('bgm_mode') == 'late' or c.get('bgm_in', 0) > 1.5 else 'full',
                 subs='narr+think' if 'narr' in styles and 'think' in styles else 'narr' if 'narr' in styles else 'think' if 'think' in styles else 'line',
+                frame='full' if not c.get('title') else 'band', end='plain', mark='none',
                 **({'trans': tr} if tr else {}), _guess=True)
 
 
