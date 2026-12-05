@@ -13,6 +13,12 @@ case('영어 채널 영어 자막', gate.lang_fail(E('hi'), 'en'), False)
 case('한국어 채널 영어 자막', gate.lang_fail(E('hi', 'yo'), 'ko'), True)
 case('자막 겹침', gate.overlap_fail({'subs': [dict(a=0, b=2, text='x'), dict(a=1, b=3, text='y')]}), True)
 case('자막 안 겹침', gate.overlap_fail(E('x', 'y')), False)
+# 12/05 애니 성별 편: 30초 오카 치나미·16.2초 칸자키 히데리 정답 화면이 컷에서 빠짐
+M = lambda ms, *src: {'must_show': ms, 'segments': [{'src': list(x)} for x in src]}
+case('정답 화면 목록 없음', gate.must_show_fail({'segments': [{'src': [0, 5]}]}), True)
+case('정답 화면 빠짐(29.6~30.9)', gate.must_show_fail(M([[29.6, 30.9, '오카 치나미 정답']], (25.7, 29.5), (30.9, 33.6))), True)
+case('정답 화면 들어감', gate.must_show_fail(M([[29.6, 30.9, '오카 치나미 정답']], (25.7, 29.5), (29.6, 30.9))), False)
+case('목록 비었는데 이유 없음', gate.must_show_fail(M([], (0, 5))), True)
 r = np.random.default_rng(0)
 def pic(y0, y1, l, rr):
     a = np.zeros((8, 480, 270)); a[:, y0:y1] = r.integers(0, 255, (8, y1 - y0, 270)); a[:, 30:60, l:rr] = 255; return a

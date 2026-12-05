@@ -209,7 +209,7 @@ def sns_by_service():
     return {k: [t for _, t in sorted(v, key=lambda u: -u[0])] for k, v in out.items()}, errs
 
 
-SHORTS = {'useumbaedal': '웃음배달', 'nollam-minguk': '놀람민국', 'thetinywildones': '동물(영어)', 'koreansfirstbite': '한국인 반응(영어)', 'idolunscripted': '아이돌(영어)'}  # 12/05 사용자 "ga report에 앞으로 쇼츠 채널별 조회수도 통계로, 영상별 조회수 등등도 전부"
+SHORTS = {'useumbaedal': '웃음배달', 'nollam-minguk': '놀람민국', 'thetinywildones': '동물(영어)', 'viralinasiatv': 'Viral in Asia(영어)', 'idolunscripted': '아이돌(영어)', 'kankoku-choineta': '일본 채널(일본어)'}  # 12/05 사용자 "ga report에 앞으로 쇼츠 채널별 조회수도 통계로, 영상별 조회수 등등도 전부"
 SHORTS_TG = 10  # 텔레그램엔 채널마다 조회 많은 영상 10편, 나머지는 긴 판 파일에
 
 

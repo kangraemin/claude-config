@@ -28,6 +28,9 @@ import urllib.parse
 import argparse, contextlib, json, os, subprocess, sys, tempfile, time
 from pathlib import Path
 
+# 12/05 사용자 "마우스 순간이동되는거 막을수잇냐고": cliclick -e(easing)로 사람처럼 이어서 움직인다(0=순간이동, 30≈0.7초). CHROMECTL_EASE=0이면 예전처럼.
+CLI = ["cliclick", "-e", os.environ.get("CHROMECTL_EASE", "30")]
+
 # 선택 기능: Codex 폴백. CHROME_DIRECT_CODEX_SCRIPT(실행 가능한 래퍼: <prompt파일> <out파일> [cwd])가 있고
 # codex·tmux가 PATH에 있을 때만 쓴다. 없으면 폴백을 조용히 건너뛰고 실패를 그대로 보고한다.
 _cs = os.environ.get("CHROME_DIRECT_CODEX_SCRIPT", str(Path.home() / ".config/claude-accounts/personal/skills/apps-in-toss-deploy/scripts/codex_console.sh"))
@@ -155,7 +158,7 @@ def open_js_menu(click=False, names=None):
     bar = f"menu bar item {q(names[0])}"
     sub = f"menu item {q(names[1])} of menu 1 of {bar}"
     item = f"menu item {q(names[2])} of menu 1 of {sub}"
-    mouse = lambda op, xy: subprocess.run(["cliclick", f"{op}:{xy}"], check=True, capture_output=True)
+    mouse = lambda op, xy: subprocess.run([*CLI, f"{op}:{xy}"], check=True, capture_output=True)
     jxa("C.activate()")
     time.sleep(0.5)
     mouse("c", osa(MENU_CENTER % (bar, pid)))
@@ -756,7 +759,7 @@ def rclick(match, sel=None, text=None):
     # 탭도 앞으로(11/7: 다른 세션이 같은 창의 다른 탭을 띄워 둔 사이 창만 올리고 눌러 엉뚱한 탭을 눌렀다). 색인은 그 순간 id로 다시 찾는다
     jxa(f"const W = {win}, id = {tref}.id(); W.activeTabIndex = W.tabs.id().indexOf(id) + 1; W.index = 1; C.activate()")
     time.sleep(0.4)
-    subprocess.run(["cliclick", f"c:{r}"], check=True, capture_output=True)
+    subprocess.run([*CLI, f"c:{r}"], check=True, capture_output=True)
 
 
 def press(match, sel=None, text=None):
@@ -822,10 +825,10 @@ def google_relogin(match, email=None, tries=3):
         _t, win = ref(match)
         jxa(f"{win}.index = 1; C.activate()"); time.sleep(0.5)
         x1, y1, x2, y2 = window_bounds()
-        subprocess.run(["cliclick", f"c:{(x1 + x2) // 2 + 197},{(y1 + y2) // 2 + 117}"], check=True); time.sleep(8)
+        subprocess.run([*CLI, f"c:{(x1 + x2) // 2 + 197},{(y1 + y2) // 2 + 117}"], check=True); time.sleep(8)
         try:  # 시간 초과 창이 떠 있으면 닫는다
             ex, ey = [int(v) for v in osa('tell application "System Events" to tell process "Google Chrome" to get position of window "문제가 발생했습니다"').split(", ")]
-            subprocess.run(["cliclick", f"c:{ex + 395},{ey + 262}"], check=True); time.sleep(2)
+            subprocess.run([*CLI, f"c:{ex + 395},{ey + 262}"], check=True); time.sleep(2)
         except RuntimeError:
             pass
     return "accounts.google.com" not in url()
@@ -861,7 +864,7 @@ def rtype(env=None, value=None, enter=False):
     # 한글 입력기가 켜져 있으면 cliclick이 "hello"를 "ㅗ디ㅣㅐ"로 친다(2026-10-22 실측) → 잠깐 ASCII 자판으로
     prev = input_source() if v.isascii() else None
     try:
-        subprocess.run(["cliclick", "-w", "40", "-f", "-"], input=cmds, text=True, check=True, capture_output=True)
+        subprocess.run([*CLI, "-w", "40", "-f", "-"], input=cmds, text=True, check=True, capture_output=True)
     finally:
         if prev:
             input_source(prev)

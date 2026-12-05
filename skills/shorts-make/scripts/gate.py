@@ -41,6 +41,44 @@ def lang_fail(e, lang):
         if sum(bool(re.search('[ぁ-んァ-ン]', x)) for x in t) < len(t) * .5: return '일본 채널인데 가나 글이 절반도 안 됨'
 
 
+def bgm_fail(e, name):
+    """12/05 "모든영상이 왜 bgm이 같냐": 곡은 episodes/assets/bgm.json 목록에서 분위기로 고르고, 같은 채널 최근 3편과 같으면 실패."""
+    b = e.get('bgm')
+    b = b.get('file') if isinstance(b, dict) else b
+    if not b: return None
+    pool = json.load(open(f'{REPO}/episodes/assets/bgm.json'))
+    k = os.path.basename(b)
+    if k not in pool: return f'배경음악 {k}가 bgm.json 목록에 없음(분위기·저작권 표기 없음)'
+    if not e.get('bgm_why'): return '배경음악 고른 이유(bgm_why: 이 편 분위기 ↔ 곡 분위기) 없음'
+    pre = re.match(r'(fr3|[a-z]+)', name).group(1)
+    eps = [f for f in os.listdir(f'{REPO}/episodes') if f.endswith('.json') and re.match(r'(fr3|[a-z]+)', f).group(1) == pre and f[:-5] != name]
+    eps = sorted(eps, key=lambda f: os.path.getmtime(f'{REPO}/episodes/{f}'))[-3:]
+    for f in eps:
+        o = json.load(open(f'{REPO}/episodes/{f}')).get('bgm')
+        o = o.get('file') if isinstance(o, dict) else o
+        if o and os.path.basename(o) == k: return f'배경음악 {k}가 같은 채널 최근 편 {f}와 같음'
+
+
+def open_fail(e):
+    """12/05 "나레이션으로 시작이 어울리는 영상이랑 아닌 것들이랑 구분해": 내레이션으로 시작하면 왜 필요한지(open_why) 적는다."""
+    g = e.get('segments') or []
+    if g and g[0].get('narr') and not e.get('open_why'):
+        return '내레이션 시작 이유(open_why) 없음 — 맥락 없이는 못 알아듣는 영상만 내레이션으로 연다(references/variations.md 시작)'
+
+
+def must_show_fail(e):
+    """12/05 "30초 부근에 정답안보여주고 넘어가지는거같은데 ?", "다른거짤린건없니": 원본의 정답·이름표·반전 화면을 컷에서 빼먹음.
+    make_short 편은 원본에서 꼭 보여야 할 순간을 must_show [[원본 시작, 끝, "무엇"]]으로 적는다(색·장면 검출로 찾은 것 전부).
+    각 순간이 구간 src에 80% 이상 들어가야 통과. 정말 없으면 "must_show": [] + must_show_why."""
+    g = e.get('segments') or []
+    if not g or not all(isinstance(s.get('src'), list) for s in g): return None
+    if 'must_show' not in e: return '원본 정답·이름표·반전 순간 목록(must_show) 없음 — 원본에서 전부 찾아 적는다'
+    if not e['must_show'] and not e.get('must_show_why'): return 'must_show가 비었는데 이유(must_show_why) 없음'
+    for a, b, what in e['must_show']:
+        got = sum(max(0, min(b, s['src'][1]) - max(a, s['src'][0])) for s in g)
+        if got < (b - a) * .8: return f'원본 {a}~{b}초 "{what}"가 컷에서 빠짐({got:.1f}/{b - a:.1f}초만 들어감)'
+
+
 def overlap_fail(e):
     s = sorted((x.get('t0', x.get('a', x.get('src0'))), x.get('t1', x.get('b', x.get('src1'))), x.get('text'))
                for x in e.get('subs', []) if isinstance(x, dict))
@@ -107,7 +145,7 @@ def check(v, ep=None, mix=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')
