@@ -97,6 +97,29 @@ def main():
         draw_center(im, s['text'], s.get('sub_y', p.get('sub_y', 1350)), WHITE, 76, MAXW, sw=7, name='Pretendard-ExtraBold.otf')
         f = os.path.join(tmp, f's{i}.png'); im.save(f)
         items.append((f, to_out(s['a']), to_out(s['b'])))
+    # 12/05 사용자 "첨에 텍스트 촤라락 나올 땐 텍스트 나오는 소리만 나오는 것도 괜찮은 듯"(참고 ahi3-EpO1MI 0~1.5초·6.5초).
+    # intro{text, dur, reveal, y, sfx}: 처음 dur초 동안 빨간 상자 글자를 reveal초에 걸쳐 한 글자씩 펼치고, 그동안 원본 소리는 끄고 글자 소리만 낸다.
+    # 글자 소리는 참고 0.4초를 ref_sfx_match로 맞춘 1위 textpop_1(점수 0.87). 끝난 뒤 원본 소리가 돌아온다.
+    intro = p.get('intro'); ticks = []
+    if intro:
+        idur, rv = intro.get('dur', 1.6), intro.get('reveal', 1.0)
+        for s in p['subs']:
+            if to_out(s['a']) < idur - 0.05:
+                raise SystemExit(f"intro {idur}초 동안 원본 소리를 끄는데 자막 '{s['text']}'이 {to_out(s['a']):.2f}초에 시작함(말소리가 꺼진 채 자막만 나옴)")
+        txt = intro['text']; n = len(txt); steps = list(range(1, n + 1))
+        iy = intro.get('y', vy + 110)
+        for k in steps:
+            im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+            f, bb = fit_font('Pretendard-Black.otf', txt, intro.get('size', 62), MAXW - 40)
+            d = ImageDraw.Draw(im); tw = bb[2] - bb[0]; th_ = bb[3] - bb[1]
+            x0 = (W - tw) / 2
+            kb = d.textbbox((0, 0), txt[:k], font=f)   # 상자도 글자와 함께 늘어난다(참고 ahi3 0~1초)
+            d.rectangle((x0 - 22, iy - th_ / 2 - 16, x0 + (kb[2] - bb[0]) + 22, iy + th_ / 2 + 16), fill=(200, 16, 24, 235))
+            d.text((x0 - bb[0], iy - th_ / 2 - bb[1]), txt[:k], font=f, fill=WHITE)
+            fp = os.path.join(tmp, f'in{k}.png'); im.save(fp)
+            t0 = rv * (k - 1) / n; t1 = rv * k / n if k < n else idur
+            items.append((fp, t0, t1 + 0.034))
+            if txt[k - 1].strip() and (k - 1) % intro.get('tick_every', 2) == 0: ticks.append(t0)
     def lerp(pts, T):
         e = f'{pts[-1][1]:.2f}'
         for (t0, v0), (t1, v1) in reversed(list(zip(pts, pts[1:]))):
@@ -173,7 +196,7 @@ def main():
         ratio = own_music(sp, total)
     # 12/05 사용자 "놀람민국 저거 브금 넣으니까 존나 번잡한데": 원본 음악 31%에 말소리까지 있는데 우리 음악을 또 깔아 세 겹이 됐다.
     # 원본에 음악이 25% 이상 깔려 있으면 우리 음악을 끈다. "bgm": null이면 항상 끈다.
-    th = 0.0 if p.get('bgm', '') is None else p.get('bgm_off_ratio', 0.25)
+    th = 0.0 if p.get('bgm', '') is None or p.get('bgm_mode') == 'off' else p.get('bgm_off_ratio', 0.25)
     if ratio >= th:
         print(f'원본 음악 {ratio:.0%} → 우리 배경음악 끔'); mix_rec = dict(bgm_off='원본 음악', off_ratio=th)
     else:
@@ -183,10 +206,26 @@ def main():
         vol = f"volume={gain:.2f}dB"
         if p.get('bgm_follow'):
             vol, mix_rec = follow(sp, bgf, total, gain, p.get('bgm_below', 5), mix_rec, lerp)
+        # bgm_mode: full(기본, 처음부터) | late(처음엔 원본 소리만, bgm_in초부터 음악, 12/05 "브금 안 넣다가 넣는 것도 괜찮고") | off
+        bin_ = 0.0
+        if p.get('bgm_mode') == 'late':
+            bin_ = p.get('bgm_in', intro.get('dur', 1.6) if intro else segs[0]['b'] - segs[0]['a'])
+            mix_rec['bgm_in'] = round(bin_, 2)
         fc.append(f"[{bi}:a]aresample=44100,aformat=channel_layouts=stereo,{vol},"
-                  f"atrim=0:{total:.3f},afade=t=in:d=0.3,afade=t=out:st={total - 1.2:.3f}:d=1.2[bgd];"
+                  f"atrim=0:{total:.3f},afade=t=in:st={bin_:.3f}:d={0.3 if not bin_ else 0.6},afade=t=out:st={total - 1.2:.3f}:d=1.2[bgd];"
                   f"[ca][bgd]amix=inputs=2:normalize=0:duration=first[cam]")
         ca = '[cam]'
+    if intro:
+        idur = intro.get('dur', 1.6)
+        sfx = intro.get('sfx', 'episodes/assets/sfx/textpop_1.mp3')
+        ti = inputs.count('-i'); inputs += ['-i', sfx]
+        fc.append(f"{ca}volume=0:enable='lt(t,{idur:.3f})',afade=t=in:st={idur:.3f}:d=0.08[cmu]")
+        fc.append(f"[{ti}:a]aresample=44100,aformat=channel_layouts=stereo,volume={intro.get('sfx_db', 6)}dB,asplit={len(ticks)}" + ''.join(f'[tk{j}]' for j in range(len(ticks))))
+        for j, t in enumerate(ticks):
+            ms = int(t * 1000); fc.append(f"[tk{j}]adelay={ms}|{ms}[tkd{j}]")
+        fc.append('[cmu]' + ''.join(f'[tkd{j}]' for j in range(len(ticks))) + f"amix=inputs={len(ticks) + 1}:normalize=0:duration=first[cin]")
+        ca = '[cin]'
+        mix_rec['intro'] = dict(dur=idur, ticks=len(ticks))
     fc.append(f"{ca}{'loudnorm=I=%s:TP=-1.5:LRA=9,' % af if af else ''}alimiter=limit=0.7:level=false:attack=1:release=50[fa]")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     scr = os.path.join(tmp, 'fc.txt'); open(scr, 'w').write(';\n'.join(fc))
