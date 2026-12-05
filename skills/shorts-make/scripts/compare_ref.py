@@ -7,7 +7,7 @@
 - 윗줄 참고, 아랫줄 우리. 둘 다 540x960으로 맞춘다(크기가 달라야 글씨 크기 차이가 보인다).
 - 결과를 Read로 보고 제목 띠·순위 목록·자막(글꼴·테두리·그림자·상자·색·위치)을 칸마다 비교한다.
 """
-import argparse, subprocess, tempfile, os
+import shutil, argparse, subprocess, tempfile, os
 
 ap = argparse.ArgumentParser()
 ap.add_argument('ref'); ap.add_argument('ours'); ap.add_argument('--out', required=True)
@@ -38,7 +38,10 @@ for tag, f, ts in (('r', a.ref, times(a.ref, a.ref_t)), ('o', a.ours, times(a.ou
         pngs.append(p)
     row = f'{tmp}/{tag}.png'
     args = sum([['-i', p] for p in pngs], [])
-    subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', *args, '-filter_complex', f'hstack={len(pngs)}', row], check=True)
+    if len(pngs) == 1:  # -n 1이면 hstack이 안 된다(12/05)
+        shutil.copy(pngs[0], row)
+    else:
+        subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', *args, '-filter_complex', f'hstack={len(pngs)}', row], check=True)
     rows.append(row)
 subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', rows[0], '-i', rows[1], '-filter_complex',
                 'vstack=2', a.out], check=True)

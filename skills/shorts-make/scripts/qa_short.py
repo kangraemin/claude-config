@@ -88,7 +88,9 @@ def main():
 
     # ── 1) 세로 가운데 배치 ─────────────────────────────
     fr = full_frames(mp4)
-    rows = (fr > 18).mean(axis=2) > 0.02  # 줄마다 검지 않은 칸이 2% 넘으면 내용 있음
+    # 바탕색은 네 귀퉁이 중간값(검정 기본, 12/05 흰 바탕 틀 page=white도 잰다)
+    bgv = np.median(np.concatenate([fr[:, :4, :4].ravel(), fr[:, :4, -4:].ravel(), fr[:, -4:, :4].ravel(), fr[:, -4:, -4:].ravel()]))
+    rows = (np.abs(fr.astype(int) - int(bgv)) > 18).mean(axis=2) > 0.02  # 줄마다 바탕색과 다른 칸이 2% 넘으면 내용 있음
     tops, bots = [], []
     for rw in rows:
         idx = np.where(rw)[0]

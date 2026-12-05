@@ -119,6 +119,8 @@ def check(v, ep=None, mix=None):
     if make:                                                    # 효과음 하나하나·순위 전환·자막·배경음악 끊김
         r = run('python3', f'{D}/qa_short.py', v)
         if r.returncode: add('qa_short: ' + '; '.join(l.strip() for l in (r.stdout + r.stderr).splitlines() if '실패' in l)[:200])
+        r = run('python3', f'{D}/sub_face.py', 'check', v)       # 12/05 "자막위치가 진짜너무병신" — 자막이 눈·코 위
+        if r.returncode: add('자막이 얼굴 위: ' + r.stdout.strip().splitlines()[-1][:160])
     if os.path.exists(ep):                                      # 어느 렌더러든 컷은 문장 끝에서(12/05 "사람이 말을 하다가 말어", "항상 문장끝으로")
         r = run('python3', f'{D}/speech_snap.py', ep)
         if r.returncode: add('말 잘린 컷: ' + '; '.join(l.strip() for l in r.stdout.splitlines() if '한가운데' in l)[:200] + ' → speech_snap.py --fix')
