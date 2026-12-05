@@ -29,6 +29,8 @@ if [ "$REQ" -gt "$DONE" ]; then
     P=$(date -v-${k}d +%F)
     [ -f "$C/$P.txt" ] || python3 "$HOME/.claude/scripts/ga_daily_report.py" --day "$P" --dry-run --no-ai --force >> "$LOG" 2>&1 || echo "fill $P FAIL" >> "$LOG"
   done
+  # 갱신 버튼은 쇼츠 조회수도 지금 값으로 다시 모은다(12/06 사용자 "갱신눌럿는데쇼츠가 전부 0이자나"). 유튜브만, Chrome 없이.
+  timeout 300 python3 "$HOME/programming/vibecoding/my-sns/.claude/skills/eodi-sns/scripts/sns_stats.py" --yt-only >> "$LOG" 2>&1 || echo "sns yt FAIL" >> "$LOG"
   B="$C/.live-bak"; rm -rf "$B"; mkdir -p "$B"
   for s in "" -full -detail; do [ -f "$C/$T$s.txt" ] && cp -p "$C/$T$s.txt" "$B/"; done
   if python3 "$HOME/.claude/scripts/ga_daily_report.py" --day "$T" --dry-run --no-ai --force >> "$LOG" 2>&1 && [ -f "$C/$T.txt" ]; then
