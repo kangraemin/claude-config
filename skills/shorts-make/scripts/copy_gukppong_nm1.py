@@ -30,11 +30,15 @@ def fit_font(name, text, size, maxw, sw=0):
 SAFE_L, SAFE_R, SAFE_B, MAXW = 110, 970, 1480, 860
 
 
-def draw_center(im, text, cy, fill, size, maxw, sw=0, name='Pretendard-Black.otf'):
-    maxw = min(maxw, MAXW)
+def draw_center(im, text, cy, fill, size, maxw, sw=0, name='Pretendard-Black.otf', box=None):
+    maxw = min(maxw, MAXW - (2 * box['pad_x'] if box else 0))
     f, b = fit_font(name, text, size, maxw, sw)
     d = ImageDraw.Draw(im)
     x, y = (W - (b[2] - b[0])) / 2 - b[0], cy - (b[3] - b[1]) / 2 - b[1]
+    if box:
+        # 원본에 박힌 글자를 덮는 검정 박스(12/05 쿠팡 첫 편: 틱톡 원본 가운데 영어 한 단어 자막). min_w·h로 원본 글자보다 크게 잡는다.
+        bw = max(b[2] - b[0] + 2 * box['pad_x'], box.get('min_w', 0)); bh = max(b[3] - b[1] + 2 * box['pad_y'], box.get('min_h', 0))
+        d.rounded_rectangle(((W - bw) / 2, cy - bh / 2, (W + bw) / 2, cy + bh / 2), radius=box.get('r', 14), fill=tuple(box.get('fill', [0, 0, 0, 255])))
     d.text((x, y), text, font=f, fill=fill, stroke_width=sw, stroke_fill=(0, 0, 0, 255))
     l, t, r, bt = d.textbbox((x, y), text, font=f, stroke_width=sw)
     if l < SAFE_L or r > SAFE_R or bt > SAFE_B:
@@ -81,6 +85,8 @@ def main():
     ty = p['title_y']
     draw_center(hd, p['title'][0], ty, WHITE, 78, MAXW)
     draw_center(hd, p['title'][1], ty + 112, ORANGE, 78, MAXW)
+    if p.get('note'):  # 제목 띠 안 작은 한 줄(예: 쿠팡 파트너스 수수료 고지)
+        nt = p['note']; draw_center(hd, nt['text'], nt['y'], tuple(nt.get('color', [170, 170, 170, 255])), nt.get('size', 30), MAXW, name='Pretendard-Medium.otf')
     hp = os.path.join(tmp, 'hd.png'); hd.save(hp)
     # 출력 시각 매핑
     segs, acc, mp = p['segs'], 0.0, []
@@ -94,7 +100,8 @@ def main():
     items = []
     for i, s in enumerate(p['subs']):
         im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        draw_center(im, s['text'], s.get('sub_y', p.get('sub_y', 1350)), WHITE, 76, MAXW, sw=7, name='Pretendard-ExtraBold.otf')
+        draw_center(im, s['text'], s.get('sub_y', p.get('sub_y', 1350)), WHITE, p.get('sub_size', 76), MAXW, sw=0 if p.get('sub_box') else 7,
+                    name='Pretendard-ExtraBold.otf', box=p.get('sub_box'))
         f = os.path.join(tmp, f's{i}.png'); im.save(f)
         items.append((f, to_out(s['a']), to_out(s['b'])))
     # 12/05 사용자 "첨에 텍스트 촤라락 나올 땐 텍스트 나오는 소리만 나오는 것도 괜찮은 듯"(참고 ahi3-EpO1MI 0~1.5초·6.5초).
