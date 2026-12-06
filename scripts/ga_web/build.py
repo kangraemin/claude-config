@@ -426,7 +426,7 @@ $('refresh').onclick=async()=>{$('refresh').disabled=true;$('msg').textContent='
 
 YT_SRC = Path.home() / '.cache/sns-stats'
 GONE = {'yojeum-geotdeul'}  # 접은 채널. 새 채널은 요즘 뭐봄(mwobom-kr)
-YT_NAMES = dict(G.SHORTS, thetinywildones='Tiny Wild Ones', idolunscripted='Idol Unscripted', **{'kankoku-choineta': '韓国ちょいネタ'}, eodi_sseot='어디썼', mukmap_kr='먹맵')  # 12/06 "번잡함": 웹엔 실제 채널 이름
+YT_NAMES = dict(G.SHORTS, thetinywildones='Tiny Wild Ones', idolunscripted='Idol Unscripted', choinetazukan='ちょいネタ図鑑', eodi_sseot='어디썼', mukmap_kr='먹맵')  # 12/06 "번잡함": 웹엔 실제 채널 이름
 
 
 def yt():
