@@ -6,7 +6,7 @@
 쓰기: python3 layout_check.py out.mp4 [--times 2,10,20]  → 실패하면 종료코드 1
 렌더러 종류와 상관없이 모든 편에 돌린다(qa_short.py는 make_short.py 편만 본다).
 """
-import argparse, subprocess, sys
+import argparse, subprocess, sys, os, json
 import numpy as np
 from PIL import Image
 import io
@@ -35,6 +35,11 @@ def main():
     dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', a.video],
                                capture_output=True, text=True).stdout)
     ts = [float(x) for x in a.times.split(',')] if a.times else [dur * f for f in (0.15, 0.4, 0.65, 0.9)]
+    # 순위 전환 검은 화면(cues.json transitions)은 의도한 카드라 영상 배치 검사에서 뺀다: 그 칸에 걸린 시각은 칸 끝 0.3초 뒤로 옮긴다(12/06 vb15 4.62s)
+    cj = a.video[:-4] + '.cues.json'
+    if not a.times and os.path.exists(cj):
+        gaps = [(g['gap_a'], g['gap_b']) for g in json.load(open(cj)).get('transitions', []) if 'gap_a' in g]
+        ts = [next((b + .3 for x, b in gaps if x - .05 <= t <= b + .05), t) for t in ts]
     bad = 0
     for t in ts:
         m = margins(frame(a.video, t))
