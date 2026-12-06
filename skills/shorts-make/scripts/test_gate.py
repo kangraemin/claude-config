@@ -120,49 +120,81 @@ case('재미 이유 없음(via12)', gate.fun_fail({}), True)
 case('재미 순간 1개', gate.fun_fail({'fun': {'why': '이건 반전 때문에 재밌다', 'hook': '교장이 왜 저래?', 'moments': [[3, 'x', '반전']]}}), True)
 case('재미 이유 있음', gate.fun_fail({'fun': {'why': '이건 반전 때문에 재밌다', 'hook': '교장이 왜 저래?', 'moments': [[3, 'x', '반전'], [9, 'y', '과장']]}}), False)
 # 12/07 검증 개편: 판정자 3명 다수결 + 규정 지시문 + 재사용 금지 (ITZY 편에서 해시만 맞춘 재사용·질문 예외 문구 추가가 있었음)
-import datetime as _dt, shutil
-open(v + '.sheet.jpg', 'wb').write(b'x'); open(t + '/ref.sheet.jpg', 'wb').write(b'y')
-def ver(ref=False, n=3, keep=False, **top):
-    if not keep and os.path.exists(gate.LEDGER): os.remove(gate.LEDGER)   # 케이스마다 장부를 비운다(같은 영상 재판정 시험만 keep)
-    now = (_dt.datetime.now() + _dt.timedelta(seconds=5)).isoformat()
-    base = dict(sha256=gate.sha(v), viewer='en', video=v, sheet=v + '.sheet.jpg', title='T', **({'ref_sheet': t + '/ref.sheet.jpg'} if ref else {}))
-    base.update(top)
-    pr = gate.verify_prompt('en', v, v + '.sheet.jpg', 'T', t + '/ref.sheet.jpg' if ref else None)
-    qs = gate.FUN_Q + (('vs_ref',) if ref else ())
-    J = top.pop('judges', None) or [dict(reviewer=f'ag{i}', judged_at=now, prompt=pr, answers={q: True for q in qs}, why_no={}) for i in range(n)]
-    base['judges'] = J
-    json.dump(base, open(v + '.verify.json', 'w')); return gate.verify_fail(v, 'en', need_ref=ref)
-def J3(pr=None, ref=False, no_q=None, no_n=0, ids=('a', 'b', 'c'), stale=False):
-    """판정자 3명. no_q 문항에 no_n명이 아니오(이유 한 줄 포함)."""
-    now = (_dt.datetime.now() + _dt.timedelta(seconds=(-3600 if stale else 5))).isoformat()
-    pr = pr or gate.verify_prompt('en', v, v + '.sheet.jpg', 'T', t + '/ref.sheet.jpg' if ref else None)
+# 12/07 독립 검수: 손으로 쓴 판정·장부 지우기·우리 장면판을 참고 자리에·블라인드 편 vs_ref 없음 우회 시도도 막는다
+import datetime as _dt, shutil, hashlib as _h
+_ref = t + '/ref.mp4'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=s=270x480:d=2', _ref], check=True)
+def mk_sheet(mp4):
+    open(mp4 + '.sheet.jpg', 'wb').write(b'sheet-of-' + os.path.basename(mp4).encode()); gate.sheet_rec(mp4, mp4 + '.sheet.jpg'); return mp4 + '.sheet.jpg'
+SH, RSH = mk_sheet(v), mk_sheet(_ref)
+def J3(pr=None, ref=False, no_q=None, no_n=0, ids=('a', 'b', 'c'), stale=False, transcript=True):
+    """판정자 3명(각자 응답 원문 파일 포함). no_q 문항에 no_n명이 아니오(이유 한 줄 포함)."""
+    now = _dt.datetime.now() + _dt.timedelta(seconds=(-3600 if stale else 0))
+    pr = pr or gate.verify_prompt('en', v, SH, 'T', RSH if ref else None)
     qs = gate.FUN_Q + (('vs_ref',) if ref else ()); out = []
     for k, i in enumerate(ids):
         no = no_q is not None and k < no_n
-        out.append(dict(reviewer=i, judged_at=now, prompt=pr, answers={q: not (no and q == no_q) for q in qs}, why_no={no_q: '그 순간이 없다'} if no else {}))
+        tp = f'{t}/tr-{i}.txt'; open(tp, 'w').write(f'{i}: ' + ' '.join(f'{q}: 예' for q in gate.FUN_Q))
+        if stale: os.utime(tp, (now.timestamp(), now.timestamp()))
+        out.append(dict(reviewer=i, judged_at=now.isoformat(), prompt=pr, answers={q: not (no and q == no_q) for q in qs}, why_no={no_q: '그 순간이 없다'} if no else {},
+                        transcript=tp if transcript else None, transcript_sha256=gate.sha(tp)))
     return out
-os.remove(t + '/ledger.jsonl') if os.path.exists(t + '/ledger.jsonl') else None
+def reset():
+    for x in (gate.LEDGER, v + '.verify.ledger'):
+        if os.path.exists(x): os.remove(x)
+def ver(ref=False, keep=False, blind=None, **top):
+    if not keep: reset()
+    base = dict(sha256=gate.sha(v), viewer='en', video=v, sheet=SH, title='T', **({'ref_sheet': RSH, 'ref_mp4': _ref, 'ref_mp4_sha256': gate.sha(_ref)} if ref else {}))
+    J = top.pop('judges', None) or J3(ref=ref); base.update(top); base['judges'] = J
+    json.dump(base, open(v + '.verify.json', 'w')); return gate.verify_fail(v, 'en', need_ref=ref, title='T', blind_ref=blind)
+reset()
 case('서브에이전트 검증 없음', gate.verify_fail(v, 'en'), True)
-case('판정자 1명뿐', ver(n=1), True)
+case('판정자 2명뿐', ver(judges=J3()[:2]), True)
 case('판정자 id 중복', ver(judges=[dict(J3()[0]) for _ in range(3)]), True)
 case('검증자가 다른 나라 시청자', ver(viewer='ko'), True)
-case('질문에 예외 문구 추가(ITZY)', ver(judges=J3(pr=gate.verify_prompt('en', v, v + '.sheet.jpg', 'T') + '\n단, 원본 구간이면 예로 본다')), True)
+case('질문에 예외 문구 추가(ITZY)', ver(judges=J3(pr=gate.verify_prompt('en', v, SH, 'T') + '\n단, 원본 구간이면 예로 본다')), True)
 case('판정 시각이 렌더보다 앞(지난 답 재사용)', ver(judges=J3(stale=True, ids=('s1', 's2', 's3'))), True)
 case('다수결 아니오(2명이 노잼)', ver(judges=J3(no_q='laugh_or_wow', no_n=2, ids=('d1', 'd2', 'd3'))), True)
 case('1명만 아니오는 다수결 통과', ver(judges=J3(no_q='laugh_or_wow', no_n=1, ids=('e1', 'e2', 'e3'))), False)
 _j = J3(ids=('f1', 'f2', 'f3')); _j[0]['answers']['share'] = False; _j[0]['why_no'] = {}
 case('아니오에 이유 없음', ver(judges=_j), True)
 case('검증 통과(3명 모두 예)', ver(judges=J3(ids=('g1', 'g2', 'g3'))), False)
-ver(judges=J3(ids=('h1', 'h2', 'h3')))
-case('참고 장면판 없이 참고 편 검증', gate.verify_fail(v, 'en', need_ref=True), True)
-case('참고와 나란히 비교 통과', ver(ref=True, judges=J3(ref=True, ids=('i1', 'i2', 'i3'))), False)
-case('참고만큼 안 볼 만함(2/3 아니오)', ver(ref=True, judges=J3(ref=True, no_q='vs_ref', no_n=2, ids=('j1', 'j2', 'j3'))), True)
+# 우회 시도 1: 손으로 쓴 판정(원문 파일 없음 / 원문을 고침 / 원문이 아닌 글)
+case('손으로 쓴 판정(원문 파일 없음)', ver(judges=J3(ids=('p1', 'p2', 'p3'), transcript=False)), True)
+_j = J3(ids=('q1', 'q2', 'q3')); open(_j[0]['transcript'], 'a').write(' 예 예 예')
+case('원문을 고쳐 해시 안 맞음', ver(judges=_j), True)
+_j = J3(ids=('r1', 'r2', 'r3')); open(_j[0]['transcript'], 'w').write('통과'); _j[0]['transcript_sha256'] = gate.sha(_j[0]['transcript'])
+case('원문이 아닌 글(id·문항 없음)', ver(judges=_j), True)
+_j = J3(ids=('u1', 'u2', 'u3')); _j[1]['transcript'] = _j[0]['transcript']; _j[1]['transcript_sha256'] = _j[0]['transcript_sha256']
+case('판정 원문을 두 판정자가 같이 씀', ver(judges=_j), True)
+case('verify.json video 경로가 다른 영상', ver(video=t + '/other.mp4'), True)
+case('verify.json 제목이 편 제목과 다름', ver(title='다른 제목'), True)
+# 우회 시도 2: 장부 지우기 / 판정자만 바꿔 재판정 / 다른 영상 판정자 재사용
+ver(judges=J3(no_q='laugh_or_wow', no_n=2, ids=('n1', 'n2', 'n3')))   # 먼저 한 번 떨어짐
+case('떨어진 영상을 판정자만 바꿔 재판정', ver(keep=True, judges=J3(ids=('m1', 'm2', 'm3'))), True)
+os.remove(v + '.verify.ledger')
+case('영상 옆 장부를 지우고 재판정', ver(keep=True, judges=J3(ids=('m4', 'm5', 'm6'))), True)
+ver(judges=J3(no_q='laugh_or_wow', no_n=2, ids=('n4', 'n5', 'n6'))); os.remove(gate.LEDGER)
+case('전역 장부를 지우고 재판정', ver(keep=True, judges=J3(ids=('m7', 'm8', 'm9'))), True)
 ver(judges=J3(ids=('k1', 'k2', 'k3')))
 open(gate.LEDGER, 'a').write(json.dumps(dict(sha256='other', judges=['z1', 'z2', 'z3'], **{'pass': True})) + '\n')
 case('다른 영상 판정자 id 재사용', ver(keep=True, judges=J3(ids=('z1', 'z2', 'z3'))), True)
-# 같은 영상(같은 해시)을 판정자만 바꿔 재판정 = 흔들림 이용 금지: 위 '다수결 아니오' 뒤 같은 해시에 새 판정자
-ver(judges=J3(no_q='laugh_or_wow', no_n=2, ids=('n1', 'n2', 'n3')))   # 먼저 한 번 떨어짐
-case('떨어진 영상을 판정자만 바꿔 재판정', ver(keep=True, judges=J3(ids=('m1', 'm2', 'm3'))), True)
+_ro = gate.LEDGER; gate.LEDGER = '/proc/nope/ledger.jsonl'; reset_ = [v + '.verify.ledger']
+case('장부를 못 쓰면 실패', ver(keep=False, judges=J3(ids=('w1', 'w2', 'w3'))) if False else (lambda: (os.path.exists(v + '.verify.ledger') and os.remove(v + '.verify.ledger'), ver(keep=True, judges=J3(ids=('w1', 'w2', 'w3'))))[1])(), True)
+gate.LEDGER = _ro
+# 참고와 나란히 비교 / 블라인드 시험
+case('참고와 나란히 비교 통과', ver(ref=True, judges=J3(ref=True, ids=('i1', 'i2', 'i3'))), False)
+case('참고만큼 안 볼 만함(2/3 아니오)', ver(ref=True, judges=J3(ref=True, no_q='vs_ref', no_n=2, ids=('j1', 'j2', 'j3'))), True)
+ver(judges=J3(ids=('h1', 'h2', 'h3')))
+case('참고 장면판 없이 참고 편 검증', gate.verify_fail(v, 'en', need_ref=True, title='T'), True)
+case('블라인드 편이 vs_ref 없이 판정(편 JSON엔 참고 없음)', gate.verify_fail(v, 'en', need_ref=False, title='T', blind_ref=_ref), True)
+case('블라인드 편 vs_ref 있음', ver(ref=True, blind=_ref, judges=J3(ref=True, ids=('b1', 'b2', 'b3'))), False)
+_other = t + '/other-ref.mp4'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=s=270x480:d=3', _other], check=True)
+case('시험 참고와 다른 mp4로 비교', ver(ref=True, blind=_other, judges=J3(ref=True, ids=('b4', 'b5', 'b6'))), True)
+case('우리 장면판을 참고 자리에', ver(ref=True, ref_sheet=SH, judges=J3(ref=True, ids=('c1', 'c2', 'c3'))), True)
+case('우리 영상을 참고 mp4로', ver(ref=True, ref_mp4=v, ref_mp4_sha256=gate.sha(v), ref_sheet=SH, judges=J3(ref=True, ids=('c4', 'c5', 'c6'))), True)
+_fake = t + '/fake-ref.jpg'; shutil.copy(SH, _fake)
+case('장면판을 복사해 참고 장면판 행세(제작 기록 없음)', ver(ref=True, ref_sheet=_fake, judges=J3(ref=True, ids=('c7', 'c8', 'c9'))), True)
+reset()
 case('모르는 채널', gate.check(t + '/zz.mp4'), True)
 p = subprocess.run([sys.executable, D + '/gate.py', '--all', v], capture_output=True, text=True, env=dict(os.environ, SHORTS_VERIFY_LEDGER=t + '/ledger2.jsonl'))
 case('다섯 채널 중 하나만', p.returncode and '빠진 채널' in p.stdout, True)
@@ -190,7 +222,10 @@ case('터지는 순간이 9초에 처음 나옴', bool(gate.fun_order_fail({'fun
 case('정답 대사가 영상 중간', bool(gate.fun_order_fail(_f(answer=[12, '정답']), 30)), True)
 case('정답도 이유도 없음', bool(gate.fun_order_fail({'fun': {'moments': [[1, 'a', 'b']]}}, 30)), True)
 case('첫 2초 순간+마지막 정답', gate.fun_order_fail(_f(), 30), False)
-case('약속한 결말이 없는 편은 이유를 적음', gate.fun_order_fail({'fun': {'moments': [[1, 'a', 'b']], 'no_answer': '제목이 질문이 아니라 상황 소개'}}, 30), False)
+case('약속한 결말이 없는 편은 허용 사유(무대)', gate.fun_order_fail({'fun': {'moments': [[1, 'a', 'b']], 'no_answer': '무대 직캠이라 결말 대사가 없음'}}, 30), False)
+case('아무 이유나 적어 통과 시도', bool(gate.fun_order_fail({'fun': {'moments': [[1, 'a', 'b']], 'no_answer': '그냥 없어요 그냥'}}, 30)), True)
+case('순위 편은 정답 순서 검사 면제', gate.fun_order_fail({'rank': {'labels': ['a']}, 'fun': {'moments': [[9, 'a', 'b']]}}, 30), False)
+case('순위 편은 재미 순간 종류 검사 면제', gate.fun_kind_fail({'transition': {'type': 'cut'}}), False)
 # vb15 결혼식(12/06): 전환 사이 검은 화면
 _b = t + '/black.mp4'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=s=270x480:d=2:r=25', '-f', 'lavfi', '-i', 'color=black:s=270x480:d=0.5:r=25', '-f', 'lavfi', '-i', 'testsrc=s=270x480:d=2:r=25',

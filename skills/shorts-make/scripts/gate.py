@@ -218,52 +218,95 @@ def verify_prompt(viewer, video, sheet, title, ref_sheet=None):
             '아래에 예/아니오로만 답하고, 아니오면 이유 한 줄.\n' + '\n'.join(q) + '\n점수는 매기지 않는다. 애매하면 아니오.')
 
 
-def _ledger():
-    try: return [json.loads(l) for l in open(LEDGER) if l.strip()]
+def _ledger(p=None):
+    try: return [json.loads(l) for l in open(p or LEDGER) if l.strip()]
     except OSError: return []
 
 
-def verify_fail(v, lang=None, need_ref=False):
+def sheet_rec(mp4, sheet):
+    """장면판을 어느 mp4로 만들었는지 해시를 옆에 남긴다(<장면판>.rec.json). 우리 장면판을 참고 자리에 넣는 우회를 막는다(12/07 검수 4)."""
+    json.dump(dict(mp4_sha256=sha(mp4), sheet_sha256=sha(sheet)), open(sheet + '.rec.json', 'w'))
+
+
+def _sheet_bad(sheet, mp4sha, what):
+    try: rec = json.load(open(sheet + '.rec.json'))
+    except Exception: return f'{what} 장면판 제작 기록(.rec.json) 없음 — gate.py 영상 --sheet로 만든 장면판만 쓴다'
+    if rec.get('mp4_sha256') != mp4sha: return f'{what} 장면판이 그 영상으로 만든 것이 아님(다른 영상의 장면판)'
+    if rec.get('sheet_sha256') != sha(sheet): return f'{what} 장면판 파일이 만든 뒤 바뀜'
+
+
+def title_text(e):
+    t = e.get('title')
+    return ' '.join(map(str, t)) if isinstance(t, list) else str(t or '')
+
+
+def verify_fail(v, lang=None, need_ref=False, title=None, blind_ref=None):
     """마지막 단계(SKILL.md '마지막 단계: 서브에이전트 검증'). 만든 쪽이 쓴 review.json은 전부 ok였다(12/06 via12·nm10~13).
     12/07 개편: 판정자 3명(각자 새 서브에이전트)이 7문항(+참고가 있으면 vs_ref)을 예/아니오로 답하고 문항마다 다수결(2/3)로 본다.
-    <영상>.verify.json = {"sha256","viewer","video","sheet","ref_sheet"(참고 있을 때),"title","judges":[{"reviewer","judged_at","prompt","answers":{..},"why_no":{문항:한 줄}}]}
-    금지(12/07 ITZY 편에서 실제로 일어남): 지난 판정 답을 해시만 맞춰 재사용, 질문에 예외 문구를 더해 통과."""
+    <영상>.verify.json = {"sha256","viewer","video","sheet","ref_sheet","ref_mp4","ref_mp4_sha256","title",
+      "judges":[{"reviewer","judged_at","prompt","answers":{..},"why_no":{문항:한 줄},"transcript":판정자 응답 원문 파일,"transcript_sha256"}]}
+    금지(12/07 ITZY 편에서 실제로 일어남): 지난 판정 답을 해시만 맞춰 재사용, 질문에 예외 문구를 더해 통과.
+    블라인드 시험(blind_ref=참고 mp4): 만든 편 JSON에 참고가 없어도 vs_ref를 강제한다."""
     p = v + '.verify.json'
     if not os.path.exists(p): return '서브에이전트 검증(verify.json) 없음 — SKILL.md 마지막 단계'
     r = json.load(open(p))
     if r.get('sha256') != sha(v): return '서브에이전트 검증이 이 영상 것이 아님(다시 렌더함)'
+    if os.path.abspath(str(r.get('video'))) != os.path.abspath(v): return 'verify.json의 video가 실제 영상 경로와 다름'
+    if title is not None and r.get('title') != title: return 'verify.json의 title이 편 JSON 제목과 다름'
     if lang and r.get('viewer') != lang: return f'검증자가 이 채널 시청자({lang})가 아님({r.get("viewer")})'
+    need_ref = need_ref or bool(blind_ref)
     J = r.get('judges') or []
     if len(J) < VERIFY_JUDGES: return f'판정자 {len(J)}명(최소 {VERIFY_JUDGES}명 다수결) — 흔들림을 줄이려 3명이 각자 판정한다'
     ids = [j.get('reviewer') for j in J]
     if not all(ids) or len(set(ids)) != len(ids): return '판정자(reviewer) 없음·중복 — 만든 에이전트가 직접 쓰지 않고, 판정자마다 새 서브에이전트'
-    ref = r.get('ref_sheet') if need_ref or r.get('ref_sheet') else None
-    if need_ref and not (ref and os.path.exists(ref)): return '참고 쇼츠가 있는 편인데 참고 장면판(ref_sheet) 없음 — 참고 쇼츠와 나란히 비교한다(gate.py 참고.mp4 --sheet)'
+    ref = r.get('ref_sheet') if (need_ref or r.get('ref_sheet')) else None
+    if need_ref:
+        if not (ref and os.path.exists(ref)): return '참고 쇼츠가 있는 편(또는 블라인드 시험)인데 참고 장면판(ref_sheet) 없음 — vs_ref 필수(gate.py 참고.mp4 --sheet)'
+        rm = r.get('ref_mp4')
+        if not (rm and os.path.exists(rm)) or r.get('ref_mp4_sha256') != sha(rm): return '참고 mp4(ref_mp4)와 해시(ref_mp4_sha256)가 없거나 안 맞음'
+        if blind_ref and sha(blind_ref) != r['ref_mp4_sha256']: return '판정에 쓴 참고 mp4가 이 시험의 참고(--blind-ref)와 다름'
+        if r['ref_mp4_sha256'] == sha(v) or os.path.abspath(ref) == os.path.abspath(r.get('sheet') or ''): return '우리 영상·장면판을 참고 자리에 넣음'
+        m = _sheet_bad(ref, r['ref_mp4_sha256'], '참고')
+        if m: return m
+    m = _sheet_bad(r.get('sheet') or '', sha(v), '우리')
+    if m: return m
     want = verify_prompt(r.get('viewer'), r.get('video'), r.get('sheet'), r.get('title'), ref)
     if any(j.get('prompt') != want for j in J): return '검수 지시문이 규정 문구와 다름 — 질문에 예외 문구를 더하거나 고치지 않는다(gate.py --verify-prompt 출력 그대로)'
-    try: vt = os.path.getmtime(v)
-    except OSError: vt = 0
+    vt = os.path.getmtime(v)
     from datetime import datetime
+    seen = set()
     for j in J:
         try: jt = datetime.fromisoformat(str(j.get('judged_at'))).timestamp()
         except Exception: return f'판정 시각(judged_at) 없음/형식 틀림: {j.get("reviewer")}'
         if jt < vt - 1: return f'판정 시각이 영상 렌더보다 앞섬({j.get("reviewer")}) — 지난 판정을 재사용하지 않는다'
+        tp = j.get('transcript')
+        if not tp or not os.path.exists(tp): return f'판정자 {j.get("reviewer")}의 판정 원문 파일(transcript) 없음 — 서브에이전트가 직접 쓴 응답 원문을 저장한다'
+        if j.get('transcript_sha256') != sha(tp): return f'판정 원문 해시가 안 맞음({j.get("reviewer")}) — 손으로 고친 판정'
+        if os.path.getmtime(tp) < vt - 1 or abs(os.path.getmtime(tp) - jt) > 600: return f'판정 원문 파일 시각이 렌더보다 앞서거나 judged_at과 10분 넘게 어긋남({j.get("reviewer")})'
+        txt = open(tp, errors='ignore').read()
+        if str(j.get('reviewer')) not in txt or any(q not in txt for q in FUN_Q): return f'판정 원문에 판정자 id·7문항이 안 보임({j.get("reviewer")}) — 원문이 아님'
+        seen.add(j['transcript_sha256'])
+    if len(seen) != len(J): return '판정 원문이 같은 파일 — 판정자마다 따로'
     qs = FUN_Q + (('vs_ref',) if ref else ())
     for j in J:
         a = j.get('answers') or {}
         if any(not isinstance(a.get(q), bool) for q in qs): return f'판정자 {j.get("reviewer")} 답에 빠진 문항'
         w = j.get('why_no') or {}
         if any(a[q] is False and len(str(w.get(q, '')).strip()) < 4 for q in qs): return f'판정자 {j.get("reviewer")}의 아니오에 이유 한 줄 없음'
-    L = _ledger(); s = r['sha256']
+    s = r['sha256']; lp = v + '.verify.ledger'
+    L, LL = _ledger(), _ledger(lp)
     if any(set(ids) & set(x.get('judges', [])) and x.get('sha256') != s for x in L): return '다른 영상의 판정자 id를 재사용함 — 지난 판정 답을 해시만 맞춰 쓰지 않는다'
+    mine = lambda X: sorted(json.dumps(x, sort_keys=True) for x in X if x.get('sha256') == s)
+    if mine(L) != mine(LL): return '판정 장부(영상 옆 .verify.ledger)와 전역 장부가 어긋남 — 장부를 지우거나 고치지 않는다'
     no = [q for q in qs if sum(j['answers'][q] for j in J) < len(J) // 2 + 1]
-    old = [x for x in L if x.get('sha256') == s and set(x.get('judges', [])) != set(ids)]
+    old = [x for x in LL if x.get('sha256') == s and set(x.get('judges', [])) != set(ids)]
     if old and any(not x.get('pass') for x in old): return '같은 영상을 판정자만 바꿔 다시 판정함 — 떨어지면 고쳐서 다시 렌더(해시가 바뀜)한 뒤 새로 판정'
-    if not any(set(x.get('judges', [])) == set(ids) for x in L):
+    if not any(set(x.get('judges', [])) == set(ids) for x in LL):
+        rec = json.dumps(dict(sha256=s, judges=ids, **{'pass': not no}), ensure_ascii=False, sort_keys=True) + '\n'
         try:
             os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
-            open(LEDGER, 'a').write(json.dumps(dict(sha256=s, judges=ids, **{'pass': not no}), ensure_ascii=False) + '\n')
-        except OSError: pass
+            open(LEDGER, 'a').write(rec); open(lp, 'a').write(rec)
+        except OSError as x: return f'판정 장부를 쓰지 못함({x}) — 장부 없이는 통과 못 함'
     if no: return '서브에이전트 다수결 아니오: ' + ', '.join(no) + ' — ' + ' / '.join(str((j.get('why_no') or {}).get(q, ''))[:50] for q in no[:2] for j in J if (j.get('why_no') or {}).get(q))[:120]
 
 
@@ -427,6 +470,7 @@ FUN_MIN = 3
 def fun_kind_fail(e):
     """via4 신칸센(12/05 16:10): 웃김·놀람이 터지는 초를 못 적는 소재는 버린다. moments.csv에 kind 웃김·반전·놀람 순간이 3개 미만이면 거부.
     기록이 없는(틱톡·짧은 클립) 편은 fun.moments가 3개 이상이어야 한다(via1 홍보 영상 12/05: 재밌는 순간 부족하면 만들지 않는다)."""
+    if e.get('rank') or e.get('transition'): return None   # 순위·모음 편은 면제(근거가 nm·vb15뿐, 12/07 검수 6)
     import moments
     url = moments.source_url(e)
     rows = moments.moments(moments.vid(url)) if url else []
@@ -436,10 +480,12 @@ def fun_kind_fail(e):
     elif len((e.get('fun') or {}).get('moments') or []) < FUN_MIN: return f'재밌는 순간(fun.moments)이 {FUN_MIN}개 미만 — 소재를 버린다'
 
 
+NO_ANSWER_OK = ('순위', '모음', '무대', '직캠')   # 약속한 결말이 없는 편: 순위·모음·무대(직캠). 12/07 검수 6
 def fun_order_fail(e, d):
     """재미 구성(12/07 재검토 nm10~13·vb15): 터지는 순간이 첫 2초에 있고(vb15 hook2s), 마지막 컷은 제목이 약속한 정답·결말 대사(nm10~13 12/06 02:55).
     fun.moments 중 완성본 2초 이내 시작이 있어야 하고, fun.answer=[완성본 초, "정답·결말 대사"]가 마지막 3초 안이어야 한다.
     제목이 약속한 결말이 없는 편은 fun.no_answer="이유"로 적는다."""
+    if e.get('rank') or e.get('transition'): return None   # 순위·모음 편은 면제(근거가 nm·vb15뿐)
     f = e.get('fun')
     if not isinstance(f, dict): return None    # fun_fail이 따로 막는다
     try: first = min(float(x[0]) for x in f.get('moments') or [])
@@ -447,7 +493,8 @@ def fun_order_fail(e, d):
     if first > 2.0: return f'터지는 순간이 {first:.1f}초에 처음 나옴 — 첫 2초에 둔다(원본 순서대로 깔지 않는다)'
     ans = f.get('answer')
     if ans is None:
-        return None if len(str(f.get('no_answer', ''))) >= 6 else 'fun.answer([초, "정답·결말 대사"]) 없음 — 마지막 컷은 제목이 약속한 정답. 약속한 결말이 없으면 fun.no_answer에 이유'
+        na = str(f.get('no_answer', ''))
+        return None if any(k in na for k in NO_ANSWER_OK) else f'fun.answer([초, "정답·결말 대사"]) 없음 — 마지막 컷은 제목이 약속한 정답. 결말이 없는 편은 fun.no_answer에 허용 사유({"·".join(NO_ANSWER_OK)}) 중 하나를 쓴다'
     try: t = float(ans[0])
     except Exception: return 'fun.answer 형식은 [완성본 초, "대사"]'
     if t < d - 3.0: return f'정답·결말 대사가 {t:.1f}초(영상 {d:.1f}초) — 마지막 3초 안에 둔다'
@@ -534,14 +581,17 @@ def watermark_fail(v, ep=None):
         run('ffmpeg', '-v', 'error', '-y', '-ss', '0.3', '-i', v, '-frames:v', '1', d + '/f.png')
         if not os.path.exists(d + '/f.png'): return None
         o = subprocess.run(['uv', 'run', '-q', '--no-project', '--with', 'pyobjc-framework-Vision', '--with', 'pyobjc-framework-Quartz', 'python', D + '/ocr_ko.py', d + '/f.png'], capture_output=True, text=True)
-        if o.returncode: return 'OCR 실행 실패(워터마크 검사): ' + o.stderr[-120:]
+        if o.returncode:   # OCR을 못 돌리면 통과시키지 않고 눈으로 본 기록을 요구한다(12/07 검수 8)
+            try: eye = json.load(open(v + '.review.json')).get('watermark_eye', '')
+            except Exception: eye = ''
+            return None if len(str(eye)) >= 8 else 'OCR 실행 실패(워터마크 검사) — 경고: review.json에 watermark_eye("첫 프레임에 남의 계정·로고 없음" 등 본 내용)를 적는다: ' + o.stderr[-80:]
         res = json.loads(o.stdout)[d + '/f.png']
     h = watermark_hits(res, texts(ep or {}) + [str((ep or {}).get('credit', ''))])
     if h: return '첫 프레임에 남의 계정·로고 글자: ' + ', '.join(h[:3]) + ' — 공식 영상으로 바꾸거나 그 구간을 뺀다'
 
 
 
-def check(v, ep=None, mix=None):
+def check(v, ep=None, mix=None, blind_ref=None):
     f, name = [], os.path.basename(v).rsplit('.', 1)[0]
     ch = channel(name)
     if not ch: return [f'어느 채널인지 모름({name})']
@@ -578,7 +628,7 @@ def check(v, ep=None, mix=None):
     add(watermark_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/05 팬 직캠 워터마크
     add(review_fail(v))                                         # "보내기 전에 봐"
     _e = json.load(open(ep)) if os.path.exists(ep) else {}
-    add(verify_fail(v, ch[1], need_ref=bool(isinstance(_e.get('source_urls'), dict) and _e['source_urls'].get('reference'))))                                     # 12/06 "개노잼", "왜 못 잡아"
+    add(verify_fail(v, ch[1], need_ref=bool(isinstance(_e.get('source_urls'), dict) and _e['source_urls'].get('reference')), title=title_text(_e) if _e else None, blind_ref=blind_ref or os.environ.get('SHORTS_BLIND_REF')))                                     # 12/06 "개노잼", "왜 못 잡아"
     return f
 
 
@@ -600,8 +650,8 @@ def main():
         print(verify_prompt(opt('--viewer') or 'ko', v, opt('--our-sheet') or v + '.sheet.jpg', opt('--title') or '', opt('--ref-sheet'))); return
     if '--sheet' in a:
         run('ffmpeg', '-v', 'error', '-y', '-i', v, '-vf', f'fps={16 / dur(v):.4f},scale=270:-1,tile=8x2', '-frames:v', '1', v + '.sheet.jpg')
-        print(v + '.sheet.jpg', sha(v)); return
-    f = check(v, opt('--ep'), opt('--mix')); report(v, f); sys.exit(1 if f else 0)
+        sheet_rec(v, v + '.sheet.jpg'); print(v + '.sheet.jpg', sha(v)); return
+    f = check(v, opt('--ep'), opt('--mix'), opt('--blind-ref')); report(v, f); sys.exit(1 if f else 0)
 
 
 if __name__ == '__main__': main()

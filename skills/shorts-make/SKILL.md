@@ -315,8 +315,40 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 - **참고 쇼츠가 있는 편은 참고와 나란히 비교한다.** 참고 장면판(`gate.py 참고.mp4 --sheet`)과 우리 장면판(`gate.py 우리.mp4 --sheet`)을 함께 주고 `vs_ref`("참고만큼 볼 만한가")를 예/아니오 + 이유 한 줄로 받는다.
 - 지시문은 `gate.py 영상 --verify-prompt --viewer en --title "제목" [--ref-sheet 참고장면판]`이 출력한 글 그대로 준다. 질문 7개(hook2s·laugh_or_wow·edited·share·subs_natural·clean_screen·title_match) + vs_ref가 들어 있다.
 - 주지 않는 것: 무엇을 노렸는지, fun.why, 우리가 고친 것.
-- 받은 답을 그대로 `<영상>.verify.json`에 쓴다: `{"sha256","viewer","video","sheet","ref_sheet","title","judges":[{"reviewer":"<에이전트 id>","judged_at":"<ISO 시각>","prompt":"<지시문 그대로>","answers":{문항:true|false},"why_no":{문항:"이유 한 줄"}} x3]}`.
+- 판정자가 돌려준 응답 원문을 판정자마다 파일로 저장한다(`transcript`, sha256 기록). 원문에는 판정자 id와 7문항이 보여야 한다. 손으로 쓴 판정은 원문이 없어 막힌다.
+- 받은 답을 그대로 `<영상>.verify.json`에 쓴다: `{"sha256","viewer","video":"<실제 영상 경로>","title":"<편 JSON 제목 줄을 공백으로 이은 것>","sheet","ref_sheet","ref_mp4","ref_mp4_sha256","judges":[{"reviewer":"<에이전트 id>","judged_at":"<ISO 시각, 원문 파일 시각 10분 안>","prompt":"<지시문 그대로>","answers":{문항:true|false},"why_no":{문항:"이유 한 줄"},"transcript":"<원문 경로>","transcript_sha256":"<해시>"} x3]}`.
+- 장면판은 반드시 `gate.py <mp4> --sheet`로 만든다(옆에 `.rec.json`으로 만든 mp4 해시가 남는다). 우리 장면판을 참고 자리에 넣거나 복사한 파일은 막힌다.
+- 판정 장부는 영상 옆 `<영상>.verify.ledger`(추가만)와 전역 장부 둘이다. 하나를 지우거나 둘이 어긋나면 실패, 장부를 못 쓰면 실패.
 - **금지**: 지난 판정 답을 해시만 맞춰 재사용, 검증 질문에 예외 문구를 더해 통과(12/07 ITZY 편에서 실제로 일어남). 기계로 막힌다: 판정 시각이 렌더보다 앞서면, 지시문이 다르면, 다른 영상의 판정자 id를 쓰면 실패.
 - 같은 영상을 판정자만 바꿔 다시 판정하지 않는다. 다수결 아니오가 나오면 고쳐서 다시 렌더(해시가 바뀜)한 뒤 새 판정자 3명에게 받는다.
 - 고쳐도 아니오면 원본이나 구간을 바꾼다. 상한은 위 "검증에서 떨어지면" 절(3번). 답을 바꿔 적거나 만든 에이전트가 직접 쓰지 않는다.
 - 보고에 편마다 판정 3명의 답과 vs_ref를 붙인다.
+
+## 블라인드 시험 절차 (12/07 합의: 참고 쇼츠 원본으로 만들어 통과율 80%, 산출물은 쇼츠 레포 `docs/스킬시험/`)
+- 만드는 에이전트는 이 스킬과 진짜 원본만 받는다. 참고 쇼츠·참고 장면판·참고 링크는 주지 않는다(베끼기 방지). 편 JSON에도 `source_urls.reference`를 쓰지 않는다.
+- 참고 장면판은 시험 진행자(메인 에이전트)가 만든다: `gate.py 참고.mp4 --sheet`. 만드는 에이전트는 이 장면판을 모른다.
+- 만든 편이 gate PASS 직전에 진행자가 판정자 3명(각자 새 서브에이전트)을 띄운다. 지시문은 `gate.py 우리.mp4 --verify-prompt --viewer ko|en|ja --title "제목" --ref-sheet 참고장면판`. 참고 장면판은 판정자에게만 준다.
+- gate는 `python3 gate.py 우리.mp4 --blind-ref 참고.mp4`(또는 환경변수 `SHORTS_BLIND_REF`)로 돌린다. 이러면 편 JSON에 참고가 없어도 vs_ref와 참고 mp4 해시가 필수다.
+- 통과율 세는 법: 편마다 vs_ref("참고만큼 볼 만한가") 3명 다수결이 예면 통과 1. 통과 편 수 / 시험한 편 수가 80% 안팎이면 스킬 완성이다. 미만이면 떨어진 이유로 스킬을 고치고 다시 시험한다.
+- 한 편의 판정 파일·판정 원문·장면판·결과 표는 `쇼츠/docs/스킬시험/<편이름>/`에 모은다.
+
+## gate가 요구하는 새 편 JSON 필드 (12/07)
+```json
+{
+  "fun": {
+    "why": "이건 ~ 때문에 재밌다",
+    "hook": "첫 2초에 궁금한 것",
+    "moments": [[1.0, "첫 2초에 터지는 장면", "반전"], [9.5, "화면·말", "장치"], [20.0, "화면·말", "장치"]],
+    "answer": [27.5, "제목이 약속한 정답·결말 대사"],
+    "no_answer": "무대 직캠이라 결말 대사가 없음 (answer 대신, 허용 사유: 순위·모음·무대·직캠 중 하나가 들어가야 함)"
+  },
+  "src_speech_lang": "en",
+  "burned_subs": false,
+  "ref_bgm": {"title": "참고가 쓴 곡 이름", "found_by": "shazamio + 원곡 교차상관", "unknown": "곡을 못 찾았을 때 시도한 방법(8자 이상)"},
+  "bgm_credit": "곡 이름 - 작곡가 (ref_bgm.title이 이 안에 들어 있어야 함)"
+}
+```
+- `fun.answer`·`fun.no_answer`·`fun.moments` 첫 시각 2초 이내 검사는 순위(`rank`)·모음(`transition`) 편은 면제다(근거가 nm·vb15뿐).
+- `src_speech_lang`: 자막이 0줄일 때만 필수(ko·en·ja·none). 채널 언어와 다르면 `burned_subs: true`(원본에 박힌 자막을 살림)여야 한다.
+- `ref_bgm`: `source_urls.reference`가 있고 `bgm`을 깔 때만 필수다. `title`과 `unknown` 중 하나.
+- 워터마크 OCR이 안 돌면 `<영상>.review.json`에 `"watermark_eye": "첫 프레임에서 본 것"`을 적는다.
