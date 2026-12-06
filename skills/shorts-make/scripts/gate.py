@@ -138,7 +138,7 @@ def verify_fail(v, lang=None):
     if lang and r.get('viewer') != lang: return f'검증자가 이 채널 시청자({lang})가 아님({r.get("viewer")})'
     a = r.get('answers') or {}
     no = [q for q in FUN_Q if a.get(q) is not True]
-    if no: return '서브에이전트 검증 아니오: ' + ', '.join(no) + (' — ' + r.get('why_no', '')[:80] if r.get('why_no') else '')
+    if no: return '서브에이전트 검증 아니오: ' + ', '.join(no) + (' — ' + str(r.get('why_no', ''))[:80] if r.get('why_no') else '')
 
 def overlap_fail(e):
     s = sorted((x.get('t0', x.get('a', x.get('src0'))), x.get('t1', x.get('b', x.get('src1'))), x.get('text'))
