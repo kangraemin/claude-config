@@ -2,6 +2,7 @@
 사용: python3 openai_api_credits.py claim | balance | key
 - claim: chatgpt.com/settings/billing '조직 연결' → 계속 → '연결하고 크레딧 받기'(이미 연결됐으면 그대로 끝)
 - balance: platform 결제 화면의 API credit balance 출력
+- spend [프로젝트]: 분석 화면에서 프로젝트(기본 'Default project')를 골라 최근 7일 지출 합계·모델별 지출·요청/토큰 수 출력
 - key: 새 비밀 키(만료 안 함) 만들어 ~/.claude/.env OPENAI_API_KEY로 저장(값 출력 안 함)
 주의: 크레딧을 받은 조직의 API 키로는 Codex를 못 씀(구독 Codex는 상관없음). 크레딧은 결제 주기 끝(매달 1일)에 사라짐.
 """
@@ -32,6 +33,25 @@ def balance():
     m = re.search(r'API credit balance\s*(US\$[\d.,]+)', txt)
     print('RESULT:', ('OK ' + m.group(1)) if m else 'FAIL 잔액 못 읽음')
 
+PRESS = "(()=>{const b=%s;if(!b)return 'none';['pointerdown','mousedown','pointerup','mouseup','click'].forEach(e=>b.dispatchEvent(new PointerEvent(e,{bubbles:true,button:0,pointerType:'mouse'})));return 'ok'})()"
+
+def spend(project='Default project'):
+    """프로젝트 고르기: select-trigger 버튼(aria-haspopup=dialog)을 누르면 PROJECTS 목록이 뜬다. 12/06 검증."""
+    t = tab('https://platform.openai.com/analytics/spend')
+    cc('js', PRESS % "document.querySelector('[id^=select-trigger][aria-haspopup=dialog]')", '--match', t); time.sleep(3)
+    cc('js', PRESS % ("[...document.querySelectorAll('[data-radix-popper-content-wrapper] *')].find(x=>x.children.length==0&&x.innerText.trim()==='%s')" % project), '--match', t); time.sleep(8)
+    cc('js', PRESS % "[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='모델')", '--match', t); time.sleep(6)
+    txt = cc('js', "document.body.innerText", '--match', t)
+    tot = re.search(r'지출액 합계\s*(US\$[\d.,]+)', txt)
+    models = re.findall(r'\n([a-z0-9][\w.\-]+)\s*\n\s*(US\$[\d.,]+)', txt.split('오름차순 정렬')[-1])
+    cc('js', "location.href='https://platform.openai.com/analytics/usage'", '--match', t); time.sleep(12)
+    u = cc('js', "document.body.innerText", '--match', t)
+    m = re.search(r'전체 소스 합계\s*([\d,]+)\s*([\d,]+)\s*([\d,]+)', u)
+    cc('close', t)
+    print('models:', models)
+    if m: print(f'requests {m.group(1)} input_tokens {m.group(2)} output_tokens {m.group(3)}')
+    print('RESULT:', ('OK ' + tot.group(1)) if tot else 'FAIL 지출 못 읽음')
+
 def key():
     t = tab('https://platform.openai.com/api-keys')
     click(t, 'Create new secret key')
@@ -44,4 +64,5 @@ def key():
     s = re.sub(r'(?m)^OPENAI_API_KEY=.*\n?', '', s); s += ('' if s.endswith('\n') else '\n') + 'OPENAI_API_KEY=' + k + '\n'
     open(env, 'w').write(s); print('RESULT: OK 저장(길이 %d)' % len(k))
 
-{'claim': claim, 'balance': balance, 'key': key}[sys.argv[1] if len(sys.argv) > 1 else 'balance']()
+cmd = sys.argv[1] if len(sys.argv) > 1 else 'balance'
+spend(*sys.argv[2:]) if cmd == 'spend' else {'claim': claim, 'balance': balance, 'key': key}[cmd]()
