@@ -93,4 +93,10 @@ case('검증 통과', ver(), False)
 case('모르는 채널', gate.check(t + '/zz.mp4'), True)
 p = subprocess.run([sys.executable, D + '/gate.py', '--all', v], capture_output=True, text=True)
 case('다섯 채널 중 하나만', p.returncode and '빠진 채널' in p.stdout, True)
+# 12/06 "마지막 미쳤다 말고 … 영상마다 바꿔보는건"
+json.dump({'title_sub': '(1위는 진짜 개아프겠는데;)'}, open(t + '/vb90-a.json', 'w'))
+case('제목 아래 줄 참고 문구 그대로', gate.title_sub_fail({'title_sub': '(마지막 미쳤다😎)'}, t + '/vb91-b.json'), True)
+case('제목 아래 줄 같은 채널 다른 편과 같음', gate.title_sub_fail({'title_sub': '(1위는 진짜 개아프겠는데;)'}, t + '/vb91-b.json'), True)
+case('제목 아래 줄 새 말', gate.title_sub_fail({'title_sub': '(1등 레전드네 ㄷㄷ)'}, t + '/vb91-b.json'), False)
 print('시험', '실패: ' + ', '.join(bad) if bad else '전부 통과'); sys.exit(bool(bad))
+
