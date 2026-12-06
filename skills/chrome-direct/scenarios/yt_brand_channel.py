@@ -42,8 +42,14 @@ FILL = "(v=>{const I=[...document.querySelectorAll('tp-yt-paper-input input')];i
 got = c.run_js(m, FILL + "(" + json.dumps([a.name, a.handle]) + ")")
 if got != json.dumps([a.name, a.handle], ensure_ascii=False, separators=(",", ":")):
     print("RESULT: FAIL 칸 입력", got); sys.exit(1)
-time.sleep(3)
-time.sleep(3)
+# 핸들 검사가 끝나 '채널 만들기'가 켜질 때까지 기다린다(12/06 꺼진 채 눌러 FAIL).
+BTN = "(()=>{const b=[...document.querySelectorAll('button')].filter(b=>b.offsetParent!==null&&b.innerText.trim()==='채널 만들기').pop();if(!b)return 'none';const e=[...document.querySelectorAll('*')].find(x=>x.children.length==0&&/사용할 수 없습니다/.test(x.textContent||''));return (b.disabled||b.getAttribute('aria-disabled')==='true')?(e?'taken':'off'):'on'})()"
+st = 'off'
+for _ in range(15):
+    time.sleep(2); st = c.run_js(m, BTN)
+    if st in ('on', 'taken'): break
+if st != 'on':
+    print("RESULT: FAIL 핸들", st); sys.exit(1)
 print("칸:", c.run_js(m, "JSON.stringify([...document.querySelectorAll('tp-yt-paper-input input')].map(i=>i.value))"))
 if not a.submit:
     print("RESULT: DRY"); sys.exit(0)
