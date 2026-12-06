@@ -475,3 +475,10 @@
 - 등급 칸: 공개된 플레이 주소, 구글, IARC 메일 날짜, IARC 번호, 전체 이용가, 내용정보 해당 없음(11/10 골골냥·눈썰미).
 - 검토 요청이 막히면: '웹보드 게임' 칸이 켜져 있는지, 가로 썸네일이 올라가 있는지 먼저 본다(11/10 눈썰미 둘 다 원인).
 - 게임물관리위원회 조회에 아직 안 나오면 IARC 번호·메일 날짜로 대신 넣는다. 반려될 수 있다(결과 확인 전).
+
+### C22. 첫 제출에서 IAP만 들어가고 버전 추가가 'unfulfilled compliance requirement'로 막힘
+- 플랫폼: iOS (2026-12-07 Drape 첫 제출)
+- 증상: `asc_submit_review.sh`가 IAP '심사에 추가'까지 한 뒤 제출 409 "appStoreVersions must be included", 버전 items-add는 "Cannot submit version due to unfulfilled compliance requirement".
+- 원인: C20과 같음. `pricing availability create --all-territories`가 중국 본토를 넣는다.
+- 해결: `asc.sh pricing availability edit --app <ID> --territory CHN --available false` → `asc.sh review items-add --submission <초안> --item-type appStoreVersions --item-id <버전>` → `asc.sh review submissions-submit --id <초안> --confirm`.
+- 예방: 새 앱은 판매국 전체를 넣은 직후 CHN을 바로 끈다.
