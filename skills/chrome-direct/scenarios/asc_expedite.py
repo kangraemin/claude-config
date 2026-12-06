@@ -7,7 +7,7 @@
 폼(2026-12-06 확인): https://developer.apple.com/contact/app-store/?topic=expedite
   이름·이메일·조직은 미리 채워져 있어 건드리지 않는다. 입력은 App Name(자동완성 li 클릭 → expedite_app_id_req 채워짐)과 Platform뿐.
   사유·카테고리 칸이 없다(숨은 textarea req_description_general만 있음). --reason-file은 그 칸이 보일 때만 채운다.
-  제출 후 확인 화면 캡처는 /tmp/asc_expedite_done.png.
+  제출 성공 화면: "We'll expedite review for <앱>." 확인 화면 캡처는 /tmp/asc_expedite_done.png.
 """
 import argparse, json, os, sys, time
 sys.path.insert(0, os.path.expanduser('~/.config/claude-accounts/personal/skills/chrome-direct'))
@@ -52,7 +52,7 @@ def main():
         c.shot(t, '/tmp/asc_expedite_done.png')
         txt = J("document.body.innerText.slice(0,600)")
         print(txt)
-        ok = J("String(/received|thank you|submitted|has been sent/i.test(document.body.innerText))")
+        ok = J("String(/we.ll expedite review|received|thank you/i.test(document.body.innerText))")
         print('RESULT: SUBMITTED' if ok == 'true' else 'RESULT: UNCONFIRMED (캡처 확인)')
         return 0 if ok == 'true' else 1
     finally:
