@@ -50,11 +50,11 @@ NORM = lambda t: ' '.join(str(t).split())
 if not a.settings_only:
     # 12/05 완료 버튼은 열린 자르기 창 안의 마지막 버튼만 누른다(첫 버튼을 누르면 배너가 안 바뀐 채 게시됨). 파일칸 순서: 0 배너, 1 프로필 사진, 2 워터마크. shadow 밖이면 upload_file로 바로 들어간다.
     print("사진:", c.upload_file(m, a.pic, selector="input#file-selector", idx=1))
-    time.sleep(5)
+    time.sleep(5); c.front(m)  # 12/06 뒤 탭이면 자르기 창이 안 그려져 완료 버튼이 안 보임
     if not wait("const bs=V('ytcp-button,button').filter(b=>(b.innerText||'').trim()==='완료'&&b.closest('tp-yt-paper-dialog,ytcp-dialog,[role=dialog]'));const b=bs[bs.length-1];if(!b)return 'no';b.click();return 'ok'", 45): fail("사진 완료 버튼 없음")  # 12/05 다른 작업이 크롬 잠금을 쥐면 자르기 창이 15초 넘게 늦게 뜬다
     time.sleep(3)
     if a.banner:
-        print("배너:", c.upload_file(m, a.banner, selector="input#file-selector", idx=0)); time.sleep(6)
+        print("배너:", c.upload_file(m, a.banner, selector="input#file-selector", idx=0)); time.sleep(6); c.front(m)
         if not wait("const bs=V('ytcp-button,button').filter(b=>(b.innerText||'').trim()==='완료'&&b.closest('tp-yt-paper-dialog,ytcp-dialog,[role=dialog]'));const b=bs[bs.length-1];if(!b)return 'no';b.click();return 'ok'", 20): fail("배너 완료 버튼 없음")
         time.sleep(4)
     # 이름·핸들 칸: 아이디 없는 input 중 핸들 값을 가진 칸이 핸들, 그 바로 앞 칸이 이름(12/05 실측)
