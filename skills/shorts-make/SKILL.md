@@ -212,6 +212,7 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 - 서브에이전트에 맡길 때도 프롬프트에 이 규칙을 넣는다.
 
 ## 5단계: 보내고 남기기
+- 원본은 남기지 않는다(사용자 12/06 "그때그때 삭제하는게 낫지않아" → "지워"). `tg_send_video.sh`가 보낸 뒤 `쇼츠/clean_media.py --go`를 돌려 media/에서 24시간 안 건드린 원본·작업 파일과 3일 지난 완성본을 지운다. 다시 고칠 땐 편 JSON의 원본 링크로 다시 받는다.
 - 올리기 전 오늘 게시 확인은 `sns_tg.py check`만 믿지 않는다. 12/05 Viral in Asia 게시를 check가 놓쳤고 `~/.cache/sns-ledger.jsonl`에는 있었다. 둘 다 본다.
 - `yt_post.py`를 `--post` 없이(dry run) 돌리면 Studio에 비공개 초안이 남는다. 확인 뒤 `yt_delete.py`로 지운다.
 - 텔레그램 전송 → 설정 JSON(+편집기 변경)만 커밋한다. 영상·원본은 임시 폴더, JSON에 원본 URL을 남겨 다시 렌더할 수 있게.
