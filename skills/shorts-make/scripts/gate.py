@@ -124,20 +124,20 @@ def fun_fail(e):
     if len(m) < 2 or any(len(x) < 3 or len(str(x[2])) < 2 for x in m): return 'fun.moments(완성본 초·화면·재미 장치) 2개 미만'
 
 
-FUN_Q = ('hook2s', 'laugh_or_wow', 'edited', 'share')
-def fun_review_fail(v):
-    """만든 쪽이 쓴 review.json은 전부 ok였다(via12·nm10~13). 재미는 만든 에이전트가 아닌 따로 띄운 검수 에이전트가
-    장면판만 보고(무엇을 노렸는지 안 알려 줌) 예/아니오로 적는다: <영상>.fun.json
-    {"sha256", "reviewer": "블라인드 서브에이전트 id", "answers": {hook2s, laugh_or_wow, edited, share: true/false}, "why_no": "..."}"""
-    p = v + '.fun.json'
-    if not os.path.exists(p): return '블라인드 재미 검수(fun.json) 없음'
+FUN_Q = ('hook2s', 'laugh_or_wow', 'edited', 'share', 'subs_natural', 'clean_screen', 'title_match')
+def verify_fail(v, lang=None):
+    """마지막 단계(SKILL.md '마지막 단계: 서브에이전트 검증'). 만든 쪽이 쓴 review.json은 전부 ok였다(12/06 via12·nm10~13).
+    따로 띄운 검수 에이전트가 그 채널 시청자(ko·en·ja)가 되어 무엇을 노렸는지 모른 채 7문항 예/아니오를 적는다: <영상>.verify.json
+    {"sha256", "reviewer": "<에이전트 id>", "viewer": "ko|en|ja", "answers": {7개 true/false}, "why_no": "..."}"""
+    p = v + '.verify.json'
+    if not os.path.exists(p): return '서브에이전트 검증(verify.json) 없음 — SKILL.md 마지막 단계'
     r = json.load(open(p))
-    if r.get('sha256') != sha(v): return '재미 검수가 이 영상 것이 아님(다시 렌더함)'
-    if not r.get('reviewer'): return '재미 검수자(reviewer) 없음 — 만든 에이전트가 직접 쓰지 않는다'
+    if r.get('sha256') != sha(v): return '서브에이전트 검증이 이 영상 것이 아님(다시 렌더함)'
+    if not r.get('reviewer'): return '검증자(reviewer) 없음 — 만든 에이전트가 직접 쓰지 않는다'
+    if lang and r.get('viewer') != lang: return f'검증자가 이 채널 시청자({lang})가 아님({r.get("viewer")})'
     a = r.get('answers') or {}
     no = [q for q in FUN_Q if a.get(q) is not True]
-    if no: return '재미 검수 아니오: ' + ', '.join(no) + (' — ' + r.get('why_no', '')[:80] if r.get('why_no') else '')
-
+    if no: return '서브에이전트 검증 아니오: ' + ', '.join(no) + (' — ' + r.get('why_no', '')[:80] if r.get('why_no') else '')
 
 def overlap_fail(e):
     s = sorted((x.get('t0', x.get('a', x.get('src0'))), x.get('t1', x.get('b', x.get('src1'))), x.get('text'))
@@ -294,7 +294,7 @@ def check(v, ep=None, mix=None):
     add(faceless_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/06 얼굴 없는 컷
     add(hangul_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/06 원본 한글 자막 남음
     add(review_fail(v))                                         # "보내기 전에 봐"
-    add(fun_review_fail(v))                                     # 12/06 "개노잼", "왜 못 잡아"
+    add(verify_fail(v, ch[1]))                                     # 12/06 "개노잼", "왜 못 잡아"
     return f
 
 
