@@ -188,7 +188,7 @@ h1{font-size:20px;font-weight:700;margin:0}
 .sr{display:grid;grid-template-columns:96px 1fr 92px;align-items:center;gap:10px;min-height:30px}
 .sr .k{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr .b{height:12px;border-radius:3px;background:var(--soft)}
 .sr .b i{display:block;height:100%;border-radius:3px;background:var(--ink)}.sr .n{text-align:right;font-size:14px;white-space:nowrap}.sr .n b{font-weight:600}.sr .n span{color:var(--sub);font-size:13px;margin-left:4px}
-.sort{display:flex;gap:6px;margin:18px 0 10px}
+.sort{display:flex;gap:6px;margin:18px 0 10px}.sort[hidden]{display:none}
 .sort button{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);font-size:13px;color:var(--sub)}
 .sort button.on{border-color:var(--ink);color:var(--ink);font-weight:600}
 .list{margin:0;padding:0;list-style:none}
@@ -230,6 +230,7 @@ td,th{text-align:right;padding:7px 2px;border-bottom:1px solid var(--line)}td:fi
 <div class="seg" id="mode"><button data-m="d" class="on">하루</button><button data-m="7">7일</button><button data-m="30">30일</button></div>
 <div class="nav" id="nav"><button id="prev" aria-label="이전">‹</button><label class="pk"><span id="when"></span><input type="date" id="pick" aria-label="날짜 고르기"></label><button id="next" aria-label="다음">›</button></div>
 <div class="sum" id="sum"></div>
+<div class="sort" id="sort"><button data-s="v" class="on">방문 많은 순</button><button data-s="up">늘어난 순</button><button data-s="down">줄어든 순</button></div>
 <p class="cap" id="cap"></p><p class="tip" id="tip">서비스를 누르면 날짜별 방문·유입 경로를 볼 수 있어요<br>구글 검색 노출은 구글 검색 결과에 우리 사이트가 뜬 횟수예요. 구글이 2~3일 늦게 알려 줘서 2~3일 전 숫자예요</p>
 <ul class="list" id="list"></ul>
 <div id="notes" class="notes"></div><div id="zero"></div>
@@ -294,7 +295,7 @@ function yctx(){const L=YS.length;if(!L)return null;
     return{idx,hi:[pos-st],pos,when:ylab(pos),cur:h=>ytGain(pos,h),prev:h=>pos>1?ytGain(pos-1,h):null,cmp:'전날 대비',days:1}}
   const n=+MODE;SH=Math.max(0,Math.min(SH,L-1));const e=L-SH,s0=Math.max(0,e-n),idx=rng(s0,e),pidx=rng(Math.max(0,s0-n),s0);
   return{idx,hi:idx.map((x,i)=>i),pos:e-1,when:ylab(s0)+' ~ '+ylab(e-1),cur:h=>sum(idx.map(i=>ytGain(i,h))),prev:h=>pidx.length==n?sum(pidx.map(i=>ytGain(i,h))):null,cmp:`앞 ${n}일 대비`,days:idx.length}}
-function renderYT(){const C=yctx();$('cap').textContent='조회수가 많이 늘어난 채널부터';
+function renderYT(){const C=yctx();$('sort').hidden=true;$('cap').textContent='조회수가 많이 늘어난 채널부터';
   $('tip').innerHTML='채널을 누르면 영상별 업로드 날짜와 조회수를 볼 수 있어요<br>숫자는 유튜브 스튜디오에서 하루 한 번 모아요';$('notes').innerHTML='';$('zero').innerHTML='';
   if(!C){$('sum').innerHTML='<div class="lb">아직 쇼츠 수집 기록이 없어요</div>';$('list').innerHTML='';return}
   const L=YS.length;$('when').textContent=C.when;$('prev').disabled=MODE=='d'?YIDX>=L-1:SH>=L-+MODE;$('next').disabled=MODE=='d'?YIDX<=0:SH<=0;
@@ -342,7 +343,7 @@ function render(){
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m==MODE));
   document.querySelectorAll('#tab button').forEach(b=>b.classList.toggle('on',b.dataset.t==TAB));
   if(TAB=='yt'){renderYT();return}
-  $('tip').innerHTML=TIP0;
+  $('tip').innerHTML=TIP0;$('sort').hidden=false;document.querySelectorAll('#sort button').forEach(x=>x.classList.toggle('on',x.dataset.s==SORT));
   const C=ctx();$('when').textContent=C.when;$('prev').disabled=MODE=='d'?IDX>=days.length-1:SH>=full.length-+MODE;$('next').disabled=MODE=='d'?IDX<=0:SH<=0;
   const pk=$('pick');pk.min=full[0].key;pk.max=days[0].key=='live'?today:full[full.length-1].key;pk.value=MODE=='d'?(days[IDX].key=='live'?today:days[IDX].key):C.keys[C.keys.length-1];
   const tp=C.live?{t:'',c:''}:pc(C.tot,C.ptot);
@@ -394,6 +395,7 @@ function detail(n){OPEN=n;const C=ctx();const keys=full.slice(-30).map(x=>x.key)
 let LY=0;function closeDet(){OPEN=null;$('det').hidden=true;$('main').hidden=false;window.scrollTo(0,LY)}
 window.addEventListener('popstate',e=>{if(e.state&&e.state.det){const d=String(e.state.det);d.startsWith('yt:')?ytDetail(d.slice(3)):detail(d)}else if(OPEN!=null||!$('det').hidden)closeDet()});
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;SH=0;BK.length=0;render()});
+document.querySelectorAll('#sort button').forEach(b=>b.onclick=()=>{SORT=b.dataset.s;render()});
 document.querySelectorAll('#tab button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;SH=0;BK.length=0;try{localStorage.setItem('ga-tab',TAB)}catch(e){};render()});
 const BK=[];  // 30일 끝에서 덜 밀린 경우에도 › 가 원래 자리로 돌아오게
 $('prev').onclick=()=>{if(MODE=='d'){if(TAB=='yt')YIDX++;else IDX++}else{BK.push(SH);SH+=+MODE}render()};$('next').onclick=()=>{if(MODE=='d'){if(TAB=='yt')YIDX--;else IDX--}else SH=BK.length?BK.pop():Math.max(0,SH-MODE);render()};

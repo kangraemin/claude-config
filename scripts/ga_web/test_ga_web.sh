@@ -5,7 +5,7 @@ O=$(mktemp -d)
 python3 ~/.claude/scripts/ga_web/build.py --out "$O" | grep -q 'RESULT: OK days='
 grep -q '지금 숫자로 갱신' "$O/index.html"
 grep -q 'data-t="yt"' "$O/index.html"
-! grep -q '방문 많은 순' "$O/index.html"
+grep -q '방문 많은 순' "$O/index.html"  # 12/06 사용자 "기존대로 칩 보여줘" — 웹 탭 정렬 칩
 python3 - <<'P'
 import sys, json, tempfile, pathlib; sys.path.insert(0, '/Users/ram/.claude/scripts/ga_web'); import build
 d = build.parse("11/09(월) 방문 리포트\n\n나빠진 것\n- 없음\n\n[글마감]\n\n웹\n- 어제 120명 (평소 100명)\n- 최근 30일 3,000명\n- 실제로 머문 방문 80회 (평소 70회)\n\n토스\n- 어제 5명\n\n전부 0인 곳\n- 상권.kr\n")
