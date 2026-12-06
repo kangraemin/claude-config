@@ -10,7 +10,8 @@ REPO = '/Users/ram/programming/vibecoding/쇼츠'
 CH = {'kp': ('연예인', 'en'), 'ce': ('연예인', 'en'), 'dr': ('연예인', 'en'), 'an': ('동물', 'en'), 'fr3': ('외국인3', 'en'),
       'vb': ('해외바이럴', 'ko'), 'gp': ('해외바이럴', 'ko'), 'nm': ('국뽕', 'ko'), 'via': ('Viral in Asia', 'en'),
       'jp': ('일본 채널', 'ja'),  # 12/05 "한국 영상을 일본에도 내는 채널"
-      'cp': ('요즘것들', 'ko')}  # 12/05 쿠팡 파트너스 제품 쇼츠 채널 @yojeum-geotdeul
+      'cp': ('요즘것들', 'ko'),
+      'cm': ('해외바이럴', 'ko')}  # 12/05 cp=쿠팡 파트너스 @yojeum-geotdeul, 12/06 cm=안녕! 치앙마이 포맷(실제↔선화, copy_chiangmai.py)
 
 
 def channel(name):
@@ -296,7 +297,7 @@ def check(v, ep=None, mix=None):
     tp = level_out.true_peak(v); lo, hi = level_out.spread(v)   # "소리는 ?"
     if tp > -1: add(f'소리 최대 {tp:.1f}dBTP(-1 넘음)')
     if hi - lo > 9: add(f'장면별 소리 크기 차이 {hi - lo:.1f}dB(9 넘음)')
-    make = os.path.exists(ep) and 'segments' in json.load(open(ep))
+    make = os.path.exists(ep) and 'segments' in json.load(open(ep)) and not json.load(open(ep)).get('renderer')  # make_short.py 편만(cues.json)
     if make:                                                    # 효과음 하나하나·순위 전환·자막·배경음악 끊김
         r = run('python3', f'{D}/qa_short.py', v)
         if r.returncode: add('qa_short: ' + '; '.join(l.strip() for l in (r.stdout + r.stderr).splitlines() if '실패' in l)[:200])
