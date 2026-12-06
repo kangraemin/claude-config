@@ -182,3 +182,24 @@
 - 사용자: "내가 참고자료 줄 때 이게 왜 재밌는지도 분석해, 그렇게 하도록 스킬도 수정해".
 - SKILL.md 참고 분석 항목을 다섯에서 여섯으로 늘렸다(0번 왜 재밌나).
 - 12/02에 1번을 "왜 인기 있나"로 넓힌 건 그대로 두고, 재미 장치는 0번에 따로 적는다.
+
+## 2026-12-06 매일 학습
+- 근거: `trend/2026-12-06/learned.md`(https://youtube.com/shorts/yXK9u1Cf5ow , https://youtube.com/shorts/vpEVLAAfdBg , https://youtube.com/shorts/Tbbid8_cQD8 등 10편).
+- format-bank: 기존 틀 5개 횟수를 늘렸다(반복+어긋남 21, 반응 얼굴 15, 고정 문구 12, 따뜻한 결말 7, 줄마다 색 낱말 3).
+- format-bank: 새 틀 2개(끝 해골 이모지 4편·이틀, 같은 채널이 터진 틀 다시 찍기)를 넣었다.
+- our-format.md '3일 연속 확인된 틀': 네 틀의 편수와 12/06 근거를 갱신했다. 새로 올린 규칙은 없다.
+- 만든 편: dr-en-dearfriends-revenge (원본 https://www.youtube.com/watch?v=gNCfUM5ZjJo , 500.9만). 딸 때린 사위 차를 아버지와 친구가 긁는 복수, 52.6초.
+- our-format.md 포맷 I: 디글 공식 클립 앞뒤 카드 빼기, 끝 카드에 걸린 펀치라인은 마지막 프레임 멈춤 + 원본 소리 이어 붙이기, 사람 없는 핵심 삽입 컷 예외 적는 법을 더했다.
+- SKILL.md 2단계: stack 배치는 top·sub_y를 무시하고 stack_sub_h·stack_y로 맞춘다는 줄을 더했다.
+- 만들다 막힌 곳: 첫 렌더 LAYOUT FAIL(위 56px), 소개 카드 노출, 끝 카드가 펀치라인을 덮음, 이름표 괄호가 엉뚱한 사람 위에 뜸.
+- gate에서 막힌 곳: must_show 없음, 배경음악 끔인데 원본 음악 41%(기준 50%)라 sneaky-snitch를 깔았다, 첫 자막이 얼굴 위(sub_face fix), 남편 차 삽입 컷 2.5초 사람 없음(no_person_ok).
+
+
+## 12/06
+- 채널 분석은 최소 10편(상위 7+하위 2~3) 장면판을 다 본 뒤 보고한다. 사용자 "앞으론 채널분석은 최소 10개보도록해".
+
+## 2026-12-07 지적 재검토 반영
+- 사용자 "지적했던 것들 원본 다시 보면서 다 기록하고 스킬에 반영해", "내가 링크 준 쇼츠들이 정답임".
+- SKILL.md 맨 앞에 품질 정답=참고 쇼츠, 재미 구성 규칙 추가. 상세 근거는 `references/review-1207-rules.md`.
+- gate.py 새 검사: cut_fail, fun_kind_fail, fun_order_fail, black_fail, tail_fail, no_subs_fail, ref_bgm_fail, watermark_fail. bgm 중복 최근 5편, title_sub 최근 10편 3어절 겹침으로 강화.
+- 검증 개편: 판정자 3명 다수결, 참고 장면판과 나란히 vs_ref, 지시문 고정(--verify-prompt), 판정 재사용·질문 예외 문구 금지를 기계로 막음.

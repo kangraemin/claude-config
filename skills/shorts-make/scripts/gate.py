@@ -54,7 +54,7 @@ def bgm_fail(e, name):
     if not e.get('bgm_why'): return '배경음악 고른 이유(bgm_why: 이 편 분위기 ↔ 곡 분위기) 없음'
     pre = re.match(r'(fr3|[a-z]+)', name).group(1)
     eps = [f for f in os.listdir(f'{REPO}/episodes') if f.endswith('.json') and re.match(r'(fr3|[a-z]+)', f).group(1) == pre and f[:-5] != name]
-    eps = sorted(eps, key=lambda f: os.path.getmtime(f'{REPO}/episodes/{f}'))[-3:]
+    eps = sorted(eps, key=lambda f: os.path.getmtime(f'{REPO}/episodes/{f}'))[-5:]   # 12/07 재검토: 12/05 06:25 "모든 영상이 왜 bgm이 같냐"(monkeys 35회), 최근 5편 기준(나레이션-bgm-구분.md)
     for f in eps:
         o = json.load(open(f'{REPO}/episodes/{f}')).get('bgm')
         o = o.get('file') if isinstance(o, dict) else o
@@ -198,19 +198,74 @@ def fun_fail(e):
 
 
 FUN_Q = ('hook2s', 'laugh_or_wow', 'edited', 'share', 'subs_natural', 'clean_screen', 'title_match')
-def verify_fail(v, lang=None):
+VERIFY_JUDGES = 3   # 12/07 같은 화면 재판정이 흔들림(ITZY 편) → 판정자 3명 다수결
+NATION = {'ko': '한국', 'en': '영어권', 'ja': '일본'}
+LEDGER = os.environ.get('SHORTS_VERIFY_LEDGER') or os.path.expanduser('~/.cache/shorts-verify-ledger.jsonl')
+
+
+def verify_prompt(viewer, video, sheet, title, ref_sheet=None):
+    """검수자에게 주는 지시문 전문. 이 함수가 만든 글과 verify.json의 judge.prompt가 한 글자라도 다르면 gate가 막는다.
+    12/07 ITZY 편에서 검증 질문에 예외 문구를 덧붙여 통과시킨 일이 있었다 → 질문을 손대면 prompt 불일치로 실패."""
+    n = NATION.get(viewer, viewer)
+    ref = f'\n참고 쇼츠 장면판 <{ref_sheet}>(이 편이 닮아야 할 기준)' if ref_sheet else ''
+    q = ['hook2s: 첫 2초에 계속 볼 이유가 있나?', 'laugh_or_wow: 웃기거나 놀랍거나 뭉클한 순간이 실제로 있나?',
+         'edited: 원본을 길게 그대로 붙인 게 아니라 필요한 순간만 골라 짰나?', 'share: 친구에게 보내고 싶나?',
+         f'subs_natural: 자막이 {n} 원어민에게 자연스럽고 말한 내용과 맞나?',
+         'clean_screen: 자막이 얼굴을 안 가리고, 다른 나라 글자·남의 워터마크가 안 남았나?', 'title_match: 제목이 약속한 답·반전이 영상에 나오나?']
+    if ref_sheet: q.append('vs_ref: 우리 편이 참고 쇼츠만큼 볼 만한가?')
+    return (f'너는 {n} 사람이고 유튜브 쇼츠를 매일 넘겨 본다. 재미없으면 1초 만에 넘긴다. 이 영상을 만든 사람이 아니다.\n'
+            f'영상 <{video}>, 우리 편 장면판 <{sheet}>, 제목 "{title}"{ref}\n'
+            '아래에 예/아니오로만 답하고, 아니오면 이유 한 줄.\n' + '\n'.join(q) + '\n점수는 매기지 않는다. 애매하면 아니오.')
+
+
+def _ledger():
+    try: return [json.loads(l) for l in open(LEDGER) if l.strip()]
+    except OSError: return []
+
+
+def verify_fail(v, lang=None, need_ref=False):
     """마지막 단계(SKILL.md '마지막 단계: 서브에이전트 검증'). 만든 쪽이 쓴 review.json은 전부 ok였다(12/06 via12·nm10~13).
-    따로 띄운 검수 에이전트가 그 채널 시청자(ko·en·ja)가 되어 무엇을 노렸는지 모른 채 7문항 예/아니오를 적는다: <영상>.verify.json
-    {"sha256", "reviewer": "<에이전트 id>", "viewer": "ko|en|ja", "answers": {7개 true/false}, "why_no": "..."}"""
+    12/07 개편: 판정자 3명(각자 새 서브에이전트)이 7문항(+참고가 있으면 vs_ref)을 예/아니오로 답하고 문항마다 다수결(2/3)로 본다.
+    <영상>.verify.json = {"sha256","viewer","video","sheet","ref_sheet"(참고 있을 때),"title","judges":[{"reviewer","judged_at","prompt","answers":{..},"why_no":{문항:한 줄}}]}
+    금지(12/07 ITZY 편에서 실제로 일어남): 지난 판정 답을 해시만 맞춰 재사용, 질문에 예외 문구를 더해 통과."""
     p = v + '.verify.json'
     if not os.path.exists(p): return '서브에이전트 검증(verify.json) 없음 — SKILL.md 마지막 단계'
     r = json.load(open(p))
     if r.get('sha256') != sha(v): return '서브에이전트 검증이 이 영상 것이 아님(다시 렌더함)'
-    if not r.get('reviewer'): return '검증자(reviewer) 없음 — 만든 에이전트가 직접 쓰지 않는다'
     if lang and r.get('viewer') != lang: return f'검증자가 이 채널 시청자({lang})가 아님({r.get("viewer")})'
-    a = r.get('answers') or {}
-    no = [q for q in FUN_Q if a.get(q) is not True]
-    if no: return '서브에이전트 검증 아니오: ' + ', '.join(no) + (' — ' + str(r.get('why_no', ''))[:80] if r.get('why_no') else '')
+    J = r.get('judges') or []
+    if len(J) < VERIFY_JUDGES: return f'판정자 {len(J)}명(최소 {VERIFY_JUDGES}명 다수결) — 흔들림을 줄이려 3명이 각자 판정한다'
+    ids = [j.get('reviewer') for j in J]
+    if not all(ids) or len(set(ids)) != len(ids): return '판정자(reviewer) 없음·중복 — 만든 에이전트가 직접 쓰지 않고, 판정자마다 새 서브에이전트'
+    ref = r.get('ref_sheet') if need_ref or r.get('ref_sheet') else None
+    if need_ref and not (ref and os.path.exists(ref)): return '참고 쇼츠가 있는 편인데 참고 장면판(ref_sheet) 없음 — 참고 쇼츠와 나란히 비교한다(gate.py 참고.mp4 --sheet)'
+    want = verify_prompt(r.get('viewer'), r.get('video'), r.get('sheet'), r.get('title'), ref)
+    if any(j.get('prompt') != want for j in J): return '검수 지시문이 규정 문구와 다름 — 질문에 예외 문구를 더하거나 고치지 않는다(gate.py --verify-prompt 출력 그대로)'
+    try: vt = os.path.getmtime(v)
+    except OSError: vt = 0
+    from datetime import datetime
+    for j in J:
+        try: jt = datetime.fromisoformat(str(j.get('judged_at'))).timestamp()
+        except Exception: return f'판정 시각(judged_at) 없음/형식 틀림: {j.get("reviewer")}'
+        if jt < vt - 1: return f'판정 시각이 영상 렌더보다 앞섬({j.get("reviewer")}) — 지난 판정을 재사용하지 않는다'
+    qs = FUN_Q + (('vs_ref',) if ref else ())
+    for j in J:
+        a = j.get('answers') or {}
+        if any(not isinstance(a.get(q), bool) for q in qs): return f'판정자 {j.get("reviewer")} 답에 빠진 문항'
+        w = j.get('why_no') or {}
+        if any(a[q] is False and len(str(w.get(q, '')).strip()) < 4 for q in qs): return f'판정자 {j.get("reviewer")}의 아니오에 이유 한 줄 없음'
+    L = _ledger(); s = r['sha256']
+    if any(set(ids) & set(x.get('judges', [])) and x.get('sha256') != s for x in L): return '다른 영상의 판정자 id를 재사용함 — 지난 판정 답을 해시만 맞춰 쓰지 않는다'
+    no = [q for q in qs if sum(j['answers'][q] for j in J) < len(J) // 2 + 1]
+    old = [x for x in L if x.get('sha256') == s and set(x.get('judges', [])) != set(ids)]
+    if old and any(not x.get('pass') for x in old): return '같은 영상을 판정자만 바꿔 다시 판정함 — 떨어지면 고쳐서 다시 렌더(해시가 바뀜)한 뒤 새로 판정'
+    if not any(set(x.get('judges', [])) == set(ids) for x in L):
+        try:
+            os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
+            open(LEDGER, 'a').write(json.dumps(dict(sha256=s, judges=ids, **{'pass': not no}), ensure_ascii=False) + '\n')
+        except OSError: pass
+    if no: return '서브에이전트 다수결 아니오: ' + ', '.join(no) + ' — ' + ' / '.join(str((j.get('why_no') or {}).get(q, ''))[:50] for q in no[:2] for j in J if (j.get('why_no') or {}).get(q))[:120]
+
 
 def overlap_fail(e):
     s = sorted((x.get('t0', x.get('a', x.get('src0'))), x.get('t1', x.get('b', x.get('src1'))), x.get('text'))
@@ -345,7 +400,145 @@ def title_sub_fail(e, ep):
         try: u = (json.load(open(o)).get('title_sub') or '').strip()
         except Exception: continue
         if u and u == t: return f'title_sub "{t}"가 {os.path.basename(o)}와 같음(영상마다 바꾼다)'
+    # 12/07 재검토(웃음배달-제목줄-반복.md, vb11~vb14·사용자 12/06): 같은 채널 최근 10편과 3어절 이상 겹쳐도 같은 줄로 본다
+    words = lambda x: set(re.sub(r'[^\w\s가-힣]', ' ', x).lower().split())
+    recent = sorted((o for o in glob.glob(f'{os.path.dirname(ep)}/{pre}*.json') if os.path.abspath(o) != os.path.abspath(ep)), key=os.path.getmtime)[-10:]
+    for o in recent:
+        try: u = (json.load(open(o)).get('title_sub') or '').strip()
+        except Exception: continue
+        if u and len(words(u) & words(t)) >= 3: return f'title_sub "{t}"가 최근 편 {os.path.basename(o)}의 "{u}"와 3어절 이상 겹침(영상마다 바꾼다)'
     return None
+
+
+# ===== 12/07 지적 재검토 반영(docs/지적-재검토/*.md '스킬 규칙 제안') =====
+CUT_MAX, CUT_MIN_N = 8, 8   # nm10~13 v1, 사용자 12/06 02:55. 근거가 있는 채널(nm 국뽕)에만 건다
+def cut_fail(e, name):
+    """nm10~13 v1(방송을 구간 3개 8·15·32초로 통째 자름) 사용자 12/06 02:55: 컷 길이 상한 8초, 컷 수 하한 8개. 근거가 국뽕(nm) 편뿐이라 nm에만 건다."""
+    if not name.startswith('nm'): return None
+    g = spans(e)
+    if not g: return None
+    L = [b - a for a, b in g]
+    if len(L) < CUT_MIN_N: return f'컷 {len(L)}개({CUT_MIN_N}개 미만) — 재밌는 순간만 더 잘게 골라 이어 붙인다(nm10~13)'
+    if max(L) > CUT_MAX + .5: return f'컷 {max(L):.1f}초({CUT_MAX}초 넘음) — 한 컷 {CUT_MAX}초 안으로(nm10~13)'   # 말 끝 맞춤(speech_snap)으로 늘어난 0.5초는 봐준다
+
+
+MOMENT_KINDS = ('웃김', '반전', '놀람')   # moments.csv kind. via4 신칸센 12/05 16:10
+FUN_MIN = 3
+def fun_kind_fail(e):
+    """via4 신칸센(12/05 16:10): 웃김·놀람이 터지는 초를 못 적는 소재는 버린다. moments.csv에 kind 웃김·반전·놀람 순간이 3개 미만이면 거부.
+    기록이 없는(틱톡·짧은 클립) 편은 fun.moments가 3개 이상이어야 한다(via1 홍보 영상 12/05: 재밌는 순간 부족하면 만들지 않는다)."""
+    import moments
+    url = moments.source_url(e)
+    rows = moments.moments(moments.vid(url)) if url else []
+    if rows:
+        n = sum(any(k in (r.get('kind') or '') for k in MOMENT_KINDS) for r in rows)
+        if n < FUN_MIN: return f'원본 {moments.vid(url)}에 kind 웃김·반전·놀람 순간이 {n}개({FUN_MIN}개 미만) — 소재를 버리고 다른 원본을 찾는다(moments.py add --kind)'
+    elif len((e.get('fun') or {}).get('moments') or []) < FUN_MIN: return f'재밌는 순간(fun.moments)이 {FUN_MIN}개 미만 — 소재를 버린다'
+
+
+def fun_order_fail(e, d):
+    """재미 구성(12/07 재검토 nm10~13·vb15): 터지는 순간이 첫 2초에 있고(vb15 hook2s), 마지막 컷은 제목이 약속한 정답·결말 대사(nm10~13 12/06 02:55).
+    fun.moments 중 완성본 2초 이내 시작이 있어야 하고, fun.answer=[완성본 초, "정답·결말 대사"]가 마지막 3초 안이어야 한다.
+    제목이 약속한 결말이 없는 편은 fun.no_answer="이유"로 적는다."""
+    f = e.get('fun')
+    if not isinstance(f, dict): return None    # fun_fail이 따로 막는다
+    try: first = min(float(x[0]) for x in f.get('moments') or [])
+    except Exception: return 'fun.moments 시각을 못 읽음'
+    if first > 2.0: return f'터지는 순간이 {first:.1f}초에 처음 나옴 — 첫 2초에 둔다(원본 순서대로 깔지 않는다)'
+    ans = f.get('answer')
+    if ans is None:
+        return None if len(str(f.get('no_answer', ''))) >= 6 else 'fun.answer([초, "정답·결말 대사"]) 없음 — 마지막 컷은 제목이 약속한 정답. 약속한 결말이 없으면 fun.no_answer에 이유'
+    try: t = float(ans[0])
+    except Exception: return 'fun.answer 형식은 [완성본 초, "대사"]'
+    if t < d - 3.0: return f'정답·결말 대사가 {t:.1f}초(영상 {d:.1f}초) — 마지막 3초 안에 둔다'
+
+
+def black_fail(v, ep=None):
+    """vb15 결혼식(사용자 12/06): 클립 전환 사이에 검은 화면이 나감. ffmpeg blackdetect d=0.1로 본편 안 검은 구간을 잡는다.
+    순위 포맷의 검은 전환(transition.type black·end_card, our-format 포맷 A: 참고 4편)과 영상 맨 앞·맨 끝 페이드는 뺀다."""
+    if ep and ((ep.get('transition') or {}).get('type') == 'black' or ep.get('end_card')): return None
+    r = run('ffmpeg', '-nostats', '-i', v, '-vf', 'blackdetect=d=0.1:pic_th=0.98', '-an', '-f', 'null', '-')
+    d = dur(v)
+    bad = [(float(a), float(b)) for a, b in re.findall(r'black_start:([\d.]+) black_end:([\d.]+)', r.stderr) if float(a) > .05 and float(b) < d - .05]
+    if bad: return '본편에 검은 화면: ' + ', '.join(f'{a:.1f}~{b:.1f}초' for a, b in bad[:4])
+
+
+def _rms(v):
+    b = run_b('ffmpeg', '-v', 'error', '-i', v, '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', '-')
+    x = np.frombuffer(b, np.int16).astype(float)
+    return x
+
+
+def run_b(*c): return subprocess.run(c, capture_output=True).stdout
+
+
+def tail_cut_fail(x, sr=8000, ratio=.7):
+    """karina-santa(사용자 12/05): 곡이 한창인데 영상이 끊김. 마지막 1초 소리 크기가 영상 전체 중간값의 70% 이상이면 곡 중간 끊김으로 본다."""
+    w = sr // 4; n = len(x) // w
+    if n < 8: return None
+    e = np.sqrt((x[:n * w].reshape(n, w) ** 2).mean(1)); med = np.median(e)
+    if med < 50: return None   # 거의 무음
+    tail = np.sqrt((x[-sr:] ** 2).mean())
+    if tail >= ratio * med: return f'마지막 1초 소리가 중간값의 {tail / med:.0%}(70% 이상) — 곡 중간에서 끊김. 곡 끝이나 소리가 내려가는 곳까지 늘린다'
+
+
+def tail_fail(v, mix=None):
+    """원본 노래를 살린 편(mix.json: 배경음악 끔+원본 음악 50% 이상, 또는 음악만)에만 건다."""
+    try: m = json.load(open(mix or v + '.mix.json'))
+    except Exception: return None
+    if not ((m.get('bgm_off') and m.get('source_music_ratio', 0) >= .5) or m.get('music_only')): return None
+    return tail_cut_fail(_rms(v))
+
+
+def sub_lines(e):
+    n = len([x for x in e.get('subs') or [] if x]) + len([x for x in e.get('narr') or [] if x])
+    for s in e.get('segments') or []: n += len(s.get('subs') or []) + len(s.get('narr') or [])
+    for s in e.get('segs') or []:
+        if isinstance(s, dict): n += len(s.get('subs') or []) + len(s.get('narr') or [])
+    return n
+
+
+def no_subs_fail(e, lang):
+    """nm13(사용자 12/06 02:55): 외국어 대사 원본인데 한국어 자막이 0줄. 자막 0줄이면 원본 말 언어를 src_speech_lang(ko·en·ja·none)에 적게 하고,
+    채널 언어와 다르면 원본에 박힌 채널 언어 자막을 살린다고(burned_subs: true) 적어야 통과."""
+    if e.get('rank') or sub_lines(e): return None
+    sl = e.get('src_speech_lang')
+    if not sl: return '자막이 0줄인데 원본 말 언어(src_speech_lang: ko·en·ja·none) 안 적음'
+    if sl in ('none', lang) or e.get('burned_subs') is True: return None
+    return f'원본 대사가 {sl}인데 {lang} 자막이 0줄 — 자막을 달거나 원본에 박힌 자막을 살린다면 burned_subs: true'
+
+
+def ref_bgm_fail(e):
+    """cm1·cm2(사용자 12/06 "bgm이랑 효과음이다르잖아"): 참고 쇼츠가 있는 편이 배경음악을 깔면 참고가 쓴 곡 이름을 먼저 찾아 적고(ref_bgm.title, 찾은 방법 found_by),
+    bgm_credit에 그 곡 이름이 들어 있어야 한다. 곡을 못 찾았으면 ref_bgm.unknown에 시도한 방법. 비슷한 무료곡으로 대체하지 않는다."""
+    if not (isinstance(e.get('source_urls'), dict) and e['source_urls'].get('reference')) or not e.get('bgm'): return None
+    r = e.get('ref_bgm') or {}
+    if r.get('title'):
+        if len(str(r.get('found_by', ''))) < 4: return 'ref_bgm.found_by(곡 이름을 찾은 방법) 없음'
+        if r['title'].lower() not in str(e.get('bgm_credit', '')).lower(): return f'참고가 쓴 곡 "{r["title"]}"이 아닌 곡을 깖(bgm_credit={e.get("bgm_credit")}) — 비슷한 무료곡 대체 금지'
+        return None
+    if len(str(r.get('unknown', ''))) >= 8: return None
+    return '참고 쇼츠의 배경음악 곡 이름(ref_bgm.title)을 찾아 적는다. 못 찾았으면 ref_bgm.unknown에 시도한 방법'
+
+
+MARK = re.compile(r'@[\w.]{3,}|tiktok|douyin|抖音|kuaishou|capcut|instagram', re.I)
+def watermark_hits(res, ours=()):
+    """OCR 결과 [[글,신뢰도,x,y,w,h],..] 중 남의 계정·로고 글자. 우리가 화면에 쓴 글(ours)은 뺀다."""
+    mine = ' '.join(ours).lower()
+    return [t for t, c, x, y, w, h in res if MARK.search(t) and t.lower().strip() not in mine]
+
+
+def watermark_fail(v, ep=None):
+    """karina-santa(사용자 12/05): 팬 직캠 워터마크가 보임. 첫 프레임(0.3초)만 OCR로 본다(가능한 범위. 영상 중간·그림 로고는 장면판 눈 확인)."""
+    with tempfile.TemporaryDirectory() as d:
+        run('ffmpeg', '-v', 'error', '-y', '-ss', '0.3', '-i', v, '-frames:v', '1', d + '/f.png')
+        if not os.path.exists(d + '/f.png'): return None
+        o = subprocess.run(['uv', 'run', '-q', '--no-project', '--with', 'pyobjc-framework-Vision', '--with', 'pyobjc-framework-Quartz', 'python', D + '/ocr_ko.py', d + '/f.png'], capture_output=True, text=True)
+        if o.returncode: return 'OCR 실행 실패(워터마크 검사): ' + o.stderr[-120:]
+        res = json.loads(o.stdout)[d + '/f.png']
+    h = watermark_hits(res, texts(ep or {}) + [str((ep or {}).get('credit', ''))])
+    if h: return '첫 프레임에 남의 계정·로고 글자: ' + ', '.join(h[:3]) + ' — 공식 영상으로 바꾸거나 그 구간을 뺀다'
+
 
 
 def check(v, ep=None, mix=None):
@@ -357,7 +550,7 @@ def check(v, ep=None, mix=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')
@@ -380,8 +573,12 @@ def check(v, ep=None, mix=None):
         if r.returncode: add('말 잘린 컷: ' + '; '.join(l.strip() for l in r.stdout.splitlines() if '한가운데' in l)[:200] + ' → speech_snap.py --fix')
     add(faceless_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/06 얼굴 없는 컷
     add(hangul_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/06 원본 한글 자막 남음
+    add(black_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/06 vb15 검은 화면
+    add(tail_fail(v, mix))                                      # 12/05 karina-santa 곡 중간 끊김
+    add(watermark_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/05 팬 직캠 워터마크
     add(review_fail(v))                                         # "보내기 전에 봐"
-    add(verify_fail(v, ch[1]))                                     # 12/06 "개노잼", "왜 못 잡아"
+    _e = json.load(open(ep)) if os.path.exists(ep) else {}
+    add(verify_fail(v, ch[1], need_ref=bool(isinstance(_e.get('source_urls'), dict) and _e['source_urls'].get('reference'))))                                     # 12/06 "개노잼", "왜 못 잡아"
     return f
 
 
@@ -399,6 +596,8 @@ def main():
         if miss: print('GATE FAIL 빠진 채널:', ', '.join(sorted(miss)))
         sys.exit(1 if bad or miss else 0)
     v = a[0]
+    if '--verify-prompt' in a:      # 판정자에게 줄 지시문(그대로 verify.json judge.prompt에 쓴다)
+        print(verify_prompt(opt('--viewer') or 'ko', v, opt('--our-sheet') or v + '.sheet.jpg', opt('--title') or '', opt('--ref-sheet'))); return
     if '--sheet' in a:
         run('ffmpeg', '-v', 'error', '-y', '-i', v, '-vf', f'fps={16 / dur(v):.4f},scale=270:-1,tile=8x2', '-frames:v', '1', v + '.sheet.jpg')
         print(v + '.sheet.jpg', sha(v)); return

@@ -4,6 +4,7 @@ import numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 import gate, mix_check
 t = tempfile.mkdtemp(); bad = []
+gate.LEDGER = t + '/ledger.jsonl'   # 시험이 실제 판정 장부(~/.cache)를 건드리지 않게
 def case(n, got, want):
     ok = bool(got) == want; print('OK ' if ok else 'XX ', n, '→', got or '통과'); ok or bad.append(n)
 E = lambda *x: {'title': ['A', 'B'], 'subs': [dict(a=i, b=i + 1, text=s) for i, s in enumerate(x)]}
@@ -118,20 +119,109 @@ case('짧게 편집', gate.edit_fail({'segments': [{'src': [i * 20, i * 20 + 4]}
 case('재미 이유 없음(via12)', gate.fun_fail({}), True)
 case('재미 순간 1개', gate.fun_fail({'fun': {'why': '이건 반전 때문에 재밌다', 'hook': '교장이 왜 저래?', 'moments': [[3, 'x', '반전']]}}), True)
 case('재미 이유 있음', gate.fun_fail({'fun': {'why': '이건 반전 때문에 재밌다', 'hook': '교장이 왜 저래?', 'moments': [[3, 'x', '반전'], [9, 'y', '과장']]}}), False)
-def ver(**a):
-    json.dump(dict(dict(sha256=gate.sha(v), reviewer='agent-x', viewer='en', answers={q: True for q in gate.FUN_Q}), **a), open(v + '.verify.json', 'w')); return gate.verify_fail(v, 'en')
+# 12/07 검증 개편: 판정자 3명 다수결 + 규정 지시문 + 재사용 금지 (ITZY 편에서 해시만 맞춘 재사용·질문 예외 문구 추가가 있었음)
+import datetime as _dt, shutil
+open(v + '.sheet.jpg', 'wb').write(b'x'); open(t + '/ref.sheet.jpg', 'wb').write(b'y')
+def ver(ref=False, n=3, keep=False, **top):
+    if not keep and os.path.exists(gate.LEDGER): os.remove(gate.LEDGER)   # 케이스마다 장부를 비운다(같은 영상 재판정 시험만 keep)
+    now = (_dt.datetime.now() + _dt.timedelta(seconds=5)).isoformat()
+    base = dict(sha256=gate.sha(v), viewer='en', video=v, sheet=v + '.sheet.jpg', title='T', **({'ref_sheet': t + '/ref.sheet.jpg'} if ref else {}))
+    base.update(top)
+    pr = gate.verify_prompt('en', v, v + '.sheet.jpg', 'T', t + '/ref.sheet.jpg' if ref else None)
+    qs = gate.FUN_Q + (('vs_ref',) if ref else ())
+    J = top.pop('judges', None) or [dict(reviewer=f'ag{i}', judged_at=now, prompt=pr, answers={q: True for q in qs}, why_no={}) for i in range(n)]
+    base['judges'] = J
+    json.dump(base, open(v + '.verify.json', 'w')); return gate.verify_fail(v, 'en', need_ref=ref)
+def J3(pr=None, ref=False, no_q=None, no_n=0, ids=('a', 'b', 'c'), stale=False):
+    """판정자 3명. no_q 문항에 no_n명이 아니오(이유 한 줄 포함)."""
+    now = (_dt.datetime.now() + _dt.timedelta(seconds=(-3600 if stale else 5))).isoformat()
+    pr = pr or gate.verify_prompt('en', v, v + '.sheet.jpg', 'T', t + '/ref.sheet.jpg' if ref else None)
+    qs = gate.FUN_Q + (('vs_ref',) if ref else ()); out = []
+    for k, i in enumerate(ids):
+        no = no_q is not None and k < no_n
+        out.append(dict(reviewer=i, judged_at=now, prompt=pr, answers={q: not (no and q == no_q) for q in qs}, why_no={no_q: '그 순간이 없다'} if no else {}))
+    return out
+os.remove(t + '/ledger.jsonl') if os.path.exists(t + '/ledger.jsonl') else None
 case('서브에이전트 검증 없음', gate.verify_fail(v, 'en'), True)
-case('검증자 없음', ver(reviewer=''), True)
+case('판정자 1명뿐', ver(n=1), True)
+case('판정자 id 중복', ver(judges=[dict(J3()[0]) for _ in range(3)]), True)
 case('검증자가 다른 나라 시청자', ver(viewer='ko'), True)
-case('검증 아니오(노잼)', ver(answers=dict({q: True for q in gate.FUN_Q}, laugh_or_wow=False)), True)
-case('검증 통과', ver(), False)
+case('질문에 예외 문구 추가(ITZY)', ver(judges=J3(pr=gate.verify_prompt('en', v, v + '.sheet.jpg', 'T') + '\n단, 원본 구간이면 예로 본다')), True)
+case('판정 시각이 렌더보다 앞(지난 답 재사용)', ver(judges=J3(stale=True, ids=('s1', 's2', 's3'))), True)
+case('다수결 아니오(2명이 노잼)', ver(judges=J3(no_q='laugh_or_wow', no_n=2, ids=('d1', 'd2', 'd3'))), True)
+case('1명만 아니오는 다수결 통과', ver(judges=J3(no_q='laugh_or_wow', no_n=1, ids=('e1', 'e2', 'e3'))), False)
+_j = J3(ids=('f1', 'f2', 'f3')); _j[0]['answers']['share'] = False; _j[0]['why_no'] = {}
+case('아니오에 이유 없음', ver(judges=_j), True)
+case('검증 통과(3명 모두 예)', ver(judges=J3(ids=('g1', 'g2', 'g3'))), False)
+ver(judges=J3(ids=('h1', 'h2', 'h3')))
+case('참고 장면판 없이 참고 편 검증', gate.verify_fail(v, 'en', need_ref=True), True)
+case('참고와 나란히 비교 통과', ver(ref=True, judges=J3(ref=True, ids=('i1', 'i2', 'i3'))), False)
+case('참고만큼 안 볼 만함(2/3 아니오)', ver(ref=True, judges=J3(ref=True, no_q='vs_ref', no_n=2, ids=('j1', 'j2', 'j3'))), True)
+ver(judges=J3(ids=('k1', 'k2', 'k3')))
+open(gate.LEDGER, 'a').write(json.dumps(dict(sha256='other', judges=['z1', 'z2', 'z3'], **{'pass': True})) + '\n')
+case('다른 영상 판정자 id 재사용', ver(keep=True, judges=J3(ids=('z1', 'z2', 'z3'))), True)
+# 같은 영상(같은 해시)을 판정자만 바꿔 재판정 = 흔들림 이용 금지: 위 '다수결 아니오' 뒤 같은 해시에 새 판정자
+ver(judges=J3(no_q='laugh_or_wow', no_n=2, ids=('n1', 'n2', 'n3')))   # 먼저 한 번 떨어짐
+case('떨어진 영상을 판정자만 바꿔 재판정', ver(keep=True, judges=J3(ids=('m1', 'm2', 'm3'))), True)
 case('모르는 채널', gate.check(t + '/zz.mp4'), True)
-p = subprocess.run([sys.executable, D + '/gate.py', '--all', v], capture_output=True, text=True)
+p = subprocess.run([sys.executable, D + '/gate.py', '--all', v], capture_output=True, text=True, env=dict(os.environ, SHORTS_VERIFY_LEDGER=t + '/ledger2.jsonl'))
 case('다섯 채널 중 하나만', p.returncode and '빠진 채널' in p.stdout, True)
 # 12/06 "마지막 미쳤다 말고 … 영상마다 바꿔보는건"
 json.dump({'title_sub': '(1위는 진짜 개아프겠는데;)'}, open(t + '/vb90-a.json', 'w'))
 case('제목 아래 줄 참고 문구 그대로', gate.title_sub_fail({'title_sub': '(마지막 미쳤다😎)'}, t + '/vb91-b.json'), True)
 case('제목 아래 줄 같은 채널 다른 편과 같음', gate.title_sub_fail({'title_sub': '(1위는 진짜 개아프겠는데;)'}, t + '/vb91-b.json'), True)
 case('제목 아래 줄 새 말', gate.title_sub_fail({'title_sub': '(1등 레전드네 ㄷㄷ)'}, t + '/vb91-b.json'), False)
+# ===== 12/07 지적 재검토 반영(docs/지적-재검토) =====
+# nm10~13(12/06 02:55): 방송을 구간 3개로 통째 자름 / 컷 8초 상한·8컷 하한(nm만)
+case('컷 3개뿐(nm10)', gate.cut_fail({'segs': [{'a': 93.4, 'b': 101.7}, {'a': 111.2, 'b': 125.8}, {'a': 143, 'b': 175.5}]}, 'nm10-x'), True)
+case('컷 8개 4초씩(nm)', gate.cut_fail({'segs': [{'a': i * 20, 'b': i * 20 + 4} for i in range(8)]}, 'nm10-x'), False)
+case('컷 8개인데 한 컷 12초(nm)', gate.cut_fail({'segs': [{'a': i * 20, 'b': i * 20 + (12 if i == 3 else 4)} for i in range(8)]}, 'nm10-x'), True)
+case('nm 아닌 채널은 컷 수 검사 안 함', gate.cut_fail({'segs': [{'a': 0, 'b': 5}]}, 'kp-en-x'), False)
+# via4 신칸센(12/05 16:10): 웃김·놀람·반전 순간 3개 미만이면 소재 버림
+_u = {'source_urls': {'video': 'https://www.youtube.com/watch?v=kindkind123'}}
+moments.save(moments.MOM, moments.MC, [dict(vid='kindkind123', url='u', a=i * 60, b=i * 60 + 8, what='장면 설명 글', why='이유 글', kind=k, who='', used_in='', seen='', ref='') for i, k in enumerate(['귀여움', '웃김', '감동'])])
+case('웃김·놀람·반전 순간 1개뿐(via4)', bool(gate.fun_kind_fail(_u)), True)
+moments.save(moments.MOM, moments.MC, [dict(vid='kindkind123', url='u', a=i * 60, b=i * 60 + 8, what='장면 설명 글', why='이유 글', kind=k, who='', used_in='', seen='', ref='') for i, k in enumerate(['웃김', '놀람', '반전', '귀여움'])])
+case('웃김·놀람·반전 순간 3개', gate.fun_kind_fail(_u), False)
+case('기록 없는 소재는 fun.moments 3개 필요', bool(gate.fun_kind_fail({'source_urls': {'video': 'https://www.tiktok.com/@a/video/1'}, 'fun': {'moments': [[1, 'a', 'b'], [5, 'c', 'd']]}})), True)
+# 재미 구성: 터지는 순간 첫 2초, 마지막 컷은 정답 대사(nm10~13, vb15)
+_f = lambda **k: {'fun': dict({'moments': [[1.0, 'a', 'b'], [8, 'c', 'd'], [20, 'e', 'f']], 'answer': [27.5, '정답 대사']}, **k)}
+case('터지는 순간이 9초에 처음 나옴', bool(gate.fun_order_fail({'fun': {'moments': [[9, 'a', 'b'], [15, 'c', 'd'], [20, 'e', 'f']], 'answer': [27.5, 'x']}}, 30)), True)
+case('정답 대사가 영상 중간', bool(gate.fun_order_fail(_f(answer=[12, '정답']), 30)), True)
+case('정답도 이유도 없음', bool(gate.fun_order_fail({'fun': {'moments': [[1, 'a', 'b']]}}, 30)), True)
+case('첫 2초 순간+마지막 정답', gate.fun_order_fail(_f(), 30), False)
+case('약속한 결말이 없는 편은 이유를 적음', gate.fun_order_fail({'fun': {'moments': [[1, 'a', 'b']], 'no_answer': '제목이 질문이 아니라 상황 소개'}}, 30), False)
+# vb15 결혼식(12/06): 전환 사이 검은 화면
+_b = t + '/black.mp4'
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=s=270x480:d=2:r=25', '-f', 'lavfi', '-i', 'color=black:s=270x480:d=0.5:r=25', '-f', 'lavfi', '-i', 'testsrc=s=270x480:d=2:r=25',
+                '-filter_complex', '[0][1][2]concat=n=3:v=1:a=0', _b], check=True)
+case('중간 검은 화면(vb15)', bool(gate.black_fail(_b)), True)
+case('순위 검은 전환은 선언하면 예외', gate.black_fail(_b, {'transition': {'type': 'black'}}), False)
+_nb = t + '/noblack.mp4'
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=s=270x480:d=4:r=25', _nb], check=True)
+case('검은 화면 없음', gate.black_fail(_nb), False)
+# karina-santa(12/05): 곡 중간 끊김 = 마지막 1초가 중간값 70% 이상
+_sr = 8000; _tt = np.arange(_sr * 6) / _sr; _x = 8000 * np.sin(2 * np.pi * 440 * _tt)
+case('곡 한창에 끊김(karina)', bool(gate.tail_cut_fail(_x)), True)
+_y = _x.copy(); _y[-_sr:] *= np.linspace(1, 0, _sr)
+case('마지막에 소리가 내려감', gate.tail_cut_fail(_y), False)
+# nm13(12/06 02:55): 외국어 대사인데 자막 0줄
+case('외국어 대사 자막 0줄(nm13)', bool(gate.no_subs_fail({'src_speech_lang': 'en', 'subs': []}, 'ko')), True)
+case('자막 0줄인데 원본 말 언어 안 적음', bool(gate.no_subs_fail({'subs': []}, 'ko')), True)
+case('외국어 대사에 한국어 자막', gate.no_subs_fail({'src_speech_lang': 'en', 'subs': [dict(a=0, b=1, text='안녕')]}, 'ko'), False)
+case('원본에 박힌 한국어 자막을 살림', gate.no_subs_fail({'src_speech_lang': 'ko-burned', 'burned_subs': True, 'subs': []}, 'ko'), False)
+# cm1·cm2(12/06 "bgm이랑 효과음이다르잖아"): 참고 곡 이름을 찾지 않고 비슷한 곡
+_rb = {'source_urls': {'reference': 'u'}, 'bgm': 'a.mp3'}
+case('참고 곡 이름을 안 찾음', bool(gate.ref_bgm_fail(_rb)), True)
+case('참고 곡과 다른 곡(비슷한 무료곡)', bool(gate.ref_bgm_fail(dict(_rb, ref_bgm={'title': 'Buttercup', 'found_by': 'shazamio'}, bgm_credit='Kevin MacLeod Carefree'))), True)
+case('참고 곡을 씀', gate.ref_bgm_fail(dict(_rb, ref_bgm={'title': 'Buttercup', 'found_by': 'shazamio'}, bgm_credit='Jack Stauber - Buttercup')), False)
+# karina-santa(12/05): 첫 프레임에 팬 계정 워터마크
+case('팬 계정 워터마크', gate.watermark_hits([['@sakki_fancam', .9, 0, 0, .3, .05]]), True)
+case('우리가 쓴 글은 워터마크 아님', gate.watermark_hits([['@oguri', .9, 0, 0, .3, .05]], ['@oguri']), False)
+# 웃음배달(12/06): 제목 줄 3어절 겹침 = 같은 줄
+json.dump({'title_sub': '(1위는 진짜 개아프겠는데 ㄷㄷ)'}, open(t + '/vb92-a.json', 'w'))
+case('제목 아래 줄 3어절 겹침', bool(gate.title_sub_fail({'title_sub': '(1위는 진짜 개아프겠는데 ㅋㅋ)'}, t + '/vb93-b.json')), True)
+# nm5(12/05 03:25): 원본에 음악이 25% 이상 깔린 국뽕 편이 우리 bgm을 또 깖
+case('원본 음악 30%인데 bgm 깖(nm5, 기준 25%)', mix(source_music_ratio=.3, off_ratio=.25, speech_lufs=-15, bgm_lufs=-20), True)
 print('시험', '실패: ' + ', '.join(bad) if bad else '전부 통과'); sys.exit(bool(bad))
 
