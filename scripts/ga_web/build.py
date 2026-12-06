@@ -194,17 +194,18 @@ h1{font-size:20px;font-weight:700;margin:0}
 .list{margin:0;padding:0;list-style:none}
 .row{display:grid;grid-template-columns:1fr 12px;align-items:center;gap:10px;min-height:56px;padding:6px 8px;margin:0 -8px;border-bottom:1px solid var(--line);border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .row:hover,.row:active{background:var(--soft)}
-.row .ln{display:grid;grid-template-columns:1fr 64px 84px;align-items:center;gap:10px;min-height:40px}
+.row .ln{display:grid;grid-template-columns:1fr 64px 120px;align-items:center;gap:10px;min-height:40px}
 .row .ln+.ln{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}  /* 사용자 11/11 "구글 검색 노출이랑 방문자 수 너무 딱 붙어 있어서 패딩 좀" */
 .yr{grid-template-columns:1fr auto 12px}
 .yr .yv{text-align:right}
 .yr .yv .ds{text-align:right}
+#cap,#tip{display:none!important}  /* 12/06 사용자 "이런 텍스트 빼라": 목록 위 설명 문장 전부 숨김 */
 .row .go{color:var(--sub);font-size:20px;line-height:1;text-align:right}
 .cw{position:relative;padding-top:30px}.cw,.cw .chart{touch-action:manipulation;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.chart .cur{stroke:var(--sub);stroke-width:1;stroke-dasharray:2 2}
 .tt{position:absolute;top:0;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;padding:4px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
 .tip{font-size:13px;color:var(--sub);margin:0 0 12px}
 .cap{font-size:15px;font-weight:600;margin:0 0 6px}
-.gh{list-style:none;font-size:13px;font-weight:700;color:var(--sub,#888);padding:14px 0 4px}
+.gh{list-style:none;font-size:15px;font-weight:700;color:#fff;background:#1f2937;padding:8px 12px;margin:18px -8px 4px;border-radius:8px}  /* 12/06 "색깔이 똑같으니까 구분이 안 됨": 구분 줄은 검은 띠 */
 .row .nm{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .ds{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .v{text-align:right;font-size:17px;font-weight:600;line-height:1.2}
@@ -234,7 +235,7 @@ td,th{text-align:right;padding:7px 2px;border-bottom:1px solid var(--line)}td:fi
 <div class="nav" id="nav"><button id="prev" aria-label="이전">‹</button><label class="pk"><span id="when"></span><input type="date" id="pick" aria-label="날짜 고르기"></label><button id="next" aria-label="다음">›</button></div>
 <div class="sum" id="sum"></div>
 <div class="sort" id="sort"><button data-s="v" class="on">방문 많은 순</button><button data-s="up">늘어난 순</button><button data-s="down">줄어든 순</button></div>
-<p class="cap" id="cap"></p><p class="tip" id="tip">서비스를 누르면 날짜별 방문·유입 경로를 볼 수 있어요<br>구글 검색 노출은 구글 검색 결과에 우리 사이트가 뜬 횟수예요. 구글이 2~3일 늦게 알려 줘서 2~3일 전 숫자예요</p>
+<p class="cap" id="cap" hidden></p><p class="tip" id="tip" hidden></p>
 <ul class="list" id="list"></ul>
 <div id="notes" class="notes"></div><div id="zero"></div>
 </div>
@@ -306,11 +307,12 @@ function renderYT(){const C=yctx();$('sort').hidden=true;$('cap').textContent=MO
   const tot=sum(YH.map(C.cur)),ptot=sum(YH.map(C.prev)),tp=pc(tot,ptot),keys=C.idx.map(i=>YS[i].key),vals=C.idx.map(i=>sum(YH.map(h=>ytGain(i,h))));
   // 12/06 "번잡함": 하루가 안 끝난 오늘은 전날과 견주지 않는다(반나절과 하루를 비교하면 늘 ▼). 설명 줄은 하나만
   const today=MODE=='d'&&C.pos==L-1&&!YS[C.pos+1],win=MODE=='d'&&ytWin(C.pos)?ytWin(C.pos):'';
-  $('sum').innerHTML=`<div class="lb">${MODE=='d'?(win?esc(win)+' 늘어난 조회수':'늘어난 조회수'):MODE+'일 동안 늘어난 조회수'}</div><div class="big">${f(tot)}회</div>${today||ptot==null?'':`<div class="chg ${tp.c}">${C.cmp+' '+tp.t}</div>`}<div class="lb">전체 누적 ${f(sum(YH.map(h=>ytTot(C.pos,h))))}회</div>${chart(keys,vals,C.hi,'회')}`;
-  // 12/06 사용자 "존나 번잡함 뭐가뭔지 안읽힘": 작은 그래프·% 화살표를 빼고 '늘어난 수' 하나를 크게, 누적은 그 아래 작게
+  $('sum').innerHTML=`<div class="lb">${MODE=='d'?(win?esc(win)+' 늘어난 조회수':'늘어난 조회수'):MODE+'일 동안 늘어난 조회수'}</div><div class="big">${f(tot)}회</div><div class="chg ${tp.c}">${ptot==null?'비교할 앞 기간 없음':C.cmp+' '+tp.t+' ('+(tot-ptot>0?'+':'')+f(tot-ptot)+'회)'}</div><div class="lb">전체 누적 ${f(sum(YH.map(h=>ytTot(C.pos,h))))}회</div>${chart(keys,vals,C.hi,'회')}`;
+  // 12/06 사용자 "차트는 냅두고 퍼센트도 냅두고 어제 대비 증감 수치는 적어": 작은 그래프·%·증감 숫자 모두 보임. 수집 전 채널도 보임
   const HS=[...new Set([...YH,...Object.keys(Y.lang||{})])];
-  const rows=HS.map(h=>{const c=YS[C.pos].ch[h],v=c?C.cur(h):null,nv=c?Object.keys(c).length:0;
-    return{v:v||0,h:`<li class="row yr"${c?` data-h="${esc(h)}"`:''}><div><div class="nm">${esc(ytName(h))}</div><div class="ds">${c?`영상 ${nv}편`:'아직 수집 전'}</div></div><div class="yv">${c?`<div class="v">+${f(v||0)}</div><div class="ds">누적 ${f(ytTot(C.pos,h))}</div>`:''}</div><div class="go" aria-hidden="true">${c?'›':''}</div></li>`,g:YL[h]||'기타'}}).sort((a,b)=>b.v-a.v);
+  const rows=HS.map(h=>{const c=YS[C.pos].ch[h];if(!c)return{v:-1,h:`<li class="row"><div><div class="nm">${esc(ytName(h))}</div><div class="ln"><div class="ds">아직 수집 전</div></div></div><div class="go"></div></li>`,g:YL[h]||'기타'};
+    const v=C.cur(h),pv=C.prev(h),p=pc(v,pv),nv=Object.keys(c).length,dd=v!=null&&pv!=null?v-pv:null;
+    return{v:v||0,h:`<li class="row" data-h="${esc(h)}"><div><div class="nm">${esc(ytName(h))}</div><div class="ln"><div class="ds">쇼츠 ${nv}편 · 누적 ${f(ytTot(C.pos,h))}회</div>${spark(C.idx.map(i=>ytGain(i,h)))}<div><div class="v">${f(v)}회</div><div class="c ${p.c}">${p.t}${dd!=null?` (${dd>0?'+':''}${f(dd)})`:''}</div></div></div></div><div class="go" aria-hidden="true">›</div></li>`,g:YL[h]||'기타'}}).sort((a,b)=>b.v-a.v);
   $('list').innerHTML=YG.map(g=>{const rs=rows.filter(r=>r.g==g);return rs.length?`<li class="gh">${g} 채널</li>`+rs.map(r=>r.h).join(''):''}).join('');  // 12/06 사용자 "한국채널 영어채널 일본채널 구분해서"
   document.querySelectorAll('#list .row[data-h]').forEach(r=>r.onclick=()=>ytDetail(r.dataset.h))}
 function ytDetail(h){OPEN='yt:'+h;const C=yctx(),L=YS.length,f0=YS.findIndex(s=>s.ch[h]),ki=rng(Math.max(0,Math.min(f0,L-14),L-30),L);  // 새 채널도 14칸은 그려 막대 하나가 화면을 다 덮지 않게
