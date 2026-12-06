@@ -1,0 +1,47 @@
+{
+ "name": "hue-match",
+ "repo": "~/programming/vibecoding/hue-match",
+ "asc_app_id": "6843655099",
+ "ios_dir": "ios",
+ "aab": "android/app/build/outputs/bundle/release/app-release.aab",
+ "tests": [
+  {
+   "name": "ios-unit",
+   "cwd": "ios",
+   "timeout": 2400,
+   "cmd": "xcodebuild test -workspace HueMatch.xcworkspace -scheme HueMatch -destination 'platform=iOS Simulator,id=F2DE27F7-2867-4B4C-9F7C-675B1FD57488' -quiet"
+  },
+  {
+   "name": "android-unit",
+   "cwd": "android",
+   "timeout": 1800,
+   "cmd": "./gradlew -q testDebugUnitTest"
+  },
+  {
+   "name": "server-syntax",
+   "cwd": "server/drape-api",
+   "cmd": "node --check src/index.js && echo ok"
+  }
+ ],
+ "screenshots": [
+  "/private/tmp/claude-502/-Users-ram-programming-vibecoding-next-product/85a27a75-c72b-427b-af20-f8b9cdba4c45/scratchpad/asc_shots/up69/*.png",
+  "/private/tmp/claude-502/-Users-ram-programming-vibecoding-next-product/85a27a75-c72b-427b-af20-f8b9cdba4c45/scratchpad/android_shots/[2-8]-*.png"
+ ],
+ "share_images": [
+  "/private/tmp/claude-502/-Users-ram-programming-vibecoding-next-product/85a27a75-c72b-427b-af20-f8b9cdba4c45/scratchpad/share_out/*.png"
+ ],
+ "banned_names": [
+  "Cate_Blanchett",
+  "Son_Ye_jin",
+  "Dahyun",
+  "Cha_Eun_woo",
+  "Viola_Davis",
+  "Lupita_Nyong_o",
+  "Priyanka_Chopra",
+  "Salma_Hayek",
+  "Idris_Elba",
+  "Taylor_Swift",
+  "celeb",
+  "celebs"
+ ]
+}
