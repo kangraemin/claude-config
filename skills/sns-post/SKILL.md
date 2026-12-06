@@ -56,6 +56,7 @@ description: 광고·홍보·마케팅(지식iN·카페·커뮤니티·SNS) 작�
 | 쇼츠 외국인3 Viral in Asia(아시아 바이럴을 영어로, 12/05 Koreans' First Bite에서 바꿈) | 유튜브 @viralinasiatv(remin1994 브랜드, 옛 @koreansfirstbite) | Profile 1 |
 | 쇼츠 한국인1 해외바이럴 웃음배달 | 유튜브 @useumbaedal(remin1994 브랜드, 12/03 생성) | Profile 1 |
 | 쇼츠 한국인2 국뽕 놀람민국 | 유튜브 @nollam-minguk(remin1994 브랜드, 12/03 생성) | Profile 1 |
+| 쇼츠 한국인3 요즘 뭐봄 | 유튜브 @mwobom-kr(remin1994 브랜드, 12/06 생성, UCQ3t6yTzdBLAmJBaXYHYydA). 옛 @yojeum-geotdeul 요즘것들은 사용자 12/06 "첨부터 다시파자"로 접음 | Profile 1 |
 - 다른 프로필로 로그인하거나 게시하지 않는다. 페르소나가 섞인다.
 - 탭은 `--match id:`로 잡는다. URL로 잡으면 다른 프로필의 같은 사이트 탭을 잡는다.
 - 개인 프로필에는 "여기어때 개발자"라고 쓴다. "오구리웍스 대표"라고 쓰지 않는다.
