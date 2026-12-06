@@ -113,6 +113,19 @@ def ref_cover(hits, g, drops=(), win=REF_WIN):
     return 1 - len(miss) / len(hits), miss, bool(tail)
 
 
+ARC = ('기', '승', '전', '결')
+def arc_fail(e):
+    """참고를 받아 만드는 편은 재미의 기승전결이 있어야 한다(12/07 사용자 "2,3 기반으로 완성된 (재미의 기승전결이 있는) 쇼츠 제작").
+    arc = {"기": [완성본 초 a, b, "무엇을 깔아 두나"], "승": [...], "전": [... 뒤집힘·터짐], "결": [... 마무리·여운]}"""
+    if not (isinstance(e.get('source_urls'), dict) and e['source_urls'].get('reference')): return None
+    a = e.get('arc')
+    if not isinstance(a, dict) or any(k not in a for k in ARC): return 'arc(재미의 기승전결: 기·승·전·결 완성본 초와 무엇) 없음 — 참고 분석과 원본 분석으로 짠다'
+    try: t = [(float(a[k][0]), float(a[k][1]), str(a[k][2])) for k in ARC]
+    except Exception: return 'arc 칸은 [시작 초, 끝 초, "무엇"] 꼴'
+    if any(b <= x for x, b, _ in t) or any(t[i + 1][0] < t[i][0] for i in range(3)): return 'arc 기→승→전→결 순서·시각이 어긋남'
+    if any(len(w) < 4 for _, _, w in t): return 'arc 칸마다 무엇이 일어나는지 적는다'
+
+
 def moments_fail(e):
     """긴 유튜브 원본은 끝까지 훑어 구간별 재밌는 순간을 clips/moments.csv에 남겨야 보낸다(12/07 사용자 "원본볼때마다 구간별로 재밌는포인트 텍스트로저장해둔다며")."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -344,7 +357,7 @@ def check(v, ep=None, mix=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')

@@ -8,6 +8,8 @@ catalog.csv는 영상 한 줄이라 21분 예능의 다른 라운드·반응이 
   moments.py list --url U                              # 그 원본 순간 전부(초 순)
   moments.py find 채령 O/X                             # 모든 낱말이 들어간 순간(아직 안 쓴 것 먼저)
   moments.py used --url U --a 374.6 --short kp-en-xxx  # 쇼츠에 쓴 순간 표시
+  moments.py add ... --ref <참고 쇼츠 링크>            # 참고가 쓴 원본 구간과 그게 왜 재밌었는지(3단계 분석)
+  moments.py get --url U --a 374 --b 418 --out x.mp4   # 기록한 구간만 다시 받기(1080p)
   moments.py check episodes/x.json                     # 편의 원본이 끝까지 훑어졌고 순간이 충분한지(gate·훅이 부름)
 저장: 쇼츠/clips/moments.csv, 쇼츠/clips/scanned.csv. 마지막 줄 RESULT: OK|FAIL ...
 """
@@ -17,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path.home() / "programming/vibecoding/쇼츠/clips"
 MOM, SCAN = ROOT / "moments.csv", ROOT / "scanned.csv"
-MC = ["vid", "url", "a", "b", "what", "why", "kind", "who", "used_in", "seen"]
+MC = ["vid", "url", "a", "b", "what", "why", "kind", "who", "used_in", "seen", "ref"]   # ref: 이 구간을 쓴 참고 쇼츠 id(참고가 왜 재밌었나 분석)
 SC = ["vid", "url", "dur", "scanned_to", "seen"]
 SCAN_MIN, PER_MIN = .9, 4.0   # 원본 90% 이상 훑기, 4분마다 순간 1개 이상(최소 3개)
 
@@ -57,6 +59,12 @@ def dur(path):
 def check_fail(e):
     """편의 원본(유튜브 긴 영상)이 끝까지 훑어졌고 순간이 길이에 맞게 남았나. 아니면 이유 문자열."""
     url = source_url(e)
+    ref = (e.get('source_urls') or {}).get('reference') if isinstance(e.get('source_urls'), dict) else None
+    if ref:   # 12/07 사용자 5단계: 1 찐 원본 찾기 2 원본 재밌는 부분 3 참고 부분이 왜 재밌었나 4 기승전결 5 기록
+        if not url or vid(url) == vid(ref) or '/shorts/' in url: return '참고 쇼츠도 원본을 가공한 것 — 찐 원본(긴 영상)을 찾아 source_urls.video에 적는다'
+        rm = [r for r in moments(vid(url)) if r.get('ref') == vid(ref)]
+        if not rm: return f'참고 {vid(ref)}가 쓴 원본 구간과 왜 재밌었는지 기록 없음 — moments.py add ... --ref {ref}'
+        if any(len(r['why']) < 6 for r in rm): return '참고 구간 기록에 왜 재밌었는지(why)가 너무 짧음'
     if not re.search(r'youtube\.com/watch|youtu\.be/', url): return None   # 틱톡·짧은 클립 편은 catalog.csv로 충분
     v = vid(url); s = scanned(v); m = moments(v)
     if not s: return f'원본 {v}를 어디까지 훑었는지 기록 없음 — 원본 전체를 보고 moments.py add·scanned로 남긴다'
@@ -71,17 +79,18 @@ def check_fail(e):
 def main():
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest='cmd', required=True)
     a = sp.add_parser('add'); a.add_argument('--url', required=True); a.add_argument('--a', type=float, required=True); a.add_argument('--b', type=float, required=True)
-    a.add_argument('--what', required=True); a.add_argument('--why', required=True); a.add_argument('--kind', default=''); a.add_argument('--who', default='')
+    a.add_argument('--what', required=True); a.add_argument('--why', required=True); a.add_argument('--kind', default=''); a.add_argument('--who', default=''); a.add_argument('--ref', default='')
     s = sp.add_parser('scanned'); s.add_argument('--url', required=True); s.add_argument('--to', type=float, required=True); s.add_argument('--dur', type=float, required=True)
     l = sp.add_parser('list'); l.add_argument('--url', required=True)
     f = sp.add_parser('find'); f.add_argument('words', nargs='+')
     u = sp.add_parser('used'); u.add_argument('--url', required=True); u.add_argument('--a', type=float, required=True); u.add_argument('--short', required=True)
     c = sp.add_parser('check'); c.add_argument('ep')
+    g = sp.add_parser('get'); g.add_argument('--url', required=True); g.add_argument('--a', type=float, required=True); g.add_argument('--b', type=float, required=True); g.add_argument('--out', required=True)
     x = ap.parse_args()
     if x.cmd == 'add':
         if x.b <= x.a: sys.exit('RESULT: FAIL b가 a보다 커야 함')
         rows = [r for r in load(MOM, MC) if not (r['vid'] == vid(x.url) and abs(float(r['a']) - x.a) < .5)]
-        rows.append(dict(vid=vid(x.url), url=x.url, a=x.a, b=x.b, what=x.what, why=x.why, kind=x.kind, who=x.who, used_in='', seen=str(date.today())))
+        rows.append(dict(vid=vid(x.url), url=x.url, a=x.a, b=x.b, what=x.what, why=x.why, kind=x.kind, who=x.who, used_in='', seen=str(date.today()), ref=vid(x.ref) if x.ref else ''))
         save(MOM, MC, rows); print(f'RESULT: OK {vid(x.url)} 순간 {len(moments(vid(x.url)))}개')
     elif x.cmd == 'scanned':
         rows = [r for r in load(SCAN, SC) if r['vid'] != vid(x.url)]
@@ -101,6 +110,10 @@ def main():
             if r['vid'] == vid(x.url) and abs(float(r['a']) - x.a) < .5 and x.short not in r['used_in']:
                 r['used_in'] = (r['used_in'] + ' ' + x.short).strip(); n += 1
         save(MOM, MC, rows); print(f'RESULT: {"OK" if n else "FAIL 그 순간 없음"} {n}')
+    elif x.cmd == 'get':
+        r = subprocess.run(['yt-dlp', '--extractor-args', 'youtube:player_client=tv_embedded', '-f', '137+140/bv*[height<=1080]+ba',
+                            '--download-sections', f'*{x.a}-{x.b}', '--force-keyframes-at-cuts', '--merge-output-format', 'mp4', '-o', x.out, x.url])
+        print(f'RESULT: {"OK" if r.returncode == 0 and os.path.exists(x.out) else "FAIL"} {x.out}')
     elif x.cmd == 'check':
         r = check_fail(json.load(open(x.ep)))
         print(f'RESULT: FAIL {r}' if r else 'RESULT: OK'); sys.exit(1 if r else 0)

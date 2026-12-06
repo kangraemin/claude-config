@@ -614,6 +614,16 @@
             "command": "python3 /Users/ram/.claude/hooks/shorts-moments-guard.py"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 '/Users/ram/programming/vibecoding/공모전/.claude/hooks/block-data-download.py'",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SessionEnd": [
@@ -643,6 +653,14 @@
             "type": "command",
             "command": "python3 /Users/ram/.claude/hooks/session-bans.py",
             "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /Users/ram/.claude/hooks/shorts-ref-process.py"
           }
         ]
       }

@@ -8,7 +8,7 @@ cmd = (d.get('tool_input') or {}).get('command', '') or ''
 if '쇼츠' not in (d.get('cwd') or '') + cmd: sys.exit(0)
 sys.path.insert(0, os.path.expanduser('~/.claude/skills/shorts-make/scripts'))
 if d.get('hook_event_name') == 'PostToolUse':
-    if 'yt-dlp' in cmd and re.search(r'youtube\.com/watch|youtu\.be/', cmd):
+    if re.search(r'(^|[;&|(]\s*)yt-dlp\s', cmd) and re.search(r'youtube\.com/watch|youtu\.be/', cmd):
         print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext':
             '유튜브 원본을 받았다. 쇼츠 하나만 만들고 버리지 말고 원본을 끝까지 훑어 구간별 재밌는 순간을 남긴다: '
             'moments.py add --url U --a 초 --b 초 --what "장면" --why "왜 재밌나", 다 보면 moments.py scanned --url U --to 길이 --dur 길이. '
