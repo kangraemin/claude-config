@@ -389,6 +389,15 @@
             "command": "/usr/bin/python3 /Users/ram/.claude/hooks/phone-approval-watch.py"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /Users/ram/.claude/hooks/shorts-moments-guard.py"
+          }
+        ]
       }
     ],
     "Stop": [
@@ -594,6 +603,15 @@
           {
             "type": "command",
             "command": "python3 /Users/ram/.claude/hooks/chrome-lock-guard.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /Users/ram/.claude/hooks/shorts-moments-guard.py"
           }
         ]
       }

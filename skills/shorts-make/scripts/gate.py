@@ -113,6 +113,14 @@ def ref_cover(hits, g, drops=(), win=REF_WIN):
     return 1 - len(miss) / len(hits), miss, bool(tail)
 
 
+def moments_fail(e):
+    """긴 유튜브 원본은 끝까지 훑어 구간별 재밌는 순간을 clips/moments.csv에 남겨야 보낸다(12/07 사용자 "원본볼때마다 구간별로 재밌는포인트 텍스트로저장해둔다며")."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import moments
+    r = moments.check_fail(e)
+    return f'재밌는 순간 기록: {r}' if r else None
+
+
 def ref_cover_fail(e):
     """12/07 "잇지영상 전부다 짜르면 어떡해 ox다짤랐구만", "산이영상도 열차 뒷부분 왜짤라", "왜 이야기를 끝까지 안하고 끝냈는지".
     참고 쇼츠가 원본 세 곳(374·245·388초)을 이어 54초 이야기를 만들었는데, 우리는 2분 조각(243~363초)만 받아 가운데 대사 8조각 19초만 썼다.
@@ -336,7 +344,7 @@ def check(v, ep=None, mix=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')

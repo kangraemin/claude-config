@@ -25,6 +25,19 @@ case('정답 화면 들어감', gate.must_show_fail(M([[29.6, 30.9, '오카 치�
 case('목록 비었는데 이유 없음', gate.must_show_fail(M([], (0, 5))), True)
 # 12/07 ITZY 채령: 참고 54초가 원본 세 곳을 이었는데 가운데 대사 조각만 씀. 산이: 열차 뒷부분(결말) 빠짐
 H = lambda *p: [(float(t), float(st), .5) for t, st in p]
+import moments, tempfile as _tf
+_d = _tf.mkdtemp(); moments.MOM, moments.SCAN = _d + '/m.csv', _d + '/s.csv'
+from pathlib import Path as _P; moments.MOM, moments.SCAN = _P(moments.MOM), _P(moments.SCAN)
+_ep = {'source_urls': {'video': 'https://www.youtube.com/watch?v=y7zlv89F78w'}}
+case('순간 기록 없음', bool(gate.moments_fail(_ep)), True)
+moments.save(moments.SCAN, moments.SC, [dict(vid='y7zlv89F78w', url='u', dur=1270, scanned_to=420, seen='')])
+case('원본 앞부분만 훑음', bool(gate.moments_fail(_ep)), True)
+moments.save(moments.SCAN, moments.SC, [dict(vid='y7zlv89F78w', url='u', dur=1270, scanned_to=1270, seen='')])
+moments.save(moments.MOM, moments.MC, [dict(vid='y7zlv89F78w', url='u', a=i * 60, b=i * 60 + 8, what='라운드 장면 설명', why='반전', kind='', who='', used_in='', seen='') for i in range(2)])
+case('21분 원본에 순간 2개뿐', bool(gate.moments_fail(_ep)), True)
+moments.save(moments.MOM, moments.MC, [dict(vid='y7zlv89F78w', url='u', a=i * 60, b=i * 60 + 8, what='라운드 장면 설명', why='반전', kind='', who='', used_in='', seen='') for i in range(6)])
+case('끝까지 훑고 순간 6개', gate.moments_fail(_ep), False)
+case('틱톡 편은 대상 아님', gate.moments_fail({'source_urls': {'video': 'https://www.tiktok.com/@a/video/123'}}), False)
 case('참고 파일 없음', gate.ref_cover_fail({'source_urls': {'reference': 'u'}, 'segments': [{'src': [0, 5]}]}), True)
 itzy = H(*[(t, 374 + t) for t in range(8)], *[(t, 237 + t) for t in range(8, 36)], *[(t, 352 + t) for t in range(36, 54)])
 r, miss, tail = gate.ref_cover(itzy, [(245.3, 247.6), (254, 256.2), (257, 258.1), (263.7, 265.3), (270.5, 273.9), (273.9, 275.1), (287.5, 289.3), (293.9, 297.9)])
