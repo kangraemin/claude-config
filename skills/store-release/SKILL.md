@@ -17,6 +17,7 @@ description: 앱스토어(App Store Connect)·플레이스토어(Google Play Con
   - 처음 쓰는 명령은 `asc.sh <명령> --help`부터. 쓰기 명령은 `--dry-run`이 있으면 먼저 돌린다.
 - **서명·빌드·TestFlight·Play AAB 업로드: fastlane**(이미 있는 Fastfile). iOS 업로드는 키체인 창 회피판(issues D1·D2).
 - **Chrome 시나리오는 API가 없는 것만**: `~/.claude/skills/chrome-direct/scenarios/`
+  - App Store 반려 원문: `python3 scripts/asc_rejections.py <앱ID>... --out dir` (크롬 ASC 세션으로 /iris Resolution Center 읽음, 앱별 md·json, 검증 12/06 9개 앱)
   - App Store: `asc_privacy.sh`(개인정보 라벨, API 없음), `asc_dsa_trader.sh`(EU DSA), `asc_review_reply.sh`(Resolution Center 회신, API 공개 안 됨).
   - Play 콘솔 전부: `play_release.py`, `play_privacy_url.py`, `play_listing_*.py`, `play_iap_*.py`, `play_app_create.py`, `play_dev_status.py`. Play는 asc 같은 대체재가 없다(서비스 계정 키도 없음).
   - `asc_submit_review.sh`·`asc_resubmit.sh`·`asc_store_listing.*`는 asc로 대체된다. 새로 쓰지 말고 asc를 쓴다.
