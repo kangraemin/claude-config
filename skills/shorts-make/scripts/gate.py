@@ -2,7 +2,7 @@
 쓰기: gate.py 영상 [--ep 에피소드.json] [--mix 기록]   /   gate.py --all 영상1 ... (다섯 채널이 다 있어야 통과)
       gate.py 영상 --sheet  → 눈으로 볼 장면판 <영상>.sheet.jpg (본 뒤 <영상>.review.json 작성)
 검사마다 사용자 말을 옆에 적었다. 재미와 번역 자연스러움은 여기서 판정하지 못한다."""
-import hashlib, json, os, re, subprocess, sys
+import glob, hashlib, json, os, re, subprocess, sys, tempfile
 import numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 REPO = '/Users/ram/programming/vibecoding/쇼츠'
@@ -89,6 +89,56 @@ def must_show_fail(e):
         if got < (b - a) * .8: return f'원본 {a}~{b}초 "{what}"가 컷에서 빠짐({got:.1f}/{b - a:.1f}초만 들어감)'
 
 
+def spans(e):
+    """설정 형식마다 원본 연속 구간 [(a,b)] 을 뽑는다."""
+    out = []
+    for s in e.get('segments') or []:
+        if isinstance(s.get('src'), list): out.append(tuple(s['src'][:2]))
+    for s in e.get('segs') or []:
+        if isinstance(s, dict) and 'a' in s: out.append((s['a'], s['b']))
+    for s in e.get('keep') or []: out.append(tuple(s[:2]))
+    for s in e.get('clips') or []:
+        if isinstance(s, dict) and 'src_in' in s: out.append((s['src_in'], s['src_out']))
+    return [(a, b) for a, b in out if b > a]
+
+
+SPAN_MAX, SPAN_AVG = 15, 10
+def edit_fail(e):
+    """12/06 "놀람민국 저건 그냥 냅다 통째로자르기만한건데", "진짜개노잼": 방송 50초를 구간 3개로 통째로 잘라 붙임(가장 긴 구간 32초).
+    원본 한 구간을 15초 넘게 이어 쓰거나 평균 구간이 10초를 넘으면 편집 안 한 것으로 막는다."""
+    g = spans(e)
+    if not g: return None
+    L = [b - a for a, b in g]
+    if max(L) > SPAN_MAX: return f'원본을 {max(L):.0f}초 통째로 씀({SPAN_MAX}초 넘음) — 재밌는 순간만 남기고 잘라 낸다'
+    if sum(L) / len(L) > SPAN_AVG: return f'구간 평균 {sum(L) / len(L):.0f}초({SPAN_AVG}초 넘음) — 통째 자르기'
+
+
+def fun_fail(e):
+    """12/06 via12 교장 셔플 댄스 "도대체 이건 왜올린거", 조회수만 보고 고름: 왜 재밌는지와 그 순간(완성본 초)을 적는다.
+    fun = {"why": "이건 ~ 때문에 재밌다", "hook": "첫 2초에 무엇이 궁금한가", "moments": [[완성본 초, "화면·말", "장치"], ...2개 이상]}"""
+    f = e.get('fun')
+    if not isinstance(f, dict): return '왜 재밌는지(fun) 없음 — 조회수는 이유가 아니다'
+    if '재밌' not in f.get('why', '') and '끝까지' not in f.get('why', ''): return 'fun.why가 "이건 ~ 때문에 재밌다" 꼴이 아님'
+    if len(f.get('hook', '')) < 6: return 'fun.hook(첫 2초에 무엇이 궁금한가) 없음'
+    m = f.get('moments') or []
+    if len(m) < 2 or any(len(x) < 3 or len(str(x[2])) < 2 for x in m): return 'fun.moments(완성본 초·화면·재미 장치) 2개 미만'
+
+
+FUN_Q = ('hook2s', 'laugh_or_wow', 'edited', 'share')
+def fun_review_fail(v):
+    """만든 쪽이 쓴 review.json은 전부 ok였다(via12·nm10~13). 재미는 만든 에이전트가 아닌 따로 띄운 검수 에이전트가
+    장면판만 보고(무엇을 노렸는지 안 알려 줌) 예/아니오로 적는다: <영상>.fun.json
+    {"sha256", "reviewer": "블라인드 서브에이전트 id", "answers": {hook2s, laugh_or_wow, edited, share: true/false}, "why_no": "..."}"""
+    p = v + '.fun.json'
+    if not os.path.exists(p): return '블라인드 재미 검수(fun.json) 없음'
+    r = json.load(open(p))
+    if r.get('sha256') != sha(v): return '재미 검수가 이 영상 것이 아님(다시 렌더함)'
+    if not r.get('reviewer'): return '재미 검수자(reviewer) 없음 — 만든 에이전트가 직접 쓰지 않는다'
+    a = r.get('answers') or {}
+    no = [q for q in FUN_Q if a.get(q) is not True]
+    if no: return '재미 검수 아니오: ' + ', '.join(no) + (' — ' + r.get('why_no', '')[:80] if r.get('why_no') else '')
+
+
 def overlap_fail(e):
     s = sorted((x.get('t0', x.get('a', x.get('src0'))), x.get('t1', x.get('b', x.get('src1'))), x.get('text'))
                for x in e.get('subs', []) if isinstance(x, dict))
@@ -128,6 +178,71 @@ def picture_fail(a):
     return out
 
 
+def faceless_runs(flags, step=.5, limit=1.0):
+    """사람이 안 보이는 프레임이 limit초 이상 이어지는 구간 [(시작초, 끝초)]. flags[i]=그 프레임에 사람 있음."""
+    out, i = [], 0
+    while i < len(flags):
+        if flags[i]: i += 1; continue
+        j = i
+        while j < len(flags) and not flags[j]: j += 1
+        if (j - i) * step >= limit: out.append((round(i * step, 1), round(j * step, 1)))
+        i = j
+    return out
+
+
+def faceless_fail(v, ep=None, step=.5):
+    """12/06 RESCENE: 둘로 나뉜 화면을 가운데로 확대해 얼굴이 하나도 안 보이고 가운데 띠와 벽만 나옴("얼굴이 하나도 안 보임").
+    영상 칸 안에서 사람(YOLO person)이 0인 프레임이 1초 이상 이어지면 실패. 동물·풍경 채널(an)과 에피소드의 "no_person_ok"는 예외."""
+    name = os.path.basename(v).rsplit('.', 1)[0]
+    if name.startswith('an') or (ep and ep.get('no_person_ok')): return None
+    y0, y1 = video_rows(frames(v))
+    if y1 - y0 < 40: return None
+    Y0, Y1 = y0 * 4, y1 * 4
+    b = subprocess.run(['ffmpeg', '-v', 'error', '-i', v, '-vf', f'fps={1 / step},crop=1080:{Y1 - Y0}:0:{Y0},scale=540:-2', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+    h = (Y1 - Y0) // 2 // 2 * 2; n = len(b) // (540 * h * 3)
+    if n == 0: return None
+    import people_frame as pf
+    m = pf.model(); flags = []
+    for i in range(n):
+        im = np.frombuffer(b, np.uint8, 540 * h * 3, i * 540 * h * 3).reshape(h, 540, 3)[..., ::-1]
+        bx = m(im, classes=[0], conf=.1, verbose=False)[0].boxes
+        # 헬멧 클로즈업은 신뢰도가 낮아도 상자가 크다(화면 12% 이상). 작은 오탐(벽·띠)은 .25 이상만 인정
+        flags.append(any(float(c) >= .25 or float((x[2] - x[0]) * (x[3] - x[1])) >= .12 * 540 * h for c, x in zip(bx.conf, bx.xyxy)))
+    runs = faceless_runs(flags, step)
+    if runs: return '영상 칸에 사람이 안 보이는 구간: ' + ', '.join(f'{a}~{b}초' for a, b in runs[:5])
+
+
+def hangul_hits(res, min_area=.004):
+    """OCR 결과 [[글,신뢰도,x,y,w,h],..] 중 원본 한글 자막으로 볼 것: 한글 2자 이상, 영문·숫자가 섞이지 않음(우리 영어 자막·순위표 제외), 상자 넓이 min_area 이상."""
+    import re
+    out = []
+    for t, c, x, y, w, h in res:
+        if len(re.findall('[가-힣]', t)) >= 2 and not re.search('[A-Za-z0-9]', t) and w * h >= min_area: out.append(t)
+    return out
+
+
+def hangul_fail(v, ep=None, step=.5):
+    """12/06 하키: 영어·일본 채널 영상에 원본 한글 자막("내기", "(앗...)")이 남음. 영상 칸을 0.5초마다 OCR(macOS Vision ko-KR)해서 한글이 보이면 실패.
+    한국어 채널(ep lang ko)·"ko_text_ok" 에피소드는 예외."""
+    name = os.path.basename(v).rsplit('.', 1)[0]
+    lang = (ep or {}).get('lang') or ('ko' if '-ko-' in name or name.startswith('kp-ko') else 'en')
+    if lang == 'ko' or (ep and ep.get('ko_text_ok')): return None
+    y0, y1 = video_rows(frames(v))
+    if y1 - y0 < 40: return None
+    Y0, Y1 = y0 * 4, y1 * 4
+    with tempfile.TemporaryDirectory() as d:
+        r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', v, '-vf', f'fps={1 / step},crop=1080:{Y1 - Y0}:0:{Y0}', d + '/f_%04d.png'], capture_output=True)
+        fs = sorted(glob.glob(d + '/f_*.png'))
+        if not fs: return None
+        o = subprocess.run(['uv', 'run', '-q', '--no-project', '--with', 'pyobjc-framework-Vision', '--with', 'pyobjc-framework-Quartz', 'python',
+                            os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ocr_ko.py')] + fs, capture_output=True, text=True)
+        if o.returncode: return 'OCR 실행 실패: ' + o.stderr[-200:]
+        res = json.loads(o.stdout)
+    hits = [(round(i * step, 1), hangul_hits(res[f])) for i, f in enumerate(fs)]
+    hits = [(t, h) for t, h in hits if h]
+    if hits: return '영상에 원본 한글이 보임: ' + ', '.join(f'{t}초 "{h[0]}"' for t, h in hits[:6])
+
+
 def sha(v):
     return hashlib.sha256(open(v, 'rb').read()).hexdigest()
 
@@ -155,7 +270,7 @@ def check(v, ep=None, mix=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(identity_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')
@@ -176,7 +291,10 @@ def check(v, ep=None, mix=None):
     if os.path.exists(ep):                                      # 어느 렌더러든 컷은 문장 끝에서(12/05 "사람이 말을 하다가 말어", "항상 문장끝으로")
         r = run('python3', f'{D}/speech_snap.py', ep)
         if r.returncode: add('말 잘린 컷: ' + '; '.join(l.strip() for l in r.stdout.splitlines() if '한가운데' in l)[:200] + ' → speech_snap.py --fix')
+    add(faceless_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/06 얼굴 없는 컷
+    add(hangul_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/06 원본 한글 자막 남음
     add(review_fail(v))                                         # "보내기 전에 봐"
+    add(fun_review_fail(v))                                     # 12/06 "개노잼", "왜 못 잡아"
     return f
 
 
