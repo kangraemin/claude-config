@@ -25,8 +25,17 @@ TITLE_Y = (240, 400)             # 두 줄 가운데 y(참고 10%~23%)
 FD = os.path.expanduser('~/Library/Fonts/')
 CAND = os.path.expanduser('~/programming/vibecoding/쇼츠/assets/fonts_cand/')
 F_TITLE = CAND + 'GmarketSansTTFBold.ttf'
-F_SUB = CAND + 'GmarketSansTTFBold.ttf'
-YELLOW, WHITE, GREEN = (255, 222, 0), (255, 255, 255), (60, 255, 90)
+# 자막 실측(12/06 사용자 "자막스타일도 정확하게 갖고와"): 참고 h-okDr6Al9A·XjgD4z_y4Ps·8LScP6M8EAo를 1080×1920로 키워 잼.
+# - 속마음(think): 노랑 (249,255,46), 검정 테두리 얇게(약 4px)+그림자, 기울임, 글자 높이 57px → NanumGothic-ExtraBold 59
+#   ("(한 입 거리가 많구만ㅋㅋㅋ)" 폭 716px). 기울임 넣고 후보 글꼴 맞대기에서 나눔고딕 ExtraBold가 가장 비슷.
+# - 상황·사람 말(narr): 초록 (47,255,51) 글자 + 검정 둥근 상자, 기울이지 않음, 글자 높이 61px.
+# - 자리: 고정 줄이 아니라 말하는 동물 머리 옆(편마다 x,y 지정). 한 줄.
+# - 등장: 첫 프레임 작게 → 110% → 5프레임 동안 100%로 줄어듦(measure_subs 프레임별 폭 172→785→741→717→713).
+F_SUB = FD + 'NanumGothic-ExtraBold.ttf'
+YELLOW, WHITE, GREEN = (249, 255, 46), (255, 255, 255), (47, 255, 51)
+TITLE_YELLOW = (255, 222, 0)
+POP = [0.3, 1.10, 1.05, 1.03, 1.01]   # 첫 5프레임 배율, 그 뒤 1.0
+SFX_DIR = os.path.expanduser('~/programming/vibecoding/쇼츠/episodes/assets/sfx/')
 
 STYLE_DRAW_PROMPT = """Use your image generation tool to create ONE image and save it as a PNG file at the exact path given below (landscape, about 1.09:1).
 Image 1 is a real video frame. Redraw THIS EXACT FRAME as a funny black-and-white cartoon/manga line drawing:
@@ -43,25 +52,44 @@ def run(cmd):
 
 
 def text_img(text, style, max_w=1000):
-    size = {'think': 62, 'narr': 50, 'say': 70, 'title': 112}[style]
-    font = ImageFont.truetype(F_TITLE if style == 'title' else F_SUB, size)
+    from PIL import ImageFilter
+    size = {'think': 59, 'narr': 60, 'say': 64}[style]
+    font = ImageFont.truetype(F_SUB, size)
     while font.getlength(text) > max_w and size > 30:
         size -= 2
         font = ImageFont.truetype(F_SUB, size)
-    sw = {'think': 7, 'narr': 0, 'say': 8, 'title': 0}[style]
+    sw = {'think': 4, 'narr': 0, 'say': 5}[style]
     l, t, r, b = font.getbbox(text, stroke_width=sw)
-    pad = 24
+    pad = 30
     im = Image.new('RGBA', (r - l + pad * 2, b - t + pad * 2), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
+    color = {'think': YELLOW, 'narr': GREEN, 'say': WHITE}[style]
     if style == 'narr':
-        d.rounded_rectangle([pad - 14, pad - 10, im.width - pad + 14, im.height - pad + 10], 8, fill=(0, 0, 0, 225))
-    color = {'think': YELLOW, 'narr': GREEN, 'say': WHITE}.get(style, WHITE)
+        d.rounded_rectangle([pad - 18, pad - 14, im.width - pad + 18, im.height - pad + 14], 16, fill=(0, 0, 0, 235))
+    else:   # 참고 노랑 자막 뒤 옅은 그림자
+        sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).text((pad - l + 3, pad - t + 4), text, font=font, fill=(0, 0, 0, 170), stroke_width=sw + 2, stroke_fill=(0, 0, 0, 170))
+        im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(3)))
+        d = ImageDraw.Draw(im)
     d.text((pad - l, pad - t), text, font=font, fill=color, stroke_width=sw, stroke_fill=(0, 0, 0))
-    if style in ('think', 'narr'):  # 참고 속마음·상황 자막은 기울임
-        sh = 0.18
-        im = im.transform((im.width + int(im.height * sh), im.height), Image.AFFINE,
-                          (1, sh, -im.height * sh, 0, 1, 0), Image.BICUBIC)
+    if style == 'think':  # 참고 속마음 자막만 기울임(초록 상자 글자는 똑바로)
+        k = 0.18
+        im = im.transform((im.width + int(im.height * k), im.height), Image.AFFINE,
+                          (1, k, -im.height * k, 0, 1, 0), Image.BICUBIC)
     return im
+
+
+def sfx_gain(path, ss, target):
+    """효과음 한 개의 최대 순간 크기(LUFS M)를 재서 target이 되도록 dB를 돌려준다."""
+    import re   # 짧은 소리는 0.4초 창이 안 차서 -120이 나온다 → 뒤에 0.5초 무음을 붙여 잰다(sfx_level.file_peak와 같은 법)
+    r = subprocess.run(['ffmpeg', '-nostats', '-ss', f'{ss}', '-i', path, '-t', '2', '-af', 'apad=pad_dur=0.5,ebur128', '-f', 'null', '-'],
+                       capture_output=True, text=True).stderr
+    ms = [float(x) for x in re.findall(r'M:\s*(-?[\d.]+)', r)]
+    ms = [m for m in ms if m > -70]
+    pk = re.findall(r'max_volume:\s*(-?[\d.]+)', subprocess.run(['ffmpeg', '-ss', f'{ss}', '-i', path, '-t', '2', '-af', 'volumedetect', '-f', 'null', '-'],
+                                                               capture_output=True, text=True).stderr)
+    # 쾅처럼 0.1초짜리 소리는 0.4초 평균이 낮게 나와 +30dB가 됐다(12/06) → 파형 최대가 -3dBFS를 넘지 않게 상한
+    return min(target - (max(ms) if ms else -20), -3 - float(pk[0]) if pk else 0)
 
 
 def base_png(title, path):
@@ -72,7 +100,7 @@ def base_png(title, path):
             f = ImageFont.truetype(F_TITLE, f.size - 4)
         d = ImageDraw.Draw(im)
         l, t, r, b = f.getbbox(line)
-        d.text(((W - (r - l)) / 2 - l, TITLE_Y[i] - (b + t) / 2), line, font=f, fill=YELLOW if i == 0 else WHITE)
+        d.text(((W - (r - l)) / 2 - l, TITLE_Y[i] - (b + t) / 2), line, font=f, fill=TITLE_YELLOW if i == 0 else WHITE)
     im.save(path)
 
 
@@ -142,7 +170,7 @@ def main():
         ep['style_refs'] = [os.path.join(work, x) for x in ep.get('style_refs', [])]
         return draw_missing(ep, work)
     with tempfile.TemporaryDirectory() as tmp:
-        parts, t, overlays = [], 0.0, []
+        parts, t, overlays, sfxs = [], 0.0, [], []
         for i, s in enumerate(ep['segments']):
             o = os.path.join(tmp, f'seg{i:02d}.mp4')
             d = seg_video(ep, s, o, tmp)
@@ -152,10 +180,20 @@ def main():
                 pos = sub[4] if len(sub) > 4 else {}
                 png = os.path.join(tmp, f'sub{len(overlays):02d}.png')
                 im = text_img(text, style)
-                im.save(png)
-                y = pos.get('y', BOX_Y + 70 if style != 'narr' else BOX_Y + BOX_H - 110)
+                y = pos.get('y', BOX_Y + 120 if style != 'narr' else BOX_Y + BOX_H - 110)
                 x = pos.get('x', W // 2)
-                overlays.append((png, t + a, t + min(b, d), x - im.width // 2, y - im.height // 2))
+                t0, t1 = t + a, t + min(b, d)
+                for k, z in enumerate(POP if pos.get('pop', True) else []):   # 등장 튀어나옴(참고 실측)
+                    pz = os.path.join(tmp, f'sub{len(overlays):03d}.png')
+                    iz = im.resize((max(2, int(im.width * z)), max(2, int(im.height * z))), Image.LANCZOS); iz.save(pz)
+                    overlays.append((pz, t0 + k / 30, t0 + (k + 1) / 30 - 0.001, x - iz.width // 2, y - iz.height // 2))
+                png = os.path.join(tmp, f'sub{len(overlays):03d}.png'); im.save(png)
+                overlays.append((png, t0 + (len(POP) / 30 if pos.get('pop', True) else 0), t1, x - im.width // 2, y - im.height // 2))
+            # 효과음: 실제→선화 전환마다 쾅(참고 6편 중 5편, 전환 ±0.15초) + 구간 안 웃긴 소리
+            if s['type'] == 'draw' and ep.get('draw_hit') and i > 0:
+                sfxs.append((ep['draw_hit'], t + ep.get('draw_hit_off', 0.0), 'real→선화 전환 쾅'))
+            for x_ in s.get('sfx', []):
+                sfxs.append((x_[0], t + x_[1], x_[2] if len(x_) > 2 else ''))
             t += d
         total = t
         lst = os.path.join(tmp, 'l.txt')
@@ -173,7 +211,18 @@ def main():
         n_in = len(overlays) + 2
         if ep.get('bgm'):
             inputs += ['-stream_loop', '-1', '-i', os.path.join(os.path.dirname(epdir), ep['bgm']) if not os.path.isabs(ep['bgm']) else ep['bgm']]
-            fc += f";[{n_in}:a]atrim=0:{total},afade=t=out:st={total - 0.6}:d=0.6,volume={ep.get('bgm_db', -14)}dB,loudnorm=I=-14:TP=-1.5:LRA=7[a]"
+            fc += f";[{n_in}:a]atrim=0:{total},afade=t=out:st={total - 0.6}:d=0.6,volume={ep.get('bgm_db', -14)}dB,loudnorm=I=-14:TP=-1.5:LRA=7[bg]"
+            mix = ['[bg]']
+            for j, (name, at, why) in enumerate(sfxs):   # 이름@시작초 (파일 앞부분 건너뜀)
+                f, _, ss = name.partition('@'); ss = float(ss or 0)
+                fp = f if os.path.isabs(f) else SFX_DIR + f
+                fp = fp if os.path.splitext(fp)[1] else fp + '.mp3'
+                g = sfx_gain(fp, ss, ep.get('sfx_lufs', -10))   # 참고: 쾅 순간이 음악보다 약 4dB 큼(-14 → -10)
+                inputs += ['-ss', f'{ss}', '-t', '2', '-i', fp]
+                fc += f";[{n_in + 1 + j}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume={g:.1f}dB,adelay={int(at * 1000)}|{int(at * 1000)}[s{j}]"
+                mix.append(f'[s{j}]')
+                print(f'SFX {at:5.2f}s {name} {g:+.1f}dB {why}')
+            fc += f";{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,alimiter=limit=0.7:level=0[a]" if len(mix) > 1 else ";[bg]anull[a]"
         run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', fc, '-map', vlast] + (['-map', '[a]'] if ep.get('bgm') else []) +
             ['-t', f'{total}', '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '192k', ep['out']])
     if ep.get('bgm') and not ep.get('keep_src_audio'):   # 원본 소리(대개 틱톡 음원)를 통째로 빼고 음악만 → mix_check 'music_only' 기록
