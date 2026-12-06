@@ -33,6 +33,8 @@ case('참고 세 곳 다 씀', gate.ref_cover(itzy, [(374, 382), (245, 273), (27
 san = H(*[(t, 20 + t) for t in range(16)])
 case('결말 빠짐(산이 열차)', gate.ref_cover(san, [(20, 33.3)])[2], True)
 case('결말까지 씀', gate.ref_cover(san, [(20, 36.2)])[2], False)
+case('참고 그대로 복사(원본 더 안 씀)', gate.ref_extra(san, [(20, 36)]) < gate.REF_EXTRA, True)
+case('원본에서 더 넣음', gate.ref_extra(san, [(14, 36), (50, 55)]) >= gate.REF_EXTRA, True)
 case('참고 구간 안은 통째여도 편집으로 봄', gate.edit_fail({'ref_spans': [[0, 30, 'a']], 'segments': [{'src': [0, 30]}]}), False)
 case('참고 밖 통째 30초', gate.edit_fail({'segments': [{'src': [0, 30]}]}), True)
 r = np.random.default_rng(0)

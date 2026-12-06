@@ -90,7 +90,19 @@ def must_show_fail(e):
         if got < (b - a) * .8: return f'원본 {a}~{b}초 "{what}"가 컷에서 빠짐({got:.1f}/{b - a:.1f}초만 들어감)'
 
 
-REF_COVER, REF_TAIL, REF_WIN = .85, 2, 1.0
+REF_COVER, REF_TAIL, REF_WIN, REF_EXTRA = .85, 2, 1.0, 4.0
+def ref_extra(hits, g, win=REF_WIN):
+    """12/07 "저건 참고용이고 … 그 원본에서 더 많은 부분을 자르던가 다른 부분도 포함하던가": 우리 구간 중 참고가 안 쓴 원본 초."""
+    used = sorted((st, st + win) for _, st, _ in hits)
+    out = 0.0
+    for a, b in g:
+        cut = [(max(a, x), min(b, y)) for x, y in used if min(b, y) > max(a, x)]
+        m, last = 0.0, a
+        for x, y in cut:
+            m += max(0, y - max(x, last)); last = max(last, y)
+        out += (b - a) - m
+    return out
+
 def ref_cover(hits, g, drops=(), win=REF_WIN):
     """참고 창(믿을 만한 것)마다 원본 [t, t+win]이 우리 구간에 반 넘게 들어갔나. (덮은 비율, 빠진 참고 초, 끝 창 빠짐)"""
     hits = [h for h in hits if not any(x <= h[0] < y for x, y, *_ in drops)]
@@ -120,6 +132,8 @@ def ref_cover_fail(e):
     r, miss, tail = ref_cover(hits, g, e.get('ref_drop') or [])
     if r < REF_COVER: return f'참고 이야기의 {r:.0%}만 씀({REF_COVER:.0%} 미만) — 빠진 참고 초: ' + ','.join(f'{t:.0f}' for t in miss)[:160]
     if tail: return '참고의 마지막 장면(이야기 결말)이 빠짐 — 끝까지 보여 준다'
+    extra = ref_extra(hits, g)
+    if extra < REF_EXTRA: return f'참고가 쓴 장면 밖 원본을 {extra:.1f}초만 씀({REF_EXTRA}초 미만) — 참고는 참고용이다. 원본에서 더 길게 자르거나 다른 장면을 더 넣는다'
 
 
 def in_ref(e, a, b):
