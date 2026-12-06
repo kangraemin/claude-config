@@ -205,7 +205,7 @@ h1{font-size:20px;font-weight:700;margin:0}
 .tt{position:absolute;top:0;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;padding:4px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
 .tip{font-size:13px;color:var(--sub);margin:0 0 12px}
 .cap{font-size:15px;font-weight:600;margin:0 0 6px}
-.gh{list-style:none;font-size:15px;font-weight:700;color:#fff;background:#1f2937;padding:8px 12px;margin:18px -8px 4px;border-radius:8px}  /* 12/06 "색깔이 똑같으니까 구분이 안 됨": 구분 줄은 검은 띠 */
+.gh{list-style:none;font-size:13px;font-weight:700;color:#334155;background:#eef1f5;padding:5px 10px;margin:22px -8px 2px;border-radius:6px}  /* 12/06 "색깔이 똑같으니까 구분이 안 됨": 구분 줄은 옅은 회색 얇은 띠(12/06 "너무 두껍고 못생김") */
 .row .nm{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .ds{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .v{text-align:right;font-size:17px;font-weight:600;line-height:1.2}
