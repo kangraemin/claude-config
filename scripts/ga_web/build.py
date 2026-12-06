@@ -425,6 +425,7 @@ $('refresh').onclick=async()=>{$('refresh').disabled=true;$('msg').textContent='
 
 
 YT_SRC = Path.home() / '.cache/sns-stats'
+GONE = {'yojeum-geotdeul'}  # 접은 채널. 새 채널은 요즘 뭐봄(mwobom-kr)
 YT_NAMES = dict(G.SHORTS, thetinywildones='Tiny Wild Ones', idolunscripted='Idol Unscripted', **{'kankoku-choineta': '韓国ちょいネタ'}, eodi_sseot='어디썼', mukmap_kr='먹맵')  # 12/06 "번잡함": 웹엔 실제 채널 이름
 
 
@@ -442,6 +443,7 @@ def yt():
         for x in d.get('items', []):
             if x.get('site') != 'yt' or not x.get('id'):
                 continue
+            if x['handle'] in GONE: continue  # 12/06 접은 채널(요즘것들)은 웹에서 '기타'로 따로 뜸(사용자 "요즘 것들 한국채널 아님? 왜 기타로")
             ch.setdefault(x['handle'], {})[x['id']] = [x.get('views') or 0, x.get('likes'), x.get('comments'), x.get('date'), html.unescape(x.get('title') or '').replace(' #shorts', '')]
         if ch:
             s = {'key': f.stem, 'at': d.get('at', ''), 'ch': ch}
@@ -451,7 +453,7 @@ def yt():
                     fd = json.loads(ff.read_text())
                     fc = {}
                     for x in fd.get('items', []):
-                        if x.get('site') == 'yt' and x.get('id'):
+                        if x.get('site') == 'yt' and x.get('id') and x['handle'] not in GONE:
                             fc.setdefault(x['handle'], {})[x['id']] = [x.get('views') or 0]
                     s['first'], s['fat'] = fc, fd.get('at', '')
                 except Exception:
