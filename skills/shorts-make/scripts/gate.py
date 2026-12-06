@@ -261,6 +261,20 @@ def run(*c):
     return subprocess.run(c, capture_output=True, text=True)
 
 
+def title_sub_fail(e, ep):
+    """12/06 사용자 "마지막 미쳤다 말고 뭔가 너무 베끼는거같아서 … 영상마다 바꿔보는건": 제목 아래 한 줄은 참고 채널 문구 금지, 같은 채널 다른 편과 겹치기 금지."""
+    t = (e.get('title_sub') or '').strip()
+    if not t: return None
+    if '마지막 미쳤다' in t: return f'title_sub "{t}"는 두더지 유머 문구 그대로(영상마다 다른 말로)'
+    pre = re.match(r'(fr3|[a-z]+)', os.path.basename(ep)).group(1)
+    for o in glob.glob(f'{os.path.dirname(ep)}/{pre}*.json'):
+        if os.path.abspath(o) == os.path.abspath(ep): continue
+        try: u = (json.load(open(o)).get('title_sub') or '').strip()
+        except Exception: continue
+        if u and u == t: return f'title_sub "{t}"가 {os.path.basename(o)}와 같음(영상마다 바꾼다)'
+    return None
+
+
 def check(v, ep=None, mix=None):
     f, name = [], os.path.basename(v).rsplit('.', 1)[0]
     ch = channel(name)
@@ -270,7 +284,7 @@ def check(v, ep=None, mix=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')
