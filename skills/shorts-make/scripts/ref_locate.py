@@ -19,6 +19,45 @@ def wav(path, out):
     return a.astype(np.float64)
 
 
+def locate(ref, src, win=1.0):
+    """참고 창마다 (참고 t, 원본 t, 상관)을 돌려준다. 원본 파일이 바뀌지 않았으면 캐시를 쓴다."""
+    import json
+    key = f'{os.path.getsize(ref)}-{os.path.getsize(src)}-{win}'
+    cache = f'{ref}.locate.{os.path.basename(src)}.json'
+    if os.path.exists(cache):
+        c = json.load(open(cache))
+        if c.get('key') == key: return [tuple(h) for h in c['hits']]
+    with tempfile.TemporaryDirectory() as d:
+        r = wav(ref, os.path.join(d, 'r.wav'))
+        s = wav(src, os.path.join(d, 's.wav'))
+    n = int(win * SR)
+    e = np.sqrt(np.maximum(fftconvolve(s ** 2, np.ones(n), 'valid'), 1e-9))
+    hits = []
+    for t in np.arange(0, len(r) / SR - win, win):
+        c = r[int(t * SR):int(t * SR) + n]
+        c = c - c.mean()
+        if np.linalg.norm(c) < 1e-3: continue
+        x = fftconvolve(s, c[::-1], 'valid') / e / np.linalg.norm(c)
+        i = int(x.argmax())
+        hits.append((float(t), i / SR, float(x[i])))
+    json.dump({'key': key, 'hits': hits}, open(cache, 'w'))
+    return hits
+
+
+def trusted(hits, win=1.0, strong=.4):
+    """믿을 만한 창만 남긴다: 상관이 strong 이상이거나, 앞뒤 2창 안 이웃과 원본 시각이 같이 움직인다.
+    참고에 배경음악이 깔리면 상관이 0.2~0.4로 낮아도 이웃과 이어지면 같은 구간이다(12/07 ITZY 참고 36~54초)."""
+    out = []
+    for k, (t, st, c) in enumerate(hits):
+        ok = c >= strong
+        for j in range(max(0, k - 2), min(len(hits), k + 3)):
+            if j == k or ok: continue
+            t2, st2, _ = hits[j]
+            ok = abs((st2 - st) - (t2 - t)) <= 1.5 * win
+        if ok: out.append((t, st, c))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('ref'); ap.add_argument('src')

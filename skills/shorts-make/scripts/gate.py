@@ -90,6 +90,43 @@ def must_show_fail(e):
         if got < (b - a) * .8: return f'원본 {a}~{b}초 "{what}"가 컷에서 빠짐({got:.1f}/{b - a:.1f}초만 들어감)'
 
 
+REF_COVER, REF_TAIL, REF_WIN = .85, 2, 1.0
+def ref_cover(hits, g, drops=(), win=REF_WIN):
+    """참고 창(믿을 만한 것)마다 원본 [t, t+win]이 우리 구간에 반 넘게 들어갔나. (덮은 비율, 빠진 참고 초, 끝 창 빠짐)"""
+    hits = [h for h in hits if not any(x <= h[0] < y for x, y, *_ in drops)]
+    if not hits: return 1.0, [], False
+    cov = lambda st: sum(max(0, min(st + win, y) - max(st, x)) for x, y in g) >= win * .5
+    miss = [t for t, st, _ in hits if not cov(st)]
+    tail = [h for h in sorted(hits)[-REF_TAIL:] if not cov(h[1])]
+    return 1 - len(miss) / len(hits), miss, bool(tail)
+
+
+def ref_cover_fail(e):
+    """12/07 "잇지영상 전부다 짜르면 어떡해 ox다짤랐구만", "산이영상도 열차 뒷부분 왜짤라", "왜 이야기를 끝까지 안하고 끝냈는지".
+    참고 쇼츠가 원본 세 곳(374·245·388초)을 이어 54초 이야기를 만들었는데, 우리는 2분 조각(243~363초)만 받아 가운데 대사 8조각 19초만 썼다.
+    산이 두 편도 참고는 원본 66초·36초까지 가는데 우리는 42초·33초에서 끊었다(이야기 끝 빠짐).
+    참고가 쓴 구간은 조회수로 검증된 이야기 한 편이다. 만든 쪽이 적은 목록을 믿지 않고, 이 검사가 직접 참고 소리를 원본 전체와 맞대서
+    참고 창의 85% 이상과 마지막 두 창(결말)이 우리 구간에 들어갔는지 본다. 참고 창을 빼야 하면 ref_drop [[참고 a, b, "이유"]]."""
+    u = e.get('source_urls') or {}
+    if not (isinstance(u, dict) and u.get('reference')): return None
+    rf, src = e.get('ref_file'), e.get('source')
+    if not rf or not os.path.exists(rf): return '참고 쇼츠가 있는데 참고 영상 파일(ref_file) 없음 — 받아서 경로를 적는다'
+    if not src or not os.path.exists(src): return f'원본 파일 없음({src}) — 원본 전체를 받는다(조각 금지)'
+    g = spans(e)
+    if not g: return None
+    import ref_locate
+    hits = ref_locate.trusted(ref_locate.locate(rf, src, REF_WIN), REF_WIN)
+    if len(hits) < 3: return '참고 소리가 원본과 거의 안 맞음 — 원본이 조각이거나 다른 영상이다(원본 전체를 받는다)'
+    r, miss, tail = ref_cover(hits, g, e.get('ref_drop') or [])
+    if r < REF_COVER: return f'참고 이야기의 {r:.0%}만 씀({REF_COVER:.0%} 미만) — 빠진 참고 초: ' + ','.join(f'{t:.0f}' for t in miss)[:160]
+    if tail: return '참고의 마지막 장면(이야기 결말)이 빠짐 — 끝까지 보여 준다'
+
+
+def in_ref(e, a, b):
+    """참고 쇼츠가 그대로 이어 쓴 구간은 이미 편집된 것이라 통째 검사에서 뺀다(ref_spans [[a, b, "장면"]])."""
+    return any(x - .3 <= a and b <= y + .3 for x, y, *_ in (e.get('ref_spans') or []))
+
+
 def spans(e):
     """설정 형식마다 원본 연속 구간 [(a,b)] 을 뽑는다."""
     out = []
@@ -107,7 +144,7 @@ SPAN_MAX, SPAN_AVG = 15, 10
 def edit_fail(e):
     """12/06 "놀람민국 저건 그냥 냅다 통째로자르기만한건데", "진짜개노잼": 방송 50초를 구간 3개로 통째로 잘라 붙임(가장 긴 구간 32초).
     원본 한 구간을 15초 넘게 이어 쓰거나 평균 구간이 10초를 넘으면 편집 안 한 것으로 막는다."""
-    g = spans(e)
+    g = [(a, b) for a, b in spans(e) if not in_ref(e, a, b)]   # 참고가 그대로 쓴 구간은 이미 편집된 것
     if not g: return None
     L = [b - a for a, b in g]
     if max(L) > SPAN_MAX: return f'원본을 {max(L):.0f}초 통째로 씀({SPAN_MAX}초 넘음) — 재밌는 순간만 남기고 잘라 낸다'
@@ -285,7 +322,7 @@ def check(v, ep=None, mix=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')

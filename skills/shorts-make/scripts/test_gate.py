@@ -23,6 +23,18 @@ case('정답 화면 목록 없음', gate.must_show_fail({'segments': [{'src': [0
 case('정답 화면 빠짐(29.6~30.9)', gate.must_show_fail(M([[29.6, 30.9, '오카 치나미 정답']], (25.7, 29.5), (30.9, 33.6))), True)
 case('정답 화면 들어감', gate.must_show_fail(M([[29.6, 30.9, '오카 치나미 정답']], (25.7, 29.5), (29.6, 30.9))), False)
 case('목록 비었는데 이유 없음', gate.must_show_fail(M([], (0, 5))), True)
+# 12/07 ITZY 채령: 참고 54초가 원본 세 곳을 이었는데 가운데 대사 조각만 씀. 산이: 열차 뒷부분(결말) 빠짐
+H = lambda *p: [(float(t), float(st), .5) for t, st in p]
+case('참고 파일 없음', gate.ref_cover_fail({'source_urls': {'reference': 'u'}, 'segments': [{'src': [0, 5]}]}), True)
+itzy = H(*[(t, 374 + t) for t in range(8)], *[(t, 237 + t) for t in range(8, 36)], *[(t, 352 + t) for t in range(36, 54)])
+r, miss, tail = gate.ref_cover(itzy, [(245.3, 247.6), (254, 256.2), (257, 258.1), (263.7, 265.3), (270.5, 273.9), (273.9, 275.1), (287.5, 289.3), (293.9, 297.9)])
+case('참고 세 곳 중 조각만(채령)', r < gate.REF_COVER, True)
+case('참고 세 곳 다 씀', gate.ref_cover(itzy, [(374, 382), (245, 273), (273, 299), (388, 406)])[0] >= gate.REF_COVER and not gate.ref_cover(itzy, [(374, 382), (245, 273), (273, 299), (388, 406)])[2], True)
+san = H(*[(t, 20 + t) for t in range(16)])
+case('결말 빠짐(산이 열차)', gate.ref_cover(san, [(20, 33.3)])[2], True)
+case('결말까지 씀', gate.ref_cover(san, [(20, 36.2)])[2], False)
+case('참고 구간 안은 통째여도 편집으로 봄', gate.edit_fail({'ref_spans': [[0, 30, 'a']], 'segments': [{'src': [0, 30]}]}), False)
+case('참고 밖 통째 30초', gate.edit_fail({'segments': [{'src': [0, 30]}]}), True)
 r = np.random.default_rng(0)
 def pic(y0, y1, l, rr):
     a = np.zeros((8, 480, 270)); a[:, y0:y1] = r.integers(0, 255, (8, y1 - y0, 270)); a[:, 30:60, l:rr] = 255; return a
