@@ -196,6 +196,9 @@ h1{font-size:20px;font-weight:700;margin:0}
 .row:hover,.row:active{background:var(--soft)}
 .row .ln{display:grid;grid-template-columns:1fr 64px 84px;align-items:center;gap:10px;min-height:40px}
 .row .ln+.ln{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}  /* 사용자 11/11 "구글 검색 노출이랑 방문자 수 너무 딱 붙어 있어서 패딩 좀" */
+.yr{grid-template-columns:1fr auto 12px}
+.yr .yv{text-align:right}
+.yr .yv .ds{text-align:right}
 .row .go{color:var(--sub);font-size:20px;line-height:1;text-align:right}
 .cw{position:relative;padding-top:30px}.cw,.cw .chart{touch-action:manipulation;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.chart .cur{stroke:var(--sub);stroke-width:1;stroke-dasharray:2 2}
 .tt{position:absolute;top:0;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;padding:4px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
@@ -295,17 +298,21 @@ function yctx(){const L=YS.length;if(!L)return null;
     return{idx,hi:[pos-st],pos,when:ylab(pos),cur:h=>ytGain(pos,h),prev:h=>pos>1?ytGain(pos-1,h):null,cmp:'전날 대비',days:1}}
   const n=+MODE;SH=Math.max(0,Math.min(SH,L-1));const e=L-SH,s0=Math.max(0,e-n),idx=rng(s0,e),pidx=rng(Math.max(0,s0-n),s0);
   return{idx,hi:idx.map((x,i)=>i),pos:e-1,when:ylab(s0)+' ~ '+ylab(e-1),cur:h=>sum(idx.map(i=>ytGain(i,h))),prev:h=>pidx.length==n?sum(pidx.map(i=>ytGain(i,h))):null,cmp:`앞 ${n}일 대비`,days:idx.length}}
-function renderYT(){const C=yctx();$('sort').hidden=true;$('cap').textContent='조회수가 많이 늘어난 채널부터';
-  $('tip').innerHTML='채널을 누르면 영상별 업로드 날짜와 조회수를 볼 수 있어요<br>숫자는 유튜브 스튜디오에서 하루 한 번 모아요';$('notes').innerHTML='';$('zero').innerHTML='';
+function renderYT(){const C=yctx();$('sort').hidden=true;$('cap').textContent=MODE=='d'?'이날 조회수가 많이 늘어난 채널부터':'조회수가 많이 늘어난 채널부터';
+  $('tip').innerHTML='';$('notes').innerHTML='';$('zero').innerHTML='';
   if(!C){$('sum').innerHTML='<div class="lb">아직 쇼츠 수집 기록이 없어요</div>';$('list').innerHTML='';return}
   const L=YS.length;$('when').textContent=C.when;$('prev').disabled=MODE=='d'?YIDX>=L-1:SH>=L-+MODE;$('next').disabled=MODE=='d'?YIDX<=0:SH<=0;
   const pk=$('pick');pk.min=YS[0].key;pk.max=YS[L-1].key;pk.value=YS[C.pos].key;
   const tot=sum(YH.map(C.cur)),ptot=sum(YH.map(C.prev)),tp=pc(tot,ptot),keys=C.idx.map(i=>YS[i].key),vals=C.idx.map(i=>sum(YH.map(h=>ytGain(i,h))));
-  $('sum').innerHTML=`<div class="lb">${MODE=='d'?'쇼츠 조회수 늘어난 수':MODE+'일 동안 늘어난 쇼츠 조회수'}</div><div class="big">${f(tot)}회</div>${MODE!='d'?`<div class="lb">하루 평균 ${f(tot/C.days)}회</div>`:''}<div class="chg ${tp.c}">${ptot==null?'비교할 앞 기간 없음':C.cmp+' '+tp.t}</div><div class="lb">전체 누적 ${f(sum(YH.map(h=>ytTot(C.pos,h))))}회 · ${MODE=='d'&&ytWin(C.pos)?esc(ytWin(C.pos))+' 사이 늘어난 수':esc(YS[C.pos].at.replace('T',' '))+' 수집'}</div>${chart(keys,vals,C.hi,'회')}`;
-  const rows=YH.filter(h=>YS[C.pos].ch[h]).map(h=>{const v=C.cur(h),pv=C.prev(h),p=pc(v,pv),nv=Object.keys(YS[C.pos].ch[h]).length;
-    return{v:v||0,h:`<li class="row" data-h="${esc(h)}"><div><div class="nm">${esc(ytName(h))}</div><div class="ln"><div class="ds">쇼츠 ${nv}편 · 누적 ${f(ytTot(C.pos,h))}회</div>${spark(C.idx.map(i=>ytGain(i,h)))}<div><div class="v">${f(v)}회</div><div class="c ${p.c}">${p.t}</div></div></div></div><div class="go" aria-hidden="true">›</div></li>`,g:YL[h]||'기타'}}).sort((a,b)=>b.v-a.v);
+  // 12/06 "번잡함": 하루가 안 끝난 오늘은 전날과 견주지 않는다(반나절과 하루를 비교하면 늘 ▼). 설명 줄은 하나만
+  const today=MODE=='d'&&C.pos==L-1&&!YS[C.pos+1],win=MODE=='d'&&ytWin(C.pos)?ytWin(C.pos):'';
+  $('sum').innerHTML=`<div class="lb">${MODE=='d'?(win?esc(win)+' 늘어난 조회수':'늘어난 조회수'):MODE+'일 동안 늘어난 조회수'}</div><div class="big">${f(tot)}회</div>${today||ptot==null?'':`<div class="chg ${tp.c}">${C.cmp+' '+tp.t}</div>`}<div class="lb">전체 누적 ${f(sum(YH.map(h=>ytTot(C.pos,h))))}회</div>${chart(keys,vals,C.hi,'회')}`;
+  // 12/06 사용자 "존나 번잡함 뭐가뭔지 안읽힘": 작은 그래프·% 화살표를 빼고 '늘어난 수' 하나를 크게, 누적은 그 아래 작게
+  const HS=[...new Set([...YH,...Object.keys(Y.lang||{})])];
+  const rows=HS.map(h=>{const c=YS[C.pos].ch[h],v=c?C.cur(h):null,nv=c?Object.keys(c).length:0;
+    return{v:v||0,h:`<li class="row yr"${c?` data-h="${esc(h)}"`:''}><div><div class="nm">${esc(ytName(h))}</div><div class="ds">${c?`영상 ${nv}편`:'아직 수집 전'}</div></div><div class="yv">${c?`<div class="v">+${f(v||0)}</div><div class="ds">누적 ${f(ytTot(C.pos,h))}</div>`:''}</div><div class="go" aria-hidden="true">${c?'›':''}</div></li>`,g:YL[h]||'기타'}}).sort((a,b)=>b.v-a.v);
   $('list').innerHTML=YG.map(g=>{const rs=rows.filter(r=>r.g==g);return rs.length?`<li class="gh">${g} 채널</li>`+rs.map(r=>r.h).join(''):''}).join('');  // 12/06 사용자 "한국채널 영어채널 일본채널 구분해서"
-  document.querySelectorAll('#list .row').forEach(r=>r.onclick=()=>ytDetail(r.dataset.h))}
+  document.querySelectorAll('#list .row[data-h]').forEach(r=>r.onclick=()=>ytDetail(r.dataset.h))}
 function ytDetail(h){OPEN='yt:'+h;const C=yctx(),L=YS.length,f0=YS.findIndex(s=>s.ch[h]),ki=rng(Math.max(0,Math.min(f0,L-14),L-30),L);  // 새 채널도 14칸은 그려 막대 하나가 화면을 다 덮지 않게
   const keys=ki.map(i=>YS[i].key),vs=ki.map(i=>ytGain(i,h)),hi=ki.map((i,j)=>C.idx.includes(i)?j:-1).filter(j=>j>=0);
   const v=C.cur(h),pv=C.prev(h),p=pc(v,pv),c=YS[C.pos].ch[h]||{},pr=ytS(C.pos,h),ce=ytE(C.pos,h)||{};
@@ -416,7 +423,7 @@ $('refresh').onclick=async()=>{$('refresh').disabled=true;$('msg').textContent='
 
 
 YT_SRC = Path.home() / '.cache/sns-stats'
-YT_NAMES = dict(G.SHORTS, eodi_sseot='어디썼', mukmap_kr='먹맵')
+YT_NAMES = dict(G.SHORTS, thetinywildones='Tiny Wild Ones', idolunscripted='Idol Unscripted', **{'kankoku-choineta': '韓国ちょいネタ'}, eodi_sseot='어디썼', mukmap_kr='먹맵')  # 12/06 "번잡함": 웹엔 실제 채널 이름
 
 
 def yt():
