@@ -31,6 +31,8 @@ description: 앱스토어(App Store Connect)·플레이스토어(Google Play Con
 4. **제출 전 점검(필수)**: `bash ~/.claude/skills/store-release/scripts/validate_all.sh [앱ID...]` → `RESULT: OK`여야 제출한다.
    - 보류 4개(과학기록·AI-Tycoon·러너스하이·한개국어)는 자동으로 뺀다.
    - 심사 대기 상태의 `version.state.editable`, socialMediaAgeRestricted 오탐(C19)은 스크립트가 걸러 낸다.
+   - iOS는 `python3 scripts/privacy_manifest_check.py <앱 ios 폴더>`도 `RESULT: OK`여야 한다. 추적 도메인이 있는데 `NSPrivacyTracking`이 true가 아니면, 업로드 때는 VALID로 통과해도 제출하는 순간 INVALID_BINARY(ITMS-91064)가 된다. 12/06 오늘의 눈썰미 빌드 5. 심사 스킬 7개와 asc validate는 이 규칙을 보지 않는다.
+   - INVALID_BINARY 사유는 API에 없고, 개발자 계정의 iCloud 메일로만 온다. 그래서 지메일 커넥터로는 못 찾는다. 맥의 Apple Mail(iCloud 동기화)에서 읽는다.
    - 경고 `iap.review_readiness`(IAP가 READY_TO_SUBMIT)는 반려·재제출 때 그 버전에 IAP를 붙여 같이 낸다(C5·C12).
 5. **제출**: `asc.sh review submit` (안 되면 issues C11 409 참고).
 6. **반려**: Resolution Center 원문을 먼저 읽고 issues A·B에서 같은 번호를 찾는다. 심사 중 빌드 교체 금지(A4).
