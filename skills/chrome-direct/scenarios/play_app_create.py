@@ -18,7 +18,7 @@ from _common import c, js, parser, tab
 
 ap = parser("Play Console create app", submit=True)
 ap.add_argument("--name", required=True)
-ap.add_argument("--package", help="패키지 이름(예: com.oguriworks.threadsunfollow). 새 콘솔은 만들기 화면에서 받는다")
+ap.add_argument("--package", help="패키지 이름(예: com.oguriworks.threadsunfollow). 새 콘솔은 만들기 화면에서 받는다. 빼면 버튼이 꺼진 채라 안 만들어진다")
 ap.add_argument("--dev", default="8396615316670096970")
 a = ap.parse_args()
 png = os.path.join(tempfile.gettempdir(), "play_app_create.png")
@@ -27,8 +27,16 @@ with tab(f"https://play.google.com/console/u/0/developers/{a.dev}/app-list", a) 
     c.shot(tid, png)
     time.sleep(10)
     c.shot(tid, png)
+    # 홈 목록은 최근 본 앱 10개만 보인다(12/07 과학기록이 11번째라 EXISTS를 놓치고 중복 생성 시도). 검색창으로 거른다
+    q = a.package or a.name
+    try:
+        c.fill(tid, "input[aria-label='검색']", q)
+        js(tid, "const i=document.querySelector(\"input[aria-label='검색']\"); i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13,bubbles:true})); return 1")
+        time.sleep(5); c.shot(tid, png)
+    except Exception as e:
+        print("SEARCH_FAIL", e)
     txt = js(tid, "return document.body.innerText")
-    if a.name in txt:
+    if a.name in txt or (a.package and a.package in txt):
         print("RESULT: EXISTS")
         sys.exit(0)
     if "새 앱을 만들려면 계정 확인을 완료하세요" in txt:
