@@ -28,7 +28,7 @@ description: 앱스토어(App Store Connect)·플레이스토어(Google Play Con
    - 토스 전용 기능(토스에서 열기·토스 로그인·토스 광고)은 스토어 빌드에서 코드로 꺼진다(issues A1, 반려 5.6).
 2. **빌드·업로드**: fastlane / ios_upload. 빌드 번호는 매번 올린다(E3). 디스크 15GB 아래면 `disk-cleanup` 먼저(D6).
 3. **메타데이터**: 가격(무료) · **판매국 전체** · 연령 등급 · 스크린샷(iPad 13인치 포함) · 개인정보 라벨 · 첫 IAP는 버전에 붙여 함께.
-4. **제출 전 점검(필수)**: 먼저 `prelaunch-check` 스킬(심사 메모·녹화 영상 검사 포함, issues A2)을 돌린다. 그다음 먼저 `prelaunch-check` 스킬(테스트·이미지·인스타 검사)을 돌려 RESULT: OK. 그다음 `bash ~/.claude/skills/store-release/scripts/validate_all.sh [앱ID...]` → `RESULT: OK`여야 제출한다.
+4. **제출 전 점검(필수)**: 먼저 `prelaunch-check` 스킬(테스트·이미지·인스타·심사 메모·녹화 영상 검사, issues A2)을 돌려 RESULT: OK. 그다음 `bash ~/.claude/skills/store-release/scripts/validate_all.sh [앱ID...]` → `RESULT: OK`여야 제출한다.
    - 보류 3개(AI-Tycoon·러너스하이·한개국어, 과학기록은 12/07 해제)는 자동으로 뺀다.
    - 심사 대기 상태의 `version.state.editable`, socialMediaAgeRestricted 오탐(C19)은 스크립트가 걸러 낸다.
    - iOS는 `python3 scripts/privacy_manifest_check.py <앱 ios 폴더>`도 `RESULT: OK`여야 한다. 추적 도메인이 있는데 `NSPrivacyTracking`이 true가 아니면, 업로드 때는 VALID로 통과해도 제출하는 순간 INVALID_BINARY(ITMS-91064)가 된다. 12/06 오늘의 눈썰미 빌드 5. 심사 스킬 7개와 asc validate는 이 규칙을 보지 않는다.
