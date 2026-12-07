@@ -5,13 +5,13 @@
 - 한국 IP는 UPLIFT(浪人) 없이는 못 쓴다. 계정: ~/.claude/.env UPLIFT_5CH_EMAIL / UPLIFT_5CH_PASSWORD (12/07 Apple Pay 결제, 메일은 iCloud 스팸함).
 - 순서: uplift.5ch.io 로그인(이미 됐으면 건너뜀) → 게시판 폼 채움 → 確認 화면 → 承諾 submit.
 - 함정(12/07):
-  - 폼의 submit 버튼 name이 'submit'이라 f.submit()이 막힌다. HTMLFormElement.prototype.submit.call(f)로 보낸다.
-  - 크롬 번역이 켜져 있으면 submit value가 번역돼 바뀐다. 첫 폼은 '新規スレッド作成'으로 되돌려 보낸다.
-  - 'スレッド立てすぎです'(같은 IP·AS 묶음에서 이미 세움)는 기다리면 풀린다 → --retry/--every.
+  - 크롬 번역이 켜진 프로필에선 확인 화면의 submit 값이 한국어로 바뀌어 거짓 '스레드가 너무 많습니다' 오류가 난다.
+    그래서 폼을 누르지 않고 페이지 안 fetch로 cp932 인코딩 POST를 직접 보낸다(응답도 shift_jis로 읽어 원문 판정).
+  - 진짜 'スレッド立てすぎ'(같은 IP·AS 묶음)는 기다리면 풀린다 → --retry/--every.
 - 이미 같은 제목 스레드가 subject.txt에 있으면 SKIP_EXISTS.
 마지막 줄: RESULT: POSTED <url> | SKIP_EXISTS <url> | TATESUGI | ERROR <msg> | DRY
 """
-import argparse, os, re, sys, time, urllib.request
+import argparse, os, re, sys, time, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.expanduser("~/.config/claude-accounts/personal/skills/chrome-direct"))
 import chromectl as c  # noqa: E402
@@ -43,31 +43,48 @@ def login(t):
     return "dashboard" in (c.js_json(t, "return location.href") or "")
 
 
+def fetchw(t, js):
+    c.run_js(t, "window.__r=null;(function(){" + js + ".then(x=>window.__r=x,e=>window.__r='ERR '+e)})();1")
+    for _ in range(40):
+        time.sleep(1)
+        r = c.js_json(t, "return window.__r")
+        if r:
+            return r
+    return "TIMEOUT"
+
+
+def post(t, path, data):
+    body = "&".join(k + "=" + urllib.parse.quote(v.encode("cp932")) for k, v in data.items())
+    html = fetchw(t, f"fetch({c.q(path)},{{method:'POST',credentials:'include',headers:{{'Content-Type':'application/x-www-form-urlencoded'}},body:{c.q(body)}}}).then(r=>r.arrayBuffer()).then(b=>new TextDecoder('shift_jis').decode(b))")
+    return html, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>", "", html, flags=re.S)))
+
+
 def attempt(t, a, body):
-    url = a.board if not a.key else a.board.replace(a.board.split("/")[-2] + "/", "") + f"test/read.cgi/{a.board.rstrip('/').split('/')[-1]}/{a.key}/"
-    c.goto(t, url)
+    # 폼 submit 대신 fetch로 cp932 POST: 크롬 번역이 submit 값을 바꿔 거짓 'スレッド立てすぎ' 오류가 났다(12/07)
+    bbs = a.board.rstrip("/").split("/")[-1]
+    c.goto(t, a.board if not a.key else a.board.rsplit(bbs, 1)[0] + f"test/read.cgi/{bbs}/{a.key}/")
     time.sleep(5)
-    fill = f"""(() => {{ const f = [...document.forms].find(f => f.action.includes('bbs.cgi'));
-  if (!f) return 'noform';
-  const sj = f.querySelector('[name=subject]'); if (sj) sj.value = {c.q(a.title or '')};
-  f.querySelector('[name=MESSAGE]').value = {c.q(body)};
-  const s = f.querySelector('[name=submit]'); if (s) s.value = {c.q('書き込む' if a.key else '新規スレッド作成')};
-  setTimeout(() => HTMLFormElement.prototype.submit.call(f), 10); return 'ok'; }})()"""
-    r = c.run_js(t, fill)
-    if r != "ok":
-        return "ERROR " + str(r)
-    time.sleep(7)
-    for _ in range(2):  # 確認 화면(쿠키 확인)이면 승낙
-        txt = c.js_json(t, "return document.title + ' ' + document.body.innerText.slice(0, 400)") or ""
-        if "feature" in (c.js_json(t, "return [...document.querySelectorAll('input')].map(i=>i.name).join(',')") or "") and "ERROR" not in txt:
-            c.run_js(t, "(()=>{const f=[...document.forms].find(f=>f.action.includes('bbs.cgi'));setTimeout(()=>HTMLFormElement.prototype.submit.call(f),10);return 1})()")
-            time.sleep(7)
-    txt = c.js_json(t, "return document.title + ' ' + document.body.innerText.slice(0, 300)") or ""
-    if "立てすぎ" in txt or "너무 많" in txt:
-        return "TATESUGI"
-    if "ERROR" in txt:
-        return "ERROR " + re.sub(r"\s+", " ", txt)[:150]
-    return "MAYBE " + re.sub(r"\s+", " ", txt)[:100]
+    f = c.js_json(t, "const f=[...document.forms].find(f=>f.action.includes('bbs.cgi'));if(!f)return null;const g=n=>(f.querySelector('[name='+n+']')||{}).value||'';return {time:g('time'),cert:g('cert'),site:g('site')}")
+    if not f:
+        return "ERROR noform"
+    data = {"FROM": "", "mail": "", "MESSAGE": body, "bbs": bbs, "time": f["time"], "cert": f["cert"], "site": f["site"]}
+    if a.key:
+        data.update(key=a.key, submit="書き込む")
+    else:
+        data.update(subject=a.title, submit="新規スレッド作成")
+    html, txt = post(t, "/test/bbs.cgi", data)
+    m = dict(re.findall(r'name="?(\w+)"? value="([^"]*)"', html))
+    if "feature" in m:  # 書き込み確認(쿠키) 화면 → 승낙
+        for k in ("feature", "time", "sid", "cert"):
+            if k in m:
+                data[k] = m[k]
+        data["submit"] = m.get("submit", "上記全てを承諾して書き込む")
+        html, txt = post(t, "/test/bbs.cgi?guid=ON", data)
+    if "書きこみました" in txt:
+        return "MAYBE ok"
+    if "立てすぎ" in txt or "立ち杉" in txt or "立てられません" in txt:
+        return "TATESUGI " + txt[:120]
+    return "ERROR " + txt[:200]
 
 
 def main():
@@ -107,7 +124,7 @@ def main():
             elif r.startswith("MAYBE"):
                 print("RESULT: POSTED", a.key)
                 return
-            if r != "TATESUGI" or i == a.retry - 1:
+            if not r.startswith("TATESUGI") or i == a.retry - 1:
                 print("RESULT:", r.split(" ")[0] if r == "TATESUGI" else r)
                 return
             time.sleep(a.every)
