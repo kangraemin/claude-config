@@ -24,6 +24,8 @@ description: 앱·게임·웹을 스토어(App Store·Play)·앱인토스에 심
 python3 ~/.claude/skills/prelaunch-check/scripts/prelaunch.py ~/.claude/skills/prelaunch-check/configs/<앱>.json --out <scratchpad>/prelaunch
 ```
 - 마지막 줄이 `RESULT: OK`여야 제출한다.
+- `store:review_notes`: 심사 메모에 목적·대상, 사용법, 외부 서비스, 지역 차이, 규제 산업, 결제 내용과 실기기 녹화 영상(첨부나 링크)이 있어야 PASS다.
+- 심사 이력이 적은 계정은 이게 없으면 2.1 Information Needed로 돌아온다(store-release issues A2, Drape 12/06).
 - FAIL이 있으면 고치고 다시 돌린다.
 - 이미 심사 중이면 빌드를 바꿔 끼우지 않는다(store-release A4).
 - 그때는 다음 빌드에 고쳐 넣고 보고에 적는다.

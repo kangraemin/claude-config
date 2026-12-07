@@ -40,6 +40,28 @@ if 'store' not in skip:
         r = subprocess.run(['bash', f'{SR}/validate_all.sh', str(cfg['asc_app_id'])], capture_output=True, text=True, timeout=600)
         last = (r.stdout.strip().splitlines() or [''])[-1]
         stage('store:asc_validate', 'RESULT: OK' in r.stdout, last[:150])
+    if cfg.get('asc_app_id'):
+        # 심사 이력 적은 계정은 2.1 Information Needed로 막힌다(store-release issues A2, Drape 12/06).
+        # 제출 전에 심사 메모에 Apple이 묻는 항목과 실기기 녹화 영상(첨부)이 있어야 한다.
+        ASC = ['bash', f'{SR}/asc.sh']
+        def aj(*args):
+            r = subprocess.run(ASC + list(args) + ['--output', 'json'], capture_output=True, text=True, timeout=120)
+            try: return json.loads(r.stdout)
+            except Exception: return {}
+        vs = aj('versions', 'list', '--app', str(cfg['asc_app_id'])).get('data') or []
+        probs = []
+        if not vs: probs.append('버전 없음')
+        else:
+            det = (aj('review', 'details-for-version', '--version-id', vs[0]['id']).get('data') or {})
+            notes = ((det.get('attributes') or {}).get('notes') or '').lower()
+            need = {'목적·대상': ['purpose', 'audience'], '사용법': ['step', 'tap', 'how to', 'instruction'],
+                    '외부 서비스': ['external', 'service', 'api'], '지역 차이': ['region'],
+                    '규제 산업': ['regulated'], '결제 내용': ['purchase', 'unlock']}
+            probs += [f'메모에 {k} 없음' for k, ws in need.items() if not any(w in notes for w in ws)]
+            att = (aj('review', 'attachments-list', '--review-detail', det['id']).get('data') or []) if det.get('id') else []
+            if not att and not any(w in notes for w in ('video', 'recording', 'youtu', '.mp4', '.mov')):
+                probs.append('실기기 녹화 영상(첨부·링크) 없음')
+        stage('store:review_notes', not probs, ', '.join(probs) or 'A2 항목·영상 있음')
     if cfg.get('ios_dir'):
         r = subprocess.run(['python3', f'{SR}/privacy_manifest_check.py', os.path.join(repo, cfg['ios_dir'])], capture_output=True, text=True)
         stage('store:privacy_manifest', 'RESULT: OK' in r.stdout, (r.stdout.strip().splitlines() or [''])[-1][:150])
