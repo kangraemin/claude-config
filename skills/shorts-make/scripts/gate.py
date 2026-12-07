@@ -15,6 +15,12 @@ CH = {'kp': ('연예인', 'en'), 'ce': ('연예인', 'en'), 'dr': ('연예인', 
 
 
 def channel(name):
+    if name.startswith('test-'):  # 블라인드 시험 편(test-r<회차>-<원본id>): 채널은 편 JSON channel.name에서 읽는다
+        try:
+            n = json.load(open(f'{REPO}/episodes/{name}.json')).get('channel', {}).get('name', '')
+        except Exception:
+            n = ''
+        return CH['kp'] if n == 'Idol Unscripted' else CH['via'] if n == 'Viral in Asia' else None
     p = re.match(r'(fr3|[a-z]+)', name)
     return CH.get(p.group(1)) if p else None
 
@@ -397,7 +403,8 @@ def hangul_fail(v, ep=None, step=.5):
     한국어 채널(ep lang ko)·"ko_text_ok" 에피소드는 예외."""
     name = os.path.basename(v).rsplit('.', 1)[0]
     lang = (ep or {}).get('lang') or ('ko' if '-ko-' in name or name.startswith('kp-ko') else 'en')
-    if lang == 'ko' or (ep and ep.get('ko_text_ok')): return None
+    if lang == 'ko': return None
+    ok = bool(ep and ep.get('ko_text_ok'))   # 12/07 산 일본어 편: ko_text_ok로 내보낸 한글 자막을 판정자 3명이 모두 clean_screen 아니오 → 잠깐 보이는 간판·상품 글자만 허용(장면 15% 이하)
     y0, y1 = video_rows(frames(v))
     if y1 - y0 < 40: return None
     Y0, Y1 = y0 * 4, y1 * 4
@@ -410,7 +417,9 @@ def hangul_fail(v, ep=None, step=.5):
         if o.returncode: return 'OCR 실행 실패: ' + o.stderr[-200:]
         res = json.loads(o.stdout)
     hits = [(round(i * step, 1), hangul_hits(res[f])) for i, f in enumerate(fs)]
-    hits = [(t, h) for t, h in hits if h]
+    n = len(hits); hits = [(t, h) for t, h in hits if h]
+    if ok and len(hits) <= .15 * n: return None
+    if ok: return f'ko_text_ok여도 한글이 장면 {len(hits) / n:.0%}에 보임(15% 넘음, 한글 자막 없는 구간이나 우리 자막 칸으로 덮기): ' + ', '.join(f'{t}초 "{h[0]}"' for t, h in hits[:4])
     if hits: return '영상에 원본 한글이 보임: ' + ', '.join(f'{t}초 "{h[0]}"' for t, h in hits[:6])
 
 
@@ -586,7 +595,7 @@ def watermark_fail(v, ep=None):
             except Exception: eye = ''
             return None if len(str(eye)) >= 8 else 'OCR 실행 실패(워터마크 검사) — 경고: review.json에 watermark_eye("첫 프레임에 남의 계정·로고 없음" 등 본 내용)를 적는다: ' + o.stderr[-80:]
         res = json.loads(o.stdout)[d + '/f.png']
-    h = watermark_hits(res, texts(ep or {}) + [str((ep or {}).get('credit', ''))])
+    h = watermark_hits(res, texts(ep or {}) + [str((ep or {}).get('credit', '')), str(((ep or {}).get('channel') or {}).get('handle', '')), str(((ep or {}).get('channel') or {}).get('name', ''))])  # 우리 채널 머리글(핸들)은 남의 계정이 아니다
     if h: return '첫 프레임에 남의 계정·로고 글자: ' + ', '.join(h[:3]) + ' — 공식 영상으로 바꾸거나 그 구간을 뺀다'
 
 

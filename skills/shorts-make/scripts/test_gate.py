@@ -84,6 +84,7 @@ if os.path.exists(_hk):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '788.6', '-t', '6', '-i', _hk, '-vf', 'crop=iw*0.5:ih:iw*0.05:0,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920', '-an', hg], check=True)
     case('원본 한글 보임(하키 내기)', bool(gate.hangul_fail(hg, {'lang': 'en'})), True)
     case('한국어 채널은 예외', bool(gate.hangul_fail(hg, {'lang': 'ko'})), False)
+    case('ko_text_ok여도 한글이 계속 보이면 실패(산 일본어 편)', bool(gate.hangul_fail(hg, {'lang': 'en', 'ko_text_ok': True})), True)
     hc = t + '/kp-en-clean.mp4'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '796', '-t', '3.2', '-i', _hk, '-vf', 'crop=iw*0.5:ih*0.6:iw*0.3:0,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920', '-an', hc], check=True)
     case('한글 없는 컷', bool(gate.hangul_fail(hc, {'lang': 'en'})), False)

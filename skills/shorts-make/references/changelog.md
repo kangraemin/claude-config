@@ -203,3 +203,9 @@
 - SKILL.md 맨 앞에 품질 정답=참고 쇼츠, 재미 구성 규칙 추가. 상세 근거는 `references/review-1207-rules.md`.
 - gate.py 새 검사: cut_fail, fun_kind_fail, fun_order_fail, black_fail, tail_fail, no_subs_fail, ref_bgm_fail, watermark_fail. bgm 중복 최근 5편, title_sub 최근 10편 3어절 겹침으로 강화.
 - 검증 개편: 판정자 3명 다수결, 참고 장면판과 나란히 vs_ref, 지시문 고정(--verify-prompt), 판정 재사용·질문 예외 문구 금지를 기계로 막음.
+
+## 12/07 블라인드 3회차·산 일본어 편 반영
+- 줌 금지·참고 틀 그대로(가로 예능은 원본 높이 전부, 폭 약 0.49). 근거: 사용자 "확대그만해 / 줌 하지말라고", "이정도가딱임".
+- `ko_text_ok`여도 한글 보인 장면 15% 넘으면 gate 실패. 근거: 산 일본어 편 판정자 3명 clean_screen 아니오.
+- 화자·번역을 컷 얼굴·받아쓰기와 맞대기. 근거: 산을 ウヨン, いちご를 甘い柿로 적음.
+- 3회차 탈락 이유(맥락 없는 반응 훅, 지어낸 괄호 해설, 제목 대사 빠짐, 모음 편 순위·의견 없음, 원경 직캠)를 review-1207-rules.md 끝 절에.
