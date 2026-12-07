@@ -8,15 +8,17 @@ Pre: Chrome Profile 1 로그인. RESULT: SAVED | DRY | FAIL <이유>
 import argparse, subprocess, sys, time, json
 CC = __import__('os').path.expanduser('~/.claude/skills/chrome-direct/chromectl.py')
 p = argparse.ArgumentParser(); p.add_argument('--dev', required=True); p.add_argument('--app', required=True)
-p.add_argument('--purposes', default='애널리틱스,광고 또는 마케팅'); p.add_argument('--submit', action='store_true'); a = p.parse_args()
+p.add_argument('--purposes', default='애널리틱스,광고 또는 마케팅'); p.add_argument('--submit', action='store_true')
+p.add_argument('--no', action='store_true', help="매니페스트에 AD_ID가 없으면 '아니요'로 저장(목적 고르기 없음)"); a = p.parse_args()
+ANS = '아니요' if a.no else '예'
 def cc(*args): return subprocess.run(['python3', CC, *args], capture_output=True, text=True).stdout.strip()
 url = f'https://play.google.com/console/u/0/developers/{a.dev}/app/{a.app}/app-content/ad-id-declaration'
 tab = cc('newtab', url, '--profile', 'Profile 1').splitlines()[-1]; M = 'id:' + tab.split('id:')[-1]
 time.sleep(10); cc('shot', '--match', M, '/tmp/play_ad_id.png')
-r = cc('js', "(()=>{const y=[...document.querySelectorAll('material-radio,mat-radio-button,[role=radio]')].find(x=>x.textContent.trim()==='예');if(!y)return 'noradio';(y.querySelector('input')||y).click();return 'ok'})()", '--match', M)
+r = cc('js', "(()=>{const y=[...document.querySelectorAll('material-radio,mat-radio-button,[role=radio]')].find(x=>x.textContent.trim()==='"+ANS+"');if(!y)return 'noradio';(y.querySelector('input')||y).click();return 'ok'})()", '--match', M)
 if 'ok' not in r: print('RESULT: FAIL', r); sys.exit(1)
 time.sleep(2)
-names = json.dumps(a.purposes.split(','), ensure_ascii=False)
+names = json.dumps([] if a.no else a.purposes.split(','), ensure_ascii=False)
 print(cc('js', f"(()=>{{const o=[];for(const n of {names}){{const c=[...document.querySelectorAll('material-checkbox,mat-checkbox,[role=checkbox]')].find(x=>x.textContent.trim().startsWith(n));if(!c){{o.push('no '+n);continue}}const i=c.querySelector('input');if(!(i&&i.checked))(i||c).click();o.push('ok '+n)}}return o.join(',')}})()", '--match', M))
 if not a.submit: print('RESULT: DRY'); sys.exit(0)
 cc('js', "(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='저장');if(b&&!b.disabled)b.click();return 1})()", '--match', M)
