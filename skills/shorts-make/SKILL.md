@@ -354,6 +354,7 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 - 수집: `daily_trend.py` → `trend/<날짜>/`에 장르별(kp 3, dr 2, an 3, 포맷 2) 하루 조회수 상위 10편과 장면 모음.
 - 틱톡(12/08): `tiktok_daily.py`가 채널 7곳(웃음배달·놀람민국·Viral in Asia·Tiny Wild Ones·Idol Unscripted·일본·요즘 뭐봄)별 틱톡 인기 후보를 `trend/<날짜>/tiktok/index.md`에 모은다(모델 없음, 다운로드 허용만 clips/catalog.csv에 남김). 읽는 법은 daily-learn.md 1-2.
 - 틱톡 고르기(12/08): 편을 만들기 전에 쇼츠 레포에서 `python3 scripts/tiktok_picker_pull.py`를 돌려 `clips/picks.json`을 읽는다. `go`(올리자)로 고른 영상부터 만들고, `no`는 쓰지 않으며, `memo`는 사용자 지시로 따른다. 고르는 페이지는 `tiktok-picker/`(Cloudflare Worker+D1), 주소는 ~/.claude/.env 의 TIKTOK_PICKER_URL + TIKTOK_PICKER_PATH_KEY.
+- 묶음 요청(`picks.json`의 `combos`, 상태 `대기`)은 그 영상들을 합쳐 한 편으로 만들고 `memo`를 지시로 따른다. 시작하면 `python3 scripts/tiktok_picker_pull.py --combo-status <id> making`, 끝나면 `... done`으로 바꾼다.
 - 학습·다시 만들기·스킬 고치기 절차: `references/daily-learn.md`.
 - 쌓이는 곳: `references/format-bank.md`(반복 틀), `references/changelog.md`(바뀐 규칙과 근거).
 
