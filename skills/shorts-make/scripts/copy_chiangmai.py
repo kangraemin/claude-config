@@ -93,21 +93,35 @@ def sfx_gain(path, ss, target):
 
 
 def base_png(title, path, credit=''):
-    im = Image.new('RGB', (W, H), (0, 0, 0))
+    """제목 두 줄 + 출처 줄. 12/08 사용자 "겹치자나": 출처 줄이 제목 둘째 줄 아래 끝에 붙어 겹쳤다.
+    출처 줄은 제목 아래 끝과 영상 칸 위 사이에 두고, 자리가 모자라면 제목 두 줄을 그만큼 위로 올린다(겹치면 렌더 거부)."""
+    im = Image.new('RGB', (W, H), (0, 0, 0)); d = ImageDraw.Draw(im)
+    lines = []
     for i, line in enumerate(title):
         f = ImageFont.truetype(F_TITLE, 112)
         while f.getlength(line) > 980:
             f = ImageFont.truetype(F_TITLE, f.size - 4)
-        d = ImageDraw.Draw(im)
         l, t, r, b = f.getbbox(line)
-        d.text(((W - (r - l)) / 2 - l, TITLE_Y[i] - (b + t) / 2), line, font=f, fill=TITLE_YELLOW if i == 0 else WHITE)
+        lines.append([line, f, (W - (r - l)) / 2 - l, TITLE_Y[i] - (b + t) / 2, t, b, i])
+    cf = None
     if credit:   # 화면 출처 줄: 제목 바로 아래(영상 칸 위) 작은 한 줄(사용자 12/08 "위에 제목 밑에 넣어, 저기 넣으니 안 보임")
-        f = ImageFont.truetype(F_SUB, 30)
-        while f.getlength(credit) > 960 and f.size > 20:
-            f = ImageFont.truetype(F_SUB, f.size - 2)
-        d = ImageDraw.Draw(im)
-        l, t, r, b = f.getbbox(credit)
-        d.text(((W - (r - l)) / 2 - l, BOX_Y - 32 - (b + t) / 2), credit, font=f, fill=(235, 235, 235), stroke_width=2, stroke_fill=(0, 0, 0))
+        cf = ImageFont.truetype(F_SUB, 30)
+        while cf.getlength(credit) > 960 and cf.size > 20:
+            cf = ImageFont.truetype(F_SUB, cf.size - 2)
+        cl, ct, cr, cb = cf.getbbox(credit)
+        ch = cb - ct + 4                                   # 테두리 2px 위아래
+        bottom = max(y + bb for _, _, _, y, _, bb, _ in lines)   # 제목 글자 아래 끝(ㅋ 받침 포함)
+        need = bottom + 14 + ch + 10 - BOX_Y               # 제목-출처 14px, 출처-영상 10px
+        if need > 0:
+            for x in lines: x[3] -= need
+            bottom -= need
+        cy = bottom + 14 + 2 - ct
+        if min(y + tt for _, _, _, y, tt, _, _ in lines) < 20: raise SystemExit('제목·출처 줄이 화면 위로 넘침')
+    for line, f, x, y, t, b, i in lines:
+        d.text((x, y), line, font=f, fill=TITLE_YELLOW if i == 0 else WHITE)
+    if cf:
+        assert cy + ct - 2 >= bottom + 10 and cy + cb + 2 <= BOX_Y - 6, '출처 줄이 제목·영상과 겹침'
+        d.text(((W - (cr - cl)) / 2 - cl, cy), credit, font=cf, fill=(235, 235, 235), stroke_width=2, stroke_fill=(0, 0, 0))
     im.save(path)
 
 
