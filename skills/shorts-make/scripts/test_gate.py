@@ -259,5 +259,9 @@ json.dump({'title_sub': '(1위는 진짜 개아프겠는데 ㄷㄷ)'}, open(t + 
 case('제목 아래 줄 3어절 겹침', bool(gate.title_sub_fail({'title_sub': '(1위는 진짜 개아프겠는데 ㅋㅋ)'}, t + '/vb93-b.json')), True)
 # nm5(12/05 03:25): 원본에 음악이 25% 이상 깔린 국뽕 편이 우리 bgm을 또 깖
 case('원본 음악 30%인데 bgm 깖(nm5, 기준 25%)', mix(source_music_ratio=.3, off_ratio=.25, speech_lufs=-15, bgm_lufs=-20), True)
+# 12/08 사용자 "출처 정확히적어 그 영상밑에든": 화면 출처 줄 비움
+case('화면 출처 줄 비움', bool(gate.credit_fail({'credit': ''})), True)
+case('화면 출처 줄 없음', bool(gate.credit_fail({})), True)
+case('원본 채널 이름 적음', gate.credit_fail({'credit': '원본: JTBC 아는 형님'}), False)
 print('시험', '실패: ' + ', '.join(bad) if bad else '전부 통과'); sys.exit(bool(bad))
 

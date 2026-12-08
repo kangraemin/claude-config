@@ -221,6 +221,7 @@ def verify_prompt(viewer, video, sheet, title, ref_sheet=None):
     if ref_sheet: q.append('vs_ref: 우리 편이 참고 쇼츠만큼 볼 만한가?')
     return (f'너는 {n} 사람이고 유튜브 쇼츠를 매일 넘겨 본다. 재미없으면 1초 만에 넘긴다. 이 영상을 만든 사람이 아니다.\n'
             f'영상 <{video}>, 우리 편 장면판 <{sheet}>, 제목 "{title}"{ref}\n'
+            '화면 아래 원본 출처 한 줄(원본 채널 이름)은 채널 규칙으로 꼭 넣는 것이라 남의 워터마크로 보지 않는다.\n'
             '아래에 예/아니오로만 답하고, 아니오면 이유 한 줄.\n' + '\n'.join(q) + '\n점수는 매기지 않는다. 애매하면 아니오.')
 
 
@@ -554,6 +555,15 @@ def sub_lines(e):
     return n
 
 
+def credit_fail(e):
+    """12/08 사용자 "각 채널 영상만들때 출처 정확히적어 그 영상밑에든 어디드 설명에도적고". 남의 영상으로 만든 편은
+    화면 출처 줄(credit)에 원본 채널 이름을 적는다. 비우면(12/07 블라인드 감점 때문에 끈 방식) 막는다. 설명란 출처는 my-sns sns_queue.py가 막는다."""
+    c = str(e.get('credit') or '').strip()
+    if not c: return '화면 출처 줄 없음 — credit에 "원본: <채널 이름> <프로그램/영상 이름>"(영어 Source:, 일본어 元動画:)을 적는다(사용자 12/08)'
+    if len(c) < 4: return f'화면 출처 줄이 너무 짧음({c}) — 원본 채널 이름을 정확히'
+    return None
+
+
 def no_subs_fail(e, lang):
     """nm13(사용자 12/06 02:55): 외국어 대사 원본인데 한국어 자막이 0줄. 자막 0줄이면 원본 말 언어를 src_speech_lang(ko·en·ja·none)에 적게 하고,
     채널 언어와 다르면 원본에 박힌 채널 언어 자막을 살린다고(burned_subs: true) 적어야 통과."""
@@ -609,7 +619,7 @@ def check(v, ep=None, mix=None, blind_ref=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')
