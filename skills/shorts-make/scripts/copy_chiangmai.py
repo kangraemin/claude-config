@@ -92,7 +92,7 @@ def sfx_gain(path, ss, target):
     return min(target - (max(ms) if ms else -20), -3 - float(pk[0]) if pk else 0)
 
 
-def base_png(title, path):
+def base_png(title, path, credit=''):
     im = Image.new('RGB', (W, H), (0, 0, 0))
     for i, line in enumerate(title):
         f = ImageFont.truetype(F_TITLE, 112)
@@ -101,6 +101,13 @@ def base_png(title, path):
         d = ImageDraw.Draw(im)
         l, t, r, b = f.getbbox(line)
         d.text(((W - (r - l)) / 2 - l, TITLE_Y[i] - (b + t) / 2), line, font=f, fill=TITLE_YELLOW if i == 0 else WHITE)
+    if credit:   # 화면 출처 줄: 제목 바로 아래(영상 칸 위) 작은 한 줄(사용자 12/08 "위에 제목 밑에 넣어, 저기 넣으니 안 보임")
+        f = ImageFont.truetype(F_SUB, 30)
+        while f.getlength(credit) > 960 and f.size > 20:
+            f = ImageFont.truetype(F_SUB, f.size - 2)
+        d = ImageDraw.Draw(im)
+        l, t, r, b = f.getbbox(credit)
+        d.text(((W - (r - l)) / 2 - l, BOX_Y - 32 - (b + t) / 2), credit, font=f, fill=(235, 235, 235), stroke_width=2, stroke_fill=(0, 0, 0))
     im.save(path)
 
 
@@ -203,7 +210,7 @@ def main():
         body = os.path.join(tmp, 'body.mp4')
         run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', body])
         base = os.path.join(tmp, 'base.png')
-        base_png(ep['title'], base)
+        base_png(ep['title'], base, ep.get('credit', ''))
         inputs = ['-loop', '1', '-t', f'{total}', '-i', base, '-i', body]
         fc = f'[0][1]overlay=0:{BOX_Y}:shortest=1[v0]'
         for k, (png, a, b, x, y) in enumerate(overlays):
@@ -211,9 +218,26 @@ def main():
             fc += f";[v{k}][{k + 2}]overlay={x}:{y}:enable='between(t,{a:.3f},{b:.3f})'[v{k + 1}]"
         vlast = f'[v{len(overlays)}]'
         n_in = len(overlays) + 2
+        bgm_lufs = -14.0
+        speech_lufs = None
+        if ep.get('bgm') and ep.get('src_audio'):   # 12/08 gate mix_check: 음악이 말소리보다 5dB 작아야 함 → 실제 구간 원본 소리를 먼저 재서 음악 목표를 정한다
+            import mix_check
+            sa = os.path.join(work, ep['src_audio'])
+            li = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-nostats', '-i', sa, '-vn', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr)[-1])
+            sg = ep.get('src_lufs', -17) - li
+            ins, fcs, labs = [], '', []
+            for j, (a, b, at) in enumerate(reals):
+                ins += ['-ss', f'{a}', '-t', f'{b - a}', '-i', sa]
+                fcs += f"[{j}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume={sg:.1f}dB,adelay={int(at * 1000)}|{int(at * 1000)}[r{j}];"
+                labs.append(f'[r{j}]')
+            sp = os.path.join(tmp, 'speech.wav')
+            run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', fcs + ''.join(labs) + f'amix=inputs={len(labs)}:normalize=0:duration=longest[o]', '-map', '[o]', '-t', f'{total}', sp])
+            speech_lufs = mix_check.lufs(sp, total)
+            bgm_lufs = speech_lufs - ep.get('bgm_below', 5.0)
+            print(f'MIX 말소리 {speech_lufs:.1f} LUFS → 음악 목표 {bgm_lufs:.1f} LUFS')
         if ep.get('bgm'):
             inputs += ['-ss', f"{ep.get('bgm_ss', 0)}", '-stream_loop', '-1', '-i', os.path.join(os.path.dirname(epdir), ep['bgm']) if not os.path.isabs(ep['bgm']) else ep['bgm']]
-            fc += f";[{n_in}:a]atrim=0:{total},afade=t=out:st={total - 0.6}:d=0.6,volume={ep.get('bgm_db', -14)}dB,loudnorm=I=-14:TP=-1.5:LRA=7[bg]"
+            fc += f";[{n_in}:a]atrim=0:{total},afade=t=out:st={total - 0.6}:d=0.6,volume={ep.get('bgm_db', -14)}dB,loudnorm=I={bgm_lufs}:TP=-1.5:LRA=7[bg]"
             mix = ['[bg]']
             # 참고는 실제 장면에서 원본 소리(비명·숨소리)를 살리고 선화에선 끈다(곡 빼고 남은 소리 실측, 12/06)
             if ep.get('src_audio'):
@@ -239,6 +263,10 @@ def main():
             fc += f";{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,alimiter=limit=0.7:level=0[a]" if len(mix) > 1 else ";[bg]anull[a]"
         run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', fc, '-map', vlast] + (['-map', '[a]'] if ep.get('bgm') else []) +
             ['-t', f'{total}', '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '192k', ep['out']])
+    if ep.get('bgm') and ep.get('src_audio') and speech_lufs is not None:
+        import mix_check
+        json.dump(dict(duration=round(total, 3), source_music_ratio=0.0, ratio_rule=mix_check.RULE, speech_lufs=round(speech_lufs, 2),
+                       bgm_lufs=round(bgm_lufs, 2), note='실제 구간 원본 소리 + 음악(말소리보다 5dB 작게)'), open(ep['out'] + '.mix.json', 'w'), ensure_ascii=False)
     if ep.get("bgm") and not ep.get("keep_src_audio") and not ep.get("src_audio"):   # 원본 소리(대개 틱톡 음원)를 통째로 빼고 음악만 → mix_check 'music_only' 기록
         import mix_check
         json.dump(dict(duration=round(total, 3), source_music_ratio=0.0, ratio_rule=mix_check.RULE, speech_lufs=-70.0,
