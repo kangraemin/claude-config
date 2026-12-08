@@ -18,6 +18,8 @@ touch "$LOCK"; trap 'rm -f "$LOCK"' EXIT
 # 사용자가 폰에서 고르게 올리고(push), 어제까지 고른 결과를 받는다(pull). 실패해도 계속.
 /opt/homebrew/bin/python3 "$REPO/scripts/tiktok_picker_push.py" "$DATE" || echo "[$DATE] tiktok_picker_push 실패, 계속"
 /opt/homebrew/bin/python3 "$REPO/scripts/tiktok_picker_pull.py" || echo "[$DATE] tiktok_picker_pull 실패, 계속"
+# 완성 칩: 유튜브에 올라간 편은 링크로 바꾸고 R2 mp4를 지운다
+/opt/homebrew/bin/python3 "$REPO/scripts/done_sync.py" || echo "[$DATE] done_sync 실패, 계속"
 
 CALLS=0
 if [ "$CALLS" -lt "$CLAUDE_P_MAX" ]; then
