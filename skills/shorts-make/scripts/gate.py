@@ -574,6 +574,36 @@ def answer_label_fail(e):
     return f'화면 자막에 "정답:" 머리말 — {hits[0][:40]} (결말 장면은 대사·상황 자막으로만, 사용자 12/08)' if hits else None
 
 
+def credit_overlap_hits(res, credit):
+    """OCR 결과 [[글,신뢰도,x,y,w,h],..](y는 아래 기준)에서 출처 줄 상자가 다른 글자 상자와 겹치는지. 겹친 글자 목록."""
+    key = [w for w in re.split(r'[\s:：]+', str(credit)) if len(w) >= 4][:2] + ['원본:', 'Source:', '元動画']
+    cr = [r for r in res if any(k.lower()[:6] in r[0].lower() for k in key)]
+    out = []
+    for c in cr:
+        _, _, cx, cy, cw, chh = c
+        for r in res:
+            if r is c or r in cr: continue
+            _, _, x, y, w, h = r
+            if x < cx + cw and cx < x + w and y < cy + chh and cy < y + h: out.append(r[0])
+    return out
+
+
+def credit_overlap_fail(v, ep=None):
+    """12/08 사용자 "겹치자나": 출처 줄이 제목 둘째 줄 아래에 붙어 글자가 겹쳤다. 1초·영상 중간 프레임을 OCR해 출처 줄 상자가 다른 글자와 겹치면 실패."""
+    c = str((ep or {}).get('credit') or '')
+    if not c: return None
+    hits = []
+    with tempfile.TemporaryDirectory() as d:
+        for t in (1.0, max(dur(v) / 2, 1.0)):
+            f = f'{d}/c{t:.1f}.png'
+            run('ffmpeg', '-v', 'error', '-y', '-ss', f'{t}', '-i', v, '-frames:v', '1', f)
+            if not os.path.exists(f): continue
+            o = subprocess.run(['uv', 'run', '-q', '--no-project', '--with', 'pyobjc-framework-Vision', '--with', 'pyobjc-framework-Quartz', 'python', D + '/ocr_ko.py', f], capture_output=True, text=True)
+            if o.returncode: return 'OCR 실행 실패(출처 줄 겹침 검사): ' + o.stderr[-80:]
+            hits += [f'{t:.0f}초 "{h[:16]}"' for h in credit_overlap_hits(json.loads(o.stdout)[f], c)]
+    if hits: return '출처 줄이 다른 글자와 겹침: ' + ', '.join(hits[:3]) + ' — 제목 아래 끝과 영상 칸 사이 빈자리에 두거나 제목을 올린다(사용자 12/08)'
+
+
 def credit_fail(e):
     """12/08 사용자 "각 채널 영상만들때 출처 정확히적어 그 영상밑에든 어디드 설명에도적고". 남의 영상으로 만든 편은
     화면 출처 줄(credit)에 원본 채널 이름을 적는다. 비우면(12/07 블라인드 감점 때문에 끈 방식) 막는다. 설명란 출처는 my-sns sns_queue.py가 막는다."""
@@ -663,7 +693,8 @@ def check(v, ep=None, mix=None, blind_ref=None):
     add(hangul_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/06 원본 한글 자막 남음
     add(black_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/06 vb15 검은 화면
     add(tail_fail(v, mix))                                      # 12/05 karina-santa 곡 중간 끊김
-    add(watermark_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/05 팬 직캠 워터마크
+    add(watermark_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))
+    add(credit_overlap_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/08 출처 줄이 제목과 겹침   # 12/05 팬 직캠 워터마크
     add(review_fail(v))                                         # "보내기 전에 봐"
     _e = json.load(open(ep)) if os.path.exists(ep) else {}
     add(verify_fail(v, ch[1], need_ref=bool(isinstance(_e.get('source_urls'), dict) and _e['source_urls'].get('reference')), title=title_text(_e) if _e else None, blind_ref=blind_ref or os.environ.get('SHORTS_BLIND_REF')))                                     # 12/06 "개노잼", "왜 못 잡아"

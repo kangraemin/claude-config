@@ -264,6 +264,10 @@ case('화면 출처 줄 비움', bool(gate.credit_fail({'credit': ''})), True)
 case('화면 출처 줄 없음', bool(gate.credit_fail({})), True)
 case('화면에 정답: 머리말', bool(gate.answer_label_fail({'end_text': {'text': '정답: 직원이 첫 차를 선물받음'}})), True)
 case('fun.answer 기록 칸의 정답은 괜찮음', gate.answer_label_fail({'fun': {'answer': [29, '정답: x']}, 'subs': [{'text': '이제는 직접 운전해서 출근!'}]}), False)
+_bad = [['발리에서 원숭이한테', 1, .05, .783, .893, .047], ['폰 털린 친구ㅋa', 1, .118, .715, .75, .051], ['원본: @chloeechardy (TikTok)', 1, .311, .706, .374, .018]]
+_ok = [['발리에서 원숭이한테', 1, .052, .855, .891, .057], ['폰 털린 친구ㅋㅋ', 1, .121, .772, .749, .058], ['원본: @chloeeehardy (TikTok)', 1, .313, .75, .375, .019]]
+case('출처 줄이 제목 둘째 줄과 겹침(12/08 캡처)', bool(gate.credit_overlap_hits(_bad, '원본: @chloeeehardy (TikTok)')), True)
+case('출처 줄이 제목 밑 빈자리', bool(gate.credit_overlap_hits(_ok, '원본: @chloeeehardy (TikTok)')), False)
 case('원본 채널 이름 적음', gate.credit_fail({'credit': '원본: JTBC 아는 형님'}), False)
 print('시험', '실패: ' + ', '.join(bad) if bad else '전부 통과'); sys.exit(bool(bad))
 
