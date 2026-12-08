@@ -262,6 +262,8 @@ case('원본 음악 30%인데 bgm 깖(nm5, 기준 25%)', mix(source_music_ratio=
 # 12/08 사용자 "출처 정확히적어 그 영상밑에든": 화면 출처 줄 비움
 case('화면 출처 줄 비움', bool(gate.credit_fail({'credit': ''})), True)
 case('화면 출처 줄 없음', bool(gate.credit_fail({})), True)
+case('화면에 정답: 머리말', bool(gate.answer_label_fail({'end_text': {'text': '정답: 직원이 첫 차를 선물받음'}})), True)
+case('fun.answer 기록 칸의 정답은 괜찮음', gate.answer_label_fail({'fun': {'answer': [29, '정답: x']}, 'subs': [{'text': '이제는 직접 운전해서 출근!'}]}), False)
 case('원본 채널 이름 적음', gate.credit_fail({'credit': '원본: JTBC 아는 형님'}), False)
 print('시험', '실패: ' + ', '.join(bad) if bad else '전부 통과'); sys.exit(bool(bad))
 

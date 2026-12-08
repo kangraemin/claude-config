@@ -11,6 +11,7 @@ CH = {'kp': ('연예인', 'en'), 'ce': ('연예인', 'en'), 'dr': ('연예인', 
       'vb': ('해외바이럴', 'ko'), 'gp': ('해외바이럴', 'ko'), 'nm': ('국뽕', 'ko'), 'via': ('Viral in Asia', 'en'),
       'jp': ('일본 채널', 'ja'),  # 12/05 "한국 영상을 일본에도 내는 채널"
       'cp': ('요즘것들', 'ko'),
+      'mb': ('요즘 뭐봄', 'ko'),  # 12/08 mb<번호>-<이름> = 요즘 뭐봄 @mwobom-kr 감동 실화 편(mb20_build.py)
       'cm': ('해외바이럴', 'ko')}  # 12/05 cp=쿠팡 파트너스 @yojeum-geotdeul, 12/06 cm=안녕! 치앙마이 포맷(실제↔선화, copy_chiangmai.py)
 
 
@@ -58,6 +59,7 @@ def bgm_fail(e, name):
     k = os.path.basename(b)
     if k not in pool: return f'배경음악 {k}가 bgm.json 목록에 없음(분위기·저작권 표기 없음)'
     if not e.get('bgm_why'): return '배경음악 고른 이유(bgm_why: 이 편 분위기 ↔ 곡 분위기) 없음'
+    if pool[k].get('ref_fixed'): return None   # 참고 채널이 한 곡으로 고정한 포맷(치앙마이 Buttercup, 사용자 12/06) — 반복 검사 면제
     pre = re.match(r'(fr3|[a-z]+)', name).group(1)
     eps = [f for f in os.listdir(f'{REPO}/episodes') if f.endswith('.json') and re.match(r'(fr3|[a-z]+)', f).group(1) == pre and f[:-5] != name]
     eps = sorted(eps, key=lambda f: os.path.getmtime(f'{REPO}/episodes/{f}'))[-5:]   # 12/07 재검토: 12/05 06:25 "모든 영상이 왜 bgm이 같냐"(monkeys 35회), 최근 5편 기준(나레이션-bgm-구분.md)
@@ -555,6 +557,23 @@ def sub_lines(e):
     return n
 
 
+def answer_label_fail(e):
+    """12/08 사용자 "정답: 이건 도대체 왜 붙이는 거임?". 스킬의 fun.answer는 '마지막 컷이 제목이 약속한 결말'이라는 내부 기록이다.
+    화면 자막에 '정답:'·'Answer:'·'答え:' 같은 머리말을 붙여 찍지 않는다. fun·source_urls 같은 기록 칸은 보지 않는다."""
+    skip = {'fun', 'source_urls', 'must_show', 'evidence', 'why', 'note', 'notes', 'moments', 'arc', 'variation'}
+    pat = re.compile(r'^\s*[\(\[]?\s*(정답|answer|答え|正解|정답은)\s*[:：]', re.I)
+    hits = []
+    def walk(x, k=None):
+        if k in skip: return
+        if isinstance(x, dict):
+            for kk, v in x.items(): walk(v, kk)
+        elif isinstance(x, list):
+            for v in x: walk(v, k)
+        elif isinstance(x, str) and pat.search(x): hits.append(x)
+    walk(e)
+    return f'화면 자막에 "정답:" 머리말 — {hits[0][:40]} (결말 장면은 대사·상황 자막으로만, 사용자 12/08)' if hits else None
+
+
 def credit_fail(e):
     """12/08 사용자 "각 채널 영상만들때 출처 정확히적어 그 영상밑에든 어디드 설명에도적고". 남의 영상으로 만든 편은
     화면 출처 줄(credit)에 원본 채널 이름을 적는다. 비우면(12/07 블라인드 감점 때문에 끈 방식) 막는다. 설명란 출처는 my-sns sns_queue.py가 막는다."""
@@ -619,7 +638,7 @@ def check(v, ep=None, mix=None, blind_ref=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')
