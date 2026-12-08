@@ -16,7 +16,7 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
 - `find_sources.py` 1단계 원본 찾기 근거(채널 평소 대비 배수)
 - `clip_catalog.py` 본 영상 목록(`쇼츠/clips/catalog.csv`) 추가·검색·주제별 개수·사용 표시
 - `qa_short.py` 3·4단계 자동 검사(세로 가운데, 자막, 효과음)
-- `daily_trend.py`, `daily_learn.sh` 매일 학습
+- `daily_trend.py`, `tiktok_daily.py`, `daily_learn.sh` 매일 학습
 - `gate.py`(+`test_gate.py`) 보내기 전 통합 검사, `layout_check.py` 세로 배치, `mix_check.py` 배경음악 크기, `level_out.py` 장면별 소리 맞춤, `sfx_level.py` 효과음 크기
 - `tiktok_find.py` 틱톡 후보 찾기·다운로드 허용 확인, `top_comments.py` 원본 인기 댓글
 - 렌더러: `build_fancam.py` 직캠, `build_gamuri.py` 한국인 타겟, `build_copy.py`·`build_raw.py`·`compare3.py` 참고 3종 비교, `copy_<채널>_*.py` 채널 복제(아래 "참고 영상 3종 비교")
@@ -352,6 +352,8 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 ## 매일 학습
 매일 09:30 `daily_learn.sh`(launchd `com.ram.shorts-daily-learn`)가 돈다. 직접 돌릴 때도 같은 절차다.
 - 수집: `daily_trend.py` → `trend/<날짜>/`에 장르별(kp 3, dr 2, an 3, 포맷 2) 하루 조회수 상위 10편과 장면 모음.
+- 틱톡(12/08): `tiktok_daily.py`가 채널 7곳(웃음배달·놀람민국·Viral in Asia·Tiny Wild Ones·Idol Unscripted·일본·요즘 뭐봄)별 틱톡 인기 후보를 `trend/<날짜>/tiktok/index.md`에 모은다(모델 없음, 다운로드 허용만 clips/catalog.csv에 남김). 읽는 법은 daily-learn.md 1-2.
+- 틱톡 고르기(12/08): 편을 만들기 전에 쇼츠 레포에서 `python3 scripts/tiktok_picker_pull.py`를 돌려 `clips/picks.json`을 읽는다. `go`(올리자)로 고른 영상부터 만들고, `no`는 쓰지 않으며, `memo`는 사용자 지시로 따른다. 고르는 페이지는 `tiktok-picker/`(Cloudflare Worker+D1), 주소는 ~/.claude/.env 의 TIKTOK_PICKER_URL + TIKTOK_PICKER_PATH_KEY.
 - 학습·다시 만들기·스킬 고치기 절차: `references/daily-learn.md`.
 - 쌓이는 곳: `references/format-bank.md`(반복 틀), `references/changelog.md`(바뀐 규칙과 근거).
 

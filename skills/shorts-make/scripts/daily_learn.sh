@@ -13,6 +13,11 @@ touch "$LOCK"; trap 'rm -f "$LOCK"' EXIT
 [ -f "$REPO/trend/$DATE/learned.md" ] && { echo "[$DATE] 오늘 학습 끝남"; exit 0; }
 
 /opt/homebrew/bin/python3 "$SK/scripts/daily_trend.py" --date "$DATE" || exit 1
+# 틱톡 채널별 인기 후보(모델 없음). 실패해도 유튜브 학습은 계속 돈다.
+/opt/homebrew/bin/python3 "$SK/scripts/tiktok_daily.py" --date "$DATE" || echo "[$DATE] tiktok_daily 실패, 계속"
+# 사용자가 폰에서 고르게 올리고(push), 어제까지 고른 결과를 받는다(pull). 실패해도 계속.
+/opt/homebrew/bin/python3 "$REPO/scripts/tiktok_picker_push.py" "$DATE" || echo "[$DATE] tiktok_picker_push 실패, 계속"
+/opt/homebrew/bin/python3 "$REPO/scripts/tiktok_picker_pull.py" || echo "[$DATE] tiktok_picker_pull 실패, 계속"
 
 CALLS=0
 if [ "$CALLS" -lt "$CLAUDE_P_MAX" ]; then
