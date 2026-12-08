@@ -654,7 +654,7 @@ def watermark_fail(v, ep=None):
             except Exception: eye = ''
             return None if len(str(eye)) >= 8 else 'OCR 실행 실패(워터마크 검사) — 경고: review.json에 watermark_eye("첫 프레임에 남의 계정·로고 없음" 등 본 내용)를 적는다: ' + o.stderr[-80:]
         res = json.loads(o.stdout)[d + '/f.png']
-    h = watermark_hits(res, texts(ep or {}) + [str((ep or {}).get('credit', '')), str(((ep or {}).get('channel') or {}).get('handle', '')), str(((ep or {}).get('channel') or {}).get('name', ''))])  # 우리 채널 머리글(핸들)은 남의 계정이 아니다
+    h = watermark_hits(res, texts(ep or {}) + [str((ep or {}).get('credit', ''))] + [str(s.get('credit', '')) for s in (ep or {}).get('segments', []) if isinstance(s, dict)] + [str(((ep or {}).get('channel') or {}).get('handle', '')), str(((ep or {}).get('channel') or {}).get('name', ''))])  # 우리 채널 머리글(핸들)은 남의 계정이 아니다
     if h: return '첫 프레임에 남의 계정·로고 글자: ' + ', '.join(h[:3]) + ' — 공식 영상으로 바꾸거나 그 구간을 뺀다'
 
 
