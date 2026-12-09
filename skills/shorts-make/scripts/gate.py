@@ -11,7 +11,7 @@ CH = {'kp': ('연예인', 'en'), 'ce': ('연예인', 'en'), 'dr': ('연예인', 
       'vb': ('해외바이럴', 'ko'), 'gp': ('해외바이럴', 'ko'), 'nm': ('국뽕', 'ko'), 'via': ('Viral in Asia', 'en'),
       'jp': ('일본 채널', 'ja'),  # 12/05 "한국 영상을 일본에도 내는 채널"
       'cp': ('요즘것들', 'ko'),
-      'mb': ('요즘 뭐봄', 'ko'),  # 12/08 mb<번호>-<이름> = 요즘 뭐봄 @mwobom-kr 감동 실화 편(mb20_build.py)
+      'mb': ('요즘 뭐봄', 'ko'), 'mwobom': ('요즘 뭐봄', 'ko'),  # 12/09 mwobom-<이름> 도 요즘 뭐봄(기획안 편 이름)  # 12/08 mb<번호>-<이름> = 요즘 뭐봄 @mwobom-kr 감동 실화 편(mb20_build.py)
       'cm': ('해외바이럴', 'ko')}  # 12/05 cp=쿠팡 파트너스 @yojeum-geotdeul, 12/06 cm=안녕! 치앙마이 포맷(실제↔선화, copy_chiangmai.py)
 
 
@@ -211,7 +211,31 @@ NATION = {'ko': '한국', 'en': '영어권', 'ja': '일본'}
 LEDGER = os.environ.get('SHORTS_VERIFY_LEDGER') or os.path.expanduser('~/.cache/shorts-verify-ledger.jsonl')
 
 
-def verify_prompt(viewer, video, sheet, title, ref_sheet=None):
+RANK_HOOK_SINCE = '2026-12-09T13:45:00+09:00'   # 이 시각부터 순위 편 hook2s 문항에 '미리보기 없이 바로 시작' 규칙을 붙인다(사용자 12/09 "그냥 바로 54321")
+RANK_HOOK_Q = ('hook2s: 첫 2초에 계속 볼 이유가 있나? 이 편은 순위 편이라 미리보기 없이 가장 낮은 순위 장면으로 바로 시작하는 것이 채널 규칙이다. '
+               '맨 앞에 다른 순위 장면 미리보기·예고가 있으면 아니오. 첫 순위 장면 자체가 볼 만하면 예.')
+
+
+def _rank_video(video):
+    try: e = json.load(open(f'{REPO}/episodes/{os.path.basename(str(video)).rsplit(".", 1)[0]}.json'))
+    except Exception: return False
+    return rank_ep(e)[0]
+
+
+CLEAN_SINCE = '2026-12-09T15:55:00+09:00'   # 이 시각부터 clean_screen 문항: 원본에 원래 박힌 글자·워터마크는 괜찮다(사용자 12/09 "원본 영어 글자 있는 건 괜찮지 않아?")
+CLEAN_Q_OLD = 'clean_screen: 자막이 얼굴을 안 가리고, 다른 나라 글자·남의 워터마크가 안 남았나?'
+CLEAN_Q = 'clean_screen: 우리 자막·순위 목록이 얼굴을 안 가리고, 우리 글자가 원본 글자와 겹치거나 그 밑으로 비치지 않고, 흐림 얼룩이 없나? (원본에 원래 박힌 글자·워터마크는 괜찮다)'
+
+
+def _before_rank_hook(t, since=RANK_HOOK_SINCE):
+    from datetime import datetime
+    try: a, b = datetime.fromisoformat(str(t)), datetime.fromisoformat(since)
+    except Exception: return False
+    if a.tzinfo is None: a = a.replace(tzinfo=b.tzinfo)
+    return a < b
+
+
+def verify_prompt(viewer, video, sheet, title, ref_sheet=None, legacy=False, at=None):
     """검수자에게 주는 지시문 전문. 이 함수가 만든 글과 verify.json의 judge.prompt가 한 글자라도 다르면 gate가 막는다.
     12/07 ITZY 편에서 검증 질문에 예외 문구를 덧붙여 통과시킨 일이 있었다 → 질문을 손대면 prompt 불일치로 실패."""
     n = NATION.get(viewer, viewer)
@@ -219,7 +243,8 @@ def verify_prompt(viewer, video, sheet, title, ref_sheet=None):
     q = ['hook2s: 첫 2초에 계속 볼 이유가 있나?', 'laugh_or_wow: 웃기거나 놀랍거나 뭉클한 순간이 실제로 있나?',
          'edited: 원본을 길게 그대로 붙인 게 아니라 필요한 순간만 골라 짰나?', 'share: 친구에게 보내고 싶나?',
          f'subs_natural: 자막이 {n} 원어민에게 자연스럽고 말한 내용과 맞나?',
-         'clean_screen: 자막이 얼굴을 안 가리고, 다른 나라 글자·남의 워터마크가 안 남았나?', 'title_match: 제목이 약속한 답·반전이 영상에 나오나?']
+         CLEAN_Q_OLD if (legacy or (at and _before_rank_hook(at, CLEAN_SINCE))) else CLEAN_Q, 'title_match: 제목이 약속한 답·반전이 영상에 나오나?']
+    if not legacy and not (at and _before_rank_hook(at)) and _rank_video(video): q[0] = RANK_HOOK_Q   # 순위 편: 판정자가 미리보기를 요구하지 않게(12/09 combo6 'hook2s' 탈락 뒤 미리보기를 넣던 원인)
     if ref_sheet: q.append('vs_ref: 우리 편이 참고 쇼츠만큼 볼 만한가?')
     return (f'너는 {n} 사람이고 유튜브 쇼츠를 매일 넘겨 본다. 재미없으면 1초 만에 넘긴다. 이 영상을 만든 사람이 아니다.\n'
             f'영상 <{video}>, 우리 편 장면판 <{sheet}>, 제목 "{title}"{ref}\n'
@@ -280,7 +305,9 @@ def verify_fail(v, lang=None, need_ref=False, title=None, blind_ref=None):
     m = _sheet_bad(r.get('sheet') or '', sha(v), '우리')
     if m: return m
     want = verify_prompt(r.get('viewer'), r.get('video'), r.get('sheet'), r.get('title'), ref)
-    if any(j.get('prompt') != want for j in J): return '검수 지시문이 규정 문구와 다름 — 질문에 예외 문구를 더하거나 고치지 않는다(gate.py --verify-prompt 출력 그대로)'
+    # 문항을 바꾸기 전에 끝난 판정은 그 판정 시각의 문구를 인정한다(RANK_HOOK_SINCE 순위 hook2s, CLEAN_SINCE clean_screen)
+    at_ok = lambda j: j.get('judged_at') and j.get('prompt') == verify_prompt(r.get('viewer'), r.get('video'), r.get('sheet'), r.get('title'), ref, at=j.get('judged_at'))
+    if any(j.get('prompt') != want and not at_ok(j) for j in J): return '검수 지시문이 규정 문구와 다름 — 질문에 예외 문구를 더하거나 고치지 않는다(gate.py --verify-prompt 출력 그대로)'
     vt = os.path.getmtime(v)
     from datetime import datetime
     seen = set()
@@ -482,7 +509,7 @@ FUN_MIN = 3
 def fun_kind_fail(e):
     """via4 신칸센(12/05 16:10): 웃김·놀람이 터지는 초를 못 적는 소재는 버린다. moments.csv에 kind 웃김·반전·놀람 순간이 3개 미만이면 거부.
     기록이 없는(틱톡·짧은 클립) 편은 fun.moments가 3개 이상이어야 한다(via1 홍보 영상 12/05: 재밌는 순간 부족하면 만들지 않는다)."""
-    if e.get('rank') or e.get('transition'): return None   # 순위·모음 편은 면제(근거가 nm·vb15뿐, 12/07 검수 6)
+    if rank_ep(e)[0] or e.get('transition'): return None   # 순위·모음 편은 면제(근거가 nm·vb15뿐, 12/07 검수 6)
     import moments
     url = moments.source_url(e)
     rows = moments.moments(moments.vid(url)) if url else []
@@ -497,7 +524,7 @@ def fun_order_fail(e, d):
     """재미 구성(12/07 재검토 nm10~13·vb15): 터지는 순간이 첫 2초에 있고(vb15 hook2s), 마지막 컷은 제목이 약속한 정답·결말 대사(nm10~13 12/06 02:55).
     fun.moments 중 완성본 2초 이내 시작이 있어야 하고, fun.answer=[완성본 초, "정답·결말 대사"]가 마지막 3초 안이어야 한다.
     제목이 약속한 결말이 없는 편은 fun.no_answer="이유"로 적는다."""
-    if e.get('rank') or e.get('transition'): return None   # 순위·모음 편은 면제(근거가 nm·vb15뿐)
+    if rank_ep(e)[0] or e.get('transition'): return None   # 순위·모음 편은 면제. 순위 편은 미리보기 없이 가장 낮은 순위가 곧 시작이라 첫 2초 '터지는 순간'을 요구하지 않는다(사용자 12/09 "그냥 바로 54321", rank_ep: rank 키·구간 rank·type A·제목 TOP N)
     f = e.get('fun')
     if not isinstance(f, dict): return None    # fun_fail이 따로 막는다
     try: first = min(float(x[0]) for x in f.get('moments') or [])
@@ -510,6 +537,74 @@ def fun_order_fail(e, d):
     try: t = float(ans[0])
     except Exception: return 'fun.answer 형식은 [완성본 초, "대사"]'
     if t < d - 3.0: return f'정답·결말 대사가 {t:.1f}초(영상 {d:.1f}초) — 마지막 3초 안에 둔다'
+
+
+PREVIEW_WORD = re.compile(r'preview|teaser|미리보기|예고|プレビュー|予告', re.I)
+
+
+def rank_ep(e):
+    """순위 편: 편 JSON rank 키, 구간 rank, type A, 제목 TOP N."""
+    segs = [s for s in (e.get('segments') or e.get('segs') or []) if isinstance(s, dict)]
+    t = json.dumps(e.get('title'), ensure_ascii=False)
+    return bool(e.get('rank') or any('rank' in s for s in segs) or str(e.get('type', '')).startswith('A') or re.search(r'TOP ?\d', t, re.I)), segs
+
+
+def rank_preview_fail(e):
+    """12/09 사용자 "첫 2초 보여주고 이런개근본없는포맷은어디서자꾸말하는거임 ?? 그냥 바로 54321 보여줘".
+    순위 편은 첫 구간이 가장 낮은 순위(5위)다. 그 앞에 미리보기·예고가 있으면 막는다.
+    숨긴 미리보기도 막는다: 순위 없는 첫 구간, 미리보기 옵션(rank_preview_list·lv_preview_rank), fun.moments의 preview·미리보기,
+    5위 이름표를 단 첫 구간이 다른 순위 장면(같은 원본 같은 초)을 미리 쓴 것(kp-en-2x-dance·iu20·bts-games·horror 12/09)."""
+    isr, segs = rank_ep(e)
+    if not isr: return None
+    why = ' — 순위 편은 미리보기 없이 가장 낮은 순위부터 바로 시작한다(사용자 12/09 "그냥 바로 54321")'
+    for k in ('rank_preview_list', 'lv_preview_rank', 'preview', 'teaser'):
+        if e.get(k): return f'순위 편에 미리보기 옵션 {k}' + why
+    for m in (e.get('fun') or {}).get('moments') or []:
+        if isinstance(m, (list, tuple)) and any(PREVIEW_WORD.search(str(x)) for x in m[1:]): return f'순위 편 fun.moments에 미리보기 장면 {m[0]}초 "{str(m[1])[:40]}"' + why
+    if not segs: return None
+    if any(PREVIEW_WORD.search(k) and s.get(k) for s in segs for k in s): return '순위 편 구간에 미리보기 표시' + why
+    rs = [s.get('rank') for s in segs]
+    if rs[0] is None: return '순위 편 맨 앞 구간에 순위가 없음(미리보기 구간)' + why
+    if any(r is None for r in rs): return f'순위 편 {rs.index(None)}번 구간에 순위가 없음' + why
+    try: rs = [int(r) for r in rs]
+    except Exception: return f'구간 rank가 숫자가 아님: {rs[:6]}'
+    labels = (e.get('rank') or {}).get('labels') if isinstance(e.get('rank'), dict) else None
+    n = len(labels) if labels else max(rs)
+    if rs[0] != n: return f'순위 편 첫 구간이 {rs[0]}위(가장 낮은 {n}위가 아님)' + why
+    if any(b > a for a, b in zip(rs, rs[1:])): return f'순위가 {n}→1로 내려가지 않음: {rs}' + why
+    top = e.get('source')
+    key = lambda s: s.get('source') or s.get('src_file') or top
+    for i, s in enumerate(segs):
+        if rs[i] != n: break
+        a, b = (list(s.get('src') or []) + [None, None])[:2]
+        if a is None or b is None: continue
+        for j, o in enumerate(segs):
+            if rs[j] == n or key(o) != key(s): continue
+            oa, ob = (list(o.get('src') or []) + [None, None])[:2]
+            if oa is None or ob is None: continue
+            if min(b, ob) - max(a, oa) > 0.3: return f'{n}위 {i}번 구간이 {rs[j]}위 장면(원본 {oa}~{ob}초)을 미리 씀 = 미리보기' + why
+
+
+def rank_list_fail(e, c):
+    """12/09 사용자 "순위가 다 안 끝났는데 순위 텍스트가 없어지는 애들이 있다".
+    순위 목록은 첫 순위 시작부터 1위 끝까지 한 번도 안 사라진다. 렌더 기록(cues.json)의 rank_list_spans로 빈틈을 잰다.
+    rank_hide(목록 접기) 구간이 있거나, 첫 순위가 0초에 시작하지 않으면(앞에 미리보기) 막는다. c = cues.json 내용(make_short.py 편만)."""
+    isr, segs = rank_ep(e)
+    if not isr: return None
+    why = ' — 순위 목록은 첫 순위부터 1위 끝까지 한 번도 안 사라진다(사용자 12/09). 얼굴을 가리면 rank_x·rank_y로 자리만 옮긴다'
+    hid = [i for i, s in enumerate(segs) if s.get('rank_hide')]
+    if hid: return f'rank_hide로 목록을 접는 구간 {hid}' + why
+    if c is None or not c.get('rank_labels'): return None   # 목록을 그리지 않는 렌더(목록 없는 순위 편)는 rank_preview_fail이 순서만 본다
+    if 'rank_list_spans' not in c or c.get('rank_end') is None: return '렌더 기록에 순위 목록 구간(rank_list_spans) 없음 — 지금 make_short.py로 다시 렌더한다'
+    st = (c.get('rank_starts') or [None])[0]
+    if st is None: return '렌더 기록에 순위 시작(rank_starts) 없음'
+    if st > 0.1: return f'첫 순위가 {st:.2f}초에 시작(앞에 순위 없는 구간 = 미리보기) — 0초부터 가장 낮은 순위로 바로 시작한다(사용자 12/09 "그냥 바로 54321")'
+    end, t, gaps = float(c['rank_end']), 0.0, []
+    for a, b in sorted((float(a), float(b)) for a, b in c['rank_list_spans']):
+        if a - t > 0.05: gaps.append((t, a))
+        t = max(t, b)
+    if end - t > 0.05: gaps.append((t, end))
+    if gaps: return '순위 목록이 안 보이는 시간: ' + ', '.join(f'{a:.2f}~{b:.2f}초' for a, b in gaps[:4]) + f' (1위 끝 {end:.2f}초)' + why
 
 
 def black_fail(v, ep=None):
@@ -640,7 +735,10 @@ MARK = re.compile(r'@[\w.]{3,}|tiktok|douyin|抖音|kuaishou|capcut|instagram', 
 def watermark_hits(res, ours=()):
     """OCR 결과 [[글,신뢰도,x,y,w,h],..] 중 남의 계정·로고 글자. 우리가 화면에 쓴 글(ours)은 뺀다."""
     mine = ' '.join(ours).lower()
-    return [t for t, c, x, y, w, h in res if MARK.search(t) and t.lower().strip() not in mine]
+    # 12/09 jp21 고양이 편: ko-KR OCR이 우리 출처 줄 "元動画: @animal_family015 (TikTok)"의 한자 머리를 "ㅠE:"로 잘못 읽어 남의 계정으로 잡음.
+    # 첫 @계정·로고 낱말부터 끝까지(6자 이상)가 우리가 쓴 글 안에 그대로 있으면 우리 글로 본다(한 줄짜리 "@계정"·"TikTok"은 원래도 우리 글이면 통과였다).
+    asc = lambda t: t[MARK.search(t).start():].lower().strip()   # 첫 @계정·로고 낱말부터 끝까지(오독된 머리는 버림)
+    return [t for t, c, x, y, w, h in res if MARK.search(t) and t.lower().strip() not in mine and not (len(asc(t)) >= 6 and asc(t) in mine)]
 
 
 def watermark_fail(v, ep=None):
@@ -668,7 +766,7 @@ def check(v, ep=None, mix=None, blind_ref=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(rank_preview_fail(e)); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')
@@ -682,10 +780,15 @@ def check(v, ep=None, mix=None, blind_ref=None):
     if hi - lo > 9: add(f'장면별 소리 크기 차이 {hi - lo:.1f}dB(9 넘음)')
     make = os.path.exists(ep) and 'segments' in json.load(open(ep)) and not json.load(open(ep)).get('renderer')  # make_short.py 편만(cues.json)
     if make:                                                    # 효과음 하나하나·순위 전환·자막·배경음악 끊김
+        try: _c = json.load(open(os.path.splitext(v)[0] + '.cues.json'))
+        except Exception: _c = {}
+        add(rank_list_fail(json.load(open(ep)), _c))            # 12/09 "순위가 다 안 끝났는데 순위 텍스트가 없어지는 애들이 있다"
         r = run('python3', f'{D}/qa_short.py', v)
         if r.returncode: add('qa_short: ' + '; '.join(l.strip() for l in (r.stdout + r.stderr).splitlines() if '실패' in l)[:200])
         r = run('python3', f'{D}/sub_face.py', 'check', v)       # 12/05 "자막위치가 진짜너무병신" — 자막이 눈·코 위
         if r.returncode: add('자막이 얼굴 위: ' + r.stdout.strip().splitlines()[-1][:160])
+        r = run('python3', f'{D}/cover_face.py', 'check', v, '--ep', ep)   # 12/09 순위 목록·말풍선이 고양이 귀·팬 얼굴·아기 이마를 덮어 판정 3편 탈락
+        if r.returncode: add('글자 상자가 머리 위: ' + '; '.join(l.strip() for l in r.stdout.strip().splitlines()[-4:])[:300])
     if os.path.exists(ep):                                      # 어느 렌더러든 컷은 문장 끝에서(12/05 "사람이 말을 하다가 말어", "항상 문장끝으로")
         r = run('python3', f'{D}/speech_snap.py', ep)
         if r.returncode: add('말 잘린 컷: ' + '; '.join(l.strip() for l in r.stdout.splitlines() if '한가운데' in l)[:200] + ' → speech_snap.py --fix')

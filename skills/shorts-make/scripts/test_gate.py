@@ -227,6 +227,43 @@ case('약속한 결말이 없는 편은 허용 사유(무대)', gate.fun_order_f
 case('아무 이유나 적어 통과 시도', bool(gate.fun_order_fail({'fun': {'moments': [[1, 'a', 'b']], 'no_answer': '그냥 없어요 그냥'}}, 30)), True)
 case('순위 편은 정답 순서 검사 면제', gate.fun_order_fail({'rank': {'labels': ['a']}, 'fun': {'moments': [[9, 'a', 'b']]}}, 30), False)
 case('순위 편은 재미 순간 종류 검사 면제', gate.fun_kind_fail({'transition': {'type': 'cut'}}), False)
+
+# 12/09 사용자 "첫 2초 보여주고 이런개근본없는포맷은어디서자꾸말하는거임 ?? 그냥 바로 54321 보여줘": 순위 편 미리보기 금지
+_R = lambda segs, **k: dict({'rank': {'labels': ['a', 'b', 'c', 'd', 'e']}, 'source': 'v.mp4', 'segments': segs}, **k)
+_ok = [{'rank': r, 'src': [i * 5, i * 5 + 5]} for i, r in enumerate([5, 4, 3, 2, 1])]
+case('순위 편 바로 5→1', gate.rank_preview_fail(_R(_ok)), False)
+case('순위 편 맨 앞 순위 없는 미리보기 구간(tw20·mwobom)', bool(gate.rank_preview_fail(_R([{'src': [22, 23.5]}] + _ok))), True)
+case('순위 편 rank_preview_list 옵션(vetdog5)', bool(gate.rank_preview_fail(_R(_ok, rank_preview_list=True))), True)
+case('순위 편 lv_preview_rank 옵션(combo6)', bool(gate.rank_preview_fail(_R(_ok, lv_preview_rank=1))), True)
+case('순위 편 fun.moments에 미리보기(kp-en-2x-dance)', bool(gate.rank_preview_fail(_R(_ok, fun={'moments': [[0.5, 'Preview: #1 laughing', 'preview'], [6, 'b', 'c']]}))), True)
+case('순위 편 5위 이름표 단 1위 장면 미리보기(iu20)', bool(gate.rank_preview_fail(_R([{'rank': 5, 'src': [21, 22.5]}] + _ok))), True)
+case('순위 편 다른 파일 1위 장면 미리보기(kp2x r1.mp4)', bool(gate.rank_preview_fail(_R([{'rank': 5, 'source': 'r1.mp4', 'src': [117, 119]}] + [dict(s, source=f'r{s["rank"]}.mp4') for s in _ok[:4]] + [{'rank': 1, 'source': 'r1.mp4', 'src': [110, 125]}]))), True)
+case('순위 편 첫 구간이 1위', bool(gate.rank_preview_fail(_R([{'rank': 1, 'src': [40, 42]}] + _ok))), True)
+case('순위 편 순서 뒤섞임', bool(gate.rank_preview_fail(_R([dict(s, rank=r) for s, r in zip(_ok, [5, 3, 4, 2, 1])]))), True)
+case('제목 TOP5 편 맨 앞 순위 없는 구간', bool(gate.rank_preview_fail({'title': ['TOP 5 dogs'], 'segments': [{'src': [0, 2]}, {'rank': 5, 'src': [2, 6]}]})), True)
+case('순위 아닌 편은 미리보기 검사 안 함', gate.rank_preview_fail({'segments': [{'src': [20, 22]}, {'src': [0, 5]}], 'fun': {'moments': [[0.5, 'preview', 'hook']]}}), False)
+case('순위 편은 첫 2초 순간 검사 면제(5위 첫 장면이 곧 시작)', gate.fun_order_fail(_R(_ok, fun={'moments': [[6, 'a', 'b'], [12, 'c', 'd']]}), 30), False)
+case('순위 아닌 편 첫 2초 검사는 그대로', bool(gate.fun_order_fail({'fun': {'moments': [[6, 'a', 'b'], [12, 'c', 'd']], 'answer': [28, 'x']}}, 30)), True)
+case('순위 편 판정 문항에 미리보기 금지 규칙', '미리보기' in gate.verify_prompt('en', gate.REPO + '/media/out/kp-en-bp-roast-top3.mp4', 's', 't').split('hook2s')[1].split('\n')[0] if gate._rank_video(gate.REPO + '/media/out/kp-en-bp-roast-top3.mp4') else True, True)
+case('제목 TOP5만 있는 순위 편도 첫 2초 순간 검사 면제', gate.fun_order_fail({'title': ['TOP 5 dogs'], 'fun': {'moments': [[6, 'a', 'b'], [12, 'c', 'd']]}}, 30), False)
+case('제목 TOP5만 있는 순위 편도 미리보기 막음', bool(gate.rank_preview_fail({'title': ['TOP 5 dogs'], 'rank_preview_list': True, 'segments': [dict(s) for s in _ok]})), True)
+# 12/09 사용자 "순위가 다 안 끝났는데 순위 텍스트가 없어지는 애들이 있다": 첫 순위~1위 끝 목록 빈틈
+_C = lambda spans, **k: dict({'rank_labels': 5, 'rank_starts': [0, 6, 12, 18, 24], 'rank_end': 30, 'rank_list_spans': spans}, **k)
+_full = [[0, 5.999], [6, 11.999], [12, 17.999], [18, 23.999], [24, 30]]
+case('순위 목록 0초~1위 끝 계속 보임', gate.rank_list_fail(_R(_ok), _C(_full)), False)
+case('3위 구간 목록 접음(rank_hide, tw21)', bool(gate.rank_list_fail(_R([dict(s, rank_hide=True) if s['rank'] == 3 else s for s in _ok]), _C(_full))), True)
+case('렌더 기록에서 3위 동안 목록 빠짐', bool(gate.rank_list_fail(_R(_ok), _C(_full[:2] + _full[3:]))), True)
+case('1위 끝나기 전에 목록 사라짐', bool(gate.rank_list_fail(_R(_ok), _C(_full[:4] + [[24, 27]]))), True)
+case('순위 전환 검은 화면 동안 목록 빠짐', bool(gate.rank_list_fail(_R(_ok), _C([[0, 5], [6, 11], [12, 17], [18, 23], [24, 30]]))), True)
+case('첫 순위가 3초에 시작(앞 미리보기)', bool(gate.rank_list_fail(_R(_ok), _C([[3, 30]], rank_starts=[3, 9, 15, 21, 27]))), True)
+case('목록 구간 기록 없는 옛 렌더', bool(gate.rank_list_fail(_R(_ok), {'rank_labels': 5, 'rank_starts': [0]})), True)
+case('순위 아닌 편은 목록 검사 안 함', gate.rank_list_fail({'segments': [{'src': [0, 5]}]}, {}), False)
+# 12/09 사용자 "원본 영어 글자 있는 건 괜찮지 않아?": clean_screen 문항은 우리 글자만 본다, 바꾸기 전 판정은 옛 문구 인정
+_vp = lambda **k: gate.verify_prompt('en', '/x/nonrank.mp4', 's', 't', **k)
+case('새 clean_screen 문항(원본 글자 괜찮다)', '원본에 원래 박힌 글자·워터마크는 괜찮다' in _vp(), True)
+case('새 문항에 옛 "다른 나라 글자" 문구 없음', '다른 나라 글자·남의 워터마크가 안 남았나' in _vp(), False)
+case('바꾸기 전 판정 시각은 옛 문구', gate.CLEAN_Q_OLD in _vp(at='2026-12-09T12:00:00+09:00'), True)
+case('바꾼 뒤 판정 시각은 새 문구', gate.CLEAN_Q in _vp(at='2026-12-09T18:00:00+09:00'), True)
 # vb15 결혼식(12/06): 전환 사이 검은 화면
 _b = t + '/black.mp4'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=s=270x480:d=2:r=25', '-f', 'lavfi', '-i', 'color=black:s=270x480:d=0.5:r=25', '-f', 'lavfi', '-i', 'testsrc=s=270x480:d=2:r=25',
@@ -254,6 +291,8 @@ case('참고 곡을 씀', gate.ref_bgm_fail(dict(_rb, ref_bgm={'title': 'Butterc
 # karina-santa(12/05): 첫 프레임에 팬 계정 워터마크
 case('팬 계정 워터마크', gate.watermark_hits([['@sakki_fancam', .9, 0, 0, .3, .05]]), True)
 case('우리가 쓴 글은 워터마크 아님', gate.watermark_hits([['@oguri', .9, 0, 0, .3, .05]], ['@oguri']), False)
+case('우리 일본어 출처 줄 한자 머리 오독은 워터마크 아님', gate.watermark_hits([['ㅠE: @animal_family015 (TikTok)', .5, 0, 0, .3, .02]], ['元動画: @animal_family015 (TikTok)']), False)
+case('오독 머리 + 남의 계정은 워터마크', gate.watermark_hits([['ㅠE: @other_fancam (TikTok)', .5, 0, 0, .3, .02]], ['元動画: @animal_family015 (TikTok)']), True)
 # 웃음배달(12/06): 제목 줄 3어절 겹침 = 같은 줄
 json.dump({'title_sub': '(1위는 진짜 개아프겠는데 ㄷㄷ)'}, open(t + '/vb92-a.json', 'w'))
 case('제목 아래 줄 3어절 겹침', bool(gate.title_sub_fail({'title_sub': '(1위는 진짜 개아프겠는데 ㅋㅋ)'}, t + '/vb93-b.json')), True)
