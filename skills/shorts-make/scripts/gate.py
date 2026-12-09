@@ -1003,7 +1003,10 @@ def main():
         sys.exit(1 if bad or miss else 0)
     v = a[0]
     if '--verify-prompt' in a:      # 판정자에게 줄 지시문(그대로 verify.json judge.prompt에 쓴다)
-        print(verify_prompt(opt('--viewer') or 'ko', v, opt('--our-sheet') or v + '.sheet.jpg', opt('--title') or '', opt('--ref-sheet'))); return
+        # 12/10 상대경로로 뽑은 지시문은 verify.json video가 실제 경로와 달라 판정이 통째로 무효가 됐다(prank·babyjp) — 늘 절대경로
+        ab = lambda p: os.path.abspath(p) if p else p
+        v = ab(v)
+        print(verify_prompt(opt('--viewer') or 'ko', v, ab(opt('--our-sheet')) or v + '.sheet.jpg', opt('--title') or '', ab(opt('--ref-sheet')))); return
     if '--sheet' in a:
         run('ffmpeg', '-v', 'error', '-y', '-i', v, '-vf', f'fps={16 / dur(v):.4f},scale=270:-1,tile=8x2', '-frames:v', '1', v + '.sheet.jpg')
         sheet_rec(v, v + '.sheet.jpg'); print(v + '.sheet.jpg', sha(v)); return
