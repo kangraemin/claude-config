@@ -193,7 +193,9 @@ def credit_screen_fail(v, e, name=''):
     seq = []
     for i, f in enumerate(fs):
         h = credit_hits(res.get(f, []))
-        seq.append((round(i * step + step / 2, 2), h[0][0].strip() if h else None, h[0][3] if h else None))
+        txt = h[0][0].strip() if h else None
+        if txt and not re.search(r'[@\w]{3,}', re.sub(r'^\W*(元動画|原本|원본|Source)\W*', '', txt, flags=re.I)): txt = None   # 12/10 babyjp: OCR이 출처 줄을 '元動画：'와 계정 이름 두 조각으로 나눠 읽어 같은 출처가 '바뀐' 걸로 잡힘 → 라벨만 읽힌 장은 못 읽은 장으로
+        seq.append((round(i * step + step / 2, 2), txt, h[0][3] if h else None))
     seen = [x for x in seq if x[1]]
     if not seen: return '화면에서 출처 줄(원본:/Source:/元動画)을 못 찾음 — 제목 밑에 원본 채널 이름 한 줄(사용자 12/08)'
     low = [x for x in seen if x[2] > .35 * H]
@@ -201,7 +203,7 @@ def credit_screen_fail(v, e, name=''):
     multi = [x for x in seen if MULTI.search(PAREN.sub('', x[1]))]
     if n >= 2 and multi: return f'{multi[0][0]}초 출처 줄에 여러 원본을 묶음: "{multi[0][1][:40]}" — 클립마다 그 원본 하나(사용자 12/09 "Source 적을때 영상바뀔때마다 바꾸라고")'
     if n < 2: return None
-    norm = lambda s: re.sub(r'[^\w@.]|_', '', s.lower())   # 12/09 babyjp: OCR이 '@frodo_07'의 밑줄을 가끔 공백으로 읽어 출처가 바뀐 걸로 잡힘 → 밑줄·공백은 같게
+    norm = lambda s: re.sub(r'[^\w@.]|_', '', s.lower()).translate(str.maketrans('1i|0', 'llxo'.replace('x', 'l')))   # 12/09 babyjp: OCR이 '@frodo_07'의 밑줄을 가끔 공백으로 읽어 출처가 바뀐 걸로 잡힘 → 밑줄·공백은 같게. 12/10: '@efzyu1bis5'의 1을 l·i로 번갈아 읽음 → OCR이 헷갈리는 1·l·i·|, 0·o는 같게(다른 계정으로 바뀌는 건 그대로 잡힘)
     chg = [seq[i][0] - step / 2 for i in range(1, len(seq)) if seq[i][1] and seq[i - 1][1] and norm(seq[i][1]) != norm(seq[i - 1][1])]
     kinds = {norm(x[1]) for x in seen}
     if len(kinds) < 2: return f'원본이 {n}개인데 출처 줄이 영상 내내 "{seen[0][1][:30]}" 하나 — 클립이 바뀔 때마다 그 클립 출처로(사용자 12/08 "바뀔때마다 출처텍스트 바뀌게해")'
