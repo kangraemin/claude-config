@@ -223,3 +223,4 @@
 - our-format.md 포맷 O, variations.md 끊기(brk) 축, pick_variation.py 종류 `punch`.
 - make_short.py: 구간 `card`(검은 글자 카드, 그 동안 배경음악 끔)·`still`(사진 끼우기)·`freeze`+`gray`(정지·흑백)·`flash`(흰 번쩍), 편 `bgm_resume`(카드 뒤 곡 위치), 자막 스타일 `card`·`aside`·`note`, cues.json `breaks`·`card_spans`.
 - gate.py break_fail(카드 1.0~2.5초·사진 0.8~3.2초·정지 0.4~1.0초·번쩍 0.15~0.4초·카드 글자·카드 2개까지·O 길이 10~40초), black_fail은 카드 구간을 뺀다. test_gate.py 13건 추가.
+- 시험 렌더(VIAvrRg-u5c 655~672초)로 고친 것: `\n` 카드 글자가 sub_png에서 죽던 것, 카드 뒤 음악 재진입이 ffmpeg 멈춤(이은 곡을 먼저 wav로), 흰 번쩍 조각이 yuv444p라 그 뒤 제목이 사라지던 것(fade 뒤 format=yuv420p).
