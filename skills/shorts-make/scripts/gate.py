@@ -12,7 +12,9 @@ CH = {'kp': ('연예인', 'en'), 'ce': ('연예인', 'en'), 'dr': ('연예인', 
       'jp': ('일본 채널', 'ja'),  # 12/05 "한국 영상을 일본에도 내는 채널"
       'cp': ('요즘것들', 'ko'),
       'mb': ('요즘 뭐봄', 'ko'), 'mwobom': ('요즘 뭐봄', 'ko'),  # 12/09 mwobom-<이름> 도 요즘 뭐봄(기획안 편 이름)  # 12/08 mb<번호>-<이름> = 요즘 뭐봄 @mwobom-kr 감동 실화 편(mb20_build.py)
-      'odm': ('오늘의 동물', 'ko'), 'animalkr': ('오늘의 동물', 'ko'),  # 12/09 한국어 동물 채널 @oneuldongmul(odm<번호>-<이름> 또는 기획안 animalkr-<이름>)
+      'odm': ('오늘의 동물', 'ko'), 'animalkr': ('오늘의 동물', 'ko'), 'ak': ('오늘의 동물', 'ko'),
+      'kdb': ('きょうのどうぶつ', 'ja'), 'animaljp': ('きょうのどうぶつ', 'ja'),  # 12/09 일본어 동물 채널 @kyou-no-doubutsu(kdb<번호>-<이름> 또는 기획안 animaljp-<이름>)
+       # 12/09 한국어 동물 채널 @oneuldongmul(odm<번호>-<이름> 또는 기획안 animalkr-<이름>)
       'cm': ('해외바이럴', 'ko')}  # 12/05 cp=쿠팡 파트너스 @yojeum-geotdeul, 12/06 cm=안녕! 치앙마이 포맷(실제↔선화, copy_chiangmai.py)
 
 
@@ -59,6 +61,7 @@ def bgm_fail(e, name):
     pool = json.load(open(f'{REPO}/episodes/assets/bgm.json'))
     k = os.path.basename(b)
     if k not in pool: return f'배경음악 {k}가 bgm.json 목록에 없음(분위기·저작권 표기 없음)'
+    if pool[k].get('banned'): return f'배경음악 {k}는 사용자가 쓰지 말라고 한 곡({pool[k]["banned"][:60]})'   # 12/09 Dreamer '앞으로 저 배경음쓰지마 개노잼'
     if not e.get('bgm_why'): return '배경음악 고른 이유(bgm_why: 이 편 분위기 ↔ 곡 분위기) 없음'
     if pool[k].get('ref_fixed'): return None   # 참고 채널이 한 곡으로 고정한 포맷(치앙마이 Buttercup, 사용자 12/06) — 반복 검사 면제
     pre = re.match(r'(fr3|[a-z]+)', name).group(1)
@@ -563,6 +566,41 @@ def fun_order_fail(e, d):
     if t < d - 3.0: return f'정답·결말 대사가 {t:.1f}초(영상 {d:.1f}초) — 마지막 3초 안에 둔다'
 
 
+# ===== 12/09 포맷 O 끊고 한 방(참고 juysT_dmkKA·NpkcydqDF30·50-7GIdLr3g·Q_dNUPfD75k, 쇼츠 레포 docs/ref-juys/분석.md) =====
+BREAK_LEN = {'card': (1.0, 2.5), 'still': (0.8, 3.2), 'freeze': (0.4, 1.0)}   # 참고 실측: 카드 1.17·1.96초, 사진 0.89~3.07초, 정지 0.6초
+FLASH_LEN = (0.15, 0.4)   # 흰 번쩍 0.27초 두 번
+O_DUR = (10, 40)          # 참고 11.4~35.5초
+def break_fail(e):
+    """포맷 O(type "O" 또는 구간에 card·still·freeze)는 한 방 순간에 화면을 끊는다.
+    - type O인데 끊기가 없으면 실패. 끊기 없이 노래·속마음 괄호만으로 가는 편(참고 50-7GIdLr3g형)은 no_break에 이유를 적는다.
+    - 끊기 길이: 카드 1.0~2.5초, 사진 0.8~3.2초, 정지 0.4~1.0초, 흰 번쩍 0.15~0.4초.
+    - 검은 카드엔 글자(subs)가 있어야 한다. 카드는 편 하나에 2개까지(참고 0~1개).
+    - type O 길이 10~40초."""
+    segs = [s for s in (e.get('segments') or []) if isinstance(s, dict)]
+    kind = lambda s: 'card' if s.get('card') else 'still' if s.get('still') else 'freeze' if s.get('freeze') else None
+    brk = [s for s in segs if kind(s) or s.get('flash')]
+    is_o = str(e.get('type', '')).upper() == 'O' or any(kind(s) for s in segs)
+    if not is_o: return None
+    if not brk and not e.get('no_break'): return '포맷 O인데 화면 끊기(card·still·freeze·flash) 없음 — 한 방 순간에 검은 카드·사진·흰 번쩍을 넣거나, 끊기 없는 편이면 no_break에 이유'
+    for s in brk:
+        sp = (s.get('src') or [0, 0]); spd = s.get('speed', 1.0)
+        try: L = (float(sp[1]) - float(sp[0])) / spd
+        except Exception: return f'끊기 구간 src를 못 읽음: {sp}'
+        k = kind(s)
+        if k:
+            lo, hi = BREAK_LEN[k]
+            if not lo <= L <= hi: return f'{k} {L:.2f}초 — {lo}~{hi}초로(참고 실측)'
+            if k == 'card' and not s.get('subs'): return '검은 카드에 글자 없음 — 한 방 대사를 흰 굵은 글씨 2~3줄로(style card)'
+        if s.get('flash'):
+            f = float(s['flash'])
+            if not FLASH_LEN[0] <= f <= FLASH_LEN[1]: return f'흰 번쩍 {f:.2f}초 — {FLASH_LEN[0]}~{FLASH_LEN[1]}초로'
+    if sum(1 for s in segs if s.get('card')) > 2: return '검은 카드 3개 이상 — 한 편에 1~2개(한 방 순간만)'
+    if str(e.get('type', '')).upper() == 'O' and segs:
+        try: tot = sum((float(s['src'][1]) - float(s['src'][0])) / s.get('speed', 1.0) for s in segs)
+        except Exception: tot = None
+        if tot is not None and not O_DUR[0] <= tot <= O_DUR[1]: return f'포맷 O 길이 {tot:.1f}초 — {O_DUR[0]}~{O_DUR[1]}초로'
+
+
 PREVIEW_WORD = re.compile(r'preview|teaser|미리보기|예고|プレビュー|予告', re.I)
 
 
@@ -635,9 +673,14 @@ def black_fail(v, ep=None):
     """vb15 결혼식(사용자 12/06): 클립 전환 사이에 검은 화면이 나감. ffmpeg blackdetect d=0.1로 본편 안 검은 구간을 잡는다.
     순위 포맷의 검은 전환(transition.type black·end_card, our-format 포맷 A: 참고 4편)과 영상 맨 앞·맨 끝 페이드는 뺀다."""
     if ep and ((ep.get('transition') or {}).get('type') == 'black' or ep.get('end_card')): return None
+    cards = []   # 12/09 포맷 O 검은 글자 카드는 일부러 넣은 검은 화면이다(cues.json card_spans 또는 구간 card)
+    if ep and any(isinstance(s, dict) and s.get('card') for s in ep.get('segments') or []):
+        try: cards = json.load(open(os.path.splitext(v)[0] + '.cues.json')).get('card_spans') or []
+        except Exception: return None
     r = run('ffmpeg', '-nostats', '-i', v, '-vf', 'blackdetect=d=0.1:pic_th=0.98', '-an', '-f', 'null', '-')
     d = dur(v)
     bad = [(float(a), float(b)) for a, b in re.findall(r'black_start:([\d.]+) black_end:([\d.]+)', r.stderr) if float(a) > .05 and float(b) < d - .05]
+    bad = [(a, b) for a, b in bad if not any(ca - .1 <= a and b <= cb + .1 for ca, cb in cards)]
     if bad: return '본편에 검은 화면: ' + ', '.join(f'{a:.1f}~{b:.1f}초' for a, b in bad[:4])
 
 
@@ -790,7 +833,7 @@ def check(v, ep=None, mix=None, blind_ref=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(rank_preview_fail(e)); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e)); add(dub_sync_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(rank_preview_fail(e)); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e)); add(dub_sync_fail(e)); add(break_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')

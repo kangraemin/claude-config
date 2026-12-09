@@ -4,7 +4,7 @@
   python3 pick_variation.py <종류> <편 파일 패턴> [--not 빼는글자] [--repo 쇼츠 레포]
   패턴은 episodes/ 안 파일 이름 glob이다(* 없으면 접두어로 본다). 예:
     동물 순위 'an-en-*top5', 동물 한 장면 'an-en-*' --not top5, K팝 직캠 'kp-en-*fancam*', 연예인 순위 'kp-en-' --not fancam
-  종류: an-rank an-story celeb-rank kpop-fancam gukppong viral science one-scene an-moment social
+  종류: an-rank an-story celeb-rank kpop-fancam gukppong viral science one-scene an-moment social punch
 출력: 최근 편 조합들, RECOMMEND {"open":..,"bgm":..,"subs":..,"trans":..}
 """
 import glob, itertools, json, os, sys
@@ -20,6 +20,7 @@ CELLS = {
     'one-scene':   dict(open=['cold'], bgm=['off'], subs=['line'], frame=['white', 'band']),
     'an-moment':   dict(open=['narrhook', 'narr1', 'cold'], bgm=['full'], subs=['narr+think', 'dub'], end=['ask', 'plain'], mark=['circle', 'spot', 'none']),   # dub: 12/09 R15 DZhUK7c21xM, 렌더러 build_dub.py
     'social':      dict(open=['narrhook'], bgm=['off'], subs=['narrbox'], end=['remark']),   # 해외 사회현상 소개(R10 평양냉면 9KoKnh45NRA)
+    'punch':       dict(open=['cold'], bgm=['full', 'off'], subs=['line', 'narr+think'], brk=['card', 'still', 'flash']),   # 12/09 포맷 O 끊고 한 방(docs/ref-juys/분석.md), make_short.py card·still·freeze·flash
 }
 NOT_BUILT = set()   # 12/05 boxnote·narr+green·circle·spot·white·강조색 전부 make_short.py에 만들고 시험 렌더로 확인함. 새 값을 칸에 넣었는데 렌더러가 없으면 여기에 적는다
 
@@ -42,7 +43,8 @@ def infer(c):
                 frame='white' if c.get('page') == 'white' else 'full' if not c.get('title') or c.get('layout') == 'fancam' else 'band',
                 end='ask' if endtxt.endswith('?') else 'remark' if endtxt else 'plain',
                 mark=next((m[2] for g in segs for m in g.get('marks', []) if m[2] in ('circle', 'spot')), 'none'),
-                **({'trans': tr} if tr else {}), _guess=True)
+                **({'trans': tr} if tr else {}),
+                **({'brk': 'card' if any(g.get('card') for g in segs) else 'still' if any(g.get('still') for g in segs) else 'flash'} if any(g.get(k) for g in segs for k in ('card', 'still', 'freeze', 'flash')) else {}), _guess=True)
 
 
 def main():

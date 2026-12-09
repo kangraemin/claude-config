@@ -287,6 +287,7 @@ case('원본에 박힌 한국어 자막을 살림', gate.no_subs_fail({'src_spee
 _rb = {'source_urls': {'reference': 'u'}, 'bgm': 'a.mp3'}
 case('참고 곡 이름을 안 찾음', bool(gate.ref_bgm_fail(_rb)), True)
 case('참고 곡과 다른 곡(비슷한 무료곡)', bool(gate.ref_bgm_fail(dict(_rb, ref_bgm={'title': 'Buttercup', 'found_by': 'shazamio'}, bgm_credit='Kevin MacLeod Carefree'))), True)
+case('쓰지 말라고 한 곡(Dreamer)', '쓰지 말라고 한 곡' in str(gate.bgm_fail({'bgm': 'assets/bgm-dreamer.mp3', 'bgm_why': 'x'}, 'mwobom-test')), True)
 case('참고 곡을 씀', gate.ref_bgm_fail(dict(_rb, ref_bgm={'title': 'Buttercup', 'found_by': 'shazamio'}, bgm_credit='Jack Stauber - Buttercup')), False)
 # karina-santa(12/05): 첫 프레임에 팬 계정 워터마크
 case('팬 계정 워터마크', gate.watermark_hits([['@sakki_fancam', .9, 0, 0, .3, .05]]), True)
@@ -340,6 +341,21 @@ case('더빙형 맞물림 통과(효과음은 자막 순간·컷)', gate.dub_syn
 case('더빙형 아니면 안 봄', gate.dub_sync_fail({'subs': [dict(t0=0, t1=5, text='x')], 'sfx': [dict(t=3.3)]}), False)
 case('더빙형 슬로 구간 뒤 컷(speed 0.5) 효과음 통과', gate.dub_sync_fail({'variation': {'subs': 'dub'}, 'subs': [dict(t0=0, t1=2, text='x'), dict(t0=2, t1=4, text='y')], 'sfx': [dict(t=2.0, file='s.mp3')], 'segments': [{'src': [0, 1], 'speed': 0.5}, {'src': [1, 3]}]}), False)
 case('gate가 dub_sync_fail을 부름', 'add(dub_sync_fail(e))' in open(D + '/gate.py').read(), True)
+# 12/09 포맷 O 끊고 한 방(docs/ref-juys/분석.md): 검은 카드 1.0~2.5초·사진 0.8~3.2초·정지 0.4~1.0초·흰 번쩍 0.15~0.4초
+_O = lambda *segs, **k: {'type': 'O', 'segments': [dict(src=[0, 10])] + list(segs) + [dict(src=[20, 30])], **k}
+case('포맷 O 끊기 없음', gate.break_fail(_O()), True)
+case('포맷 O 끊기 없음 + 이유', gate.break_fail(_O(no_break='노래 교체·속마음 괄호형(50-7GIdLr3g)')), False)
+case('검은 카드 0.6초(짧음)', gate.break_fail(_O(dict(src=[10, 10.6], card=True, subs=[[10, 10.6, 'x']]))), True)
+case('검은 카드 글자 없음', gate.break_fail(_O(dict(src=[10, 11.5], card=True))), True)
+case('검은 카드 1.5초 + 글자', gate.break_fail(_O(dict(src=[10, 11.5], card=True, subs=[[10, 11.5, 'x']]))), False)
+case('사진 컷 4초(긺)', gate.break_fail(_O(dict(src=[10, 14], still='a.jpg'))), True)
+case('사진 컷 1.3초', gate.break_fail(_O(dict(src=[10, 11.3], still='a.jpg'))), False)
+case('흰 번쩍 1초(긺)', gate.break_fail(_O(dict(src=[10, 11], flash=1.0))), True)
+case('정지 0.6초 + 번쩍 0.27', gate.break_fail(_O(dict(src=[10, 10.6], freeze=True, gray=True, flash=.27))), False)
+case('포맷 O 50초(긺)', gate.break_fail({'type': 'O', 'segments': [dict(src=[0, 25]), dict(src=[25, 26.5], card=True, subs=[[25, 26.5, 'x']]), dict(src=[26.5, 50])]}), True)
+case('O 아닌 편은 안 봄', gate.break_fail({'segments': [dict(src=[0, 5])]}), False)
+case('gate가 break_fail을 부름', 'add(break_fail(e))' in open(D + '/gate.py').read(), True)
+case('make_short가 card·still·freeze를 그림', all(k in open(gate.REPO + '/make_short.py').read() for k in ("seg.get('card')", "seg.get('still')", "seg.get('freeze')", "'card_spans'")), True)
 # 실제 화면(파일이 있을 때만): 판정에서 지적된 순간의 프레임을 Vision·YOLO로 보고 그 시각 순위 목록 자리와 겹치는지
 _real = [(gate.REPO + '/media/out/mwobom-rescue-top5.mp4', gate.REPO + '/media/out/mwobom-rescue-top5.cues.json', 'mwobom-rescue-top5', 7.2),
          (gate.REPO + '/media/out/kp-en-bts-games-top4.mp4', gate.REPO + '/media/out/kp-en-bts-games-top4.cues.json', 'kp-en-bts-games-top4', 15.2),

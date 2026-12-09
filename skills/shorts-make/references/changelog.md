@@ -209,3 +209,17 @@
 - `ko_text_ok`여도 한글 보인 장면 15% 넘으면 gate 실패. 근거: 산 일본어 편 판정자 3명 clean_screen 아니오.
 - 화자·번역을 컷 얼굴·받아쓰기와 맞대기. 근거: 산을 ウヨン, いちご를 甘い柿로 적음.
 - 3회차 탈락 이유(맥락 없는 반응 훅, 지어낸 괄호 해설, 제목 대사 빠짐, 모음 편 순위·의견 없음, 원경 직캠)를 review-1207-rules.md 끝 절에.
+
+## 2026-12-09 매일 학습
+- 근거: `trend/2026-12-09/learned.md`(https://youtube.com/shorts/4MeSFdZW6ac , https://youtube.com/shorts/kDp6tAE5lvA , https://youtube.com/shorts/Y39JLAG061I 등 10편).
+- our-format.md '3일 연속 확인된 틀'에 "줄마다 색 낱말 하나"를 올렸다(12/05·06·09, 4편).
+- format-bank: 기존 틀 횟수 갱신(반복+어긋남 25, 반응 얼굴 17, 고정 문구 14, 색 낱말 4), 새 틀 3개(점수판 숫자·따라 하기 거울·끝 정면 응시, 모두 하루 관찰).
+- 3단계: 12/08 사용자 지시(기획안 먼저)에 따라 영상 대신 기획안 `2026-12-09-animal-copy-my-dog-top3`를 올렸다(Tiny Wild Ones, 클립 3개 dl=0).
+- 쇼츠 레포 picker_media.py: 업로드 재시도가 ssl.SSLError(bad record mac)를 못 잡아 기획안 올리기가 세 번 죽었다. OSError 전체를 다시 시도하게 고쳤다.
+
+## 2026-12-09 포맷 O 끊고 한 방(참고 4편)
+- 사용자 12/09 "이런 거 요즘 개많이 보이던데 효과음이랑 비지엠이랑 타이밍이랑 정확하게 학습해서 쇼츠 타입으로", "사진 섞는 거나 자막이나 등등 다 봐라". 참고 juysT_dmkKA·NpkcydqDF30·50-7GIdLr3g·Q_dNUPfD75k.
+- 실측: 쇼츠 레포 `docs/ref-juys/분석.md`(사진 컷 표·검은 카드·흰 번쩍·배경음악 끔/재진입·효과음 초·자막).
+- our-format.md 포맷 O, variations.md 끊기(brk) 축, pick_variation.py 종류 `punch`.
+- make_short.py: 구간 `card`(검은 글자 카드, 그 동안 배경음악 끔)·`still`(사진 끼우기)·`freeze`+`gray`(정지·흑백)·`flash`(흰 번쩍), 편 `bgm_resume`(카드 뒤 곡 위치), 자막 스타일 `card`·`aside`·`note`, cues.json `breaks`·`card_spans`.
+- gate.py break_fail(카드 1.0~2.5초·사진 0.8~3.2초·정지 0.4~1.0초·번쩍 0.15~0.4초·카드 글자·카드 2개까지·O 길이 10~40초), black_fail은 카드 구간을 뺀다. test_gate.py 13건 추가.
