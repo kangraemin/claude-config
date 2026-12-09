@@ -308,5 +308,41 @@ _ok = [['발리에서 원숭이한테', 1, .052, .855, .891, .057], ['폰 털린
 case('출처 줄이 제목 둘째 줄과 겹침(12/08 캡처)', bool(gate.credit_overlap_hits(_bad, '원본: @chloeeehardy (TikTok)')), True)
 case('출처 줄이 제목 밑 빈자리', bool(gate.credit_overlap_hits(_ok, '원본: @chloeeehardy (TikTok)')), False)
 case('원본 채널 이름 적음', gate.credit_fail({'credit': '원본: JTBC 아는 형님'}), False)
+# 12/09 판정 3편 탈락: 왼쪽 위 순위 목록·말풍선이 사람·동물 머리를 덮음(sub_face.py는 정면 얼굴+자막만 봤다) → cover_face.py
+import cover_face as cf
+sys.path.insert(0, gate.REPO); import make_short as ms
+def _rl(labels, cur, y=414, x=0):   # 실제 렌더러가 그리는 순위 목록 그림의 글 줄 상자
+    p = f'{t}/rl{len(labels)}_{cur}.png'; ms.rank_small_png(labels, cur, p); return cf.ink_boxes(p, x, y)
+_two = lambda hd: [(1.0, [hd]), (1.5, [hd])]   # 0.5초 간격 두 장에 같은 머리
+_it = lambda boxes, kind='rank_list', a=0.0, b=3.0: [{'kind': kind, 'text': kind, 'a': a, 'b': b, 'boxes': boxes}]
+_L5 = _rl(['길에서 주운 아기 미어캣', '물살 속 아기 고양이', '홍수 지붕 위 강아지', '도랑에 빠진 아기 말', '벽 틈에 낀 아기 고양이'], 5)
+case('rescue5 순위 목록이 고양이 귀를 덮음', bool(cf.cover_hits(_it(_L5), _two([150, 560, 800, 1200, 'apose', 1.0]))), True)
+case('rescue5 미어캣 머리 위에 목록 4·5줄', bool(cf.cover_hits(_it(_L5), _two([203, 666, 830, 1270, 'apose', 1.0]))), True)
+_L4 = _rl(['Flinch Test', 'Hide & Seek', 'Fan Ambush', 'Duck Battle'], 4, y=454)
+case('btsgame4 순위 목록이 팬 얼굴에 겹침', bool(cf.cover_hits(_it(_L4), _two([88, 714, 215, 879, 'face', .8]))), True)
+_L4b = _rl(['Flinch Test', 'Hide & Seek', 'Fan Ambush', 'Duck Battle'], 2, y=454)   # 25.7~27.7초는 2위 칸(이름 2~4줄)
+case('btsgame4 순위 목록이 애쉬턴 얼굴(옆 얼굴 자세 점)', bool(cf.cover_hits(_it(_L4b), _two([414, 639, 592, 887, 'hpose', 1.0]))), True)
+_LJ = _rl(['犬がポップコーンを', '寝ころぶパパ', 'パパのいたずら', '輪っかが増えるたび'], 4)
+case("babyjp '4.輪っかが増えるたび' 줄이 아기 이마", bool(cf.cover_hits(_it(_LJ), _two([300, 640, 520, 900, 'hpose', 1.0]))), True)
+case("babyjp '(なにそれ!)' 말풍선이 얼굴에 걸침", bool(cf.cover_hits(cf.sub_items({'subs': [{'a': 0.0, 'b': 3.0, 'text': '(なにそれ!)', 'style': 'think', 'y': 830, 'x': 640, 'w': 220}]}), _two([529, 803, 660, 971, 'face', .8]))), True)
+case('목록이 머리와 떨어져 있으면 통과', cf.cover_hits(_it(_L5), _two([300, 900, 700, 1300, 'apose', 1.0])), False)
+case('한 장만 스친 것은 통과(0.5초 미만)', cf.cover_hits(_it(_L4), [(1.0, [[88, 714, 215, 879, 'face', .8]]), (1.5, [])]), False)
+case('본 자막 줄(narr)은 sub_face 몫이라 여기선 안 셈', cf.sub_items({'subs': [{'a': 0, 'b': 2, 'text': 'x', 'style': 'narr', 'y': 1435, 'x': 540, 'w': 500}]}), False)
+case('렌더러가 말풍선 글 상자를 남기면 그 상자로 셈', bool(cf.cover_hits(cf.sub_items({'subs': [{'a': 0, 'b': 3, 'text': '(nope)', 'style': 'think', 'y': 0, 'x': 0, 'w': 1, 'boxes': [[540, 820, 700, 870]]}]}), _two([529, 803, 660, 971, 'face', .8]))), True)
+case('gate가 cover_face를 부름', 'cover_face.py' in open(D + '/gate.py').read(), True)
+case('make_short가 cues.json에 overlays를 남김', "'overlays': overlays" in open(gate.REPO + '/make_short.py').read(), True)
+# 실제 화면(파일이 있을 때만): 판정에서 지적된 순간의 프레임을 Vision·YOLO로 보고 그 시각 순위 목록 자리와 겹치는지
+_real = [(gate.REPO + '/media/out/mwobom-rescue-top5.mp4', gate.REPO + '/media/out/mwobom-rescue-top5.cues.json', 'mwobom-rescue-top5', 7.2),
+         (gate.REPO + '/media/out/kp-en-bts-games-top4.mp4', gate.REPO + '/media/out/kp-en-bts-games-top4.cues.json', 'kp-en-bts-games-top4', 15.2),
+         (gate.REPO + '/episodes/work/jp-baby-laugh-rank/base.mp4', gate.REPO + '/media/out/jp-baby-laugh-rank.cues.json', 'jp-baby-laugh-rank', 44.8)]
+_real = [x for x in _real if os.path.exists(x[0]) and os.path.exists(x[1]) and os.path.exists(f'{gate.REPO}/episodes/{x[2]}.json')]
+_fr = []
+for v, c, n, s in _real:
+    f = f'{t}/{n}_{s}.jpg'
+    if subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(s), '-i', v, '-frames:v', '1', f]).returncode == 0: _fr.append((c, n, s, f))
+_hs = cf.heads_all([f for *_, f in _fr]) if _fr else {}
+for c, n, s, f in _fr:
+    ov = [o for o in cf.legacy_overlays(json.load(open(c)), f'{gate.REPO}/episodes/{n}.json') if o['a'] <= s <= o['b']]
+    case(f'실제 화면 {n} {s}초 순위 목록이 머리를 덮음', any(cf.covers(o['boxes'], h) for o in ov for h in _hs.get(f, [])), True)
 print('시험', '실패: ' + ', '.join(bad) if bad else '전부 통과'); sys.exit(bool(bad))
 
