@@ -824,6 +824,112 @@ def watermark_fail(v, ep=None):
 
 
 
+# ── 12/09 cm-refmorgan 사용자 "자막으로 왜 화면 대부분을 가리지 ??? 자막으로는 최소한으로 가리는 게 규칙 아냐 ??? 스킬 고쳐 검증이랑"
+# 원본 영어 문구를 덮으려고 영상 한가운데에 가로 전체 검은 자막 띠(약 250px)와 번역 박스·댓글 카드를 얹어 영상 칸의 약 23%를 가렸다.
+BOX_COVER_MAX = .08   # 영상 칸 안 박스(자막 띠·번역 박스·카드) 넓이 평균 상한(실측은 SKILL.md 자막 가림 절)
+
+
+def _box_rects(g, min_area):
+    """한 프레임(회색 uint8)에서 우리가 얹은 박스로 볼 사각형.
+    평평한 덩어리(5x5 안 밝기 차 3 이하, 한 색: 표준편차 2 미만) 중 왼쪽·오른쪽 끝이 줄마다 3px 안으로 같은(곧은 세로 변) 줄이 16줄 넘게 이어지고,
+    그 위·아래 바로 바깥 줄이 박스 색과 60% 넘게 다르고(또렷한 가로 변), 영상 칸 위·아래 끝에 붙지 않은 것. 안의 글자 구멍은 줄 폭으로 채워 센다.
+    자연 배경(흰 스튜디오 벽·검은 옷·흔들린 어둠)은 밝기가 조금씩 변하거나 변이 들쭉날쭉하거나 영상 끝에 붙어 빠진다(12/09 bp-roast 흰 벽·cm-refmorgan 흔들린 어둠 실측)."""
+    import cv2
+    k = np.ones((5, 5), np.uint8); H = g.shape[0]
+    flat = ((cv2.dilate(g, k) - cv2.erode(g, k)) <= 3).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(flat, connectivity=4)
+    out = []
+    for i in range(1, n):
+        x, y, w, h, area = st[i]
+        if area < min_area or w < 40 or h < 16: continue
+        c = lab[y:y + h, x:x + w] == i
+        val = float(np.median(g[y:y + h, x:x + w][c]))
+        if g[y:y + h, x:x + w][c].std() >= 2: continue
+        rows = np.where(c.any(1))[0]
+        fi = np.array([np.argmax(c[r]) for r in rows]); la = np.array([w - 1 - np.argmax(c[r][::-1]) for r in rows])
+        wide = (la - fi) >= .5 * (la - fi).max()
+        if not wide.any(): continue
+        mf, ml = np.median(fi[wide]), np.median(la[wide])
+        core = rows[(np.abs(fi - mf) <= 3) & (np.abs(la - ml) <= 3)]
+        if len(core) < 16 or ml - mf < 40: continue
+        runs = np.split(core, np.where(np.diff(core) > 1)[0] + 1); r = max(runs, key=len)
+        if len(r) < 16: continue
+        top, bot = y + int(r[0]), y + int(r[-1]); x0, x1 = x + int(mf), x + int(ml)
+        if top <= 3 or bot >= H - 4: continue
+        if (np.abs(g[top - 3, x0:x1 + 1].astype(float) - val) > 15).mean() < .6 or (np.abs(g[bot + 3, x0:x1 + 1].astype(float) - val) > 15).mean() < .6: continue
+        out.append((x0, top, x1 - x0 + 1, bot - top + 1))
+    return out
+
+
+def box_cover_ratio(a):
+    """프레임 배열(n,H,W 회색)에서 영상 칸 안을 덮은 박스(자막 띠·번역 박스·댓글 카드) 넓이 비율(프레임 평균).
+    영상 칸 = 가로 85% 넘게 시간에 따라 움직이는 줄(8px 블록 시간 표준편차 > 8)의 첫 줄~끝 줄(영상 위아래 검은 여백·제목 띠·영상 밖 자막 칸은 빠짐, 그 안의 띠는 포함)."""
+    a = np.asarray(a)
+    if a.ndim != 3 or len(a) < 4: return 0.0
+    n, H, W = a.shape; B = 8; h, w = H // B * B, W // B * B
+    m = a[:, :h, :w].astype(float).reshape(n, h // B, B, w // B, B).mean((2, 4))
+    full = np.where((m.std(0) > 8).mean(1) >= .85)[0]
+    if len(full) < 4: return 0.0
+    y0, y1 = full[0] * B, (full[-1] + 1) * B; area = (y1 - y0) * W; r = []
+    for f in a:
+        mask = np.zeros((H, W), bool)
+        for x, y, bw, bh in _box_rects(np.ascontiguousarray(f[y0:y1]).astype(np.uint8), area * .004): mask[y0 + y:y0 + y + bh, x:x + bw] = True
+        r.append(mask.sum() / area)
+    return float(np.mean(r))
+
+
+def frames_hi(v, n=24):
+    d = dur(v); out = []
+    for i in range(n):
+        b = subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-ss', f'{d * (i + .5) / n:.2f}', '-i', v, '-frames:v', '1', '-vf', 'scale=540:960,format=gray',
+                            '-f', 'rawvideo', '-'], capture_output=True).stdout
+        if len(b) == 540 * 960: out.append(np.frombuffer(b, np.uint8).reshape(960, 540))
+    return np.array(out)
+
+
+def box_cover_fail(v, ep=None, a=None):
+    r = box_cover_ratio(frames_hi(v) if a is None else a)
+    if r > BOX_COVER_MAX: return f'자막 박스·띠·카드가 영상 칸의 {r:.0%}를 덮음({BOX_COVER_MAX:.0%} 넘음) — 가로 전체 띠 대신 글자만(흰 글씨+검정 테두리) 쓰고 박스는 글자 크기만큼만(사용자 12/09 "자막으로는 최소한으로 가리는 게 규칙")'
+
+
+# 유튜브 공식 안전 영역: Google "Universal Video Ad Safe Zones"(services.google.com/fh/files/misc/universalsafezones-youtube.pdf,
+# "Approved for use across all screens, formats & campaign types", 세로 1080x1920 예: 위 288·왼쪽 48·오른쪽 192·아래 672px가 UI 자리).
+# 일반(광고 아닌) 쇼츠의 픽셀 숫자는 공식 문서에 없다(support.google.com/youtube/answer/16215842는 편집기 안내선만 말함) → 공식 숫자인 아래 672px를 쓴다.
+UI_BOTTOM = 672
+
+
+def _norm(s):
+    return re.sub(r'[^0-9a-z가-힣ぁ-んァ-ン一-龥]', '', str(s).lower())
+
+
+def ui_zone_hits(res, ours, H=1920, crop_y=0, ch=None):
+    """OCR 결과(잘라 낸 그림 기준 0~1, 아래가 0)에서 우리 자막 글이 화면 아래 UI_BOTTOM px 안에 들어간 것."""
+    ch = ch or H - crop_y; lim = H - UI_BOTTOM; out = []
+    ours = [_norm(x) for x in ours if len(_norm(x)) >= 3]
+    for t, c, x, y, w, h in res:
+        n = _norm(t)
+        if len(n) < 3 or c < .3: continue
+        bottom = crop_y + (1 - y) * ch                  # 글 상자 아래끝(위에서 잰 px)
+        if bottom > lim + 4 and any(n in o or (len(o) >= 3 and o in n) for o in ours): out.append((t, int(bottom)))
+    return out
+
+
+def ui_zone_fail(v, ep=None, step=1.0):
+    """12/09 조율 지시: 쇼츠 아래쪽 UI(제목·채널·구독 버튼) 자리에 우리 자막이 들어가면 실패. 1초마다 아래 672px를 OCR해 편 JSON 자막 글과 맞댄다(원본에 박힌 글은 빼려고)."""
+    ours = texts(ep or {})
+    if not ours: return None
+    H = 1920; y0 = H - UI_BOTTOM - 120                   # 경계에 걸친 글도 잡게 조금 위부터
+    with tempfile.TemporaryDirectory() as d:
+        run('ffmpeg', '-v', 'error', '-nostdin', '-y', '-i', v, '-vf', f'fps={1 / step},crop=1080:{H - y0}:0:{y0}', d + '/u_%04d.png')
+        fs = sorted(glob.glob(d + '/u_*.png'))
+        if not fs: return None
+        o = subprocess.run(['uv', 'run', '-q', '--no-project', '--with', 'pyobjc-framework-Vision', '--with', 'pyobjc-framework-Quartz', 'python', D + '/ocr_ko.py'] + fs, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        if o.returncode: return 'OCR 실행 실패(아래 UI 자리 검사): ' + o.stderr[-80:]
+        res = json.loads(o.stdout)
+    hits = [(round(i * step, 1), h) for i, f in enumerate(fs) for h in ui_zone_hits(res[f], ours, H, y0)[:1]]
+    if hits: return f'자막이 쇼츠 아래 UI 자리(아래 {UI_BOTTOM}px, 유튜브 공식 안전 영역)에 들어감: ' + ', '.join(f'{t}초 "{h[0][:14]}"(y {h[1]})' for t, h in hits[:4]) + f' — 자막을 y {H - UI_BOTTOM}px 위로 올린다'
+
+
 def check(v, ep=None, mix=None, blind_ref=None):
     f, name = [], os.path.basename(v).rsplit('.', 1)[0]
     ch = channel(name)
@@ -865,6 +971,10 @@ def check(v, ep=None, mix=None, blind_ref=None):
     add(tail_fail(v, mix))                                      # 12/05 karina-santa 곡 중간 끊김
     add(watermark_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))
     add(credit_overlap_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/08 출처 줄이 제목과 겹침   # 12/05 팬 직캠 워터마크
+    add(box_cover_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/09 cm-refmorgan "자막으로 왜 화면 대부분을 가리지"
+    add(ui_zone_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))    # 12/09 쇼츠 아래 UI 자리 자막(유튜브 공식 안전 영역)
+    import req_checks                                           # 12/09 사이트 수정 요청 29건(references/fix-requests-1209.md) 기계 검사 13종
+    for m in req_checks.check(v, _e or {}, os.path.basename(v).rsplit('.', 1)[0]): add(m)
     add(review_fail(v))                                         # "보내기 전에 봐"
     _e = json.load(open(ep)) if os.path.exists(ep) else {}
     add(verify_fail(v, ch[1], need_ref=bool(isinstance(_e.get('source_urls'), dict) and _e['source_urls'].get('reference')), title=title_text(_e) if _e else None, blind_ref=blind_ref or os.environ.get('SHORTS_BLIND_REF')))                                     # 12/06 "개노잼", "왜 못 잡아"
@@ -894,7 +1004,3 @@ def main():
 
 
 if __name__ == '__main__': main()
-    add(box_cover_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/09 cm-refmorgan "자막으로 왜 화면 대부분을 가리지"
-    add(ui_zone_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))    # 12/09 쇼츠 아래 UI 자리 자막(유튜브 공식 안전 영역)
-    import req_checks                                           # 12/09 사이트 수정 요청 29건(references/fix-requests-1209.md) 기계 검사 13종
-    for m in req_checks.check(v, _e or {}, os.path.basename(v).rsplit('.', 1)[0]): add(m)
