@@ -4,6 +4,7 @@
 쓰기: python3 build_dub.py episodes/<편>.json [--out 완성.mp4]
 편 설정
   source, out, title[2], title_colors[2], credit, crop_y(원본에서 잘라 낼 위쪽 px, 영상 칸 390~1920)
+  segments[{..., gamma, compare:{still, zoom, main:top|bottom, labels:[[글,색],[글,색]]}}]  gamma는 어두운 털 밝힘, compare는 위아래 비교(다른 순간 한 장 정지 + 칸 이름표)
   segments[{src:[a,b], zoom:[z, cx, cy], speed}]   원본 초. zoom은 원본 좌표 중심으로 확대(컷 순간 펀치 인), speed 0.5~1은 슬로. 같은 원본 구간을 두 번 적으면 되감기 반복
   narr{text, voice, rate, at, chunk, duck}  처음 내레이션(TTS). 낱말 시각으로 1~2낱말씩 자막을 만들어 subs 앞에 넣는다(style narr)
   subs[{t0,t1,text,style,x,y,color,size,shake}]  완성본 초. style: narr|think|voice|situ|note|final
@@ -17,12 +18,12 @@ REPO = os.path.expanduser('~/programming/vibecoding/쇼츠')
 F = os.path.expanduser('~/Library/Fonts/')
 VY, VH = 390, 1530
 STY = {   # 참고 실측(분석.md 5절): 글꼴 크기·색·테두리
-    'narr':  dict(font='Pretendard-Black.otf', size=84, color=(255, 255, 255), stroke=9, y=1420),
+    'narr':  dict(font='Pretendard-Black.otf', size=84, color=(255, 255, 255), stroke=9, y=1200),   # 쇼츠 아래 UI 자리(아래 672px) 위로(gate 안전 영역)
     'think': dict(font='Jua-Regular.ttf', size=96, color=(153, 239, 61), stroke=9, y=700),
     'voice': dict(font='Pretendard-ExtraBold.otf', size=82, color=(249, 130, 9), stroke=8, y=1180),
     'situ':  dict(font='Pretendard-ExtraBold.otf', size=50, color=(237, 187, 86), stroke=6, y=1090),
-    'note':  dict(font='Pretendard-Medium.otf', size=62, color=(255, 255, 255), stroke=0, y=1340, box=True),
-    'final': dict(font='Pretendard-ExtraBold.otf', size=66, color=(245, 44, 25), stroke=0, y=1340, box=True),
+    'note':  dict(font='Pretendard-Medium.otf', size=62, color=(255, 255, 255), stroke=0, y=1150, box=True),
+    'final': dict(font='Pretendard-ExtraBold.otf', size=66, color=(245, 44, 25), stroke=0, y=1150, box=True),
 }
 
 
@@ -46,11 +47,20 @@ def narr_subs(n, words, end):
     k = n.get('chunk', 2); at = n.get('at', 0); out = []
     for i in range(0, len(words), k):
         g = words[i:i + k]
-        out.append(dict(t0=round(at + g[0][0], 2), text=' '.join(w[2] for w in g), style='narr', auto='narr'))
+        out.append(dict(t0=round(at + g[0][0], 2), text=' '.join(w[2] for w in g), style='narr', auto='narr', **({'y': n['y']} if n.get('y') else {})))
     for a, b in zip(out, out[1:]): a['t1'] = b['t0']
     out[-1]['t1'] = round(at + end + 0.2, 2)
     if n.get('hi'): out[-1]['color'] = n['hi']    # 마지막 조각(역대급 상황인데) 강조색, 참고 빨강·주황
     return out
+
+
+def label_png(labels, W, i):
+    """비교 화면(compare) 위·아래 칸 왼쪽 위 이름표와 가운데 흰 줄."""
+    im = Image.new('RGBA', (1080, VH), (0, 0, 0, 0)); d = ImageDraw.Draw(im); f = font('Pretendard-Black.otf', 66)
+    d.rectangle([0, VH // 2 - 4, 1080, VH // 2 + 4], fill=(255, 255, 255, 255))
+    for k, (txt, col) in enumerate(labels):
+        d.text((36, k * (VH // 2) + 34), txt, font=f, fill=tuple(col), anchor='la', stroke_width=8, stroke_fill=(0, 0, 0))
+    p = f'{W}/lab_{i}.png'; im.save(p); return p
 
 
 def text_png(s, W):
@@ -79,7 +89,22 @@ def main():
         a, b = g['src']; z, zx, zy = (g.get('zoom') or [1, 540, 960]); sp = g.get('speed', 1)   # speed<1 슬로(반전 순간을 눈으로 보이게, 12/09 판정 '머리털 반전이 안 보임')
         cw, ch = 1080 / z, 1920 / z; x0 = min(max(zx - cw / 2, 0), 1080 - cw); y0 = min(max(zy - ch / 2, 0), 1920 - ch)
         zf = f'crop={cw:.0f}:{ch:.0f}:{x0:.0f}:{y0:.0f},scale=1080:1920,' if z != 1 else ''
-        fc += f'[0:v]trim={a}:{b},setpts=(PTS-STARTPTS)/{sp},fps=30,{zf}crop=1080:{VH}:0:{cy},setsar=1[v{i}];[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,atempo={sp}[a{i}];'
+        eqf = f"eq=gamma={g['gamma']}," if g.get('gamma') else ''   # 검은 털 결이 보이게 어두운 곳을 밝힘(12/09 판정 '머리털이 안 보임')
+        cmp = g.get('compare'); L = (b - a) / sp
+        if cmp:   # 위아래 비교: 지금 구간 + 다른 순간 한 장(정지), 칸마다 이름표(12/09 판정 2회 '머리털 서는 반전이 화면에서 안 보임')
+            HH = VH // 2
+            def half(head, zz, tag):
+                z2, x2, y2 = zz; w2, h2 = 1080 / z2, HH / z2
+                xa = min(max(x2 - w2 / 2, 0), 1080 - w2); ya = min(max(y2 - h2 / 2, 0), 1920 - h2)
+                return f'{head},crop={w2:.0f}:{h2:.0f}:{xa:.0f}:{ya:.0f},scale=1080:{HH},{eqf}setsar=1,trim=duration={L:.3f}[{tag}{i}];'
+            ts = cmp['still']
+            fc += half(f'[0:v]trim={a}:{b},setpts=(PTS-STARTPTS)/{sp},fps=30', g.get('zoom') or [1.6, 540, 900], 'm')
+            fc += half(f'[0:v]trim={ts}:{ts + 0.05},setpts=PTS-STARTPTS,fps=30,tpad=stop_mode=clone:stop_duration={L + 1:.2f}', cmp['zoom'], 's')
+            top, bot = ('m', 's') if cmp.get('main', 'top') == 'top' else ('s', 'm')
+            lab = label_png(cmp['labels'], W, i)
+            fc += f'[{top}{i}][{bot}{i}]vstack=inputs=2[st{i}];movie={lab}[lb{i}];[st{i}][lb{i}]overlay=0:0,setsar=1[v{i}];[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,atempo={sp}[a{i}];'
+        else:
+            fc += f'[0:v]trim={a}:{b},setpts=(PTS-STARTPTS)/{sp},fps=30,{zf}crop=1080:{VH}:0:{cy},{eqf}setsar=1[v{i}];[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,atempo={sp}[a{i}];'
         cuts.append(round(t, 3)); t += (b - a) / sp
     n = len(e['segments']); total = round(t, 3)
     fc += ''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[v][a]'
