@@ -58,6 +58,7 @@ description: 광고·홍보·마케팅(지식iN·카페·커뮤니티·SNS) 작�
 | 쇼츠 한국인2 국뽕 놀람민국 | 유튜브 @nollam-minguk(remin1994 브랜드, 12/03 생성) | Profile 1 |
 | 쇼츠 한국인3 요즘 뭐봄 | 유튜브 @mwobom-kr(remin1994 브랜드, 12/06 생성, UCQ3t6yTzdBLAmJBaXYHYydA). 옛 @yojeum-geotdeul 요즘것들은 사용자 12/06 "첨부터 다시파자"로 접음 | Profile 1 |
 | 쇼츠 한국인4 동물 오늘의 동물 | 유튜브 @oneuldongmul(remin1994 브랜드, 12/09 생성, UCGeHDD1YCa0JY-3AnRd-U8A). 한국어 동물 순위·웃긴 동물·감동 전용 | Profile 1 |
+| 유튜브 라이브 AI Plays GTA Live(쇼츠 공장 아님) | 유튜브 @aiplaysgtalive(remin1994 브랜드, 12/09 생성, UC9aM04bpXiIW2vWK02CBfyg). AI가 GTA5 스토리 모드를 하는 24시간 라이브 전용, 하루 2편 쇼츠 예약 대상 아님. 모드 배포 링크·홍보 문구 금지 | Profile 1 |
 - 다른 프로필로 로그인하거나 게시하지 않는다. 페르소나가 섞인다.
 - 탭은 `--match id:`로 잡는다. URL로 잡으면 다른 프로필의 같은 사이트 탭을 잡는다.
 - 개인 프로필에는 "여기어때 개발자"라고 쓴다. "오구리웍스 대표"라고 쓰지 않는다.

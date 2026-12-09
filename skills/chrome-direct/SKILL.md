@@ -37,6 +37,7 @@ Output: one JSON object, then a last line `RESULT: <STATUS> ...`. Exit codes: 0 
 | `fb_page.py --profile "Profile N" --name N --category C --search Q [--bio B] [--submit]` | 페이스북 페이지 만들기(React 값 대입, 카테고리는 ArrowDown+Enter 키 이벤트) | Write | partial (12/02 새 계정은 이름 거절, 며칠 뒤 재시도) |
 | `yt_brand_channel.py --profile "Profile 1" --name N --handle H [--submit]` | 유튜브 브랜드 채널 새로 만들기(이름·핸들 페이지 안 입력이라 화면이 가려져도 됨, @핸들 제목으로 확인, 멱등 EXISTS) | Write | verified 12/03 (3개 연속 생성) |
 | `yt_channel_profile.py --handle H --id UC... --pic a.png --banner b.png --desc "글" --keywords "a,b" --country 대한민국 --submit` (키워드·나라만: `--settings-only`) | 유튜브 채널 프사·배너·설명·키워드·나라 채우기(채널 전환까지, 나라를 비우면 키워드 저장 안 됨) | 12/03 채널 5개 |
+| `yt_live_enable.py send --handle H --id UC... --phone 010-…` → `code <6자리> --id UC...` | 유튜브 브랜드 채널 라이브 켜기: 전화 인증 문자 보내기 → 코드 넣기 → 스튜디오 라이브 '요청'(최대 24시간 대기). 사람에게는 문자 코드만 받는다. 번호 1개당 1년 계정 2개 | Write | yes (12/09 @aiplaysgtalive) |
 | `snap_signup.py --profile "Profile N" --first F --last L --user U --pw-env ENV [--submit]` | 스냅챗 새 계정 가입 1단계(이름·생일·아이디·비번, 월은 focus+숫자 키입력). 2·3단계(구글 인증·패스키 건너뛰기)는 설명대로 | Write | partial (12/01 idolunscripted 생성) |
 | `figma_copy_to_team.py <file_key> [--folder id]` | 남의(Starter 팀) 피그마 파일을 내 팀 프로젝트로 복사 → 새 file key. Figma MCP 한도는 파일이 든 팀 플랜을 따르므로 사본을 MCP로 읽는다(내부 /api/multiplayer/<key>/copy, 보기 권한이면 됨, 같은 이름 '(복사)' 있으면 EXISTS). 노드 id는 사본에서 바뀜 | Write | yes (2026-11-06 RunnersHi → KfNEave9gJRFvLpFdqrxMc, 재실행 EXISTS) |
 | `google_account.py [--expect remin1994@gmail.com]` | Which Google account is signed in on this profile | Read | yes |
