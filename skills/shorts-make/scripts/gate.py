@@ -239,6 +239,11 @@ def _before_rank_hook(t, since=RANK_HOOK_SINCE):
     return a < b
 
 
+JUDGE1209_SINCE = '2026-12-09T22:20:00+09:00'   # 이 시각부터 share·title_match 문항에 사이트 수정 요청 중 기계로 못 재는 것(소재 노잼·분량·한쪽 쏠림·끝까지·제목)을 붙인다
+SHARE_Q = 'share: 친구에게 보내고 싶나? (뻔한 리액션 모음·노잼 소재, 내용이 너무 적음, 같은 종류만 반복(예: 전부 남자)이면 아니오)'   # 12/09 "좆노잼이야 이딴거가져오지마", "뒤에 좀 더 내용싣자", "내용이 더있어야할거같애 전부 남자자나"
+TITLE_Q = 'title_match: 제목이 영상 내용(예: 아기 웃음 편에 집수리 실패 제목 금지)과 맞고, 약속한 답·반전·결말이 끝까지 나오나(말·장면이 끝나기 전에 끊기면 아니오)?'   # 12/09 "이게왜집수리실패임", "제목이 왜 저따구", "끝까지안나오자나", "끝에끊겨"
+
+
 def verify_prompt(viewer, video, sheet, title, ref_sheet=None, legacy=False, at=None):
     """검수자에게 주는 지시문 전문. 이 함수가 만든 글과 verify.json의 judge.prompt가 한 글자라도 다르면 gate가 막는다.
     12/07 ITZY 편에서 검증 질문에 예외 문구를 덧붙여 통과시킨 일이 있었다 → 질문을 손대면 prompt 불일치로 실패."""
@@ -248,6 +253,7 @@ def verify_prompt(viewer, video, sheet, title, ref_sheet=None, legacy=False, at=
          'edited: 원본을 길게 그대로 붙인 게 아니라 필요한 순간만 골라 짰나?', 'share: 친구에게 보내고 싶나?',
          f'subs_natural: 자막이 {n} 원어민에게 자연스럽고 말한 내용과 맞나?',
          CLEAN_Q_OLD if (legacy or (at and _before_rank_hook(at, CLEAN_SINCE))) else CLEAN_Q, 'title_match: 제목이 약속한 답·반전이 영상에 나오나?']
+    if not legacy and not (at and _before_rank_hook(at, JUDGE1209_SINCE)): q[3], q[6] = SHARE_Q, TITLE_Q
     if not legacy and not (at and _before_rank_hook(at)) and _rank_video(video): q[0] = RANK_HOOK_Q   # 순위 편: 판정자가 미리보기를 요구하지 않게(12/09 combo6 'hook2s' 탈락 뒤 미리보기를 넣던 원인)
     if ref_sheet: q.append('vs_ref: 우리 편이 참고 쇼츠만큼 볼 만한가?')
     return (f'너는 {n} 사람이고 유튜브 쇼츠를 매일 넘겨 본다. 재미없으면 1초 만에 넘긴다. 이 영상을 만든 사람이 아니다.\n'

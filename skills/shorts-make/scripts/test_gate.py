@@ -380,6 +380,8 @@ case('nm 첫 내레이션 있음(nm23 고친 판)', RQ.narr_intro_fail(dict(segs
 case('실제↔선화 그림 1장(cm5)', RQ.copy_format_fail(dict(renderer='copy_chiangmai.py', segs=[dict(src=1), dict(img='a.png'), dict(src=2), dict(src=3), dict(src=4)])), True)
 case('내레이션 마무리 없음(cm4)', RQ.copy_format_fail(dict(renderer='cm34_build.py', narr=[[0, 2, 'a'], [6, 8, 'b'], [11, 13, 'c']])), True)
 case('내레이션 3줄+마무리', RQ.copy_format_fail(dict(renderer='cm34_build.py', narr=[[0, 2, 'a'], [6, 8, 'b'], [11, 13, 'c']], closing='끝')), False)
+case('cm6 거절한 배경음악 qkthr', RQ.sfx_fail(dict(bgm='assets/bgm-qkthr.mp3', segments=[_s()])), True)
+case('출처 줄 "원본 틱톡:a, b"(cm6) 읽음', bool(RQ.credit_hits([['원본 틱톡:moximoments, Keonrb', .8, 0, 0, 0, 0]])), True)
 case('gate가 req_checks를 부름', 'req_checks.check(v' in open(D + '/gate.py').read(), True)
 # 실제 화면(파일이 있을 때만): 판정에서 지적된 순간의 프레임을 Vision·YOLO로 보고 그 시각 순위 목록 자리와 겹치는지
 _real = [(gate.REPO + '/media/out/mwobom-rescue-top5.mp4', gate.REPO + '/media/out/mwobom-rescue-top5.cues.json', 'mwobom-rescue-top5', 7.2)]

@@ -46,10 +46,14 @@ def grab(v, times, d):
 def ocr(files, lang='ko', h=H):
     """{경로: [[글, 신뢰도, x0, y0, x1, y1](픽셀, 위가 0)]}"""
     if not files: return {}
-    o = subprocess.run(['uv', 'run', '-q', '--no-project', '--with', 'pyobjc-framework-Vision', '--with', 'pyobjc-framework-Quartz', 'python', D + '/ocr_ko.py'] + list(files),
-                       capture_output=True, text=True, env=dict(os.environ, OCR_LANGS=OCR_LANGS.get(lang, 'ko-KR,en-US')))
-    if o.returncode: raise RuntimeError('OCR 실행 실패: ' + o.stderr[-160:])
-    r = json.loads(o.stdout)
+    files = list(files); r = {}
+    for i in range(0, len(files), 40):   # 한 번에 너무 많이 넘기면 Vision이 말없이 죽는다(12/09 2x-dance 120장)
+        for _ in range(2):
+            o = subprocess.run(['uv', 'run', '-q', '--no-project', '--with', 'pyobjc-framework-Vision', '--with', 'pyobjc-framework-Quartz', 'python', D + '/ocr_ko.py'] + files[i:i + 40],
+                               capture_output=True, text=True, env=dict(os.environ, OCR_LANGS=OCR_LANGS.get(lang, 'ko-KR,en-US')))
+            if not o.returncode: break
+        if o.returncode: raise RuntimeError('OCR 실행 실패: ' + (o.stderr or o.stdout)[-160:])
+        r.update(json.loads(o.stdout))
     return {f: [[t, c, x * W, (1 - y - bh) * h, (x + w) * W, (1 - y) * h] for t, c, x, y, w, bh in v] for f, v in r.items()}
 
 
@@ -163,7 +167,7 @@ def credit_switch_json_fail(e):
 
 
 def credit_hits(res):
-    return [r for r in res if re.search(r'source\s*:|원본\s*:|元動画|출처\s*:', r[0], re.I)]
+    return [r for r in res if re.search(r'source\s*[:：]|원본[^:：]{0,6}[:：]|元動画|출처[^:：]{0,6}[:：]', r[0], re.I)]   # "원본 틱톡:moximoments"(cm6)도
 
 
 def credit_screen_fail(v, e, name=''):
@@ -253,6 +257,7 @@ def abrupt_end_fail(v, e=None):
 # ---------- 8·25 거슬리는·근본 없는 효과음, 17·25 싫다고 한 배경음악 ----------
 SFX_BANNED = {'scratch': '사용자 12/08 cm6 "지퍼지지직 소리 존나듣기싫음"', 'zip': '사용자 12/08 cm6 "지퍼지지직 소리 존나듣기싫음"'}
 CARTOON = re.compile(r'pop|boing|whistle|bloop|bubble|chomp|crunch|slide|snicker|honk|squeak|cartoon|scratch|zip', re.I)
+BGM_BANNED = {'qkthr': '사용자 12/09 cm6 "브금도 저거말고 jack stauer 그걸로넣어"', 'dreamer': '사용자 12/09 shelter "앞으로 저 배경음쓰지마 개노잼이니까"'}
 TOUCHING = re.compile(r'감동|뭉클|눈물|재회|입양|보호소|구조|이별|comfort|reunion|rescue|shelter|泣|感動|再会')
 
 
@@ -271,6 +276,9 @@ def used_sfx(e, c):
 def sfx_fail(e, c=None):
     """12/08 8 cm6 "지퍼지지직 소리 존나듣기싫음"(scratch_0) → 금지. 12/09 25 mwobom-shelter "개 좆노근본 효과음은어디서갖고온거임"(감동 편에 만화 팝 효과음) →
     감동·구조·재회 편(요즘 뭐봄·제목·bgm_why)에는 만화 효과음(팝·띠용·휘슬·뽁)을 쓰지 않는다."""
+    bg = e.get('bgm'); bg = (bg.get('file') or bg.get('path') or '') if isinstance(bg, dict) else str(bg or '')
+    for k, why in BGM_BANNED.items():
+        if k in os.path.basename(bg).lower(): return f'금지 배경음악 {os.path.basename(bg)} — {why}'
     names = used_sfx(e, c)
     for n in names:
         for k, why in SFX_BANNED.items():
@@ -404,7 +412,7 @@ def sub_visible_fail(v, e, name=''):
     렌더 기록(cues.json)이 이 영상 것일 때만."""
     c = cues_for(v)
     if not c: return None
-    subs = [s for s in c.get('subs') or [] if len(re.sub(r'\W', '', str(s.get('text') or ''))) >= 3][:40]
+    subs = [s for s in c.get('subs') or [] if len(re.sub(r'\W', '', str(s.get('text') or ''))) >= 2]   # "5위"처럼 두 글자도 본다(12/09 "첨에 5위가 자막이안보임")
     if not subs: return None
     lang = lang_of(e, name)
     with tempfile.TemporaryDirectory() as d:
@@ -422,9 +430,14 @@ def sub_visible_fail(v, e, name=''):
 def check(v, e, name):
     """gate.check()가 부른다. 실패 이유 목록."""
     c = cues_for(v)
-    out = [rank_len_fail(e), credit_switch_json_fail(e), sfx_fail(e, c), preview_any_fail(e, name), topic_fail(e, name), narr_intro_fail(e, name),
-           copy_format_fail(e, name), rank_overlay_fail(v, e, name), credit_screen_fail(v, e, name), abrupt_end_fail(v, e),
-           broken_audio_fail(v, e), music_overlap_fail(v, e), sub_visible_fail(v, e, name)]
+    # abrupt_end_fail은 gate에 안 건다: 실제 지적 편 jp20(끝 0.3초 소리 1%)을 못 잡고 지적 없는 refmorgan·via21·nm23(96~108%)을 떨어뜨렸다(12/09 실측) → 판정 문항 title_match로 본다
+    fns = [lambda: rank_len_fail(e), lambda: credit_switch_json_fail(e), lambda: sfx_fail(e, c), lambda: preview_any_fail(e, name), lambda: topic_fail(e, name),
+           lambda: narr_intro_fail(e, name), lambda: copy_format_fail(e, name), lambda: rank_overlay_fail(v, e, name), lambda: credit_screen_fail(v, e, name),
+           lambda: broken_audio_fail(v, e), lambda: music_overlap_fail(v, e), lambda: sub_visible_fail(v, e, name)]
+    out = []
+    for f in fns:
+        try: out.append(f())
+        except Exception as x: out.append(f'요청 검사 오류로 통과 못 함({type(x).__name__}: {str(x)[:80]})')   # 못 재면 실패(통과로 넘기지 않는다)
     return [x for x in out if x]
 
 
