@@ -192,7 +192,7 @@ def credit_screen_fail(v, e, name=''):
     multi = [x for x in seen if MULTI.search(PAREN.sub('', x[1]))]
     if n >= 2 and multi: return f'{multi[0][0]}초 출처 줄에 여러 원본을 묶음: "{multi[0][1][:40]}" — 클립마다 그 원본 하나(사용자 12/09 "Source 적을때 영상바뀔때마다 바꾸라고")'
     if n < 2: return None
-    norm = lambda s: re.sub(r'[^\w@.]', '', s.lower())
+    norm = lambda s: re.sub(r'[^\w@.]|_', '', s.lower())   # 12/09 babyjp: OCR이 '@frodo_07'의 밑줄을 가끔 공백으로 읽어 출처가 바뀐 걸로 잡힘 → 밑줄·공백은 같게
     chg = [seq[i][0] - step / 2 for i in range(1, len(seq)) if seq[i][1] and seq[i - 1][1] and norm(seq[i][1]) != norm(seq[i - 1][1])]
     kinds = {norm(x[1]) for x in seen}
     if len(kinds) < 2: return f'원본이 {n}개인데 출처 줄이 영상 내내 "{seen[0][1][:30]}" 하나 — 클립이 바뀔 때마다 그 클립 출처로(사용자 12/08 "바뀔때마다 출처텍스트 바뀌게해")'

@@ -19,8 +19,11 @@ DB_MIN = -42  # 12/02 사용자 "동물쇼츠 첨 5위때 bgm 일부러안넣은
 def _sep(src):
     d = src + '.sep'
     nv = os.path.join(d, 'htdemucs', 'src', 'no_vocals.wav')
-    if os.path.exists(nv):
+    if os.path.exists(nv) and os.path.getmtime(nv) >= os.path.getmtime(src):  # 12/09 babyjp: src를 다시 만들어도 옛 분리 결과를 써서 엉뚱한 칸이 음악으로 잡힘
         return nv
+    if os.path.exists(nv):
+        import shutil
+        shutil.rmtree(d)
     os.makedirs(d, exist_ok=True)
     wav = os.path.join(d, 'src.wav')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vn', '-ac', '2', '-ar', '44100', wav], check=True)
