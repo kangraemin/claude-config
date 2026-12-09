@@ -331,6 +331,15 @@ case('본 자막 줄(narr)은 sub_face 몫이라 여기선 안 셈', cf.sub_item
 case('렌더러가 말풍선 글 상자를 남기면 그 상자로 셈', bool(cf.cover_hits(cf.sub_items({'subs': [{'a': 0, 'b': 3, 'text': '(nope)', 'style': 'think', 'y': 0, 'x': 0, 'w': 1, 'boxes': [[540, 820, 700, 870]]}]}), _two([529, 803, 660, 971, 'face', .8]))), True)
 case('gate가 cover_face를 부름', 'cover_face.py' in open(D + '/gate.py').read(), True)
 case('make_short가 cues.json에 overlays를 남김', "'overlays': overlays" in open(gate.REPO + '/make_short.py').read(), True)
+# 12/09 참고 DZhUK7c21xM(EARTH GIRL) 속마음 더빙형: 자막 빈틈 0·한 줄 0.4~2초·효과음은 자막·컷 순간
+_DB = lambda subs, sfx, segs=((0, 5), (5, 10)): {'variation': {'subs': 'dub'}, 'subs': [dict(t0=a, t1=b, text='x') for a, b in subs], 'sfx': [dict(t=t, file='s.mp3') for t in sfx], 'segments': [{'src': list(g)} for g in segs]}
+case('더빙형 효과음이 자막·컷과 따로 놂(3.6초)', gate.dub_sync_fail(_DB([(0, 1), (1, 2), (2, 3), (3, 4)], [3.6])), True)
+case('더빙형 자막 사이 0.8초 빔', gate.dub_sync_fail(_DB([(0, 1), (1.8, 2.8)], [1.8])), True)
+case('더빙형 한 줄 3초', gate.dub_sync_fail(_DB([(0, 3), (3, 4)], [])), True)
+case('더빙형 맞물림 통과(효과음은 자막 순간·컷)', gate.dub_sync_fail(_DB([(0, 1), (1, 2), (2.1, 3), (3, 4.5), (4.5, 6)], [2.1, 5.0])), False)
+case('더빙형 아니면 안 봄', gate.dub_sync_fail({'subs': [dict(t0=0, t1=5, text='x')], 'sfx': [dict(t=3.3)]}), False)
+case('더빙형 슬로 구간 뒤 컷(speed 0.5) 효과음 통과', gate.dub_sync_fail({'variation': {'subs': 'dub'}, 'subs': [dict(t0=0, t1=2, text='x'), dict(t0=2, t1=4, text='y')], 'sfx': [dict(t=2.0, file='s.mp3')], 'segments': [{'src': [0, 1], 'speed': 0.5}, {'src': [1, 3]}]}), False)
+case('gate가 dub_sync_fail을 부름', 'add(dub_sync_fail(e))' in open(D + '/gate.py').read(), True)
 # 실제 화면(파일이 있을 때만): 판정에서 지적된 순간의 프레임을 Vision·YOLO로 보고 그 시각 순위 목록 자리와 겹치는지
 _real = [(gate.REPO + '/media/out/mwobom-rescue-top5.mp4', gate.REPO + '/media/out/mwobom-rescue-top5.cues.json', 'mwobom-rescue-top5', 7.2),
          (gate.REPO + '/media/out/kp-en-bts-games-top4.mp4', gate.REPO + '/media/out/kp-en-bts-games-top4.cues.json', 'kp-en-bts-games-top4', 15.2),

@@ -270,6 +270,29 @@ def _sheet_bad(sheet, mp4sha, what):
     if rec.get('sheet_sha256') != sha(sheet): return f'{what} 장면판 파일이 만든 뒤 바뀜'
 
 
+DUB_SNAP, DUB_GAP, DUB_MIN, DUB_MAX = .15, .3, .4, 2.0
+def dub_sync_fail(e):
+    """속마음 더빙형(variation.subs == 'dub') 자막·효과음 맞물림. 참고 DZhUK7c21xM(EARTH GIRL 105만, 사용자 12/09 "자막 타이밍, 효과음, 자막 위치, 나레이션 타이밍 등 아주 좋음") 실측:
+    자막 21개가 빈틈 없이 이어지고(다음 자막이 뜰 때까지 남음) 한 줄 0.4~1.2초, 효과음 4개(3.85·4.56·11.6·13.68초)는 모두 자막이 뜨는 순간·컷과 0.15초 안.
+    효과음이 자막·컷과 따로 놀거나, 자막 사이가 0.3초 넘게 비거나, 한 줄이 0.4초 미만·2초 넘으면 실패. 쇼츠 레포 docs/ref-earthgirl/분석.md."""
+    v = e.get('variation')
+    if not isinstance(v, dict) or v.get('subs') != 'dub': return None  # variation은 보통 문자열(형식 설명) — dict일 때만 더빙형
+    s = sorted((float(x['t0']), float(x['t1']), str(x.get('text', ''))) for x in e.get('subs', []) if isinstance(x, dict) and 't0' in x)
+    if not s: return '더빙형인데 자막(t0·t1)이 없음'
+    for a, b, tx in s:
+        if not DUB_MIN <= b - a <= DUB_MAX + 1e-6: return f'자막 "{tx[:12]}" {b - a:.2f}초 — 더빙형은 한 줄 {DUB_MIN}~{DUB_MAX}초(참고 0.5~1.2초, 길면 둘로 나눈다)'
+    for p, q in zip(s, s[1:]):
+        if q[0] - p[1] > DUB_GAP: return f'자막 빈틈 {p[1]:.2f}~{q[0]:.2f}초 — 더빙형은 다음 자막이 뜰 때까지 앞 자막을 남긴다(참고 빈틈 0)'
+    cuts, t = [], 0.0
+    for g in e.get('segments') or []:
+        if isinstance(g.get('src'), list): cuts.append(round(t, 3)); t += (g['src'][1] - g['src'][0]) / g.get('speed', 1)   # build_dub speed(슬로) 반영
+    marks = [a for a, _, _ in s] + cuts
+    for x in e.get('sfx') or []:
+        tt = float(x['t'])
+        if min(abs(tt - m) for m in marks) > DUB_SNAP: return f'효과음 {os.path.basename(str(x.get("file", "")))} {tt:.2f}초가 자막이 뜨는 순간·컷과 {DUB_SNAP}초 넘게 어긋남(참고 효과음은 모두 자막·컷에 붙음)'
+    return None
+
+
 def title_text(e):
     t = e.get('title')
     return ' '.join(map(str, t)) if isinstance(t, list) else str(t or '')
@@ -767,7 +790,7 @@ def check(v, ep=None, mix=None, blind_ref=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(rank_preview_fail(e)); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(rank_preview_fail(e)); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e)); add(dub_sync_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')
