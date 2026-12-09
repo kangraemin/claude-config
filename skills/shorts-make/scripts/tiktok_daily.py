@@ -34,6 +34,9 @@ CHANNELS = {
         'おもしろ', '日本', 'japanese', 'japanese-funny', 'tokyo', 'japan-life', 'お笑い', 'ネタ', '猫動画', '犬動画']),
     'mwobom': ('요즘 뭐봄 (감동)', 'touching', ['heartwarming', 'wholesome', 'emotional', 'touching-moments', 'kindness',
         '感動', '泣ける', '感動-動画', '感人', '暖心', '泪目', '감동', '감동-영상', '눈물', '훈훈']),
+    # 12/09 한국어 동물 채널 오늘의 동물(@oneuldongmul): 동물 순위·웃긴 동물·감동
+    'animalkr': ('오늘의 동물 (한국어 동물)', 'animalkr', ['강아지', '고양이', '동물-웃긴', '동물-감동', '댕댕이', '냥이', '반려견', '반려묘', '동물-귀여운',
+        'funny-animals', 'cute-animals', 'animal-rescue', 'funny-dog', 'funny-cat', '萌宠', '猫-面白い']),
 }
 
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'  # 'Mozilla/5.0'만 보내면 WAF 페이지(1.4KB)가 와 허용 값을 못 읽는다(12/08)
