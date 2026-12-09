@@ -382,9 +382,15 @@ case('내레이션 마무리 없음(cm4)', RQ.copy_format_fail(dict(renderer='cm
 case('내레이션 3줄+마무리', RQ.copy_format_fail(dict(renderer='cm34_build.py', narr=[[0, 2, 'a'], [6, 8, 'b'], [11, 13, 'c']], closing='끝')), False)
 case('gate가 req_checks를 부름', 'req_checks.check(v' in open(D + '/gate.py').read(), True)
 # 실제 화면(파일이 있을 때만): 판정에서 지적된 순간의 프레임을 Vision·YOLO로 보고 그 시각 순위 목록 자리와 겹치는지
-_real = [(gate.REPO + '/media/out/mwobom-rescue-top5.mp4', gate.REPO + '/media/out/mwobom-rescue-top5.cues.json', 'mwobom-rescue-top5', 7.2),
-         (gate.REPO + '/media/out/kp-en-bts-games-top4.mp4', gate.REPO + '/media/out/kp-en-bts-games-top4.cues.json', 'kp-en-bts-games-top4', 15.2),
-         (gate.REPO + '/episodes/work/jp-baby-laugh-rank/base.mp4', gate.REPO + '/media/out/jp-baby-laugh-rank.cues.json', 'jp-baby-laugh-rank', 44.8)]
+_real = [(gate.REPO + '/media/out/mwobom-rescue-top5.mp4', gate.REPO + '/media/out/mwobom-rescue-top5.cues.json', 'mwobom-rescue-top5', 7.2)]
+# bts 15.2초·jp-baby 44.8초는 수정 세션이 다시 렌더해 지적 장면이 사라짐 → 그때 사이트 판의 실제 프레임과 실제 순위 목록 상자를 fixtures/cover에 고정(12/09)
+_FX = D + '/fixtures/cover'
+_fc = json.load(open(_FX + '/cases.json'))
+_fh = cf.heads_all([_FX + '/' + x['frame'] for x in _fc.values()])
+for n, x in _fc.items():
+    hh = _fh.get(_FX + '/' + x['frame'], [])
+    case(f'실제 화면 {n} {x["t"]}초 순위 목록이 머리를 덮음', any(cf.covers(x['on'], h) for h in hh), True)
+    case(f'실제 화면 {n} {x["t"]}초 왼쪽 위 목록은 안 덮음', any(cf.covers(x['off'], h) for h in hh), False)
 _real = [x for x in _real if os.path.exists(x[0]) and os.path.exists(x[1]) and os.path.exists(f'{gate.REPO}/episodes/{x[2]}.json')]
 _fr = []
 for v, c, n, s in _real:
@@ -394,5 +400,23 @@ _hs = cf.heads_all([f for *_, f in _fr]) if _fr else {}
 for c, n, s, f in _fr:
     ov = [o for o in cf.legacy_overlays(json.load(open(c)), f'{gate.REPO}/episodes/{n}.json') if o['a'] <= s <= o['b']]
     case(f'실제 화면 {n} {s}초 순위 목록이 머리를 덮음', any(cf.covers(o['boxes'], h) for o in ov for h in _hs.get(f, [])), True)
+# 12/09 cm-refmorgan "자막으로 왜 화면 대부분을 가리지 ???": 영상 한가운데 가로 전체 검은 자막 띠(영상 칸 약 15%)
+_rng = np.random.default_rng(0)
+import cv2 as _cv2
+def _vid(n=8):   # 움직이는 영상(위 200px 검은 제목 칸, 아래 100px 검은 여백)
+    a = np.zeros((n, 960, 540), np.uint8)
+    for i in range(n): a[i, 200:860] = _cv2.resize(_rng.integers(0, 255, (33, 27)).astype(np.uint8), (540, 660), interpolation=_cv2.INTER_CUBIC)
+    return a
+_ok = _vid(); _band = _vid(); _band[:, 480:590, :] = 12; _card = _vid(); _card[:, 700:740, 150:390] = 245
+_wall = _vid(); _wall[:, 200:500, :] = 240      # 영상 칸 위끝에 붙은 흰 벽(자연 배경) — 박스 아님
+case('영상 한가운데 가로 전체 검은 자막 띠(cm-refmorgan)', gate.box_cover_fail('x', None, _band), True)
+case('작은 댓글 카드 하나', gate.box_cover_fail('x', None, _card), False)
+case('영상 위끝 흰 벽', gate.box_cover_fail('x', None, _wall), False)
+case('박스 없는 영상', gate.box_cover_fail('x', None, _ok), False)
+# 쇼츠 아래 UI 자리(유튜브 공식 안전 영역 아래 672px): OCR 결과(0~1, 아래가 0)를 1920px 화면 기준으로
+_ours = ['저기요, 같이 하실래요?', '모건이다!!!']
+case('우리 자막이 y 1700(아래 UI 자리)', bool(gate.ui_zone_hits([['저기요, 같이 하실래요?', .9, .2, 1 - 1730 / 1920, .6, 30 / 1920]], _ours)), True)
+case('우리 자막이 y 1200(안전)', bool(gate.ui_zone_hits([['저기요, 같이 하실래요?', .9, .2, 1 - 1220 / 1920, .6, 30 / 1920]], _ours)), False)
+case('원본에 박힌 영어 글이 아래 자리', bool(gate.ui_zone_hits([['Dude what is going on', .9, .2, 1 - 1700 / 1920, .6, 30 / 1920]], _ours)), False)
 print('시험', '실패: ' + ', '.join(bad) if bad else '전부 통과'); sys.exit(bool(bad))
 

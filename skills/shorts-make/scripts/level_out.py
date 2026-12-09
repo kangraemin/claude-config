@@ -25,6 +25,7 @@ def per_sec(path):
 
 def spread(path):
     s = per_sec(path)
+    if not len(s): return float('nan'), float('nan')   # 들리는 초가 없음 — gate가 '소리 없음'으로 떨어뜨린다(예전엔 여기서 죽어 --all이 빠진 채널을 못 알렸다)
     return np.percentile(s, 10), np.percentile(s, 90)
 
 

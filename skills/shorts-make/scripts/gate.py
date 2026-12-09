@@ -855,8 +855,8 @@ def _box_rects(g, min_area):
         runs = np.split(core, np.where(np.diff(core) > 1)[0] + 1); r = max(runs, key=len)
         if len(r) < 16: continue
         top, bot = y + int(r[0]), y + int(r[-1]); x0, x1 = x + int(mf), x + int(ml)
-        if top <= 3 or bot >= H - 4: continue
-        if (np.abs(g[top - 3, x0:x1 + 1].astype(float) - val) > 15).mean() < .6 or (np.abs(g[bot + 3, x0:x1 + 1].astype(float) - val) > 15).mean() < .6: continue
+        if top <= 8 or bot >= H - 9: continue
+        if (np.abs(g[top - 8, x0:x1 + 1].astype(float) - val) > 15).mean() < .6 or (np.abs(g[bot + 8, x0:x1 + 1].astype(float) - val) > 15).mean() < .6: continue   # 덩어리는 5x5 때문에 2px 안쪽에서 잡히니 8px 바깥을 본다
         out.append((x0, top, x1 - x0 + 1, bot - top + 1))
     return out
 
@@ -950,6 +950,7 @@ def check(v, ep=None, mix=None, blind_ref=None):
     add(mix_check.check(v, mix or v + '.mix.json'))             # "비지엠왤케작음 ?", "왜 새로배경음악을까 ?"
     tp = level_out.true_peak(v); lo, hi = level_out.spread(v)   # "소리는 ?"
     if tp > -1: add(f'소리 최대 {tp:.1f}dBTP(-1 넘음)')
+    if lo != lo: add('들리는 소리가 없음(-45LUFS 넘는 초가 0) — 원본 소리·배경음악이 빠졌다')
     if hi - lo > 9: add(f'장면별 소리 크기 차이 {hi - lo:.1f}dB(9 넘음)')
     make = os.path.exists(ep) and 'segments' in json.load(open(ep)) and not json.load(open(ep)).get('renderer')  # make_short.py 편만(cues.json)
     if make:                                                    # 효과음 하나하나·순위 전환·자막·배경음악 끊김
@@ -974,7 +975,7 @@ def check(v, ep=None, mix=None, blind_ref=None):
     add(box_cover_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/09 cm-refmorgan "자막으로 왜 화면 대부분을 가리지"
     add(ui_zone_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))    # 12/09 쇼츠 아래 UI 자리 자막(유튜브 공식 안전 영역)
     import req_checks                                           # 12/09 사이트 수정 요청 29건(references/fix-requests-1209.md) 기계 검사 13종
-    for m in req_checks.check(v, _e or {}, os.path.basename(v).rsplit('.', 1)[0]): add(m)
+    for m in req_checks.check(v, json.load(open(ep)) if os.path.exists(ep) else {}, os.path.basename(v).rsplit('.', 1)[0]): add(m)
     add(review_fail(v))                                         # "보내기 전에 봐"
     _e = json.load(open(ep)) if os.path.exists(ep) else {}
     add(verify_fail(v, ch[1], need_ref=bool(isinstance(_e.get('source_urls'), dict) and _e['source_urls'].get('reference')), title=title_text(_e) if _e else None, blind_ref=blind_ref or os.environ.get('SHORTS_BLIND_REF')))                                     # 12/06 "개노잼", "왜 못 잡아"
