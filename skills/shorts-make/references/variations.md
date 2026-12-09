@@ -27,6 +27,7 @@
 | R12 | lY8juZv1cnI 별개다이쓔(1,096만) | "이것도" | 샌드위치 + 외국 댓글 카드 + 질문 끝, 대사 위 작은 화자 이름 | `docs/ref-byeolgaedaissu/분석.md` 둘째 편 |
 | R13 | -bSzFnUw7Gk 국뽕엔돌핀(127.5만) | "이것도" | 샌드위치 + 화자별 색 대사 + 한마디 소감 끝, 음악 없음 | `docs/ref-gukppongendorphin/분석.md` |
 | R14 | cUlrsewKIiU 요즘한국(35.5만, 구독 8,340의 43배) | (링크만) | 여러 원본 몽타주 + 소문 말투 내레이션만, 노란 자막 2~4단어씩 약 1초마다, 민트 속마음, 전환점 효과음 | `docs/ref-yojeumhanguk/분석.md` 둘째 편 |
+| R15 | DZhUK7c21xM EARTH GIRL(105만) | 12/09 "자막 타이밍, 효과음, 자막 위치, 나레이션 타이밍 등 아주 좋음" | 처음 1.6초 내레이션 + 자막 더빙: 자막 18개가 평균 0.85초(최대 1.4초)로 빈틈 없이 바뀜, 역할마다 자리·색 고정, 효과음 4개 모두 자막 뜨는 순간이나 컷 | `docs/ref-earthgirl/분석.md` |
 
 ## 2. 고를 축과 설정 키
 시작(open)
@@ -46,6 +47,7 @@
 
 장면 자막(subs)
 - `narr+think`: 설명 줄이 1~2초마다 + 작은 괄호 속마음(동물사전). make_short.py style `narr`·`think`.
+- `dub`: 자막 더빙(R15). 처음 1~2초 내레이션 한 문장, 그 뒤 화면 사건마다 자막 하나를 0.4~2.0초씩 빈틈(0.3초 이하) 없이 갈아 끼운다. 역할별 자리 고정: 내레이션 y1420 흰 큰 글씨, 해설 상자 y1340 검정 상자 두 줄, 원본 말 y1180 주황, 속마음 y700 머리 옆(얼굴 비켜), 외침 빨강 큰 글씨 떨림, 끝 카드 빨강 글자 검정 상자. 렌더러 `scripts/build_dub.py`(내레이션 자막은 edge_tts 낱말 시각으로 자동). gate.py `dub_sync_fail`이 길이·빈틈·효과음 자리를 검사한다. 12/09 첫 편 odm1-magpie-passerby.
 - `narr`: 설명 줄이나 내레이션 자막만, 속마음 없음(옛 동물 편 dog-baby, R2 앞 16초). make_short.py style `narr`.
 - `think`: 설명 줄 없이 괄호 속마음 하나만(R3). make_short.py style `think`만 쓴다. qa의 '설명 줄 60% 미만' 경고는 이 선택이면 무시한다.
 - `line`: 대사 번역(돼지감자·R6). 
@@ -88,7 +90,7 @@
 | 해외 사회현상 소개 | narrhook | off | narrbox | - |
 | 해외바이럴(웃음배달)·Viral in Asia·한중일 영상 소개 | cold, narrsetup | off, late | line | - |
 | 신기한 현상·지식 | cold | off, full | boxnote | - |
-| 동물 한 장면(놀라움·웃음) | narrhook, narr1, cold | full | narr+think | - |
+| 동물 한 장면(놀라움·웃음) | narrhook, narr1, cold | full | narr+think, dub | - |
 | 한 장면 그대로(N) | cold | off | line | - |
 - 화면 틀(frame)은 한 장면 그대로(N)·신기한 현상에 `white`·`band`, K팝 직캠에 `full`을 연다. 나머지 종류는 `band`다.
 - 한중일 영상 소개(사용자 12/05 RUBbs1FvXV4 "이런 것도 외국에 보내면 되잖아")는 Viral in Asia 줄을 쓴다.

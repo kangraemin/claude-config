@@ -126,6 +126,7 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
 ## 2단계: 편집
 
 - 새 편은 기획안을 `scripts/plan_push.py`로 올리고 사용자가 '제작'을 누른 것만 만든다(사용자 12/08 지시, 형식 `docs/기획안-형식.md`, 결정 읽기 `scripts/plan_pull.py --wait <id>`).
+  - 기획안 버튼은 버리기·피드백 받고 다시 만들기·제작 3개다(사용자 12/09). 버림은 다시 기획하지 않는다. 다시 만들기는 `plan_pull.py --redo`의 피드백 글대로 새 기획안을 짜 같은 id로 `plan_push.py --reset`.
 - 기획안은 같은 채널 대기·제작 중 기획과 제목 틀·소재가 겹치지 않게 짠다(사용자 12/09 "기획서가 자꾸 똑같은 주제만 주는 것 같다", 실측: 'N Dogs Who ~' 6개, 놀람민국 '한국 ~에 놀란 외국인 TOPN' 11개 전부, 말하는 동물 3채널 5개, Viral in Asia 중국 6/13).
   - 채널마다 대기 5개 중 2개 이상은 순위 아닌 포맷(한 장면·LV.1 vs LV.999·결말부터·상황극·전후 비교).
   - 동물은 개 말고 다른 동물, 웃음 말고 감동·놀라움도. 놀람민국은 외국인 반응 말고 한국 자체 기술·사람·기록·해외 반응 기사형도.
@@ -267,6 +268,8 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
 4. 순위 전환 소리를 뺀 효과음은 컷마다 넣지 않는다(전환 소리는 순위 편에서 전환마다 같은 소리, `references/rank-format.md`. `docs/쇼츠-편집-규칙.md` "컷마다 휙을 넣지 않는다", 돼지감자 분석.md "효과음이 없는 컷도 많다").
 5. 개수는 참고 채널 실측을 따른다: 돼지감자 10초에 2개쯤·띵 1~2번(`docs/ref-dwaejigamja/copy-learnings.md`), 동물사전 편마다 2개 안팎 + 순위 전환 딸깍(`docs/ref-dongmul/copy-learnings.md`).
 6. 내레이션 문장 한가운데를 덮지 않는다(`docs/쇼츠-편집-규칙.md` '넣지 않는 것').
+7. 자막 더빙형(subs `dub`)은 효과음을 자막이 뜨는 순간(0.15초 안)이나 컷에만 넣는다(참고 DZhUK7c21xM EARTH GIRL 105만, 사용자 12/09 "자막 타이밍, 효과음, 자막 위치, 나레이션 타이밍 등 아주 좋음", gate.py `dub_sync_fail`).
+8. 자막 더빙형 자막은 화면 사건마다 하나씩 0.4~2.0초, 빈틈 0.3초 이하로 갈아 끼우고 역할별 자리를 고정한다(내레이션 아래·해설 상자 아래·원본 말 가운데·속마음 머리 옆 위). 렌더러 `scripts/build_dub.py`, 근거 `references/our-format.md` 동물 한 장면 자막 더빙형.
 
 ## 출처는 화면과 설명란 둘 다 (사용자 12/08 "각 채널 영상만들때 출처 정확히적어 그 영상밑에든 어디드 설명에도적고")
 - 12/07 블라인드 감점 때문에 화면 출처를 끄던 규칙은 폐기했다. 사용자 지시가 우선이다.
@@ -336,11 +339,17 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 - 조회수·배수는 `fun.why`가 아니다.
 - 마지막에 서브에이전트 검증을 받는다(이 문서 맨 끝 절).
 
+## 예약은 사용자가 보고 누른 뒤에만 (사용자 12/09 "올리기 전엔 무조건 의견받으라고", "작업세션이 예약에 넣는 거 자체가 글러먹은 거지 저걸 보고 넣어야 하는 건데")
+- 작업 세션은 완성 편을 `tg_send_video.sh`로 사이트 '만든 영상'에 올리고 끝낸다. 판정 통과·3번 탈락 모두 같다.
+- 작업 세션은 my-sns `queue.json`을 건드리지 않는다. 예약 시각도 고르지 않는다.
+- 업로드 재료(영상 복사·제목·설명 파일)를 만들었으면 `queue-held.json`에만 넣는다.
+- 사용자가 사이트에서 '올리기'를 누르면 `scripts/await_release.py`(fix_watch가 1분마다)가 그 편만 `queue.json`에 넣는다.
+- 장치: `sns_queue.py`는 user_ok 없는 `shorts-` 항목을 안 올리고, `await_release.py`는 그런 항목을 `queue.json`에서 빼낸다.
+
 ## 검증에서 떨어지면 (사용자 12/06 "상한 3번으로하고 3번째에도떨어지면 떨어진채로 텔레그램으로보내")
 - 한 편당 만들기·고치기는 최대 3번이다.
 - 3번째에도 맹검·gate에서 떨어지면 버리지 않고 떨어진 채로 사이트 완성 칸에 올린다(12/09부터 텔레그램 대신).
 - 보낼 땐 `ATTEMPT=3 ./tg_send_video.sh 편.mp4 "[검증 탈락] 떨어진 항목 ..."`(캡션이 [검증 탈락]으로 시작해야 gate 실패여도 보낸다).
-- 탈락 편은 예약 큐에 넣지 않는다.
 - 12/06 웃음배달 vb11·vb12를 2번 만에 버리고 0편으로 끝냈다가 "왜 만들다 마는데" 지적을 받았다.
 - 서브에이전트에 맡길 때도 프롬프트에 이 규칙을 넣는다.
 
@@ -387,7 +396,7 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 ## 매일 학습
 매일 09:30 `daily_learn.sh`(launchd `com.ram.shorts-daily-learn`)가 돈다. 직접 돌릴 때도 같은 절차다.
 - 수집: `daily_trend.py` → `trend/<날짜>/`에 장르별(kp 3, dr 2, an 3, 포맷 2) 하루 조회수 상위 10편과 장면 모음.
-- 틱톡(12/08): `tiktok_daily.py`가 채널 8곳(웃음배달·놀람민국·Viral in Asia·Tiny Wild Ones·Idol Unscripted·일본·요즘 뭐봄·오늘의 동물)별 틱톡 인기 후보를 `trend/<날짜>/tiktok/index.md`에 모은다(모델 없음, 다운로드 허용만 clips/catalog.csv에 남김). 읽는 법은 daily-learn.md 1-2.
+- 틱톡(12/08): `tiktok_daily.py`가 채널 9곳(웃음배달·놀람민국·Viral in Asia·Tiny Wild Ones·Idol Unscripted·일본·요즘 뭐봄·오늘의 동물·きょうのどうぶつ)별 틱톡 인기 후보를 `trend/<날짜>/tiktok/index.md`에 모은다(모델 없음, 다운로드 허용만 clips/catalog.csv에 남김). 읽는 법은 daily-learn.md 1-2.
 - 틱톡 고르기(12/08): 편을 만들기 전에 쇼츠 레포에서 `python3 scripts/tiktok_picker_pull.py`를 돌려 `clips/picks.json`을 읽는다. `go`(올리자)로 고른 영상부터 만들고, `no`는 쓰지 않으며, `memo`는 사용자 지시로 따른다. 고르는 페이지는 `tiktok-picker/`(Cloudflare Worker+D1), 주소는 ~/.claude/.env 의 TIKTOK_PICKER_URL + TIKTOK_PICKER_PATH_KEY.
 - 묶음 요청(`picks.json`의 `combos`, 상태 `대기`)은 그 영상들을 합쳐 한 편으로 만들고 `memo`를 지시로 따른다. 시작하면 `python3 scripts/tiktok_picker_pull.py --combo-status <id> making`, 끝나면 `... done`으로 바꾼다.
 - 학습·다시 만들기·스킬 고치기 절차: `references/daily-learn.md`.

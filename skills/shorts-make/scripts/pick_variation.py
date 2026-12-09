@@ -18,7 +18,7 @@ CELLS = {
     'viral':       dict(open=['cold', 'narrsetup'], bgm=['off', 'late'], subs=['line'], end=['remark', 'ask', 'plain']),
     'science':     dict(open=['cold'], bgm=['off', 'full'], subs=['boxnote'], frame=['white', 'band']),
     'one-scene':   dict(open=['cold'], bgm=['off'], subs=['line'], frame=['white', 'band']),
-    'an-moment':   dict(open=['narrhook', 'narr1', 'cold'], bgm=['full'], subs=['narr+think'], end=['ask', 'plain'], mark=['circle', 'spot', 'none']),
+    'an-moment':   dict(open=['narrhook', 'narr1', 'cold'], bgm=['full'], subs=['narr+think', 'dub'], end=['ask', 'plain'], mark=['circle', 'spot', 'none']),   # dub: 12/09 R15 DZhUK7c21xM, 렌더러 build_dub.py
     'social':      dict(open=['narrhook'], bgm=['off'], subs=['narrbox'], end=['remark']),   # 해외 사회현상 소개(R10 평양냉면 9KoKnh45NRA)
 }
 NOT_BUILT = set()   # 12/05 boxnote·narr+green·circle·spot·white·강조색 전부 make_short.py에 만들고 시험 렌더로 확인함. 새 값을 칸에 넣었는데 렌더러가 없으면 여기에 적는다
