@@ -894,3 +894,7 @@ def main():
 
 
 if __name__ == '__main__': main()
+    add(box_cover_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/09 cm-refmorgan "자막으로 왜 화면 대부분을 가리지"
+    add(ui_zone_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))    # 12/09 쇼츠 아래 UI 자리 자막(유튜브 공식 안전 영역)
+    import req_checks                                           # 12/09 사이트 수정 요청 29건(references/fix-requests-1209.md) 기계 검사 13종
+    for m in req_checks.check(v, _e or {}, os.path.basename(v).rsplit('.', 1)[0]): add(m)

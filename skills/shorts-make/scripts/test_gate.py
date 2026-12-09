@@ -356,6 +356,31 @@ case('포맷 O 50초(긺)', gate.break_fail({'type': 'O', 'segments': [dict(src=
 case('O 아닌 편은 안 봄', gate.break_fail({'segments': [dict(src=[0, 5])]}), False)
 case('gate가 break_fail을 부름', 'add(break_fail(e))' in open(D + '/gate.py').read(), True)
 case('make_short가 card·still·freeze를 그림', all(k in open(gate.REPO + '/make_short.py').read() for k in ("seg.get('card')", "seg.get('still')", "seg.get('freeze')", "'card_spans'")), True)
+# 12/09 사이트 수정 요청 검사(req_checks.py) — 사용자가 지적한 편은 떨어지고 고친 편은 붙어야 한다
+import req_checks as RQ
+_s = lambda **k: dict(dict(src=[0, 4]), **k)
+_rk = lambda segs, **k: dict(dict(rank={'labels': ['a', 'b', 'c']}, segments=segs), **k)
+case('iu20 00:18판 5위 6.4초', RQ.rank_len_fail(_rk([_s(rank=3, src=[0, 8]), _s(rank=2, src=[8, 16]), _s(rank=1, src=[16, 22.4])])), True)
+case('순위당 8초', RQ.rank_len_fail(_rk([_s(rank=3, src=[0, 8]), _s(rank=2, src=[8, 16]), _s(rank=1, src=[16, 24])])), False)
+_q = lambda a, b, r: _s(rank=r, src=[a, b], subs=[[a, b, '"말이 끊겨"']])
+case('대사 편 iu20 01:34판 순위당 10초', RQ.rank_len_fail(_rk([_q(0, 5, 3), _q(5, 10, 3), _q(10, 20, 2), _q(20, 30, 1)])), True)
+case('원본 3개인데 구간 출처 없음(cm6)', RQ.credit_switch_json_fail(dict(credit='Source: a, b, c', segments=[_s(), _s()])), True)
+case('구간 출처에 +4 more', RQ.credit_switch_json_fail(dict(credit='Source: @a +4 more', segments=[_s(credit='Source: @a +4 more'), _s(credit='Source: @b')])), True)
+case('구간마다 출처 하나(괄호 안 쉼표 허용)', RQ.credit_switch_json_fail(dict(credit='원본: @a 외 1명', segments=[_s(credit='원본: @a (틱톡, 20minutos)'), _s(credit='원본: @b')])), False)
+case('지퍼 효과음 scratch_0(cm6)', RQ.sfx_fail(dict(segments=[_s(sfx=[['scratch_0', 1.0]])])), True)
+case('감동 편 팝 효과음(shelter)', RQ.sfx_fail(dict(name='mwobom-shelter-top5', title=['보호소', 'TOP5'], transition={'sfx': 'pop_0'}, segments=[_s()])), True)
+case('감동 편 효과음 없음', RQ.sfx_fail(dict(name='mwobom-shelter-top5', segments=[_s()])), False)
+case('rescue 첫머리 예고', RQ.preview_any_fail(dict(name='mwobom-rescue-top5', source='x', segments=[_s(src=[30, 32]), _s(src=[0, 10]), _s(src=[29, 35])]), 'mwobom-rescue-top5'), True)
+case('예고 없음', RQ.preview_any_fail(dict(source='x', segments=[_s(src=[0, 5]), _s(src=[5, 10])]), 'mwobom-x'), False)
+case('khaby 리액션 소재', RQ.topic_fail(dict(title=['x']), 'via21-kr-girls-khaby'), True)
+case('jackass 소재', RQ.topic_fail(dict(title=['Jackass 보는 한국 여자들']), 'via20-x'), True)
+case('보통 소재', RQ.topic_fail(dict(title=['고양이']), 'an-cat'), False)
+case('nm 첫 내레이션 없음(nm22)', RQ.narr_intro_fail(dict(segs=[dict(a=0, b=3)]), 'nm22-x'), True)
+case('nm 첫 내레이션 있음(nm23 고친 판)', RQ.narr_intro_fail(dict(segs=[dict(a=0, b=3, narr='핀란드에선 두 달', narr_at=.08)]), 'nm23-x'), False)
+case('실제↔선화 그림 1장(cm5)', RQ.copy_format_fail(dict(renderer='copy_chiangmai.py', segs=[dict(src=1), dict(img='a.png'), dict(src=2), dict(src=3), dict(src=4)])), True)
+case('내레이션 마무리 없음(cm4)', RQ.copy_format_fail(dict(renderer='cm34_build.py', narr=[[0, 2, 'a'], [6, 8, 'b'], [11, 13, 'c']])), True)
+case('내레이션 3줄+마무리', RQ.copy_format_fail(dict(renderer='cm34_build.py', narr=[[0, 2, 'a'], [6, 8, 'b'], [11, 13, 'c']], closing='끝')), False)
+case('gate가 req_checks를 부름', 'req_checks.check(v' in open(D + '/gate.py').read(), True)
 # 실제 화면(파일이 있을 때만): 판정에서 지적된 순간의 프레임을 Vision·YOLO로 보고 그 시각 순위 목록 자리와 겹치는지
 _real = [(gate.REPO + '/media/out/mwobom-rescue-top5.mp4', gate.REPO + '/media/out/mwobom-rescue-top5.cues.json', 'mwobom-rescue-top5', 7.2),
          (gate.REPO + '/media/out/kp-en-bts-games-top4.mp4', gate.REPO + '/media/out/kp-en-bts-games-top4.cues.json', 'kp-en-bts-games-top4', 15.2),
