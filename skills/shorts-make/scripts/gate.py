@@ -1031,7 +1031,11 @@ def check(v, ep=None, mix=None, blind_ref=None):
         for m in ms: add(m)
     add(review_fail(v))                                         # "보내기 전에 봐"
     _e = json.load(open(ep)) if os.path.exists(ep) else {}
-    add(verify_fail(v, ch[1], need_ref=bool(isinstance(_e.get('source_urls'), dict) and _e['source_urls'].get('reference')), title=title_text(_e) if _e else None, blind_ref=blind_ref or os.environ.get('SHORTS_BLIND_REF')))                                     # 12/06 "개노잼", "왜 못 잡아"
+    # 서브에이전트 판정(verify.json)은 올리기 조건에서 뺐다(사용자 12/10 "판정빼버려": 판정 반복이 시간을 다 먹음, 소재는 사용자가 사이트에서 본다).
+    # 블라인드 시험(--blind-ref·SHORTS_BLIND_REF)일 때만 판정을 본다. 얼굴·원본 글자·결말·자막은 위 기계 검사와 만든 세션의 장면판 확인(review.json)으로 본다.
+    _blind = blind_ref or os.environ.get('SHORTS_BLIND_REF')
+    if _blind:
+        add(verify_fail(v, ch[1], need_ref=bool(isinstance(_e.get('source_urls'), dict) and _e['source_urls'].get('reference')), title=title_text(_e) if _e else None, blind_ref=_blind))
     return f
 
 
