@@ -156,6 +156,7 @@ case('질문에 예외 문구 추가(ITZY)', ver(judges=J3(pr=gate.verify_prompt
 case('판정 시각이 렌더보다 앞(지난 답 재사용)', ver(judges=J3(stale=True, ids=('s1', 's2', 's3'))), True)
 case('다수결 아니오(2명이 노잼)', ver(judges=J3(no_q='laugh_or_wow', no_n=2, ids=('d1', 'd2', 'd3'))), True)
 case('1명만 아니오는 다수결 통과', ver(judges=J3(no_q='laugh_or_wow', no_n=1, ids=('e1', 'e2', 'e3'))), False)
+case('share(소재 세기) 다수 아니오는 탈락 아님(사용자 12/10)', ver(judges=J3(no_q='share', no_n=3, ids=('h1', 'h2', 'h3'))), False)
 _j = J3(ids=('f1', 'f2', 'f3')); _j[0]['answers']['share'] = False; _j[0]['why_no'] = {}
 case('아니오에 이유 없음', ver(judges=_j), True)
 case('검증 통과(3명 모두 예)', ver(judges=J3(ids=('g1', 'g2', 'g3'))), False)

@@ -34,26 +34,35 @@ def lang_of(e, name=''):
 
 
 def grab(v, times, d):
-    """times(초)마다 프레임 png. [(t, 경로)]"""
-    out = []
-    for i, t in enumerate(times):
-        f = f'{d}/g{i:04d}.png'
-        run('ffmpeg', '-v', 'error', '-y', '-ss', f'{max(t, 0):.3f}', '-i', v, '-frames:v', '1', f)
-        if os.path.exists(f): out.append((t, f))
-    return out
+    """times(초)마다 프레임 png. [(t, 경로)] — 12/10 여러 장을 동시에 뽑는다(-ss를 -i 앞에 둔 빠른 탐색 그대로라 같은 프레임)."""
+    import gate, framegrab
+    # 12/10 영상 한 번 디코드로 전부(framegrab.py, 같은 프레임) — 안 되면 아래 예전 방식
+    ts = [f'{max(t, 0):.3f}' for t in times]; u = sorted(set(ts), key=float)
+    if len({float(x) for x in u}) == len(u):
+        tmp = [f'{d}/u{j:04d}.png' for j in range(len(u))]
+        try: ok = framegrab.files(v, u, tmp)
+        except Exception: ok = False
+        if ok:
+            m = dict(zip(u, tmp)); out = []
+            for i, (t, s) in enumerate(zip(times, ts)):
+                f = f'{d}/g{i:04d}.png'; os.replace(m[s], f) if ts.count(s) == 1 else __import__('shutil').copyfile(m[s], f); out.append((t, f))
+            return out
+    def one(it):
+        i, t = it; f = f'{d}/g{i:04d}.png'
+        run('ffmpeg', '-v', 'error', '-nostdin', '-y', *gate.FF_THREADS, '-ss', f'{max(t, 0):.3f}', '-i', v, '-frames:v', '1', f)
+        return (t, f) if os.path.exists(f) else None
+    return [x for x in gate.pmap(one, list(enumerate(times))) if x]
 
 
 def ocr(files, lang='ko', h=H):
     """{경로: [[글, 신뢰도, x0, y0, x1, y1](픽셀, 위가 0)]}"""
     if not files: return {}
     files = list(files); r = {}
-    for i in range(0, len(files), 40):   # 한 번에 너무 많이 넘기면 Vision이 말없이 죽는다(12/09 2x-dance 120장)
-        for _ in range(2):
-            o = subprocess.run(['uv', 'run', '-q', '--no-project', '--with', 'pyobjc-framework-Vision', '--with', 'pyobjc-framework-Quartz', 'python', D + '/ocr_ko.py'] + files[i:i + 40],
-                               capture_output=True, text=True, env=dict(os.environ, OCR_LANGS=OCR_LANGS.get(lang, 'ko-KR,en-US')))
-            if not o.returncode: break
-        if o.returncode: raise RuntimeError('OCR 실행 실패: ' + (o.stderr or o.stdout)[-160:])
-        r.update(json.loads(o.stdout))
+    # 한 번에 너무 많이 넘기면 Vision이 말없이 죽는다(12/09 2x-dance 120장) → fastvision이 10장씩 나눠 동시에 돌리고 그림 내용 기준으로 캐시(12/10)
+    import fastvision
+    o = fastvision.run('ocr_ko.py', files, env=dict(os.environ, OCR_LANGS=OCR_LANGS.get(lang, 'ko-KR,en-US')), retries=1)
+    if o.returncode: raise RuntimeError('OCR 실행 실패: ' + (o.stderr or o.stdout)[-160:])
+    r.update(json.loads(o.stdout))
     return {f: [[t, c, x * W, (1 - y - bh) * h, (x + w) * W, (1 - y) * h] for t, c, x, y, w, bh in v] for f, v in r.items()}
 
 
@@ -434,10 +443,11 @@ def check(v, e, name):
     fns = [lambda: rank_len_fail(e), lambda: credit_switch_json_fail(e), lambda: sfx_fail(e, c), lambda: preview_any_fail(e, name), lambda: topic_fail(e, name),
            lambda: narr_intro_fail(e, name), lambda: copy_format_fail(e, name), lambda: rank_overlay_fail(v, e, name), lambda: credit_screen_fail(v, e, name),
            lambda: broken_audio_fail(v, e), lambda: music_overlap_fail(v, e), lambda: sub_visible_fail(v, e, name)]
-    out = []
-    for f in fns:
-        try: out.append(f())
-        except Exception as x: out.append(f'요청 검사 오류로 통과 못 함({type(x).__name__}: {str(x)[:80]})')   # 못 재면 실패(통과로 넘기지 않는다)
+    def one(f):
+        try: return f()
+        except Exception as x: return f'요청 검사 오류로 통과 못 함({type(x).__name__}: {str(x)[:80]})'   # 못 재면 실패(통과로 넘기지 않는다)
+    import gate
+    out = gate.pmap(one, fns, workers=len(fns))   # 12/10 서로 독립이라 동시에(순서는 그대로)
     return [x for x in out if x]
 
 

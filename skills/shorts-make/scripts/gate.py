@@ -4,6 +4,8 @@
 검사마다 사용자 말을 옆에 적었다. 재미와 번역 자연스러움은 여기서 판정하지 못한다."""
 import glob, hashlib, json, os, re, subprocess, sys, tempfile
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fastvision   # 12/10 Vision OCR 동시 실행 + 그림 내용 기준 캐시
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 REPO = '/Users/ram/programming/vibecoding/쇼츠'
 # 채널 이름(파일 앞글자) → (채널, 보는 사람 언어)
@@ -210,6 +212,7 @@ def fun_fail(e):
 
 
 FUN_Q = ('hook2s', 'laugh_or_wow', 'edited', 'share', 'subs_natural', 'clean_screen', 'title_match')
+NO_FAIL_Q = ('share',)   # 사용자 12/10 "소재가 약한 건 내가 보고 판단할테니까 더이상 건들지마" — share(소재 세기)는 묻고 기록만 하고 탈락 사유로 세지 않는다
 VERIFY_JUDGES = 3   # 12/07 같은 화면 재판정이 흔들림(ITZY 편) → 판정자 3명 다수결
 NATION = {'ko': '한국', 'en': '영어권', 'ja': '일본'}
 LEDGER = os.environ.get('SHORTS_VERIFY_LEDGER') or os.path.expanduser('~/.cache/shorts-verify-ledger.jsonl')
@@ -367,7 +370,7 @@ def verify_fail(v, lang=None, need_ref=False, title=None, blind_ref=None):
     if any(set(ids) & set(x.get('judges', [])) and x.get('sha256') != s for x in L): return '다른 영상의 판정자 id를 재사용함 — 지난 판정 답을 해시만 맞춰 쓰지 않는다'
     mine = lambda X: sorted(json.dumps(x, sort_keys=True) for x in X if x.get('sha256') == s)
     if mine(L) != mine(LL): return '판정 장부(영상 옆 .verify.ledger)와 전역 장부가 어긋남 — 장부를 지우거나 고치지 않는다'
-    no = [q for q in qs if sum(j['answers'][q] for j in J) < len(J) // 2 + 1]
+    no = [q for q in qs if q not in NO_FAIL_Q and sum(j['answers'][q] for j in J) < len(J) // 2 + 1]
     old = [x for x in LL if x.get('sha256') == s and set(x.get('judges', [])) != set(ids)]
     if old and any(not x.get('pass') for x in old): return '같은 영상을 판정자만 바꿔 다시 판정함 — 떨어지면 고쳐서 다시 렌더(해시가 바뀜)한 뒤 새로 판정'
     if not any(set(x.get('judges', [])) == set(ids) for x in LL):
@@ -386,17 +389,47 @@ def overlap_fail(e):
         if q[0] < p[1] - .05: return f'자막 겹침: {p[2]} / {q[2]}'
 
 
+# 12/10 속도 개선: 같은 영상 같은 프레임을 검사마다 다시 뽑지 않는다(한 gate 안에서 frames()를 3번 불렀다) — 파일 크기·수정 시각까지 같을 때만 다시 씀.
+# 여러 장은 ffmpeg를 동시에 띄워 뽑는다(-ss를 -i 앞에 둔 빠른 탐색 그대로라 뽑히는 프레임은 같다). FF_THREADS: 동시에 여럿 띄울 때 ffmpeg 하나가 코어를 다 잡지 않게.
+_MEMO = {}
+FF_THREADS = ['-threads', '2']
+
+
+def _memo(key, v, fn):
+    st = os.stat(v); k = (key, os.path.abspath(v), st.st_size, st.st_mtime_ns)
+    if k not in _MEMO: _MEMO[k] = fn()
+    return _MEMO[k]
+
+
+def pmap(fn, xs, workers=None):
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(workers or min(8, os.cpu_count() or 4)) as ex: return list(ex.map(fn, xs))
+
+
+def grab_raw(v, times, vf, size):
+    """times초마다 한 장씩 rawvideo 바이트(길이가 size가 아니면 None). 12/10 영상 한 번 디코드로 전부 뽑고 sha 기준 캐시(framegrab.py) — 안 되면 아래 예전 방식."""
+    import framegrab
+    u = sorted(set(times), key=float)
+    try: got = framegrab.raw(v, u, vf, size) if [float(x) for x in u] == sorted(float(x) for x in u) and len({float(x) for x in u}) == len(u) else None
+    except Exception: got = None
+    if got is not None:
+        m = dict(zip(u, got)); return [m[t] for t in times]
+    def one(t):
+        b = subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', *FF_THREADS, '-ss', t, '-i', v, '-frames:v', '1', '-vf', vf, '-f', 'rawvideo', '-'], capture_output=True).stdout
+        return b if len(b) == size else None
+    return pmap(one, times)
+
+
 def frames(v, n=16):
-    d = dur(v); out = []
-    for i in range(n):
-        b = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{d * (i + .5) / n:.2f}', '-i', v, '-frames:v', '1', '-vf', 'scale=270:480,format=gray',
-                            '-f', 'rawvideo', '-'], capture_output=True).stdout
-        if len(b) == 270 * 480: out.append(np.frombuffer(b, np.uint8).reshape(480, 270).astype(float))
-    return np.array(out)
+    def go():
+        d = dur(v)
+        bs = grab_raw(v, [f'{d * (i + .5) / n:.2f}' for i in range(n)], 'scale=270:480,format=gray', 270 * 480)
+        return np.array([np.frombuffer(b, np.uint8).reshape(480, 270).astype(float) for b in bs if b is not None])
+    return _memo(('frames', n), v, go)
 
 
 def dur(v):
-    return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout)
+    return _memo('dur', v, lambda: float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout))
 
 
 def video_rows(a):
@@ -475,8 +508,7 @@ def hangul_fail(v, ep=None, step=.5):
         r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', v, '-vf', f'fps={1 / step},crop=1080:{Y1 - Y0}:0:{Y0}', d + '/f_%04d.png'], capture_output=True)
         fs = sorted(glob.glob(d + '/f_*.png'))
         if not fs: return None
-        o = subprocess.run(['uv', 'run', '-q', '--no-project', '--with', 'pyobjc-framework-Vision', '--with', 'pyobjc-framework-Quartz', 'python',
-                            os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ocr_ko.py')] + fs, capture_output=True, text=True)
+        o = fastvision.run('ocr_ko.py', fs)
         if o.returncode: return 'OCR 실행 실패: ' + o.stderr[-200:]
         res = json.loads(o.stdout)
     hits = [(round(i * step, 1), hangul_hits(res[f])) for i, f in enumerate(fs)]
@@ -766,7 +798,7 @@ def credit_overlap_fail(v, ep=None):
             f = f'{d}/c{t:.1f}.png'
             run('ffmpeg', '-v', 'error', '-y', '-ss', f'{t}', '-i', v, '-frames:v', '1', f)
             if not os.path.exists(f): continue
-            o = subprocess.run(['uv', 'run', '-q', '--no-project', '--with', 'pyobjc-framework-Vision', '--with', 'pyobjc-framework-Quartz', 'python', D + '/ocr_ko.py', f], capture_output=True, text=True)
+            o = fastvision.run('ocr_ko.py', [f])
             if o.returncode: return 'OCR 실행 실패(출처 줄 겹침 검사): ' + o.stderr[-80:]
             hits += [f'{t:.0f}초 "{h[:16]}"' for h in credit_overlap_hits(json.loads(o.stdout)[f], c)]
     if hits: return '출처 줄이 다른 글자와 겹침: ' + ', '.join(hits[:3]) + ' — 제목 아래 끝과 영상 칸 사이 빈자리에 두거나 제목을 올린다(사용자 12/08)'
@@ -819,7 +851,7 @@ def watermark_fail(v, ep=None):
     with tempfile.TemporaryDirectory() as d:
         run('ffmpeg', '-v', 'error', '-y', '-ss', '0.3', '-i', v, '-frames:v', '1', d + '/f.png')
         if not os.path.exists(d + '/f.png'): return None
-        o = subprocess.run(['uv', 'run', '-q', '--no-project', '--with', 'pyobjc-framework-Vision', '--with', 'pyobjc-framework-Quartz', 'python', D + '/ocr_ko.py', d + '/f.png'], capture_output=True, text=True)
+        o = fastvision.run('ocr_ko.py', [d + '/f.png'])
         if o.returncode:   # OCR을 못 돌리면 통과시키지 않고 눈으로 본 기록을 요구한다(12/07 검수 8)
             try: eye = json.load(open(v + '.review.json')).get('watermark_eye', '')
             except Exception: eye = ''
@@ -885,12 +917,11 @@ def box_cover_ratio(a):
 
 
 def frames_hi(v, n=24):
-    d = dur(v); out = []
-    for i in range(n):
-        b = subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-ss', f'{d * (i + .5) / n:.2f}', '-i', v, '-frames:v', '1', '-vf', 'scale=540:960,format=gray',
-                            '-f', 'rawvideo', '-'], capture_output=True).stdout
-        if len(b) == 540 * 960: out.append(np.frombuffer(b, np.uint8).reshape(960, 540))
-    return np.array(out)
+    def go():
+        d = dur(v)
+        bs = grab_raw(v, [f'{d * (i + .5) / n:.2f}' for i in range(n)], 'scale=540:960,format=gray', 540 * 960)
+        return np.array([np.frombuffer(b, np.uint8).reshape(960, 540) for b in bs if b is not None])
+    return _memo(('frames_hi', n), v, go)
 
 
 def box_cover_fail(v, ep=None, a=None):
@@ -929,7 +960,7 @@ def ui_zone_fail(v, ep=None, step=1.0):
         run('ffmpeg', '-v', 'error', '-nostdin', '-y', '-i', v, '-vf', f'fps={1 / step},crop=1080:{H - y0}:0:{y0}', d + '/u_%04d.png')
         fs = sorted(glob.glob(d + '/u_*.png'))
         if not fs: return None
-        o = subprocess.run(['uv', 'run', '-q', '--no-project', '--with', 'pyobjc-framework-Vision', '--with', 'pyobjc-framework-Quartz', 'python', D + '/ocr_ko.py'] + fs, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        o = fastvision.run('ocr_ko.py', fs)
         if o.returncode: return 'OCR 실행 실패(아래 UI 자리 검사): ' + o.stderr[-80:]
         res = json.loads(o.stdout)
     hits = [(round(i * step, 1), h) for i, f in enumerate(fs) for h in ui_zone_hits(res[f], ours, H, y0)[:1]]
@@ -949,39 +980,55 @@ def check(v, ep=None, mix=None, blind_ref=None):
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')
-    f += picture_fail(frames(v))                                # "틀자마자 개최악", "가운데정렬"
-    r = run('python3', f'{D}/layout_check.py', v)               # "가운데보다 좀 더 올리라고"
-    if r.returncode: add('세로 배치: ' + '; '.join(l.strip() for l in r.stdout.splitlines() if 'FAIL 가' in l)[:160])
-    import mix_check, level_out
-    add(mix_check.check(v, mix or v + '.mix.json'))             # "비지엠왤케작음 ?", "왜 새로배경음악을까 ?"
-    tp = level_out.true_peak(v); lo, hi = level_out.spread(v)   # "소리는 ?"
-    if tp > -1: add(f'소리 최대 {tp:.1f}dBTP(-1 넘음)')
-    if lo != lo: add('들리는 소리가 없음(-45LUFS 넘는 초가 0) — 원본 소리·배경음악이 빠졌다')
-    if hi - lo > 9: add(f'장면별 소리 크기 차이 {hi - lo:.1f}dB(9 넘음)')
-    make = os.path.exists(ep) and 'segments' in json.load(open(ep)) and not json.load(open(ep)).get('renderer')  # make_short.py 편만(cues.json)
-    if make:                                                    # 효과음 하나하나·순위 전환·자막·배경음악 끊김
+    # 12/10 속도 개선: 아래 검사들은 서로 기다릴 일이 없어 동시에 돌린다(예전엔 한 줄씩 차례로 2~3분, 부하 높을 때 9분).
+    # 실패 문구와 순서는 예전과 같다(각 검사가 낸 문구를 원래 순서대로 붙인다).
+    E = json.load(open(ep)) if os.path.exists(ep) else None
+    def t_picture(): return picture_fail(frames(v))            # "틀자마자 개최악", "가운데정렬"
+    def t_layout():
+        r = run('python3', f'{D}/layout_check.py', v)           # "가운데보다 좀 더 올리라고"
+        return ['세로 배치: ' + '; '.join(l.strip() for l in r.stdout.splitlines() if 'FAIL 가' in l)[:160]] if r.returncode else []
+    def t_sound():
+        import mix_check, level_out
+        o = [mix_check.check(v, mix or v + '.mix.json')]        # "비지엠왤케작음 ?", "왜 새로배경음악을까 ?"
+        tp = level_out.true_peak(v); lo, hi = level_out.spread(v)   # "소리는 ?"
+        if tp > -1: o.append(f'소리 최대 {tp:.1f}dBTP(-1 넘음)')
+        if lo != lo: o.append('들리는 소리가 없음(-45LUFS 넘는 초가 0) — 원본 소리·배경음악이 빠졌다')
+        if hi - lo > 9: o.append(f'장면별 소리 크기 차이 {hi - lo:.1f}dB(9 넘음)')
+        return o
+    make = E is not None and 'segments' in E and not E.get('renderer')  # make_short.py 편만(cues.json)
+    def t_rank_list():
         try: _c = json.load(open(os.path.splitext(v)[0] + '.cues.json'))
         except Exception: _c = {}
-        add(rank_list_fail(json.load(open(ep)), _c))            # 12/09 "순위가 다 안 끝났는데 순위 텍스트가 없어지는 애들이 있다"
+        return [rank_list_fail(json.load(open(ep)), _c)]       # 12/09 "순위가 다 안 끝났는데 순위 텍스트가 없어지는 애들이 있다"
+    def t_qa():
         r = run('python3', f'{D}/qa_short.py', v)
-        if r.returncode: add('qa_short: ' + '; '.join(l.strip() for l in (r.stdout + r.stderr).splitlines() if '실패' in l)[:200])
-        r = run('python3', f'{D}/sub_face.py', 'check', v)       # 12/05 "자막위치가 진짜너무병신" — 자막이 눈·코 위
-        if r.returncode: add('자막이 얼굴 위: ' + r.stdout.strip().splitlines()[-1][:160])
+        return ['qa_short: ' + '; '.join(l.strip() for l in (r.stdout + r.stderr).splitlines() if '실패' in l)[:200]] if r.returncode else []
+    def t_sub_face():
+        r = run('python3', f'{D}/sub_face.py', 'check', v)      # 12/05 "자막위치가 진짜너무병신" — 자막이 눈·코 위
+        return ['자막이 얼굴 위: ' + r.stdout.strip().splitlines()[-1][:160]] if r.returncode else []
+    def t_cover_face():
         r = run('python3', f'{D}/cover_face.py', 'check', v, '--ep', ep)   # 12/09 순위 목록·말풍선이 고양이 귀·팬 얼굴·아기 이마를 덮어 판정 3편 탈락
-        if r.returncode: add('글자 상자가 머리 위: ' + '; '.join(l.strip() for l in r.stdout.strip().splitlines()[-4:])[:300])
-    if os.path.exists(ep):                                      # 어느 렌더러든 컷은 문장 끝에서(12/05 "사람이 말을 하다가 말어", "항상 문장끝으로")
+        return ['글자 상자가 머리 위: ' + '; '.join(l.strip() for l in r.stdout.strip().splitlines()[-4:])[:300]] if r.returncode else []
+    def t_speech():                                             # 어느 렌더러든 컷은 문장 끝에서(12/05 "사람이 말을 하다가 말어", "항상 문장끝으로")
         r = run('python3', f'{D}/speech_snap.py', ep)
-        if r.returncode: add('말 잘린 컷: ' + '; '.join(l.strip() for l in r.stdout.splitlines() if '한가운데' in l)[:200] + ' → speech_snap.py --fix')
-    add(faceless_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/06 얼굴 없는 컷
-    add(hangul_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/06 원본 한글 자막 남음
-    add(black_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/06 vb15 검은 화면
-    add(tail_fail(v, mix))                                      # 12/05 karina-santa 곡 중간 끊김
-    add(watermark_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))
-    add(credit_overlap_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/08 출처 줄이 제목과 겹침   # 12/05 팬 직캠 워터마크
-    add(box_cover_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))   # 12/09 cm-refmorgan "자막으로 왜 화면 대부분을 가리지"
-    add(ui_zone_fail(v, json.load(open(ep)) if os.path.exists(ep) else None))    # 12/09 쇼츠 아래 UI 자리 자막(유튜브 공식 안전 영역)
-    import req_checks                                           # 12/09 사이트 수정 요청 29건(references/fix-requests-1209.md) 기계 검사 13종
-    for m in req_checks.check(v, json.load(open(ep)) if os.path.exists(ep) else {}, os.path.basename(v).rsplit('.', 1)[0]): add(m)
+        return ['말 잘린 컷: ' + '; '.join(l.strip() for l in r.stdout.splitlines() if '한가운데' in l)[:200] + ' → speech_snap.py --fix'] if r.returncode else []
+    def t_req():
+        import req_checks                                       # 12/09 사이트 수정 요청 29건(references/fix-requests-1209.md) 기계 검사 13종
+        return req_checks.check(v, E if E is not None else {}, os.path.basename(v).rsplit('.', 1)[0])
+    tasks = [t_picture, t_layout, t_sound]
+    if make: tasks += [t_rank_list, t_qa, t_sub_face, t_cover_face]   # 효과음 하나하나·순위 전환·자막·배경음악 끊김
+    if E is not None: tasks.append(t_speech)
+    tasks += [lambda: [faceless_fail(v, E)],                    # 12/06 얼굴 없는 컷
+              lambda: [hangul_fail(v, E)],                      # 12/06 원본 한글 자막 남음
+              lambda: [black_fail(v, E)],                       # 12/06 vb15 검은 화면
+              lambda: [tail_fail(v, mix)],                      # 12/05 karina-santa 곡 중간 끊김
+              lambda: [watermark_fail(v, E)],                   # 12/05 팬 직캠 워터마크
+              lambda: [credit_overlap_fail(v, E)],              # 12/08 출처 줄이 제목과 겹침
+              lambda: [box_cover_fail(v, E)],                   # 12/09 cm-refmorgan "자막으로 왜 화면 대부분을 가리지"
+              lambda: [ui_zone_fail(v, E)],                     # 12/09 쇼츠 아래 UI 자리 자막(유튜브 공식 안전 영역)
+              t_req]
+    for ms in pmap(lambda t: t(), tasks, workers=len(tasks)):
+        for m in ms: add(m)
     add(review_fail(v))                                         # "보내기 전에 봐"
     _e = json.load(open(ep)) if os.path.exists(ep) else {}
     add(verify_fail(v, ch[1], need_ref=bool(isinstance(_e.get('source_urls'), dict) and _e['source_urls'].get('reference')), title=title_text(_e) if _e else None, blind_ref=blind_ref or os.environ.get('SHORTS_BLIND_REF')))                                     # 12/06 "개노잼", "왜 못 잡아"

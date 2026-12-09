@@ -18,11 +18,15 @@ HALF = 55           # 자막 한 줄 박스 반 높이
 CASC = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
 
 
-def faces(v, t):
+def gray_at(v, t):
     with tempfile.TemporaryDirectory() as d:
         f = os.path.join(d, 'f.jpg')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{t:.3f}', '-i', v, '-frames:v', '1', f], check=True)
-        g = cv2.cvtColor(cv2.imread(f), cv2.COLOR_BGR2GRAY)
+        subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-threads', '2', '-ss', f'{t:.3f}', '-i', v, '-frames:v', '1', f], check=True)
+        return cv2.cvtColor(cv2.imread(f), cv2.COLOR_BGR2GRAY)
+
+
+def faces(v, t, g=None):
+    g = gray_at(v, t) if g is None else g
     # 얼굴 상자 위 15%는 이마라 자막이 걸려도 된다 → 눈썹~턱만 센다
     return [(x, y + int(h * 0.15), x + w, y + h) for x, y, w, h in CASC.detectMultiScale(g, 1.1, 6, minSize=(120, 120))]
 
@@ -57,10 +61,12 @@ def scan(v):
     for i, s in enumerate(c['subs']):
         if s.get('style') == 'animlabel':  # 원본 이름표를 같은 자리에 다시 쓴 것(12/05) — 자리를 옮기면 원본과 어긋난다
             continue
-        fs = []
-        for k in range(4):  # haar는 한 장에서 놓치기 쉬워 4장을 합친다
-            t = s['a'] + (s['b'] - s['a']) * (k + 0.5) / 4
-            fs += faces(v, min(t, s['b'] - 0.05))
+        # haar는 한 장에서 놓치기 쉬워 4장을 합친다(12/10 4장을 동시에 뽑는다 — 같은 프레임, 얼굴 찾기는 차례로)
+        from concurrent.futures import ThreadPoolExecutor
+        ts = [min(s['a'] + (s['b'] - s['a']) * (k + 0.5) / 4, s['b'] - 0.05) for k in range(4)]
+        with ThreadPoolExecutor(4) as ex:
+            gs = list(ex.map(lambda t: gray_at(v, t), ts))
+        fs = sum((faces(v, t, g) for t, g in zip(ts, gs)), [])
         if hit(fs, center(s), xr=xrange_(s)):
             bad.append((i, s, fs))
     return c, bad
@@ -81,7 +87,15 @@ def fix(ep, v):
     if not bad:
         print('FACE PASS 고칠 것 없음'); return 0
     cfg = json.load(open(ep))
-    starts = [0.0] + list(c['cuts']) + [c['total']]  # cuts에는 0이 없다
+    cuts = list(c['cuts'])
+    rs = c.get('rank_starts')
+    if rs and len(rs) == len(cfg['segments']):  # 12/08 tw21: end_card가 있으면 cuts 끝에 마지막 구간 끝이 붙어 아래 짝 나누기가 엉뚱한 구간을 고쳤다 → 구간 시작을 그대로 쓴다
+        cuts = list(rs[1:])
+    elif rs and len(rs) == len(cfg['segments']) - 1 and not cfg['segments'][0].get('rank'):  # 12/09 vetdog5: 순위 없는 맨 앞 미리보기는 rank_starts에 없어 한 칸씩 밀렸다
+        cuts = list(rs)
+    elif len(cuts) > len(cfg['segments']) - 1:  # 검은 전환 화면이 있으면 컷이 (구간 끝, 전환 끝) 쌍으로 적힌다 → 전환 끝만 구간 시작
+        cuts = cuts[1::2]
+    starts = [0.0] + cuts + [c['total']]  # cuts에는 0이 없다
     top = c['top']
     changed = set()
     for i, s, fs in bad:
@@ -92,6 +106,8 @@ def fix(ep, v):
         cy = next((y for y in cands if not hit(fs, y) and y <= SAFE_BOTTOM - 45), cands[-1])
         seg['line_y'] = cy = int(cy)
         seg['sub_y'] = cy - 130
+        if s.get('style') in ('narr', 'narry'):  # 설명 자막은 line_y가 아니라 narr_y를 읽는다(make_short.py)
+            seg['narr_y'] = cy
         changed.add(k)
         print(f'  구간 {k}: 자막 가운데 y {center(s)} → {cy}')
     json.dump(cfg, open(ep, 'w'), ensure_ascii=False, indent=1)

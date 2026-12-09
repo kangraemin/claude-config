@@ -56,12 +56,12 @@ def yolo_heads(img, vis):
 def heads_all(paths):
     """그림들(1080x1920 완성 화면) → {경로: [[x0,y0,x1,y1,종류,신뢰도],..]}."""
     vis = {}
-    for i in range(0, len(paths), 60):
-        o = subprocess.run(['uv', 'run', '-q', '--no-project', '--with', 'pyobjc-framework-Vision', '--with', 'pyobjc-framework-Quartz',
-                            'python', D + '/vision_heads.py', *paths[i:i + 60]], capture_output=True, text=True)
-        if o.returncode:
-            raise SystemExit('COVER FAIL Vision 실행 실패: ' + o.stderr[-200:])
-        vis.update(json.loads(o.stdout))
+    sys.path.insert(0, D)
+    import fastvision   # 12/10 Vision을 몇 묶음으로 동시에 돌리고 그림 내용 기준으로 캐시(결과 같음)
+    o = fastvision.run('vision_heads.py', paths, chunk=15, retries=0)
+    if o.returncode:
+        raise SystemExit('COVER FAIL Vision 실행 실패: ' + o.stderr[-200:])
+    vis.update(json.loads(o.stdout))
     out = {}
     for p in paths:
         v = [h for h in vis.get(p, []) if h[2] - h[0] >= 30 and h[3] - h[1] >= 30]

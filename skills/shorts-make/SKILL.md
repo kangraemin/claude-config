@@ -18,6 +18,7 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
 - `qa_short.py` 3·4단계 자동 검사(세로 가운데, 자막, 효과음)
 - `daily_trend.py`, `tiktok_daily.py`, `daily_learn.sh` 매일 학습
 - `gate.py`(+`test_gate.py`) 보내기 전 통합 검사, `layout_check.py` 세로 배치, `mix_check.py` 배경음악 크기, `level_out.py` 장면별 소리 맞춤, `sfx_level.py` 효과음 크기
+- 12/10 속도: 렌더는 VideoToolbox 인코딩(조각 q85·최종 q80, VMAF libx264 이상)으로 52초→20초, gate는 검사 동시 실행·`framegrab.py` 한 번 디코드·`fastvision.py` 상주 Vision+캐시로 70~171초→15~31초(5편 실패 문구 같음). 예전 인코딩은 `SHORTS_VENC=x264`
 - `tiktok_find.py` 틱톡 후보 찾기·다운로드 허용 확인, `top_comments.py` 원본 인기 댓글
 - 렌더러: `build_fancam.py` 직캠, `build_gamuri.py` 한국인 타겟, `build_copy.py`·`build_raw.py`·`compare3.py` 참고 3종 비교, `copy_<채널>_*.py` 채널 복제(아래 "참고 영상 3종 비교")
 - `douyin.py` 더우인 영상 찾기·받기(로그인 없이 바이두 site:douyin.com 검색 → 영상 페이지 <video> 주소 curl, 12/05. 더우인 웹 검색은 로그인 필수, +82 문자 로그인은 '앱으로 로그인'으로 막힘). `find "汉服 喷火"`, `get <id> --out dir`
