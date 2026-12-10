@@ -55,11 +55,13 @@ def text_img(text, style, max_w=1000):
     from PIL import ImageFilter
     size = {'think': 59, 'narr': 60, 'say': 64}[style]
     font = ImageFont.truetype(F_SUB, size)
-    while font.getlength(text) > max_w and size > 30:
+    while max(font.getlength(x) for x in text.split('\n')) > max_w and size > 30:   # 12/10 '\n'이면 두 줄(긴 대사가 30px까지 줄어들던 것)
         size -= 2
         font = ImageFont.truetype(F_SUB, size)
     sw = {'think': 4, 'narr': 0, 'say': 5}[style]
-    l, t, r, b = font.getbbox(text, stroke_width=sw)
+    ml = '\n' in text
+    _d0 = ImageDraw.Draw(Image.new('RGBA', (8, 8)))
+    l, t, r, b = (int(v) for v in (_d0.multiline_textbbox((0, 0), text, font=font, stroke_width=sw, align='center', spacing=10) if ml else font.getbbox(text, stroke_width=sw)))
     pad = 30
     im = Image.new('RGBA', (r - l + pad * 2, b - t + pad * 2), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -68,10 +70,10 @@ def text_img(text, style, max_w=1000):
         d.rounded_rectangle([pad - 18, pad - 14, im.width - pad + 18, im.height - pad + 14], 16, fill=(0, 0, 0, 235))
     else:   # 참고 노랑 자막 뒤 옅은 그림자
         sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
-        ImageDraw.Draw(sh).text((pad - l + 3, pad - t + 4), text, font=font, fill=(0, 0, 0, 170), stroke_width=sw + 2, stroke_fill=(0, 0, 0, 170))
+        ImageDraw.Draw(sh).text((pad - l + 3, pad - t + 4), text, font=font, fill=(0, 0, 0, 170), stroke_width=sw + 2, stroke_fill=(0, 0, 0, 170), **({'align': 'center', 'spacing': 10} if ml else {}))
         im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(3)))
         d = ImageDraw.Draw(im)
-    d.text((pad - l, pad - t), text, font=font, fill=color, stroke_width=sw, stroke_fill=(0, 0, 0))
+    d.text((pad - l, pad - t), text, font=font, fill=color, stroke_width=sw, stroke_fill=(0, 0, 0), **({'align': 'center', 'spacing': 10} if ml else {}))
     if style == 'think':  # 참고 속마음 자막만 기울임(초록 상자 글자는 똑바로)
         k = 0.18
         im = im.transform((im.width + int(im.height * k), im.height), Image.AFFINE,
@@ -92,7 +94,7 @@ def sfx_gain(path, ss, target):
     return min(target - (max(ms) if ms else -20), -3 - float(pk[0]) if pk else 0)
 
 
-def base_png(title, path, credit=''):
+def base_png(title, path, credit='', gap=14, draw_credit=True):
     """제목 두 줄 + 출처 줄. 12/08 사용자 "겹치자나": 출처 줄이 제목 둘째 줄 아래 끝에 붙어 겹쳤다.
     출처 줄은 제목 아래 끝과 영상 칸 위 사이에 두고, 자리가 모자라면 제목 두 줄을 그만큼 위로 올린다(겹치면 렌더 거부)."""
     im = Image.new('RGB', (W, H), (0, 0, 0)); d = ImageDraw.Draw(im)
@@ -111,17 +113,30 @@ def base_png(title, path, credit=''):
         cl, ct, cr, cb = cf.getbbox(credit)
         ch = cb - ct + 4                                   # 테두리 2px 위아래
         bottom = max(y + bb for _, _, _, y, _, bb, _ in lines)   # 제목 글자 아래 끝(ㅋ 받침 포함)
-        need = bottom + 14 + ch + 10 - BOX_Y               # 제목-출처 14px, 출처-영상 10px
+        need = bottom + gap + ch + 10 - BOX_Y              # 제목-출처 gap(기본 14px, 편 json credit_gap), 출처-영상 10px
         if need > 0:
             for x in lines: x[3] -= need
             bottom -= need
-        cy = bottom + 14 + 2 - ct
+        cy = bottom + gap + 2 - ct
         if min(y + tt for _, _, _, y, tt, _, _ in lines) < 20: raise SystemExit('제목·출처 줄이 화면 위로 넘침')
     for line, f, x, y, t, b, i in lines:
         d.text((x, y), line, font=f, fill=TITLE_YELLOW if i == 0 else WHITE)
     if cf:
         assert cy + ct - 2 >= bottom + 10 and cy + cb + 2 <= BOX_Y - 6, '출처 줄이 제목·영상과 겹침'
-        d.text(((W - (cr - cl)) / 2 - cl, cy), credit, font=cf, fill=(235, 235, 235), stroke_width=2, stroke_fill=(0, 0, 0))
+        if draw_credit:
+            d.text(((W - (cr - cl)) / 2 - cl, cy), credit, font=cf, fill=(235, 235, 235), stroke_width=2, stroke_fill=(0, 0, 0))
+    im.save(path)
+    return (cy, cf.size) if cf else None
+
+
+def credit_png(credit, cy, size, path):
+    """구간별 출처 줄(12/09 사용자 "영상바뀔때마다 바꾸라고"): base_png가 잡은 높이·글자 크기 그대로 투명 그림 한 장."""
+    cf = ImageFont.truetype(F_SUB, size)
+    while cf.getlength(credit) > 960 and cf.size > 20:
+        cf = ImageFont.truetype(F_SUB, cf.size - 2)
+    im = Image.new('RGBA', (W, BOX_Y), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    cl, ct, cr, cb = cf.getbbox(credit)
+    d.text(((W - (cr - cl)) / 2 - cl, cy), credit, font=cf, fill=(235, 235, 235), stroke_width=2, stroke_fill=(0, 0, 0))
     im.save(path)
 
 
@@ -180,6 +195,8 @@ def draw_missing(ep, epdir):
 def main():
     ep_path = sys.argv[1]
     ep = json.load(open(ep_path))
+    global BOX_Y, BOX_H   # 편마다 영상 칸 위치·높이(기본 490/990, 12/08 cm5는 영상 높이 60% 이상으로 키움)
+    BOX_Y, BOX_H = ep.get('box_y', BOX_Y), ep.get('box_h', BOX_H)
     epdir = os.path.dirname(os.path.abspath(ep_path))
     work = os.path.expanduser(ep['work'])
     for s in ep['segments']:
@@ -191,11 +208,12 @@ def main():
         ep['style_refs'] = [os.path.join(work, x) for x in ep.get('style_refs', [])]
         return draw_missing(ep, work)
     with tempfile.TemporaryDirectory() as tmp:
-        parts, t, overlays, sfxs, reals = [], 0.0, [], [], []
+        parts, t, overlays, sfxs, reals, seg_credits = [], 0.0, [], [], [], []
         for i, s in enumerate(ep['segments']):
             o = os.path.join(tmp, f'seg{i:02d}.mp4')
             d = seg_video(ep, s, o, tmp)
             parts.append(o)
+            if s.get('credit'): seg_credits.append((s['credit'], t, t + d))
             if s['type'] == 'real':
                 reals.append((s['src'][0], s['src'][1], t))
             for sub in s.get('subs', []):
@@ -224,7 +242,14 @@ def main():
         body = os.path.join(tmp, 'body.mp4')
         run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', body])
         base = os.path.join(tmp, 'base.png')
-        base_png(ep['title'], base, ep.get('credit', ''))
+        if seg_credits:   # 구간마다 그 구간 원본 출처 한 줄(가장 긴 줄로 제목 자리를 잡고 그림은 구간별로 덮음)
+            longest = max((c for c, _, _ in seg_credits), key=len)
+            cy, csz = base_png(ep['title'], base, longest, ep.get('credit_gap', 14), draw_credit=False)
+            for k, (c, a, b) in enumerate(seg_credits):
+                cp = os.path.join(tmp, f'credit{k:02d}.png'); credit_png(c, cy, csz, cp)
+                overlays.insert(0, (cp, a, b - 0.001 if k < len(seg_credits) - 1 else b, 0, 0))
+        else:
+            base_png(ep['title'], base, ep.get('credit', ''), ep.get('credit_gap', 14))
         inputs = ['-loop', '1', '-t', f'{total}', '-i', base, '-i', body]
         fc = f'[0][1]overlay=0:{BOX_Y}:shortest=1[v0]'
         for k, (png, a, b, x, y) in enumerate(overlays):
