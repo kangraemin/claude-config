@@ -25,7 +25,29 @@ def gray_at(v, t):
         return cv2.cvtColor(cv2.imread(f), cv2.COLOR_BGR2GRAY)
 
 
+YUNET = os.path.expanduser('~/.cache/yunet_2023mar.onnx')  # 12/10 haar(정면만)가 옆·아래 보는 얼굴을 놓쳐 자막이 얼굴을 다 가렸는데 FACE PASS → YuNet 먼저
+YUNET_URL = 'https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx'
+
+
+def yunet_faces(v, t):
+    if not os.path.exists(YUNET):
+        subprocess.run(['curl', '-sSL', '-o', YUNET, YUNET_URL])
+    if not os.path.exists(YUNET) or os.path.getsize(YUNET) < 100000:
+        return None
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, 'f.jpg')
+        subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-threads', '2', '-ss', f'{t:.3f}', '-i', v, '-frames:v', '1', f], check=True)
+        im = cv2.imread(f)
+    det = cv2.FaceDetectorYN.create(YUNET, '', (im.shape[1], im.shape[0]), 0.6, 0.3, 5000)
+    _, r = det.detect(im)
+    return [] if r is None else [(int(x), int(y + h * 0.12), int(x + w), int(y + h)) for x, y, w, h, *_ in r]
+
+
 def faces(v, t, g=None):
+    if g is None:
+        y = yunet_faces(v, t)
+        if y is not None:
+            return y
     g = gray_at(v, t) if g is None else g
     # 얼굴 상자 위 15%는 이마라 자막이 걸려도 된다 → 눈썹~턱만 센다
     return [(x, y + int(h * 0.15), x + w, y + h) for x, y, w, h in CASC.detectMultiScale(g, 1.1, 6, minSize=(120, 120))]
