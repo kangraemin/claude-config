@@ -292,6 +292,11 @@ case('쓰지 말라고 한 곡(Dreamer)', '쓰지 말라고 한 곡' in str(gate
 case('라이선스 없는 곡(Buttercup Content ID 차단)', 'Content ID' in str(gate.bgm_fail({'bgm': 'assets/bgm-buttercup.mp3', 'bgm_why': 'x'}, 'zzlic-test')), True)
 case('라이선스 없는 곡(RADWIMPS)', 'Content ID' in str(gate.bgm_fail({'bgm': 'episodes/assets/bgm-sparkle-radwimps.mp3', 'bgm_why': 'x'}, 'zzlic-test')), True)
 case('라이선스 있는 곡(Kevin MacLeod CC BY)', gate.bgm_fail({'bgm': 'assets/bgm-fluffing-a-duck.mp3', 'bgm_why': 'x'}, 'zzlic-test'), False)
+# 12/10 사이트 '배경음악 바꾸기'로 사용자가 직접 고른 곡(bgm_user_pick): 반복·참고 곡 검사만 예외, 금지·라이선스는 그대로
+case('사용자가 고른 곡도 금지 곡이면 막음', '쓰지 말라고 한 곡' in str(gate.bgm_fail({'bgm': 'assets/bgm-dreamer.mp3', 'bgm_why': 'x', 'bgm_user_pick': 'bgm-dreamer.mp3'}, 'zzlic-test')), True)
+case('사용자가 고른 곡도 라이선스 없으면 막음', 'Content ID' in str(gate.bgm_fail({'bgm': 'assets/bgm-buttercup.mp3', 'bgm_why': 'x', 'bgm_user_pick': 'bgm-buttercup.mp3'}, 'zzlic-test')), True)
+case('사용자가 고른 곡은 참고 곡이 아니어도 통과', gate.ref_bgm_fail(dict(_rb, bgm='assets/bgm-carefree.mp3', bgm_user_pick='bgm-carefree.mp3', bgm_credit='Kevin MacLeod Carefree')), False)
+case('user_pick이 지금 곡과 다르면 참고 곡 검사 그대로', bool(gate.ref_bgm_fail(dict(_rb, bgm='assets/bgm-hustle.mp3', bgm_user_pick='bgm-carefree.mp3', bgm_credit='Kevin MacLeod Hustle'))), True)
 case('참고 곡을 씀', gate.ref_bgm_fail(dict(_rb, ref_bgm={'title': 'Buttercup', 'found_by': 'shazamio'}, bgm_credit='Jack Stauber - Buttercup')), False)
 case('라이선스 없는 참고 곡을 이유 적고 라이선스 곡으로 바꿈', gate.ref_bgm_fail(dict(_rb, ref_bgm={'title': 'Buttercup', 'found_by': 'shazamio', 'swap_why': '12/10 Content ID 전 세계 차단'}, bgm_credit='Kevin MacLeod Sneaky Snitch')), False)
 case('라이선스 있는 참고 곡을 이유 적고 바꿈', bool(gate.ref_bgm_fail(dict(_rb, ref_bgm={'title': 'Monkeys Spinning Monkeys', 'found_by': 'shazamio', 'swap_why': '그냥 다른 곡이 좋아서 바꿈'}, bgm_credit='Kevin MacLeod Carefree'))), True)

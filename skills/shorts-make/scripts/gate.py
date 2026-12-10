@@ -70,6 +70,7 @@ def bgm_fail(e, name):
     if pool[k].get('license') not in BGM_LICENSES and not pool[k].get('user_order'):   # user_order: 사용자가 콕 집어 '이 곡 써'라고 한 곡만(12/10 '슬픈거나 감동은 이걸로 bgm써', '스킬에 다 학습시켜놨더만')   # 12/10 Buttercup Content ID 전 세계 차단(jp-baby-laugh-rank): 라이선스 기록 있는 곡만
         return f'배경음악 {k}는 라이선스 기록(bgm.json license: CC BY·CC0·Public Domain)이 없는 곡 — Content ID 차단 위험(12/10 Buttercup 전 세계 차단)'
     if not e.get('bgm_why'): return '배경음악 고른 이유(bgm_why: 이 편 분위기 ↔ 곡 분위기) 없음'
+    if e.get('bgm_user_pick') == k: return None   # 12/10 사용자가 고르기 사이트 '배경음악 바꾸기'에서 직접 고른 곡(fix.bgm → fix_fast.py): 같은 채널 반복 검사만 예외, 금지·라이선스·이유 검사는 위에서 그대로
     if pool[k].get('ref_fixed'): return None   # 참고 채널이 한 곡으로 고정한 포맷(치앙마이 Buttercup, 사용자 12/06) — 반복 검사 면제
     pre = re.match(r'(fr3|[a-z]+)', name).group(1)
     eps = [f for f in os.listdir(f'{REPO}/episodes') if f.endswith('.json') and re.match(r'(fr3|[a-z]+)', f).group(1) == pre and f[:-5] != name]
@@ -833,6 +834,8 @@ def ref_bgm_fail(e):
     bgm_credit에 그 곡 이름이 들어 있어야 한다. 곡을 못 찾았으면 ref_bgm.unknown에 시도한 방법. 비슷한 무료곡으로 대체하지 않는다."""
     if not (isinstance(e.get('source_urls'), dict) and e['source_urls'].get('reference')) or not e.get('bgm'): return None
     r = e.get('ref_bgm') or {}
+    _b = e['bgm'].get('file') if isinstance(e['bgm'], dict) else e['bgm']
+    if e.get('bgm_user_pick') and e['bgm_user_pick'] == os.path.basename(str(_b)): return None   # 12/10 사용자가 사이트에서 직접 고른 곡은 참고 곡 대신 써도 된다(bgm_user_pick = 지금 곡 파일일 때만)
     if r.get('title'):
         if len(str(r.get('found_by', ''))) < 4: return 'ref_bgm.found_by(곡 이름을 찾은 방법) 없음'
         if r['title'].lower() not in str(e.get('bgm_credit', '')).lower():
