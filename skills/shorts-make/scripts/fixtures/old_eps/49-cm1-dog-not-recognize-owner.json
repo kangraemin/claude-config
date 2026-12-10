@@ -1,0 +1,271 @@
+{
+ "format": "안녕! 치앙마이 포맷(실제 영상 ↔ 같은 구도 Codex 흑백 선화), 렌더러 ~/.claude/skills/shorts-make/scripts/copy_chiangmai.py",
+ "source_urls": {
+  "src": "https://www.tiktok.com/@readams055/video/7518363044242541855",
+  "who": "readams055",
+  "views": 162800,
+  "likes": 32100,
+  "dl": "yes",
+  "why": "주인을 못 알아보고 트럭 밑에 숨었다가 전력 질주로 도망, 덤불에 숨는 반전 웃음"
+ },
+ "work": "/private/tmp/claude-502/s/614586018922/scratchpad/cm1-dog-not-recognize-owner",
+ "src": "src.mp4",
+ "out": "cm1-dog-not-recognize-owner.mp4",
+ "title": [
+  "주인을 못 알아본 강아지",
+  "결국 도망감ㅋㅋ"
+ ],
+ "bgm": "episodes/assets/bgm-investigations.mp3",
+ "bgm_db": -14,
+ "style_refs": [
+  "style1.png",
+  "style2.png"
+ ],
+ "segments": [
+  {
+   "type": "real",
+   "src": [
+    0.6,
+    2.2
+   ],
+   "crop_y": 250,
+   "subs": [
+    [
+     0,
+     1.6,
+     "*주인 보자마자 얼어붙음*",
+     "narr",
+     {
+      "y": 1200
+     }
+    ],
+    [
+     0.25,
+     1.6,
+     "(저 사람 누구야...?)",
+     "think",
+     {
+      "x": 540,
+      "y": 620
+     }
+    ]
+   ],
+   "zoom": [
+    490,
+    560,
+    1.8
+   ]
+  },
+  {
+   "type": "draw",
+   "at": 1.8,
+   "crop_y": 250,
+   "img": "d1_draw.png",
+   "dur": 1.6,
+   "subs": [
+    [
+     0,
+     1.6,
+     "(누... 누구세요?)",
+     "think",
+     {
+      "x": 540,
+      "y": 640
+     }
+    ]
+   ],
+   "zoom": [
+    0.42,
+    0.32,
+    1.7
+   ],
+   "sfx": [
+    [
+     "refboing_0",
+     0.5,
+     "선화 속 물음표 띄운 강아지(참고 8LS 띠용)"
+    ]
+   ],
+   "scene": "A black-and-tan short-haired dog stands frozen in the middle of a wide driveway, staring straight ahead with huge wide suspicious eyes, ears up, one front paw lifted; a big question mark and a sweat drop above its head. Keep the trucks, green utility vehicle and paved driveway layout."
+  },
+  {
+   "type": "real",
+   "src": [
+    2.2,
+    5
+   ],
+   "crop_y": 0,
+   "subs": [
+    [
+     0.2,
+     1.4,
+     "(일단 숨자...)",
+     "think",
+     {
+      "x": 540,
+      "y": 700
+     }
+    ],
+    [
+     1.4,
+     2.8,
+     "(슉슉!)",
+     "think",
+     {
+      "x": 600,
+      "y": 900
+     }
+    ]
+   ]
+  },
+  {
+   "type": "draw",
+   "at": 4.2,
+   "crop_y": 0,
+   "img": "d2_draw.png",
+   "dur": 1.5,
+   "subs": [
+    [
+     0,
+     1.5,
+     "(여기 있으면 안 보이겠지...)",
+     "think",
+     {
+      "x": 540,
+      "y": 640
+     }
+    ]
+   ],
+   "scene": "The same dog crouches low and tries to hide behind the rear wheel of the big pickup truck, only its head and front legs poking out under the bumper, eyes darting nervously, sweat drops and tiny '...' marks. Keep the truck, wheel and tow hitch composition."
+  },
+  {
+   "type": "real",
+   "src": [
+    7,
+    8.6
+   ],
+   "crop_y": 450,
+   "subs": [
+    [
+     0.2,
+     1.6,
+     "(튀어!!!)",
+     "think",
+     {
+      "x": 540,
+      "y": 760
+     }
+    ]
+   ]
+  },
+  {
+   "type": "draw",
+   "at": 8.4,
+   "crop_y": 450,
+   "img": "d3_draw.png",
+   "dur": 1.4,
+   "subs": [
+    [
+     0,
+     1.4,
+     "(살려주세요오오!!)",
+     "think",
+     {
+      "x": 540,
+      "y": 640
+     }
+    ]
+   ],
+   "scene": "The dog mid-sprint on the stone-paved path, body twisted, ears flying back, legs a blur with speed lines behind it and big panicked eyes, sweat drops flying. Keep the stone paving and grass edge layout."
+  },
+  {
+   "type": "real",
+   "src": [
+    8.6,
+    9.8
+   ],
+   "crop_y": 450,
+   "subs": [
+    [
+     0.2,
+     1.2,
+     "(덤불 속으로 쏙)",
+     "think",
+     {
+      "x": 540,
+      "y": 760
+     }
+    ]
+   ]
+  },
+  {
+   "type": "draw",
+   "at": 9.6,
+   "crop_y": 450,
+   "img": "d4_draw.png",
+   "dur": 1.8,
+   "subs": [
+    [
+     0,
+     1.8,
+     "(완벽하게 숨었다...)",
+     "think",
+     {
+      "x": 540,
+      "y": 640
+     }
+    ]
+   ],
+   "zoom": [
+    0.78,
+    0.52,
+    1.9
+   ],
+   "sfx": [
+    [
+     "refsnicker_0",
+     0,
+     "끝 선화 웃음(참고 XjgD 끝 킥킥)"
+    ]
+   ],
+   "scene": "The dog squeezed into a garden bed with flowers and bushes, a leaf stuck on its head, trying very hard to look invisible, tiny proud smirk, wide eyes. Keep the garden bed, grass, tree and distant fields layout."
+  }
+ ],
+ "renderer": "copy_chiangmai.py",
+ "lang": "ko",
+ "no_person_ok": true,
+ "bgm_why": "12/10 Content ID 전 세계 차단(Jack Stauber Buttercup) → 라이선스 곡으로 교체. 주인을 못 알아보고 숨었다 도망가는 장난스러운 코믹 ↔ Investigations(갸웃·의심하는 탐정 피치카토)",
+ "fun": {
+  "why": "이건 주인을 못 알아본 강아지가 숨고 도망치는 걸 선화 속마음으로 한 번 더 비틀어 보여 줘서 재밌다",
+  "hook": "강아지가 왜 주인을 보고 멈칫하는지 궁금하다",
+  "moments": [
+   [
+    1.6,
+    "선화로 바뀌며 물음표 띄운 강아지 (누... 누구세요?)",
+    "같은 구도 선화+속마음"
+   ],
+   [
+    6.6,
+    "트럭 밑에 숨은 강아지 선화 (여기 있으면 안 보이겠지...)",
+    "숨었다고 믿는 착각"
+   ],
+   [
+    11.7,
+    "덤불 속 잎사귀 쓴 강아지 선화 (완벽하게 숨었다...)",
+    "끝 반전 여운"
+   ]
+  ],
+  "answer": [
+   12,
+   "(완벽하게 숨었다...)"
+  ]
+ },
+ "bgm_credit": "Kevin MacLeod - Investigations (incompetech.com), CC BY 4.0",
+ "draw_hit": "vineboom_0@0.05",
+ "draw_hit_off": 0,
+ "bgm_ss": 0,
+ "src_audio": "src.mp4",
+ "src_lufs": -17,
+ "credit": "원본: @readams055 (TikTok)",
+ "ui_zone_why": "12/10 첫 컷 상황 자막 '*주인 보자마자 얼어붙음*'이 y 1380(아래 UI 자리)이라 y 1200으로 올림(강아지 몸 밖 바닥)"
+}

@@ -1,0 +1,587 @@
+{
+ "lang": "en",
+ "voice_color": [
+  255,
+  255,
+  255
+ ],
+ "layout": "rankfull",
+ "sfx": {
+  "boing_0": "assets/sfx/norm/boing_0.wav",
+  "boing_1": "assets/sfx/norm/boing_1.wav",
+  "boing_2": "assets/sfx/norm/boing_2.wav",
+  "chomp_0": "assets/sfx/norm/chomp_0.wav",
+  "chomp_1": "assets/sfx/norm/chomp_1.wav",
+  "chomp_2": "assets/sfx/norm/chomp_2.wav",
+  "crunch_0": "assets/sfx/norm/crunch_0.wav",
+  "crunch_1": "assets/sfx/norm/crunch_1.wav",
+  "crunch_2": "assets/sfx/norm/crunch_2.wav",
+  "ding_0": "assets/sfx/norm/ding_0.wav",
+  "ding_1": "assets/sfx/norm/ding_1.wav",
+  "ding_2": "assets/sfx/norm/ding_2.wav",
+  "giggle_0": "assets/sfx/norm/giggle_0.wav",
+  "giggle_1": "assets/sfx/norm/giggle_1.wav",
+  "giggle_2": "assets/sfx/norm/giggle_2.wav",
+  "gulp_0": "assets/sfx/norm/gulp_0.wav",
+  "gulp_1": "assets/sfx/norm/gulp_1.wav",
+  "gulp_2": "assets/sfx/norm/gulp_2.wav",
+  "laugh_0": "assets/sfx/norm/laugh_0.wav",
+  "laugh_1": "assets/sfx/norm/laugh_1.wav",
+  "laugh_2": "assets/sfx/norm/laugh_2.wav",
+  "nom_0": "assets/sfx/norm/nom_0.wav",
+  "pop_0": "assets/sfx/norm/pop_0.wav",
+  "pop_1": "assets/sfx/norm/pop_1.wav",
+  "pop_2": "assets/sfx/norm/pop_2.wav",
+  "scratch_0": "assets/sfx/norm/scratch_0.wav",
+  "scratch_1": "assets/sfx/norm/scratch_1.wav",
+  "scratch_2": "assets/sfx/norm/scratch_2.wav",
+  "sparkle_0": "assets/sfx/norm/sparkle_0.wav",
+  "sparkle_1": "assets/sfx/norm/sparkle_1.wav",
+  "teemo_0": "assets/sfx/norm/teemo_0.wav",
+  "whistle_down_0": "assets/sfx/norm/whistle_down_0.wav",
+  "whistle_up_0": "assets/sfx/norm/whistle_up_0.wav",
+  "whistle_up_1": "assets/sfx/norm/whistle_up_1.wav",
+  "whistle_up_2": "assets/sfx/norm/whistle_up_2.wav",
+  "whoosh_0": "assets/sfx/norm/whoosh_0.wav",
+  "whoosh_1": "assets/sfx/norm/whoosh_1.wav",
+  "whoosh_2": "assets/sfx/norm/whoosh_2.wav",
+  "drumroll_0": "assets/sfx/norm/drumroll_0.wav",
+  "thud_ref_0": "assets/sfx/norm/thud_ref_0.wav"
+ },
+ "sfx_vol": {
+  "boing_0": 0.38,
+  "boing_1": 0.38,
+  "boing_2": 0.38,
+  "chomp_0": 0.38,
+  "chomp_1": 0.38,
+  "chomp_2": 0.38,
+  "crunch_0": 0.38,
+  "crunch_1": 0.38,
+  "crunch_2": 0.38,
+  "ding_0": 0.38,
+  "ding_1": 0.38,
+  "ding_2": 0.38,
+  "giggle_0": 0.38,
+  "giggle_1": 0.38,
+  "giggle_2": 0.38,
+  "gulp_0": 0.38,
+  "gulp_1": 0.38,
+  "gulp_2": 0.38,
+  "laugh_0": 0.38,
+  "laugh_1": 0.38,
+  "laugh_2": 0.38,
+  "nom_0": 0.38,
+  "pop_0": 0.38,
+  "pop_1": 0.38,
+  "pop_2": 0.38,
+  "scratch_0": 0.38,
+  "scratch_1": 0.38,
+  "scratch_2": 0.38,
+  "sparkle_0": 0.38,
+  "sparkle_1": 0.38,
+  "teemo_0": 0.38,
+  "whistle_down_0": 0.38,
+  "whistle_up_0": 0.38,
+  "whistle_up_1": 0.38,
+  "whistle_up_2": 0.38,
+  "whoosh_0": 0.38,
+  "whoosh_1": 0.38,
+  "whoosh_2": 0.38,
+  "drumroll_0": 0.38,
+  "thud_ref_0": 0.38
+ },
+ "transition": {
+  "type": "cut",
+  "sfx": "thud_ref_0",
+  "lead_frames": 2,
+  "duck": 0.25,
+  "ref": "BLcnQ3D0qyY@3.517 (돼지감자 컷 퍽, ref_sfx_match 1위 gulp_1.wav@1.510 점수 0.16)"
+ },
+ "title_color2": [
+  255,
+  45,
+  45
+ ],
+ "genre": "kp",
+ "top": 440,
+ "line_y": 1420,
+ "name": "kp-en-iu20-family-top5",
+ "source": "/Users/ram/programming/vibecoding/쇼츠/media/iu20/src.mp4",
+ "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/kp-en-iu20-family-top5.mp4",
+ "title": [
+  "When Idols Meet",
+  "Their Family"
+ ],
+ "credit": "Source: Mnet · SBS · M2 (see description)",
+ "rank": {
+  "labels": [
+   "Jackson's parents",
+   "Chanhyuk's family",
+   "Yuu's family",
+   "Yeseo's dad",
+   "Jake's mom's letter"
+  ]
+ },
+ "hook": "Family hits harder than any stage",
+ "orig_vol": 1,
+ "identity_note": "Mnet K-POP / M2 / SBS official uploads; each trainee or idol is named in the original video titles and on-screen captions; no individual job claim beyond the show they appear in",
+ "must_show": [],
+ "must_show_why": "rank montage of family reunions; no single answer or name tag to preserve",
+ "fun": {
+  "why": "이건 아이돌이 가족 앞에서 무너지는 우는 순간만 클로즈업으로 모아 끝까지 보게 만들어 뭉클하다",
+  "hook": "Family hits harder than any stage",
+  "moments": [
+   [
+    0.5,
+    "Preview: Jackson hugs his parents in tears",
+    "preview"
+   ],
+   [
+    5.2,
+    "Jake covers his face, crying over mom's letter",
+    "emotion"
+   ],
+   [
+    7.5,
+    "Yeseo cries at dad's video message",
+    "emotion"
+   ],
+   [
+    16.5,
+    "Yuu surprises his family at home in Japan",
+    "emotion"
+   ],
+   [
+    28.5,
+    "Chanhyuk's mom: why did you lose so much weight",
+    "emotion"
+   ],
+   [
+    39.5,
+    "Jackson hugs his mom, all the tears pour out",
+    "peak"
+   ]
+  ]
+ },
+ "source_urls": {
+  "rank5 I-LAND (Mnet K-POP)": "https://www.youtube.com/watch?v=FMbcpVv1r8g",
+  "rank4 Girls Planet 999 finale (Mnet K-POP)": "https://www.youtube.com/watch?v=5dKBDYJxqaU",
+  "rank3 CLUB NEXZ Ep.6 (M2)": "https://www.youtube.com/watch?v=qb_qM_OWFBU",
+  "rank2 TO BE WORLD KLASS Ep.7 (Mnet K-POP)": "https://www.youtube.com/watch?v=cdM1K16WTao",
+  "rank1 SBS Roommate (SBS)": "https://www.youtube.com/watch?v=laKyA3PU5Yc"
+ },
+ "segments": [
+  {
+   "src": [
+    208.73,
+    210.13
+   ],
+   "rank": 5,
+   "cx": 0.5,
+   "box": [
+    0.3561,
+    0,
+    0.6439,
+    0.72
+   ],
+   "subs": [
+    [
+     208.73,
+     210.13,
+     "Wait for #1...",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": false
+  },
+  {
+   "src": [
+    37.55,
+    40.84
+   ],
+   "rank": 5,
+   "cx": 0.5,
+   "box": [
+    0.345,
+    0,
+    0.6405,
+    0.72
+   ],
+   "subs": [
+    [
+     37.55,
+     40.84,
+     "Mom wrote: \"You practiced all alone... and I wasn't there\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": false
+  },
+  {
+   "src": [
+    48.95,
+    49.95
+   ],
+   "rank": 5,
+   "cx": 0.5,
+   "box": [
+    0.345,
+    0,
+    0.6405,
+    0.72
+   ],
+   "subs": [
+    [
+     48.95,
+     49.95,
+     "Jake can't hold back the tears",
+     {
+      "style": "redbox"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": false,
+   "speed": 0.6
+  },
+  {
+   "src": [
+    82.73,
+    85
+   ],
+   "rank": 4,
+   "cx": 0.5,
+   "box": [
+    0.315,
+    0,
+    0.6393,
+    0.79
+   ],
+   "subs": [
+    [
+     82.73,
+     85,
+     "Seeing Dad... it just feels so good",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": true,
+   "wide": 1,
+   "bg": "blur",
+   "line_y": 875,
+   "sub_y": 745
+  },
+  {
+   "src": [
+    85,
+    87.267
+   ],
+   "rank": 4,
+   "cx": 0.5,
+   "box": [
+    0.315,
+    0,
+    0.6393,
+    0.79
+   ],
+   "subs": [
+    [
+     85,
+     87.267,
+     "She can't stop the tears",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": true,
+   "wide": 1,
+   "bg": "blur",
+   "line_y": 875,
+   "sub_y": 745
+  },
+  {
+   "src": [
+    87.267,
+    89.53
+   ],
+   "rank": 4,
+   "cx": 0.5,
+   "box": [
+    0.315,
+    0,
+    0.6393,
+    0.79
+   ],
+   "subs": [
+    [
+     87.267,
+     89.53,
+     "Dad, I love you",
+     {
+      "style": "redbox"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": true,
+   "wide": 1,
+   "bg": "blur",
+   "line_y": 875,
+   "sub_y": 745
+  },
+  {
+   "src": [
+    97.03,
+    99.57
+   ],
+   "rank": 3,
+   "cx": 0.5,
+   "box": [
+    0.33,
+    0,
+    0.6255,
+    0.72
+   ],
+   "subs": [
+    [
+     97.03,
+     99.57,
+     "\"How is this even happening?!\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": false
+  },
+  {
+   "src": [
+    101.91,
+    106.47
+   ],
+   "rank": 3,
+   "cx": 0.5,
+   "box": [
+    0.445,
+    0,
+    0.7405,
+    0.72
+   ],
+   "subs": [
+    [
+     101.91,
+     103.967,
+     "\"I'm home!\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     103.967,
+     106.47,
+     "The whole family in one hug",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": false
+  },
+  {
+   "src": [
+    132.7,
+    136.2
+   ],
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.3881,
+    0,
+    0.6119,
+    0.56
+   ],
+   "subs": [
+    [
+     132.7,
+     136.2,
+     "Reunited with the family he loves most",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": false
+  },
+  {
+   "src": [
+    173.6,
+    177
+   ],
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.353,
+    0,
+    0.6485,
+    0.72
+   ],
+   "subs": [
+    [
+     173.6,
+     175.4,
+     "Why are you crying?",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": false
+  },
+  {
+   "src": [
+    182.5,
+    185.8
+   ],
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.335,
+    0,
+    0.6305,
+    0.72
+   ],
+   "subs": [
+    [
+     182.5,
+     185.8,
+     "Why did you lose so much weight?!",
+     {
+      "style": "redbox"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": false
+  },
+  {
+   "src": [
+    193.73,
+    196.73
+   ],
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.353,
+    0,
+    0.6485,
+    0.72
+   ],
+   "subs": [
+    [
+     193.73,
+     196.73,
+     "To the mother he missed so much...",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": false
+  },
+  {
+   "src": [
+    207.73,
+    211.233
+   ],
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.35,
+    0,
+    0.6455,
+    0.72
+   ],
+   "subs": [
+    [
+     207.73,
+     211.233,
+     "He finally holds his mom",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": false
+  },
+  {
+   "src": [
+    211.233,
+    213.03
+   ],
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.35,
+    0,
+    0.6455,
+    0.72
+   ],
+   "subs": [
+    [
+     211.233,
+     213.03,
+     "And Dad is crying too",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "_pf_blur": false
+  },
+  {
+   "src": [
+    215.73,
+    217.73
+   ],
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.35,
+    0,
+    0.6455,
+    0.72
+   ],
+   "subs": [
+    [
+     215.73,
+     217.73,
+     "All the tears he held back came pouring out",
+     {
+      "style": "redbox"
+     }
+    ]
+   ],
+   "sfx": [],
+   "fade_out": 1.2,
+   "_pf_blur": false
+  }
+ ]
+}

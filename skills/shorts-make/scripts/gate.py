@@ -1,6 +1,6 @@
 """보내기 전 통합 검사. 렌더러와 상관없이 모든 편에 돈다. 하나라도 실패면 종료코드 1 → tg_send_video.sh가 안 보낸다.
 쓰기: gate.py 영상 [--ep 에피소드.json] [--mix 기록]   /   gate.py --all 영상1 ... (다섯 채널이 다 있어야 통과)
-      gate.py 영상 --sheet  → 눈으로 볼 장면판 <영상>.sheet.jpg (본 뒤 <영상>.review.json 작성)
+      gate.py 영상 --sheet  → 눈으로 볼 장면판 <영상>.sheet.jpg (본 뒤 <영상.mp4>.review.json 작성 — 확장자 .mp4까지 붙인 이름)
 검사마다 사용자 말을 옆에 적었다. 재미와 번역 자연스러움은 여기서 판정하지 못한다."""
 import glob, hashlib, json, os, re, subprocess, sys, tempfile
 import numpy as np
@@ -530,7 +530,7 @@ def sha(v):
 
 def review_fail(v):
     p = v + '.review.json'
-    if not os.path.exists(p): return '장면을 눈으로 본 기록(review.json) 없음'
+    if not os.path.exists(p): return f'장면을 눈으로 본 기록 없음: {os.path.basename(p)}(.mp4까지 붙인 이름)'
     r = json.load(open(p))
     if r.get('sha256') != sha(v): return '본 기록이 이 영상 것이 아님(다시 렌더함)'
     if len(r.get('seen', [])) < 8 or any(len(x.get('what', '')) < 8 for x in r['seen']): return '장면 8곳 이상을 적지 않음'
@@ -611,13 +611,14 @@ def fun_order_fail(e, d):
 
 
 # ===== 12/09 포맷 O 끊고 한 방(참고 juysT_dmkKA·NpkcydqDF30·50-7GIdLr3g·Q_dNUPfD75k, 쇼츠 레포 docs/ref-juys/분석.md) =====
-BREAK_LEN = {'card': (1.0, 2.5), 'still': (0.8, 3.2), 'freeze': (0.4, 1.0)}   # 참고 실측: 카드 1.17·1.96초, 사진 0.89~3.07초, 정지 0.6초
+BREAK_LEN = {'card': (1.0, 2.5), 'still': (2.0, 3.2), 'freeze': (0.4, 1.0)}   # 참고 실측: 카드 1.17·1.96초, 사진 0.89~3.07초(12/10 husky 36 "사진들이 중간에나오는게 너무 짧아"·44 "최소 2초"로 사진 하한 2초), 정지 0.6초
 FLASH_LEN = (0.15, 0.4)   # 흰 번쩍 0.27초 두 번
 O_DUR = (10, 40)          # 참고 11.4~35.5초
 def break_fail(e):
     """포맷 O(type "O" 또는 구간에 card·still·freeze)는 한 방 순간에 화면을 끊는다.
     - type O인데 끊기가 없으면 실패. 끊기 없이 노래·속마음 괄호만으로 가는 편(참고 50-7GIdLr3g형)은 no_break에 이유를 적는다.
-    - 끊기 길이: 카드 1.0~2.5초, 사진 0.8~3.2초, 정지 0.4~1.0초, 흰 번쩍 0.15~0.4초.
+    - 끊기 길이: 카드 1.0~2.5초, 사진 2.0~3.2초(12/10 36·44 "최소 2초"), 정지 0.4~1.0초, 흰 번쩍 0.15~0.4초.
+      카드·정지·번쩍은 req_checks.seg_min_fail(한 장면 2초)에서 빠지고 여기 길이만 따른다(같은 기준 하나).
     - 검은 카드엔 글자(subs)가 있어야 한다. 카드는 편 하나에 2개까지(참고 0~1개).
     - type O 길이 10~40초."""
     segs = [s for s in (e.get('segments') or []) if isinstance(s, dict)]
@@ -833,9 +834,9 @@ def ref_bgm_fail(e):
     """cm1·cm2(사용자 12/06 "bgm이랑 효과음이다르잖아"): 참고 쇼츠가 있는 편이 배경음악을 깔면 참고가 쓴 곡 이름을 먼저 찾아 적고(ref_bgm.title, 찾은 방법 found_by),
     bgm_credit에 그 곡 이름이 들어 있어야 한다. 곡을 못 찾았으면 ref_bgm.unknown에 시도한 방법. 비슷한 무료곡으로 대체하지 않는다."""
     if not (isinstance(e.get('source_urls'), dict) and e['source_urls'].get('reference')) or not e.get('bgm'): return None
-    r = e.get('ref_bgm') or {}
     _b = e['bgm'].get('file') if isinstance(e['bgm'], dict) else e['bgm']
     if e.get('bgm_user_pick') and e['bgm_user_pick'] == os.path.basename(str(_b)): return None   # 12/10 사용자가 사이트에서 직접 고른 곡은 참고 곡 대신 써도 된다(bgm_user_pick = 지금 곡 파일일 때만)
+    r = e.get('ref_bgm') or {}
     if r.get('title'):
         if len(str(r.get('found_by', ''))) < 4: return 'ref_bgm.found_by(곡 이름을 찾은 방법) 없음'
         if r['title'].lower() not in str(e.get('bgm_credit', '')).lower():
@@ -1029,7 +1030,8 @@ def check(v, ep=None, mix=None, blind_ref=None):
         return ['qa_short: ' + '; '.join(l.strip() for l in (r.stdout + r.stderr).splitlines() if '실패' in l)[:200]] if r.returncode else []
     def t_sub_face():
         r = run('python3', f'{D}/sub_face.py', 'check', v)      # 12/05 "자막위치가 진짜너무병신" — 자막이 눈·코 위
-        return ['자막이 얼굴 위: ' + r.stdout.strip().splitlines()[-1][:160]] if r.returncode else []
+        last = (r.stdout.strip().splitlines() or [r.stderr.strip()[-160:] or 'sub_face 출력 없음'])[-1]   # 12/10 동시 실행 때 출력 없이 죽으면 IndexError로 gate가 멈췄다 → 실패로 적는다
+        return ['자막이 얼굴 위: ' + last[:160]] if r.returncode else []
     def t_cover_face():
         r = run('python3', f'{D}/cover_face.py', 'check', v, '--ep', ep)   # 12/09 순위 목록·말풍선이 고양이 귀·팬 얼굴·아기 이마를 덮어 판정 3편 탈락
         return ['글자 상자가 머리 위: ' + '; '.join(l.strip() for l in r.stdout.strip().splitlines()[-4:])[:300]] if r.returncode else []

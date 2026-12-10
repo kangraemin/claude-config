@@ -14,6 +14,7 @@ import json
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 REPO = '/Users/ram/programming/vibecoding/쇼츠'
 # 장르별 해시태그와 하루 몫. fmt = 장르와 상관없이 퍼지는 포맷(순위·반응·비교)을 배우는 칸
@@ -67,16 +68,33 @@ def main():
         for t in tags:
             for e in listing(t):
                 vid = e.get('id')
-                if vid and vid not in seen and vid not in taken and e.get('view_count'):
-                    pool.setdefault(vid, {**e, 'tag': t})
+                if vid and vid not in seen and vid not in taken:
+                    # 12/10: 해시태그 목록이 view_count를 안 준다(전부 None → 0편). 없으면 목록 순서로 받는다
+                    pool.setdefault(vid, {**e, 'tag': t, '_rank': len(pool)})
         # 조회수만 보면 몇 년 묵은 영상이 뽑히므로 상세를 받아 하루 조회수로 다시 줄 세운다
-        cands = sorted(pool.values(), key=lambda e: -e['view_count'])[:quota * 4]
-        full = []
-        for e in cands:
+        if any(e.get('view_count') for e in pool.values()):
+            cands = sorted(pool.values(), key=lambda e: -(e.get('view_count') or 0))[:quota * 4]
+        else:
+            by_tag = {}
+            for e in sorted(pool.values(), key=lambda e: e['_rank']):
+                by_tag.setdefault(e['tag'], []).append(e)
+            cands, i = [], 0
+            while len(cands) < quota * 8 and any(len(v) > i for v in by_tag.values()):
+                cands += [v[i] for v in by_tag.values() if len(v) > i]
+                i += 1
+            cands = cands[:quota * 8]
+
+        def detail(e):
             r = sh(YT + ['-J', f"https://www.youtube.com/shorts/{e['id']}"], timeout=120)
             try:
-                j = json.loads(r.stdout)
+                return json.loads(r.stdout)
             except Exception:
+                return None
+        with ThreadPoolExecutor(6) as ex:
+            details = list(ex.map(detail, cands))
+        full = []
+        for e, j in zip(cands, details):
+            if not j:
                 continue
             if not fits(g, j):
                 continue

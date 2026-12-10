@@ -54,14 +54,15 @@ def leading_silence(f, thr_db=-40):
 FIT = [
     # thud_ref: 돼지감자 컷 '퍽' 타격음(docs/ref-dwaejigamja/분석.md 4절, 효과음 83%가 컷 자리). ref_sfx_match로 BLcnQ3D0qyY@3.517과 맞춘 소리(12/02 매일 학습)
     (('rank', 'transition', 'next clip', 'scene change', '전환', '순위'), ('whoosh', 'pop', 'drumroll', 'dclick', 'thud_ref')),
-    (('fall', 'trip', 'crash', 'bump', 'hit', 'slip', '넘어', '부딪', '충돌'), ('boing', 'scratch')),
+    # 12/10 49 "이이이익 지퍼올리는소리"·8 "지퍼지지직": boing·scratch·휘파람(치솟는 소리)·웃음은 표에서 뺀다. 넘어짐·떨어짐은 참고 영상 타격음(돼지감자 thud_ref, 치앙마이 vineboom)
+    (('fall', 'trip', 'crash', 'bump', 'hit', 'slip', '넘어', '부딪', '충돌'), ('thud_ref', 'vineboom', 'impact')),
     (('eat', 'bite', 'chew', 'swallow', 'munch', '먹', '씹', '삼키'), ('chomp', 'crunch', 'gulp', 'nom')),
     (('reveal', 'realize', 'answer', 'punchline', 'twist', '반전', '깨달', '정답'), ('ding', 'sparkle')),
-    (('laugh', 'giggle', '웃음', '웃'), ('laugh', 'giggle')),
+    (('laugh', 'giggle', '웃음', '웃'), ()),   # 12/10 36 "웃는소리 극혐": 웃는 장면엔 효과음 없이 원본 웃음 그대로
     (('appear', 'pop up', 'enter', 'shows up', '등장', '나타'), ('pop', 'sparkle', 'whoosh')),
-    (('jump', 'rise', 'fly up', 'lift', '점프', '올라'), ('whistle_up', 'boing')),
-    (('drop', 'fail', 'sink', 'sad', '떨어', '실패', '좌절'), ('whistle_down', 'boing')),
-    (('freeze', 'awkward', 'silence', '정적', '어색'), ('scratch',)),
+    (('jump', 'rise', 'fly up', 'lift', '점프', '올라'), ('whoosh',)),
+    (('drop', 'fail', 'sink', 'sad', '떨어', '실패', '좌절'), ('thud_ref', 'vineboom')),
+    (('freeze', 'awkward', 'silence', '정적', '어색'), ('vineboom',)),
     # 고개를 휙 돌리기·몸 돌리기는 빠른 움직임 = 바람 소리(만화 관례). 12/02 시바 거부 편
     (('whip', 'spin', 'swing', '휙', '홱'), ('whoosh',)),
 ]
@@ -257,13 +258,14 @@ def main():
         bounds = [0] + cuts + [c['total']]
         shots = [b - a for a, b in zip(bounds, bounds[1:])]
         avg = sum(shots) / len(shots)
-        (fails if avg > 3.2 else oks).append(f'연예인 순위 컷 평균 {avg:.1f}초(참고 1.6~3.1초)' + (' — 한 항목을 말하는 사람·반응 얼굴·확대 컷으로 나눠라' if avg > 3.2 else ''))
+        # 12/10 사용자 지적이 12/01 참고 실측(평균 1.6~3.1초·3.2초 넘으면 실패)을 뒤집음: 이 상한이 1~1.5초 컷을 만들어 37·44 janmang "말나오는 부분부분이 너무짧음·최소 2초",
+        # 53 bp-roast "왤케 컷단위가 짧아", 16·21 iu20 "하나하나가 너무짧아"가 나왔다. 이제 평균 2초 미만이 실패(길게 가는 건 사용자 요구).
+        (fails if avg < 2.0 else oks).append(f'연예인 순위 컷 평균 {avg:.1f}초(사용자 12/10 하한 2초)' + (' — 짧은 컷을 이어 붙이지 말고 말이 끝나는 긴 컷 하나로' if avg < 2.0 else ''))
         rs = c.get('rank_starts', []) + [c['total']]
         items = [b - a for a, b in zip(rs, rs[1:])]
         for k, d in enumerate(items):
             n = sum(1 for x in cuts if rs[k] < x < rs[k + 1]) + 1
-            if n < 2:
-                warns.append(f'순위 항목 {k + 1}({d:.1f}초)이 한 컷짜리 — 참고는 항목마다 2~5컷')
+            # 12/10: 항목마다 2~5컷 쪼개기 권고 삭제(사용자 "컷단위가 짧아" — 한 컷으로 길게 보여도 된다)
             if d > 16:
                 warns.append(f'순위 항목 {k + 1}이 {d:.1f}초(참고 3~15초)')
         if any(x['type'] == 'black' for x in c.get('transitions', [])):

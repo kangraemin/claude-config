@@ -1,0 +1,449 @@
+{
+ "voice_color": [
+  255,
+  255,
+  255
+ ],
+ "layout": "rankfull",
+ "sfx": {
+  "boing_0": "assets/sfx/norm/boing_0.wav",
+  "boing_1": "assets/sfx/norm/boing_1.wav",
+  "boing_2": "assets/sfx/norm/boing_2.wav",
+  "chomp_0": "assets/sfx/norm/chomp_0.wav",
+  "chomp_1": "assets/sfx/norm/chomp_1.wav",
+  "chomp_2": "assets/sfx/norm/chomp_2.wav",
+  "crunch_0": "assets/sfx/norm/crunch_0.wav",
+  "crunch_1": "assets/sfx/norm/crunch_1.wav",
+  "crunch_2": "assets/sfx/norm/crunch_2.wav",
+  "ding_0": "assets/sfx/norm/ding_0.wav",
+  "ding_1": "assets/sfx/norm/ding_1.wav",
+  "ding_2": "assets/sfx/norm/ding_2.wav",
+  "giggle_0": "assets/sfx/norm/giggle_0.wav",
+  "giggle_1": "assets/sfx/norm/giggle_1.wav",
+  "giggle_2": "assets/sfx/norm/giggle_2.wav",
+  "gulp_0": "assets/sfx/norm/gulp_0.wav",
+  "gulp_1": "assets/sfx/norm/gulp_1.wav",
+  "gulp_2": "assets/sfx/norm/gulp_2.wav",
+  "laugh_0": "assets/sfx/norm/laugh_0.wav",
+  "laugh_1": "assets/sfx/norm/laugh_1.wav",
+  "laugh_2": "assets/sfx/norm/laugh_2.wav",
+  "nom_0": "assets/sfx/norm/nom_0.wav",
+  "pop_0": "assets/sfx/norm/pop_0.wav",
+  "pop_1": "assets/sfx/norm/pop_1.wav",
+  "pop_2": "assets/sfx/norm/pop_2.wav",
+  "scratch_0": "assets/sfx/norm/scratch_0.wav",
+  "scratch_1": "assets/sfx/norm/scratch_1.wav",
+  "scratch_2": "assets/sfx/norm/scratch_2.wav",
+  "sparkle_0": "assets/sfx/norm/sparkle_0.wav",
+  "sparkle_1": "assets/sfx/norm/sparkle_1.wav",
+  "teemo_0": "assets/sfx/norm/teemo_0.wav",
+  "whistle_down_0": "assets/sfx/norm/whistle_down_0.wav",
+  "whistle_up_0": "assets/sfx/norm/whistle_up_0.wav",
+  "whistle_up_1": "assets/sfx/norm/whistle_up_1.wav",
+  "whistle_up_2": "assets/sfx/norm/whistle_up_2.wav",
+  "whoosh_0": "assets/sfx/norm/whoosh_0.wav",
+  "whoosh_1": "assets/sfx/norm/whoosh_1.wav",
+  "whoosh_2": "assets/sfx/norm/whoosh_2.wav",
+  "drumroll_0": "assets/sfx/norm/drumroll_0.wav",
+  "dclick_0": "assets/sfx/norm/dclick_0.wav"
+ },
+ "sfx_vol": {
+  "boing_0": 0.4,
+  "boing_1": 0.4,
+  "boing_2": 0.4,
+  "chomp_0": 0.4,
+  "chomp_1": 0.4,
+  "chomp_2": 0.4,
+  "crunch_0": 0.4,
+  "crunch_1": 0.4,
+  "crunch_2": 0.4,
+  "ding_0": 0.4,
+  "ding_1": 0.4,
+  "ding_2": 0.4,
+  "giggle_0": 0.4,
+  "giggle_1": 0.4,
+  "giggle_2": 0.4,
+  "gulp_0": 0.4,
+  "gulp_1": 0.4,
+  "gulp_2": 0.4,
+  "laugh_0": 0.4,
+  "laugh_1": 0.4,
+  "laugh_2": 0.4,
+  "nom_0": 0.4,
+  "pop_0": 0.4,
+  "pop_1": 0.4,
+  "pop_2": 0.4,
+  "scratch_0": 0.4,
+  "scratch_1": 0.4,
+  "scratch_2": 0.4,
+  "sparkle_0": 0.4,
+  "sparkle_1": 0.4,
+  "teemo_0": 0.4,
+  "whistle_down_0": 0.4,
+  "whistle_up_0": 0.4,
+  "whistle_up_1": 0.4,
+  "whistle_up_2": 0.4,
+  "whoosh_0": 0.4,
+  "whoosh_1": 0.4,
+  "whoosh_2": 0.4,
+  "dclick_0": 0.45
+ },
+ "end_card": {
+  "dur": 0.77
+ },
+ "lang": "ko",
+ "title_color2": [
+  255,
+  45,
+  45
+ ],
+ "title": [
+  "보호소 개가 직접 가족을 고르면?",
+  "감동 순간 TOP 5"
+ ],
+ "name": "mwobom-shelter-top5",
+ "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/shelter5/build/src.mp4",
+ "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/mwobom-shelter-top5.mp4",
+ "credit": "원본: @alwinchi6 외 2명(틱톡)",
+ "orig_vol": 1.0,
+ "genre": "an",
+ "must_show": [],
+ "src_build": "mb_shelter_build.py",
+ "bgm": "assets/bgm-dreamer.mp3",
+ "rank": {
+  "labels": [
+   "아저씨 품에 안긴 핏불",
+   "울던 엄마를 고른 골든",
+   "스페인어만 아는 치와와",
+   "눈먼 동생 곁을 지킨 형",
+   "할머니를 고른 비글"
+  ]
+ },
+ "transition": {
+  "type": "cut",
+  "sfx": "pop_0",
+  "lead_frames": 1,
+  "duck": 0.08,
+  "fade_in": 0.04,
+  "vol": 0.35,
+  "ref": "cUlrsewKIiU.mp4@19.93"
+ },
+ "rank_plate": "lines",
+ "rank_row": 62,
+ "sfx_below": 8,
+ "bgm_duck": {
+  "db": -9,
+  "thr": -36
+ },
+ "bgm_credit": "Kevin MacLeod 'Dreamer' (incompetech.com), CC BY 4.0",
+ "bgm_why": "c2·c4 원본 노래는 끄고, 보호소 개가 가족을 만나는 잔잔한 감동에 맞는 Dreamer 한 곡을 처음부터 끝까지 깐다. 3위 말소리 구간은 음악을 낮춘다.",
+ "must_show_why": "TOP5 모음(서로 다른 틱톡 클립)이라 정답·이름표 화면이 따로 없고, 각 클립은 개가 사람에게 안기는 결말까지 쓴다.",
+ "src_speech_lang": "en",
+ "burned_subs": false,
+ "no_person_ok": true,
+ "source_urls": {
+  "4 mehromusic_fan (9.5-22.1s)": "https://www.tiktok.com/@mehromusic_fan/video/7698920891291372818",
+  "3 20m (22.1-35.5s)": "https://www.tiktok.com/@20m/video/7700311805263891745",
+  "5 2 1 alwinchi6 (0-9.5s, 35.5-53.9s)": "https://www.tiktok.com/@alwinchi6/video/7615079513491246350"
+ },
+ "plan_id": "2026-12-09-touching-shelter-dog-chooses-top5",
+ "segments": [
+  {
+   "src": [
+    0,
+    9.5
+   ],
+   "subs": [
+    [
+     0.1,
+     1.86,
+     "5위 줄지어 앉은 사람들 사이로 걸어온 비글",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     1.96,
+     3.72,
+     "할머니 앞에서 딱 멈춰요",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     3.82,
+     5.58,
+     "가만히 올려다보다가 그 앞에 앉음",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     5.68,
+     7.44,
+     "할머니가 고개 숙여 얼굴을 맞대요",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     7.54,
+     9.3,
+     "주변에서 박수 터짐 ㅠ",
+     {
+      "style": "narry",
+      "x": 760,
+      "y": 1250
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1500,
+   "credit": "원본: @alwinchi6 (틱톡)",
+   "rank": 5
+  },
+  {
+   "src": [
+    9.5,
+    22.1
+   ],
+   "subs": [
+    [
+     9.6,
+     11.98,
+     "4위 입양하러 온 부부 앞",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     12.08,
+     14.46,
+     "형이 동생 곁에 딱 붙어 있어요",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     14.56,
+     16.94,
+     "동생은 앞을 못 보는 아이",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     17.04,
+     19.42,
+     "형이 계속 몸을 기대 줘요",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     19.52,
+     21.9,
+     "결국 둘 다 같이 입양됨 ㅠ",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1500,
+   "credit": "원본: @mehromusic_fan (틱톡)",
+   "rank_y": 1580,
+   "rank": 4
+  },
+  {
+   "src": [
+    22.1,
+    35.5
+   ],
+   "subs": [
+    [
+     22.2,
+     25.1,
+     "3위 \"Max, 손!\" 영어로 불러도",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     25.2,
+     27.3,
+     "멀뚱멀뚱 쳐다보기만",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     27.4,
+     29.5,
+     "스페인어로 \"Dame la mano\"",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     29.6,
+     31.7,
+     "바로 앞발 올림 ㅋㅋㅋ",
+     {
+      "style": "narry"
+     }
+    ],
+    [
+     31.8,
+     35.4,
+     "스페인어만 알아듣는 치와와",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1500,
+   "credit": "원본: @20m (틱톡, 20minutos)",
+   "rank_y": 1540,
+   "rank": 3
+  },
+  {
+   "src": [
+    35.5,
+    40.1
+   ],
+   "subs": [
+    [
+     35.6,
+     37.7,
+     "2위 매번 발소리가 멀어질 때마다 울던 엄마",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     37.8,
+     39.9,
+     "오늘은 골든이 직접 달려옴",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1500,
+   "credit": "원본: @alwinchi6 (틱톡)",
+   "rank": 2
+  },
+  {
+   "src": [
+    40.1,
+    44.5
+   ],
+   "subs": [
+    [
+     40.2,
+     44.4,
+     "(다시 보기) 엄마 품으로 와락",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1500,
+   "credit": "원본: @alwinchi6 (틱톡)",
+   "rank": 2
+  },
+  {
+   "src": [
+    44.5,
+    53.9
+   ],
+   "subs": [
+    [
+     44.6,
+     46.03,
+     "1위 입양 행사장 한가운데",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     46.13,
+     47.57,
+     "핏불이 한 사람만 보고 달려가요",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     47.67,
+     49.1,
+     "아저씨 앞에서 멈추더니",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     49.2,
+     50.63,
+     "얼굴을 비비며 안김",
+     {
+      "style": "narr",
+      "x": 760,
+      "y": 1250
+     }
+    ],
+    [
+     50.73,
+     52.17,
+     "아저씨도 꼭 끌어안고 웃음",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     52.27,
+     53.7,
+     "여러분이라면 몇 위에 울컥했어요?",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1500,
+   "credit": "원본: @alwinchi6 (틱톡)",
+   "rank": 1
+  }
+ ],
+ "fun": {
+  "why": "이건 보호소 개가 수많은 사람 중 한 사람을 직접 골라 달려가 안기는 순간이 계속 이어져서 끝까지 보게 된다 (감동)",
+  "hook": "제목 질문(보호소 개가 직접 가족을 고르면?)과 함께 첫 장면부터 5위 비글이 할머니 앞으로 걸어온다",
+  "moments": [
+   [
+    5.0,
+    "비글이 할머니 앞에 멈춰 올려다봄",
+    "감동"
+   ],
+   [
+    30.1,
+    "스페인어 듣자 바로 앞발 올리는 치와와",
+    "반전"
+   ],
+   [
+    38.5,
+    "골든이 놀란 엄마 품으로 뛰어오름",
+    "감동"
+   ],
+   [
+    50.5,
+    "핏불이 아저씨 얼굴에 비비고 안김",
+    "감동"
+   ]
+  ],
+  "no_answer": "순위 모음(TOP5)이라 한 줄 정답이 없음"
+ }
+}

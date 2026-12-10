@@ -1,0 +1,146 @@
+{
+ "id": "nm22-european-friends-seoul-driverless-night-bus",
+ "format": "놀람민국형(위 검정 띠 제목 2줄 + 출처 한 줄 + 가로 원본 좌우만 잘라 원본에 박힌 한글 자막을 그대로 살림)",
+ "channel_name": "놀람민국 @nollam-minguk",
+ "topic": "어썸코리아: 유럽 친구들이 기사가 운전을 안 하는 서울 심야 자율주행 버스에 놀람",
+ "source": {
+  "url": "https://www.youtube.com/watch?v=iJ-Wv8e3gks",
+  "channel": "어썸코리아 Awesome Korea",
+  "views": 3219178,
+  "channel_median_views": 755000,
+  "multiple": 4.3,
+  "note": "놀라는 순간만 3~8초 조각으로 다시 짬. 원본 한글 자막은 그대로 살리고 새 번역은 없음."
+ },
+ "source_urls": {
+  "evidence": "어썸코리아 영상 조회수 3,219,178회(채널 중간값 755,000회의 4.3배). 1차 지하철 소재는 판정 탈락으로 접고 새 소재로 바꿈.",
+  "url": "https://www.youtube.com/watch?v=iJ-Wv8e3gks"
+ },
+ "src": "media/nm22b/src.mp4",
+ "src_w": 1920,
+ "src_h": 1080,
+ "crop": {
+  "x_center": 920,
+  "y": 0,
+  "h": 1080
+ },
+ "video_y": 570,
+ "video_h": 900,
+ "title_y": 320,
+ "credit_y": 522,
+ "credit_size": 34,
+ "sub_y": 1300,
+ "title": [
+  "기사님이 운전을 안 하는 서울 버스",
+  "심지어 무료라는데 반응은?"
+ ],
+ "loudnorm": "-16",
+ "bgm": "episodes/assets/bgm-hustle.mp3",
+ "bgm_why": "밤거리 가볍고 신나는 분위기",
+ "bgm_credit": "Kevin MacLeod 'Hustle' (incompetech.com), CC BY 4.0",
+ "segs": [
+  {
+   "a": 187.79,
+   "b": 191.7,
+   "video_h": 788,
+   "crop": {
+    "x_center": 752
+   }
+  },
+  {
+   "a": 197.81,
+   "b": 203.36,
+   "video_h": 800,
+   "crop": {
+    "x_center": 890
+   }
+  },
+  {
+   "a": 204.6,
+   "b": 209.45,
+   "video_h": 860,
+   "crop": {
+    "x_center": 940
+   }
+  },
+  {
+   "a": 275.6,
+   "b": 278.8,
+   "video_h": 780,
+   "crop": {
+    "x_center": 880
+   }
+  },
+  {
+   "a": 117,
+   "b": 122.7
+  },
+  {
+   "a": 158.3,
+   "b": 162
+  },
+  {
+   "a": 162,
+   "b": 167.2
+  },
+  {
+   "a": 167.2,
+   "b": 169.85
+  }
+ ],
+ "subs": [],
+ "credit": "원본: 어썸코리아 Awesome Korea 서울 심야 자율주행 버스",
+ "renderer": "~/.claude/skills/shorts-make/scripts/copy_gukppong_nm1.py",
+ "lang": "ko",
+ "src_speech_lang": "en",
+ "burned_subs": true,
+ "fun": {
+  "why": "이건 기사님이 손을 떼고 달리는 세계 최초 심야 자율주행 버스가 무료라서 유럽 친구들이 놀라고 한국 사람은 자부심이 생기기 때문에 재밌다",
+  "hook": "운전기사님이 운전을 안 하고 계시네?",
+  "moments": [
+   [
+    0.5,
+    "운전기사님이 운전을 안 하고 계시네?",
+    "놀람"
+   ],
+   [
+    4.4,
+    "아니.. 이게 가능해..?",
+    "놀람"
+   ],
+   [
+    12.5,
+    "서울이 세계 최초래",
+    "자부심"
+   ],
+   [
+    14.7,
+    "사람이 운전 안 하는 걸 자꾸 잊어",
+    "웃김"
+   ],
+   [
+    19.8,
+    "버스 타려면 몇 년은 기다려야 해",
+    "웃김"
+   ],
+   [
+    23.4,
+    "티머니 찍는 거 잊지 말고",
+    "반전"
+   ],
+   [
+    30.4,
+    "버스 요금이 안 나오는 것 같은데?",
+    "놀람"
+   ],
+   [
+    33.5,
+    "무료라고???",
+    "놀람"
+   ]
+  ],
+  "answer": [
+   33.5,
+   "무료라고???"
+  ]
+ }
+}

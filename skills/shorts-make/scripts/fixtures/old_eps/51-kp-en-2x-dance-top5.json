@@ -1,0 +1,696 @@
+{
+  "lang": "en",
+  "voice_color": [
+    255,
+    255,
+    255
+  ],
+  "layout": "rankfull",
+  "sfx": {
+    "boing_0": "assets/sfx/norm/boing_0.wav",
+    "boing_1": "assets/sfx/norm/boing_1.wav",
+    "boing_2": "assets/sfx/norm/boing_2.wav",
+    "chomp_0": "assets/sfx/norm/chomp_0.wav",
+    "chomp_1": "assets/sfx/norm/chomp_1.wav",
+    "chomp_2": "assets/sfx/norm/chomp_2.wav",
+    "crunch_0": "assets/sfx/norm/crunch_0.wav",
+    "crunch_1": "assets/sfx/norm/crunch_1.wav",
+    "crunch_2": "assets/sfx/norm/crunch_2.wav",
+    "ding_0": "assets/sfx/norm/ding_0.wav",
+    "ding_1": "assets/sfx/norm/ding_1.wav",
+    "ding_2": "assets/sfx/norm/ding_2.wav",
+    "giggle_0": "assets/sfx/norm/giggle_0.wav",
+    "giggle_1": "assets/sfx/norm/giggle_1.wav",
+    "giggle_2": "assets/sfx/norm/giggle_2.wav",
+    "gulp_0": "assets/sfx/norm/gulp_0.wav",
+    "gulp_1": "assets/sfx/norm/gulp_1.wav",
+    "gulp_2": "assets/sfx/norm/gulp_2.wav",
+    "laugh_0": "assets/sfx/norm/laugh_0.wav",
+    "laugh_1": "assets/sfx/norm/laugh_1.wav",
+    "laugh_2": "assets/sfx/norm/laugh_2.wav",
+    "nom_0": "assets/sfx/norm/nom_0.wav",
+    "pop_0": "assets/sfx/norm/pop_0.wav",
+    "pop_1": "assets/sfx/norm/pop_1.wav",
+    "pop_2": "assets/sfx/norm/pop_2.wav",
+    "sparkle_0": "assets/sfx/norm/sparkle_0.wav",
+    "sparkle_1": "assets/sfx/norm/sparkle_1.wav",
+    "teemo_0": "assets/sfx/norm/teemo_0.wav",
+    "whistle_down_0": "assets/sfx/norm/whistle_down_0.wav",
+    "whistle_up_0": "assets/sfx/norm/whistle_up_0.wav",
+    "whistle_up_1": "assets/sfx/norm/whistle_up_1.wav",
+    "whistle_up_2": "assets/sfx/norm/whistle_up_2.wav",
+    "whoosh_0": "assets/sfx/norm/whoosh_0.wav",
+    "whoosh_1": "assets/sfx/norm/whoosh_1.wav",
+    "whoosh_2": "assets/sfx/norm/whoosh_2.wav",
+    "drumroll_0": "assets/sfx/norm/drumroll_0.wav",
+    "thud_ref_0": "assets/sfx/norm/thud_ref_0.wav"
+  },
+  "sfx_vol": {
+    "boing_0": 0.38,
+    "boing_1": 0.38,
+    "boing_2": 0.38,
+    "chomp_0": 0.38,
+    "chomp_1": 0.38,
+    "chomp_2": 0.38,
+    "crunch_0": 0.38,
+    "crunch_1": 0.38,
+    "crunch_2": 0.38,
+    "ding_0": 0.38,
+    "ding_1": 0.38,
+    "ding_2": 0.38,
+    "giggle_0": 0.38,
+    "giggle_1": 0.38,
+    "giggle_2": 0.38,
+    "gulp_0": 0.38,
+    "gulp_1": 0.38,
+    "gulp_2": 0.38,
+    "laugh_0": 0.38,
+    "laugh_1": 0.38,
+    "laugh_2": 0.38,
+    "nom_0": 0.38,
+    "pop_0": 0.38,
+    "pop_1": 0.38,
+    "pop_2": 0.38,
+    "sparkle_0": 0.38,
+    "sparkle_1": 0.38,
+    "teemo_0": 0.38,
+    "whistle_down_0": 0.38,
+    "whistle_up_0": 0.38,
+    "whistle_up_1": 0.38,
+    "whistle_up_2": 0.38,
+    "whoosh_0": 0.38,
+    "whoosh_1": 0.38,
+    "whoosh_2": 0.38,
+    "drumroll_0": 0.38,
+    "thud_ref_0": 0.38
+  },
+  "transition": {
+    "type": "cut",
+    "sfx": "thud_ref_0",
+    "lead_frames": 2,
+    "duck": 0.25,
+    "ref": "BLcnQ3D0qyY@3.517 (돼지감자 컷 퍽, ref_sfx_match 1위 gulp_1.wav@1.510 점수 0.16)"
+  },
+  "title_color2": [
+    255,
+    45,
+    45
+  ],
+  "genre": "kp",
+  "top": 440,
+  "line_y": 1180,
+  "name": "kp-en-2x-dance-top5",
+  "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r1.mp4",
+  "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/kp-en-2x-dance-top5.mp4",
+  "title": [
+    "K-pop Dances at",
+    "2x Speed TOP4"
+  ],
+  "credit": "Source: ALL THE K-POP (Weekly Idol)",
+  "rank": {
+    "labels": [
+      "BLACKPINK",
+      "TWICE",
+      "GOT7",
+      "BTOB"
+    ]
+  },
+  "hook": "Who survives 2x speed?",
+  "orig_vol": 1,
+  "identity_note": "All four clips are official Weekly Idol uploads on the ALL THE K-POP channel; each group and song is named in the original video titles and Weekly Idol on-screen captions",
+  "must_show": [],
+  "must_show_why": "rank montage of 2x-speed dance moments; no single answer or name tag to preserve",
+  "source_urls": {
+    "rank4 BTOB 'WOW' 2x (ALL THE K-POP, Weekly Idol EP.261)": "https://www.youtube.com/watch?v=MGrOeLqDAHk",
+    "rank3 GOT7 'If You Do' 2x (ALL THE K-POP, Weekly Idol EP.261)": "https://www.youtube.com/watch?v=Nirf6pEjmC8",
+    "rank2 TWICE 'CHEER UP' 2x (ALL THE K-POP, Weekly Idol EP.261)": "https://www.youtube.com/watch?v=4B-eDz4_aw4",
+    "rank1 BLACKPINK 'BOOMBAYAH' 2x (ALL THE K-POP, Weekly Idol EP.277)": "https://www.youtube.com/watch?v=9xgl9F-sRdw"
+  },
+  "fun": {
+    "why": "이건 익숙한 K팝 안무를 2배속으로 추다가 아이돌이 바닥에 쓰러지고 단체로 무너지는 순간을 4위부터 1위까지 끊지 않고 길게 보여 주기 때문에 재밌다",
+    "hook": "0초 BTOB 'WOW' 2배속 단체 춤, 6초에 분홍 셔츠 멤버가 바닥에 쓰러짐",
+    "no_answer": "순위 모음 편이라 정답 한 컷이 없다",
+    "moments": [
+      [
+        6.5,
+        "BTOB member falls flat mid-dance at 2x",
+        "과장"
+      ],
+      [
+        21,
+        "GOT7 Jr. kicks his shoe off mid-dance",
+        "기대 뒤집기"
+      ],
+      [
+        31,
+        "TWICE collapse in a pile",
+        "과장"
+      ],
+      [
+        41.5,
+        "Rosé falls and lies on the floor",
+        "과장"
+      ],
+      [
+        46,
+        "Lisa doubles over laughing at the end",
+        "과장"
+      ]
+    ]
+  },
+  "segments": [
+    {
+      "rank": 4,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r4.mp4",
+      "cx": 0.5,
+      "box": [
+        0.21,
+        0.16,
+        0.506,
+        0.88
+      ],
+      "src": [
+        9.1,
+        11.8
+      ],
+      "subs": [
+        [
+          9.1,
+          11.8,
+          "#4 BTOB 'WOW' at 2x speed",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 440,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.261)"
+    },
+    {
+      "rank": 4,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r4.mp4",
+      "cx": 0.5,
+      "box": [
+        0,
+        0.16,
+        0.256,
+        0.78
+      ],
+      "src": [
+        21,
+        24
+      ],
+      "subs": [
+        [
+          21,
+          24,
+          "(legs moving way too fast)",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 440,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.261)"
+    },
+    {
+      "rank": 4,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r4.mp4",
+      "cx": 0.5,
+      "box": [
+        0.03,
+        0.16,
+        0.33,
+        0.92
+      ],
+      "src": [
+        24,
+        28.8
+      ],
+      "subs": [
+        [
+          24.1,
+          27.3,
+          "...and he's down",
+          {
+            "style": "line"
+          }
+        ],
+        [
+          27.3,
+          28.8,
+          "(not getting up)",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 440,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.261)"
+    },
+    {
+      "rank": 4,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r4.mp4",
+      "cx": 0.5,
+      "box": [
+        0.36,
+        0.12,
+        0.631,
+        0.78
+      ],
+      "src": [
+        31.25,
+        33.4
+      ],
+      "subs": [
+        [
+          31.25,
+          33.4,
+          "(TWICE watching in shock)",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": -90,
+      "rank_y": 440,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.261)",
+      "line_y": 525,
+      "sub_y": 395
+    },
+    {
+      "rank": 3,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r3.mp4",
+      "cx": 0.5,
+      "box": [
+        0.12,
+        0.15,
+        0.448,
+        0.96
+      ],
+      "src": [
+        95.3,
+        100
+      ],
+      "subs": [
+        [
+          95.3,
+          100,
+          "#3 GOT7 'If You Do' at 2x",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 440,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.261)",
+      "line_y": 1209,
+      "sub_y": 1079
+    },
+    {
+      "rank": 3,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r3.mp4",
+      "cx": 0.5,
+      "box": [
+        0.15,
+        0.15,
+        0.55,
+        1
+      ],
+      "src": [
+        103.05,
+        105.5
+      ],
+      "subs": [
+        [
+          103.05,
+          105.5,
+          "(full power, no brakes)",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 440,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.261)"
+    },
+    {
+      "rank": 3,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r3.mp4",
+      "cx": 0.5,
+      "box": [
+        0.13,
+        0.15,
+        0.53,
+        1
+      ],
+      "src": [
+        111.75,
+        115.45
+      ],
+      "subs": [
+        [
+          111.75,
+          115.45,
+          "Jr. kicks his shoe off",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 700,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.261)"
+    },
+    {
+      "rank": 3,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r3.mp4",
+      "cx": 0.5,
+      "box": [
+        0.2,
+        0.14,
+        0.48,
+        0.75
+      ],
+      "src": [
+        118.6,
+        120.65
+      ],
+      "subs": [
+        [
+          118.6,
+          120.65,
+          "(Dahyun can't stop laughing)",
+          {
+            "style": "line",
+            "y": 495
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 440,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.261)"
+    },
+    {
+      "rank": 2,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r2.mp4",
+      "cx": 0.5,
+      "box": [
+        0.592,
+        0.08,
+        0.952,
+        0.96
+      ],
+      "src": [
+        113.3,
+        115.6
+      ],
+      "subs": [
+        [
+          113.3,
+          115.6,
+          "#2 TWICE 'CHEER UP' at 2x",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 440,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.261)"
+    },
+    {
+      "rank": 2,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r2.mp4",
+      "cx": 0.5,
+      "box": [
+        0.31,
+        0.14,
+        0.587,
+        0.82
+      ],
+      "src": [
+        121.2,
+        123.05
+      ],
+      "subs": [
+        [
+          121.2,
+          123.05,
+          "(still smiling somehow)",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 440,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.261)"
+    },
+    {
+      "rank": 2,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r2.mp4",
+      "cx": 0.5,
+      "box": [
+        0.25,
+        0.14,
+        0.57,
+        0.9
+      ],
+      "src": [
+        125.8,
+        128.6
+      ],
+      "subs": [
+        [
+          125.8,
+          128.6,
+          "(pure chaos)",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 440,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.261)"
+    },
+    {
+      "rank": 2,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r2.mp4",
+      "cx": 0.5,
+      "box": [
+        0.4,
+        0.08,
+        0.76,
+        0.96
+      ],
+      "src": [
+        146,
+        148.4
+      ],
+      "subs": [
+        [
+          146,
+          148.4,
+          "...and they all go down",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 440,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.261)"
+    },
+    {
+      "rank": 2,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r2.mp4",
+      "cx": 0.5,
+      "box": [
+        0.45,
+        0.12,
+        0.79,
+        0.95
+      ],
+      "src": [
+        151.4,
+        153.5
+      ],
+      "subs": [
+        [
+          151.4,
+          153.5,
+          "(game over)",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 440,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.261)"
+    },
+    {
+      "rank": 1,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r1.mp4",
+      "cx": 0.5,
+      "box": [
+        0.32,
+        0.15,
+        0.653,
+        0.96
+      ],
+      "src": [
+        106.75,
+        110.4
+      ],
+      "subs": [
+        [
+          106.75,
+          110.4,
+          "#1 BLACKPINK 'BOOMBAYAH' at 2x",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 840,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.277)"
+    },
+    {
+      "rank": 1,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r1.mp4",
+      "cx": 0.5,
+      "box": [
+        0.29,
+        0.16,
+        0.614,
+        0.95
+      ],
+      "src": [
+        110.4,
+        112.25
+      ],
+      "subs": [
+        [
+          110.4,
+          112.25,
+          "Rosé hits the floor",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 840,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.277)"
+    },
+    {
+      "rank": 1,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r1.mp4",
+      "cx": 0.5,
+      "box": [
+        0.24,
+        0.17,
+        0.564,
+        0.96
+      ],
+      "src": [
+        119.98,
+        122.25
+      ],
+      "subs": [
+        [
+          119.98,
+          122.25,
+          "(the hosts are stunned)",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 880,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.277)"
+    },
+    {
+      "rank": 1,
+      "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r1.mp4",
+      "cx": 0.5,
+      "box": [
+        0.34,
+        0.165,
+        0.585,
+        0.76
+      ],
+      "src": [
+        177.45,
+        180
+      ],
+      "subs": [
+        [
+          177.45,
+          180,
+          "(Lisa finally feels the pain)",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "rank_x": 0,
+      "rank_y": 440,
+      "credit": "Source: ALL THE K-POP (Weekly Idol EP.277)"
+    }
+  ],
+  "burned_subs": false,
+  "src_lang": "ko",
+  "music_note": "No BGM of ours. Original Weekly Idol audio: the songs played at 2x speed in the studio.",
+  "variation": "format A rank TOP4 rebuilt 12/10: no preview, #4 BTOB to #1 BLACKPINK, each rank 13-15s of 2-8s shots (2x dance, fall, reaction), ends on Lisa collapsing laughing; rank list over video top-left, Weekly Idol captions cropped out per shot, subs one short line above the YouTube UI zone",
+  "rank_row": 56,
+  "credit_y_fixed": true,
+  "credit_y": 388,
+  "title_band": 440,
+  "rank_plate": "lines",
+  "end_fade": 1
+}

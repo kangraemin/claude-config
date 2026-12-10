@@ -1,0 +1,661 @@
+{
+ "lang": "en",
+ "voice_color": [
+  255,
+  255,
+  255
+ ],
+ "layout": "rankfull",
+ "sfx": {
+  "boing_0": "assets/sfx/norm/boing_0.wav",
+  "boing_1": "assets/sfx/norm/boing_1.wav",
+  "boing_2": "assets/sfx/norm/boing_2.wav",
+  "chomp_0": "assets/sfx/norm/chomp_0.wav",
+  "chomp_1": "assets/sfx/norm/chomp_1.wav",
+  "chomp_2": "assets/sfx/norm/chomp_2.wav",
+  "crunch_0": "assets/sfx/norm/crunch_0.wav",
+  "crunch_1": "assets/sfx/norm/crunch_1.wav",
+  "crunch_2": "assets/sfx/norm/crunch_2.wav",
+  "ding_0": "assets/sfx/norm/ding_0.wav",
+  "ding_1": "assets/sfx/norm/ding_1.wav",
+  "ding_2": "assets/sfx/norm/ding_2.wav",
+  "giggle_0": "assets/sfx/norm/giggle_0.wav",
+  "giggle_1": "assets/sfx/norm/giggle_1.wav",
+  "giggle_2": "assets/sfx/norm/giggle_2.wav",
+  "gulp_0": "assets/sfx/norm/gulp_0.wav",
+  "gulp_1": "assets/sfx/norm/gulp_1.wav",
+  "gulp_2": "assets/sfx/norm/gulp_2.wav",
+  "laugh_0": "assets/sfx/norm/laugh_0.wav",
+  "laugh_1": "assets/sfx/norm/laugh_1.wav",
+  "laugh_2": "assets/sfx/norm/laugh_2.wav",
+  "nom_0": "assets/sfx/norm/nom_0.wav",
+  "pop_0": "assets/sfx/norm/pop_0.wav",
+  "pop_1": "assets/sfx/norm/pop_1.wav",
+  "pop_2": "assets/sfx/norm/pop_2.wav",
+  "scratch_0": "assets/sfx/norm/scratch_0.wav",
+  "scratch_1": "assets/sfx/norm/scratch_1.wav",
+  "scratch_2": "assets/sfx/norm/scratch_2.wav",
+  "sparkle_0": "assets/sfx/norm/sparkle_0.wav",
+  "sparkle_1": "assets/sfx/norm/sparkle_1.wav",
+  "teemo_0": "assets/sfx/norm/teemo_0.wav",
+  "whistle_down_0": "assets/sfx/norm/whistle_down_0.wav",
+  "whistle_up_0": "assets/sfx/norm/whistle_up_0.wav",
+  "whistle_up_1": "assets/sfx/norm/whistle_up_1.wav",
+  "whistle_up_2": "assets/sfx/norm/whistle_up_2.wav",
+  "whoosh_0": "assets/sfx/norm/whoosh_0.wav",
+  "whoosh_1": "assets/sfx/norm/whoosh_1.wav",
+  "whoosh_2": "assets/sfx/norm/whoosh_2.wav",
+  "drumroll_0": "assets/sfx/norm/drumroll_0.wav",
+  "thud_ref_0": "assets/sfx/norm/thud_ref_0.wav"
+ },
+ "sfx_vol": {
+  "boing_0": 0.38,
+  "boing_1": 0.38,
+  "boing_2": 0.38,
+  "chomp_0": 0.38,
+  "chomp_1": 0.38,
+  "chomp_2": 0.38,
+  "crunch_0": 0.38,
+  "crunch_1": 0.38,
+  "crunch_2": 0.38,
+  "ding_0": 0.38,
+  "ding_1": 0.38,
+  "ding_2": 0.38,
+  "giggle_0": 0.38,
+  "giggle_1": 0.38,
+  "giggle_2": 0.38,
+  "gulp_0": 0.38,
+  "gulp_1": 0.38,
+  "gulp_2": 0.38,
+  "laugh_0": 0.38,
+  "laugh_1": 0.38,
+  "laugh_2": 0.38,
+  "nom_0": 0.38,
+  "pop_0": 0.38,
+  "pop_1": 0.38,
+  "pop_2": 0.38,
+  "scratch_0": 0.38,
+  "scratch_1": 0.38,
+  "scratch_2": 0.38,
+  "sparkle_0": 0.38,
+  "sparkle_1": 0.38,
+  "teemo_0": 0.38,
+  "whistle_down_0": 0.38,
+  "whistle_up_0": 0.38,
+  "whistle_up_1": 0.38,
+  "whistle_up_2": 0.38,
+  "whoosh_0": 0.38,
+  "whoosh_1": 0.38,
+  "whoosh_2": 0.38,
+  "drumroll_0": 0.38,
+  "thud_ref_0": 0.38
+ },
+ "transition": {
+  "type": "cut",
+  "sfx": "thud_ref_0",
+  "lead_frames": 2,
+  "duck": 0.25,
+  "ref": "BLcnQ3D0qyY@3.517 (돼지감자 컷 퍽, ref_sfx_match 1위 gulp_1.wav@1.510 점수 0.16)"
+ },
+ "title_color2": [
+  255,
+  45,
+  45
+ ],
+ "genre": "kp",
+ "top": 760,
+ "line_y": 1420,
+ "name": "kp-en-2x-dance-top5",
+ "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r1.mp4",
+ "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/kp-en-2x-dance-top5.mp4",
+ "title": [
+  "K-pop Dances at",
+  "2x Speed TOP5"
+ ],
+ "credit": "Source: ALL THE K-POP (Weekly Idol)",
+ "rank": {
+  "labels": [
+   "BLACKPINK",
+   "TWICE",
+   "GOT7",
+   "SEVENTEEN",
+   "BTOB"
+  ]
+ },
+ "hook": "Who survives 2x speed?",
+ "orig_vol": 1,
+ "identity_note": "All five clips are official Weekly Idol uploads on the ALL THE K-POP channel; each group and song is named in the original video titles and Weekly Idol's on-screen captions",
+ "must_show": [],
+ "must_show_why": "rank montage of 2x-speed dance moments; no single answer or name tag to preserve",
+ "source_urls": {
+  "rank5 BTOB 'WOW' 2x (ALL THE K-POP, Weekly Idol EP.261)": "https://www.youtube.com/watch?v=MGrOeLqDAHk",
+  "rank4 SEVENTEEN 'Don't Wanna Cry' 2x (ALL THE K-POP, Weekly Idol EP.308)": "https://www.youtube.com/watch?v=q90f5AlPjV4",
+  "rank3 GOT7 'If You Do' 2x (ALL THE K-POP, Weekly Idol EP.261)": "https://www.youtube.com/watch?v=Nirf6pEjmC8",
+  "rank2 TWICE 'CHEER UP' 2x (ALL THE K-POP, Weekly Idol EP.261)": "https://www.youtube.com/watch?v=4B-eDz4_aw4",
+  "rank1 BLACKPINK 'BOOMBAYAH' 2x (ALL THE K-POP, Weekly Idol EP.277)": "https://www.youtube.com/watch?v=9xgl9F-sRdw"
+ },
+ "fun": {
+  "why": "이건 익숙한 K팝 안무를 2배속으로 추다가 아이돌이 바닥에 쓰러지고 단체로 무너지는 순간을 5위부터 1위까지 점점 세게 모아 보여 주기 때문에 재밌다",
+  "hook": "0.3초 만에 BTOB 멤버가 2배속 안무 중 바닥에 쓰러지는 확대 장면",
+  "no_answer": "순위 모음 편이라 정답 한 컷이 없다",
+  "moments": [
+   [
+    1.5,
+    "BTOB member falls flat mid-dance at 2x",
+    "과장"
+   ],
+   [
+    11.2,
+    "SEVENTEEN keep the kneeling choreo at double speed",
+    "과장"
+   ],
+   [
+    15.5,
+    "GOT7 members can't keep up and stumble",
+    "기대 뒤집기"
+   ],
+   [
+    28,
+    "TWICE end the song collapsing in a pile",
+    "과장"
+   ],
+   [
+    33,
+    "Rosé lies on the floor while members step around her",
+    "과장"
+   ],
+   [
+    37,
+    "BLACKPINK hair-flip at 2x, hair everywhere",
+    "과장"
+   ]
+  ]
+ },
+ "segments": [
+  {
+   "rank": 5,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r5.mp4",
+   "cx": 0.5,
+   "box": [
+    0.1,
+    0.3,
+    0.5,
+    1
+   ],
+   "src": [
+    24.3,
+    26.66
+   ],
+   "subs": [
+    [
+     24.3,
+     26.66,
+     "#5 BTOB 'WOW' at 2x speed",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440
+  },
+  {
+   "rank": 5,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r5.mp4",
+   "cx": 0.5,
+   "box": [
+    0,
+    0.15,
+    0.45,
+    1
+   ],
+   "src": [
+    26.66,
+    28.9
+   ],
+   "subs": [
+    [
+     26.66,
+     28.9,
+     "...and one member hits the floor",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440
+  },
+  {
+   "rank": 4,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r4.mp4",
+   "cx": 0.5,
+   "box": [
+    0.05,
+    0.15,
+    0.5,
+    1
+   ],
+   "src": [
+    68.4,
+    71.14
+   ],
+   "subs": [
+    [
+     68.4,
+     71.14,
+     "#4 SEVENTEEN 'Don't Wanna Cry' at 2x",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440,
+   "line_y": 845,
+   "sub_y": 715
+  },
+  {
+   "rank": 4,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r4.mp4",
+   "cx": 0.5,
+   "box": [
+    0.05,
+    0.15,
+    0.5,
+    1
+   ],
+   "src": [
+    71.14,
+    73
+   ],
+   "subs": [
+    [
+     71.14,
+     73,
+     "13 members, no time to breathe",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440
+  },
+  {
+   "rank": 4,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r4.mp4",
+   "cx": 0.5,
+   "box": [
+    0.42,
+    0.15,
+    0.87,
+    1
+   ],
+   "src": [
+    137,
+    139.4
+   ],
+   "subs": [
+    [
+     137,
+     139.4,
+     "Even the kneeling part goes double speed",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440
+  },
+  {
+   "rank": 3,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r3.mp4",
+   "cx": 0.5,
+   "box": [
+    0.1,
+    0.15,
+    0.55,
+    1
+   ],
+   "src": [
+    110,
+    111.71
+   ],
+   "subs": [
+    [
+     110,
+     111.71,
+     "#3 GOT7 'If You Do' at 2x",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440
+  },
+  {
+   "rank": 3,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r3.mp4",
+   "cx": 0.5,
+   "box": [
+    0.1,
+    0.15,
+    0.55,
+    1
+   ],
+   "src": [
+    111.71,
+    115.48
+   ],
+   "subs": [
+    [
+     111.71,
+     115.48,
+     "Nobody can keep up at this speed",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440
+  },
+  {
+   "rank": 3,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r3.mp4",
+   "cx": 0.5,
+   "box": [
+    0.1,
+    0.15,
+    0.55,
+    1
+   ],
+   "src": [
+    115.48,
+    118
+   ],
+   "subs": [
+    [
+     115.48,
+     118,
+     "...and just keeps going",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440
+  },
+  {
+   "rank": 2,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r2.mp4",
+   "cx": 0.5,
+   "box": [
+    0.3,
+    0.15,
+    0.75,
+    1
+   ],
+   "src": [
+    87,
+    88.79
+   ],
+   "subs": [
+    [
+     87,
+     88.79,
+     "#2 TWICE 'CHEER UP' at 2x",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440
+  },
+  {
+   "rank": 2,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r2.mp4",
+   "cx": 0.5,
+   "box": [
+    0.3,
+    0.15,
+    0.75,
+    1
+   ],
+   "src": [
+    88.79,
+    92.45
+   ],
+   "subs": [
+    [
+     88.79,
+     92.45,
+     "All smiles at 2x speed",
+     {
+      "style": "line",
+      "x": 440,
+      "y": 700,
+      "align": "left"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440
+  },
+  {
+   "rank": 2,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r2.mp4",
+   "cx": 0.5,
+   "box": [
+    0.37,
+    0.15,
+    0.82,
+    1
+   ],
+   "src": [
+    145.5,
+    148.58
+   ],
+   "subs": [
+    [
+     145.5,
+     148.58,
+     "...then they all collapse",
+     {
+      "style": "line",
+      "x": 440,
+      "y": 700,
+      "align": "left"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440
+  },
+  {
+   "rank": 2,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r2.mp4",
+   "cx": 0.5,
+   "box": [
+    0.37,
+    0.15,
+    0.82,
+    1
+   ],
+   "src": [
+    148.58,
+    149.4
+   ],
+   "subs": [
+    [
+     148.58,
+     149.4,
+     "...then they all collapse",
+     {
+      "style": "line",
+      "x": 440,
+      "y": 700,
+      "align": "left"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440
+  },
+  {
+   "rank": 1,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r1.mp4",
+   "cx": 0.5,
+   "box": [
+    0,
+    0.15,
+    0.45,
+    1
+   ],
+   "src": [
+    114.5,
+    116
+   ],
+   "subs": [
+    [
+     114.5,
+     116,
+     "#1 BLACKPINK 'BOOMBAYAH' at 2x",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440,
+   "line_y": 950
+  },
+  {
+   "rank": 1,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r1.mp4",
+   "cx": 0.5,
+   "box": [
+    0.35,
+    0.15,
+    0.8,
+    1
+   ],
+   "src": [
+    117.2,
+    119.4
+   ],
+   "subs": [
+    [
+     117.2,
+     119.4,
+     "One member on the floor, the dance won't wait",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440
+  },
+  {
+   "rank": 1,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r1.mp4",
+   "cx": 0.5,
+   "box": [
+    0.4,
+    0.15,
+    0.85,
+    1
+   ],
+   "src": [
+    132,
+    135.1
+   ],
+   "subs": [
+    [
+     132,
+     135.1,
+     "Then the hair-flip part hits",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_x": 0,
+   "rank_y": 440
+  },
+  {
+   "rank": 1,
+   "source": "/Users/ram/programming/vibecoding/쇼츠/media/kp2x/r1.mp4",
+   "cx": 0.5,
+   "box": [
+    0.3,
+    0.15,
+    0.75,
+    1
+   ],
+   "src": [
+    135.1,
+    137.7
+   ],
+   "subs": [
+    [
+     135.1,
+     137.7,
+     "Hair literally everywhere",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "fade_out": 1,
+   "rank_x": 0,
+   "rank_y": 440
+  }
+ ],
+ "burned_subs": false,
+ "src_lang": "ko",
+ "music_note": "No BGM of ours. Original Weekly Idol audio: the songs played at 2x speed in the studio.",
+ "variation": "format A rank: no preview, starts at #5 with the fall in the first second, hard cut + thud on rank change, Weekly Idol captions cropped out",
+ "rank_row": 62,
+ "credit_y_fixed": true,
+ "credit_y": 388,
+ "title_band": 440
+}

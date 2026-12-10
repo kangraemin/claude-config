@@ -360,7 +360,7 @@ case('검은 카드 0.6초(짧음)', gate.break_fail(_O(dict(src=[10, 10.6], car
 case('검은 카드 글자 없음', gate.break_fail(_O(dict(src=[10, 11.5], card=True))), True)
 case('검은 카드 1.5초 + 글자', gate.break_fail(_O(dict(src=[10, 11.5], card=True, subs=[[10, 11.5, 'x']]))), False)
 case('사진 컷 4초(긺)', gate.break_fail(_O(dict(src=[10, 14], still='a.jpg'))), True)
-case('사진 컷 1.3초', gate.break_fail(_O(dict(src=[10, 11.3], still='a.jpg'))), False)
+case('사진 컷 2.4초', gate.break_fail(_O(dict(src=[10, 12.4], still='a.jpg'))), False)   # 12/10 사진 하한 2초(1.3초는 아래 husky 36 예로 실패)
 case('흰 번쩍 1초(긺)', gate.break_fail(_O(dict(src=[10, 11], flash=1.0))), True)
 case('정지 0.6초 + 번쩍 0.27', gate.break_fail(_O(dict(src=[10, 10.6], freeze=True, gray=True, flash=.27))), False)
 case('포맷 O 50초(긺)', gate.break_fail({'type': 'O', 'segments': [dict(src=[0, 25]), dict(src=[25, 26.5], card=True, subs=[[25, 26.5, 'x']]), dict(src=[26.5, 50])]}), True)
@@ -379,6 +379,8 @@ case('원본 3개인데 구간 출처 없음(cm6)', RQ.credit_switch_json_fail(d
 case('구간 출처에 +4 more', RQ.credit_switch_json_fail(dict(credit='Source: @a +4 more', segments=[_s(credit='Source: @a +4 more'), _s(credit='Source: @b')])), True)
 case('구간마다 출처 하나(괄호 안 쉼표 허용)', RQ.credit_switch_json_fail(dict(credit='원본: @a 외 1명', segments=[_s(credit='원본: @a (틱톡, 20minutos)'), _s(credit='원본: @b')])), False)
 case('지퍼 효과음 scratch_0(cm6)', RQ.sfx_fail(dict(segments=[_s(sfx=[['scratch_0', 1.0]])])), True)
+case('이이익 효과음 refboing_0(cm1 49)', RQ.sfx_fail(dict(segments=[_s(sfx=[['refboing_0', 0.5]])])), True)
+case('끝 웃음 refsnicker_0(cm1 49)', RQ.sfx_fail(dict(segments=[_s(sfx=[['refsnicker_0', 0]])])), True)
 case('감동 편 팝 효과음(shelter)', RQ.sfx_fail(dict(name='mwobom-shelter-top5', title=['보호소', 'TOP5'], transition={'sfx': 'pop_0'}, segments=[_s()])), True)
 case('감동 편 효과음 없음', RQ.sfx_fail(dict(name='mwobom-shelter-top5', segments=[_s()])), False)
 case('rescue 첫머리 예고', RQ.preview_any_fail(dict(name='mwobom-rescue-top5', source='x', segments=[_s(src=[30, 32]), _s(src=[0, 10]), _s(src=[29, 35])]), 'mwobom-rescue-top5'), True)
@@ -431,5 +433,115 @@ _ours = ['저기요, 같이 하실래요?', '모건이다!!!']
 case('우리 자막이 y 1700(아래 UI 자리)', bool(gate.ui_zone_hits([['저기요, 같이 하실래요?', .9, .2, 1 - 1730 / 1920, .6, 30 / 1920]], _ours)), True)
 case('우리 자막이 y 1200(안전)', bool(gate.ui_zone_hits([['저기요, 같이 하실래요?', .9, .2, 1 - 1220 / 1920, .6, 30 / 1920]], _ours)), False)
 case('원본에 박힌 영어 글이 아래 자리', bool(gate.ui_zone_hits([['Dude what is going on', .9, .2, 1 - 1700 / 1920, .6, 30 / 1920]], _ours)), False)
+# 12/10 사이트 수정 요청 36~53(references/fix-requests-1210.md)
+case('1.2초 장면(janmang 44 "최소 2초")', RQ.seg_min_fail(dict(segments=[_s(src=[0, 1.2]), _s(src=[1.2, 5])])), True)
+case('장면 모두 2초 이상', RQ.seg_min_fail(dict(segments=[_s(src=[0, 2.1]), _s(src=[2.1, 5])])), False)
+case('흰 번쩍 0.3초는 봐줌', RQ.seg_min_fail(dict(segments=[_s(src=[0, .3], flash=.27), _s(src=[1, 5])])), False)
+case('아이돌 순위 TOP5(kp 40·47 "top3·4로")', RQ.rank_people_fail(_rk([_s(rank=r, src=[0, 12]) for r in (5, 4, 3, 2, 1)]), 'kp-en-x-top5'), True)
+case('아이돌 순위 TOP4', RQ.rank_people_fail(_rk([_s(rank=r, src=[0, 12]) for r in (4, 3, 2, 1)]), 'kp-en-x-top4'), False)
+case('춤 순위 8초(2x-dance 40 "춤 하나도안보여")', RQ.rank_people_fail(_rk([_s(rank=r, src=[0, 8]) for r in (3, 2, 1)], title=['2x speed dance']), 'kp-en-2x-dance-top3'), True)
+case('춤 순위 11초', RQ.rank_people_fail(_rk([_s(rank=r, src=[0, 11]) for r in (3, 2, 1)], title=['2x speed dance']), 'kp-en-2x-dance-top3'), False)
+case('춤 편 알아봄', RQ.is_dance({'title': ['BTS games']}, 'kp-en-bts-dance'), True)
+case('AI 표시 원본(janmang 48 퍼그)', RQ.ai_source_fail(dict(segments=[_s(source='https://www.douyin.com/video/1 #AI生成 퍼그')], ai_check='봄')), True)
+case('틱톡 원본인데 ai_check 없음', RQ.ai_source_fail(dict(source_urls={'a': 'https://www.tiktok.com/@a/video/1'}, segments=[_s()])), True)
+case('틱톡 원본 + ai_check', RQ.ai_source_fail(dict(source_urls={'a': 'https://www.tiktok.com/@a/video/1'}, ai_check='올린 사람 다른 영상도 같은 개, 털·다리 움직임 정상', segments=[_s()])), False)
+case('자막 Mom 근거 없음(husky 43 "남자목소린데")', RQ.who_word_fail(dict(segments=[_s(subs=[[0, 2, 'Mom: no treats']])])), True)
+case('자막 Owner', RQ.who_word_fail(dict(segments=[_s(subs=[[0, 2, 'Owner: no treats']])])), False)
+case('자막 Mom + who_check', RQ.who_word_fail(dict(who_check='원본 설명 "my mom"·여자 목소리', segments=[_s(subs=[[0, 2, 'Mom: no']])])), False)
+case('웃음소리 laugh_2(husky 36 "웃는소리 극혐")', RQ.sfx_fail(dict(segments=[_s(sfx=[['laugh_2', 9.0, 'end']])])), True)
+case('지퍼 비슷한 riser', RQ.sfx_fail(dict(segments=[_s(sfx=[['whoosh_riser', 1.0, 'x']])])), True)
+case('딸깍 순위 전환은 됨', RQ.sfx_fail(dict(segments=[_s(sfx=[['dclick_0', 0, 'rank change']])])), False)
+case('req_checks.check가 새 검사 5개를 부름', all(k in open(D + '/req_checks.py').read().split('def check(v, e, name)')[1] for k in ('seg_min_fail', 'rank_people_fail', 'people_cut_fail', 'ai_source_fail', 'who_word_fail')), True)
+_t = lambda r, st=None, n=None: _s(rank=r, src=[0, 6], narr=n, subs=[[0, 2, 'ctx line', st]] * (1 if st else 0) + [[2, 4, '"you did what?"'], [4, 6, '"no way"']])
+case('대사 순위에 상황 줄 없음(bp-roast 53)', RQ.context_fail(_rk([_t(3), _t(2), _t(1)])), True)
+case('대사 순위마다 situ 한 줄', RQ.context_fail(_rk([_t(3, 'situ'), _t(2, 'situ'), _t(1, 'situ')])), False)
+case('음식 순위 사진 없음(us-food 42)', RQ.food_photo_fail(_rk([_s(rank=r, src=[0, 8]) for r in (3, 2, 1)], title=['US food TOP3']), 'kp-en-us-food-top3'), True)
+case('음식 순위 사진 있음', RQ.food_photo_fail(_rk([_s(rank=r, src=[0, 8], food_photo='a.jpg') for r in (3, 2, 1)], title=['US food TOP3']), 'kp-en-us-food-top3'), False)
+case('사진 컷 1.3초(husky 36 "사진 너무 짧아")', gate.break_fail(_O(dict(src=[10, 11.3], still='a.png'))), True)
+# ===== 12/10 검토 1차(skillopt-review1) — 고친 검사마다 틀린 예(막힘)·맞는 예(통과) =====
+case('검토: 검은 글자 카드 1.2초는 seg_min 예외(BREAK_LEN 카드 1.0~2.5초가 봄)', RQ.seg_min_fail(dict(segments=[_s(src=[0, 1.2], card=True, subs=[[0, 1, 'x']]), _s(src=[1, 5])])), False)
+case('검토: 카드 0.6초는 break_fail이 막음(기준 하나)', gate.break_fail(_O(dict(src=[10, 10.6], card=True, subs=[[10, 10.5, 'x']]))), True)
+case('검토: 사진 1.5초는 seg_min이 막음', RQ.seg_min_fail(dict(segments=[_s(src=[0, 1.5], still='a.png'), _s(src=[1, 5])])), True)
+case('검토: gate 설명에 사진 0.8초 기준이 남지 않음', '사진 0.8~3.2' in open(D + '/gate.py').read(), False)
+case('검토: 형태·형사는 호칭 아님', RQ.who_word_fail(dict(segments=[_s(subs=[[0, 2, '형태가 이상해'], [2, 4, '형사가 왔다']])])), False)
+case('검토: 언니네·오빠차 낱말 속은 호칭 아님', RQ.who_word_fail(dict(segments=[_s(subs=[[0, 2, '언니네 이발관 노래'], [2, 4, '오빠차 광고']])])), False)
+case('검토: 우리가 붙인 "형이 왔다" 설명 자막은 막힘', RQ.who_word_fail(dict(segments=[_s(subs=[[0, 2, '형이 왔다']])])), True)
+case('검토: 따옴표 받아쓴 대사 속 "Mom"은 원본 말이라 통과', RQ.who_word_fail(dict(segments=[_s(subs=[[0, 2, '"Mom, stop it!"']])])), False)
+case('검토: 사전형 자막 {text} Mom도 읽음(전엔 거짓 통과)', RQ.who_word_fail(dict(segments=[_s(subs=[{'t': 0, 'text': 'Mom: no treats', 'style': 'say'}])])), True)
+case('검토: 편 맨 위 subs 사전형도 읽음', RQ.who_word_fail(dict(segments=[_s()], subs=[{'a': 0, 'b': 2, 'text': 'Dad: sit'}])), True)
+case('검토: 사전형 대사 편 talk_ep 인식', RQ.talk_ep(dict(segments=[_s(subs=[{'t': i, 'text': '"line %d"' % i} for i in range(5)])])), True)
+case('검토: 사전형 상황 줄이 3초 뒤면 실패(전엔 0초로 봐 통과)', RQ.context_fail(_rk([_s(rank=r, src=[0, 6], subs=[{'t': 3.0, 'text': 'ctx', 'style': 'situ'}] + [{'t': i, 'text': '"x"'} for i in range(4)]) for r in (2, 1)])), True)
+case('검토: 사전형 상황 줄 0.5초는 통과', RQ.context_fail(_rk([_s(rank=r, src=[0, 6], subs=[{'t': 0.5, 'text': 'ctx', 'style': 'situ'}] + [{'t': i, 'text': '"x"'} for i in range(4)]) for r in (2, 1)])), False)
+case('검토: Pikachu·Sora Aoi는 AI 아님', RQ.ai_source_fail(dict(sources=[{'why': 'Pikachu costume dog'}, {'why': 'Sora Aoi fan meeting'}], ai_check='x', segments=[_s()])), False)
+case('검토: 주소 /ai/는 AI 표시 아님', RQ.ai_source_fail(dict(source_urls={'a': 'https://example.com/ai/cat-video'}, segments=[_s()])), False)
+case('검토: 크레딧 채널 이름 @ai_cats는 안 봄', RQ.ai_source_fail(dict(credit='@ai_cats', segments=[_s(credit='Source: @kling_family')])), False)
+case('검토: 설명에 "Made with Sora 2"는 막힘', RQ.ai_source_fail(dict(source_meta={'desc': 'Made with Sora 2 lol'}, segments=[_s()])), True)
+case('검토: 설명에 "pika labs"는 막힘', RQ.ai_source_fail(dict(segments=[_s(source_meta={'desc': 'made in pika labs'})])), True)
+case('검토: great·seat은 음식 편 아님', RQ.food_photo_fail(_rk([_s(rank=r, src=[0, 8]) for r in (3, 2, 1)], title=['Great seat TOP3']), 'kp-en-seat-top3'), False)
+case('검토: "Dogs that eat everything"은 음식 편 아님', RQ.food_photo_fail(_rk([_s(rank=r, src=[0, 8]) for r in (3, 2, 1)], title=['Dogs that eat everything TOP3']), 'an-en-dogs-top3'), False)
+case('검토: 먹방 순위는 음식 편', RQ.food_photo_fail(_rk([_s(rank=r, src=[0, 8]) for r in (3, 2, 1)], title=['먹방 TOP3']), 'ak-mukbang-top3'), True)
+case('검토: kp- 아닌 아이돌 편(제목 K-pop idols) TOP5 막힘', RQ.rank_people_fail(_rk([_s(rank=r, src=[0, 12]) for r in (5, 4, 3, 2, 1)], title=['K-pop idols vs puppies TOP5']), 'an-en-idol-pups-top5'), True)
+case('검토: 채널 이름 Idol Unscripted TOP5 막힘', RQ.rank_people_fail(dict(_rk([_s(rank=r, src=[0, 12]) for r in (5, 4, 3, 2, 1)]), channel_name='Idol Unscripted'), 'x-top5'), True)
+case('검토: 강아지 순위 TOP5는 사람 편 아님', RQ.rank_people_fail(_rk([_s(rank=r, src=[0, 12]) for r in (5, 4, 3, 2, 1)], title=['Puppies TOP5']), 'an-en-pups-top5'), False)
+case('검토: draw_hit boing_0 읽음', RQ.sfx_fail(dict(draw_hit='boing_0@0.05', segments=[_s()])), True)
+case('검토: 편 맨 위 sfx laugh 읽음', RQ.sfx_fail(dict(sfx=[['laugh_1', 3.0]], segments=[_s()])), True)
+case('검토: 끝 카드 sfx giggle 읽음', RQ.sfx_fail(dict(end_card={'sfx': 'episodes/assets/sfx/giggle_0.mp3'}, segments=[_s()])), True)
+case('검토: draw_hit vineboom은 됨', RQ.sfx_fail(dict(draw_hit='vineboom_0@0.05', segments=[_s()])), False)
+import qa_short as _QA
+case('검토: qa_short 화면사건 표에 boing·scratch·laugh 추천 없음', any(k in snd for _, sn in _QA.FIT for snd in sn for k in ('boing', 'scratch', 'laugh', 'giggle', 'zip')), False)
+case('검토: SKILL·our-format에 보잉 추천 없음', any('보잉' in open(p).read() for p in (D + '/../SKILL.md', D + '/../references/our-format.md')), False)
+case('검토 35: 끝 카드 원본 끝 검사 nm22 형식 없음', RQ.src_end_fail({'renderer': 'copy_gukppong_nm1.py', 'segs': [{'a': 0, 'b': 5}]}, 'nm22-x'), True)
+case('검토 41: 원본 뒤 확인 기록 없음(husky)', RQ.src_end_fail({'renderer': 'copy_chiangmai.py', 'segments': [_s(src=[0, 14.8])]}, 'an-en-husky-x'), True)
+case('검토 41: 원본 30초인데 뒤 설명 한 글자', RQ.src_end_fail({'renderer': 'copy_chiangmai.py', 'src_end_check': {'src_dur': 30, 'used_to': 15, 'after': '없음'}}, 'cm9-x'), True)
+case('검토 41: 원본 끝까지 훑은 기록 있음', RQ.src_end_fail({'renderer': 'copy_chiangmai.py', 'src_end_check': {'src_dur': 30, 'used_to': 15, 'after': '15초 뒤는 주인이 계산하고 나가는 장면뿐, 웃긴 반응 없음'}}, 'cm9-x'), False)
+case('검토: 순위 편 아닌 일반 편은 src_end 안 봄', RQ.src_end_fail({'renderer': 'make_short.py'}, 'kp-en-x'), False)
+
+# ── 12/10 skillopt 재발 방지: 지적받은 옛 JSON(fixtures/old_eps/<번호>-<편>.json)이 그 지적의 검사에 걸리는가(옛 판 실패 증명)
+import glob as _gl
+_FX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'old_eps')
+def _old(no):
+    p = _gl.glob(os.path.join(_FX, f'{no}-*.json'))[0]
+    return json.load(open(p)), os.path.basename(p)[len(str(no)) + 1:-5]
+_JF = {'copy_format': RQ.copy_format_fail, 'narr_intro': RQ.narr_intro_fail, 'topic': RQ.topic_fail, 'rank_people': RQ.rank_people_fail, 'context': RQ.context_fail,
+       'food_photo': RQ.food_photo_fail, 'src_end': RQ.src_end_fail, 'key_moment': RQ.key_moment_fail, 'bgm_want': RQ.bgm_want_fail, 'preview': RQ.preview_any_fail,
+       'bgm': gate.bgm_fail}
+_J1 = {'sfx': lambda e: RQ.sfx_fail(e, {}), 'seg_min': RQ.seg_min_fail, 'rank_len': RQ.rank_len_fail, 'credit_json': RQ.credit_switch_json_fail, 'ai_source': RQ.ai_source_fail,
+       'who_word': RQ.who_word_fail, 'rank_preview': gate.rank_preview_fail}
+_OLD_MAP = [(5, 'copy_format'), (18, 'copy_format'), (8, 'sfx'), (9, 'src_end'), (10, 'narr_intro'), (13, 'credit_json'), (14, 'key_moment'), (16, 'rank_len'),
+            (17, 'bgm'), (17, 'bgm_want'), (45, 'bgm_want'), (46, 'bgm_want'), (19, 'rank_preview'), (20, 'key_moment'), (20, 'context'), (21, 'seg_min'), (21, 'rank_people'), (24, 'rank_people'), (25, 'bgm'), (25, 'sfx'),
+            (27, 'rank_preview'), (30, 'credit_json'), (31, 'credit_json'), (35, 'src_end'), (36, 'sfx'), (36, 'seg_min'), (37, 'seg_min'), (38, 'seg_min'),
+            (39, 'rank_people'), (39, 'context'), (40, 'rank_people'), (40, 'seg_min'), (41, 'src_end'), (42, 'food_photo'), (43, 'who_word'), (44, 'seg_min'), (47, 'rank_people'),
+            (47, 'who_word'), (47, 'context'), (48, 'ai_source'), (49, 'sfx'), (50, 'key_moment'), (53, 'seg_min'), (53, 'context')]
+_tmpM = moments.MOM; moments.MOM = moments.ROOT / 'moments.csv'   # 옛 판 순간 기록은 실제 장부로(읽기만)
+for _no, _ck in _OLD_MAP:
+    _e, _nm = _old(_no)
+    _f = _JF.get(_ck)
+    _r = _f(_e, _nm) if _f else _J1[_ck](_e)
+    case(f'옛 판 {_no} {_nm}: {_ck} 실패', bool(_r), True)
+case('12 via21 khaby 이름: 금지 소재', bool(RQ.topic_fail({}, 'via21-kr-girls-khaby')), True)
+case('15 via20 jackass 이름: 금지 소재', bool(RQ.topic_fail({}, 'via20-kr-girls-jackass')), True)
+case('17 cm6 Buttercup(Jack Stauber) 통과', RQ.bgm_want_fail({'bgm': 'assets/bgm-buttercup.mp3'}, 'cm6-result-first-fails'), False)
+case('17 cm6 Scheming Weasel 실패', bool(RQ.bgm_want_fail({'bgm': 'assets/bgm-scheming-weasel.mp3'}, 'cm6-result-first-fails')), True)
+case('46 mwobom-rescue 배경음악 없음 통과', bool(RQ.bgm_want_fail({'bgm': None}, 'mwobom-rescue-top5')), False)
+import req_checks as _RQ2
+case('규칙 영상 칸 고정: 옛 판 9 nm22 구간별 video_h 실패', bool(_RQ2.frame_size_fail(json.load(open(os.path.join(_FX, '9-nm22-european-friends-seoul-driverless-night-bus.json'))))), True)
+case('규칙 영상 칸 고정: 옛 판 35 nm22 실패', bool(_RQ2.frame_size_fail(json.load(open(os.path.join(_FX, '35-nm22-european-friends-seoul-driverless-night-bus.json'))))), True)
+case('규칙 영상 칸 고정: 한 칸이면 통과', bool(_RQ2.frame_size_fail({'video_h': 900, 'segs': [{'a': 0, 'b': 3, 'crop': {'x_center': 700}}, {'a': 5, 'b': 8, 'crop': {'x_center': 1100}}]})), False)
+case('규칙 영상 칸 고정: 그림 카드 구간은 빼고 봄', bool(_RQ2.frame_size_fail({'segments': [{'src': [0, 3]}, {'type': 'draw', 'dur': 2, 'view': 1.0}, {'src': [5, 8]}]})), False)
+case('규칙 영상 칸 고정: make_short view 구간마다 다르면 실패', bool(_RQ2.frame_size_fail({'segments': [{'src': [0, 3], 'view': 1.0}, {'src': [5, 8]}]})), True)
+import mix_check as _MC
+_td = tempfile.mkdtemp()
+for _nm in ('mwobom-rescue-top5', 'mwobom-other-top5'):
+    _v = os.path.join(_td, _nm + '.mp4')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', '3', _v])
+    json.dump({'duration': 3.0, 'source_music_ratio': 0.0, 'ratio_rule': _MC.RULE, 'bgm_off': '사용자 지시'}, open(_v + '.mix.json', 'w'))
+    case(f'46 mix_check: {_nm} 배경음악 끔·원본 음악 0%', bool(_MC.check(_v, _v + '.mix.json')), _nm != 'mwobom-rescue-top5')
+case('46 mwobom-rescue 감동곡 다시 넣으면 실패', bool(RQ.bgm_want_fail({'bgm': 'assets/bgm-before-spring-ends.mp3'}, 'mwobom-rescue-top5')), True)
+case('17 다른 편은 지정곡 검사 안 함', RQ.bgm_want_fail({'bgm': 'assets/bgm-scheming-weasel.mp3'}, 'cm5-x'), False)
+_e50, _ = _old(50)
+_sk = dict(_e50, moment_skip={'11-27': '변장 소개 장면은 원본에서 자막 없이 9초 정적이라 뺌'})
+case('50 key_moment: moment_skip 근거 있으면 통과', RQ.key_moment_fail(_sk, 'kp-en-undercover-dance'), False)
+case('50 key_moment: 근거 8자 미만 실패', bool(RQ.key_moment_fail(dict(_e50, moment_skip={'11-27': '안씀'}), 'kp-en-undercover-dance')), True)
+moments.MOM = _tmpM
 print('시험', '실패: ' + ', '.join(bad) if bad else '전부 통과'); sys.exit(bool(bad))
 

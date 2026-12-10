@@ -301,7 +301,9 @@ def main():
                 print(f'SFX {at:5.2f}s {name} {g:+.1f}dB {why}')
             fc += f";{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,alimiter=limit=0.7:level=0[a]" if len(mix) > 1 else ";[bg]anull[a]"
         run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', fc, '-map', vlast] + (['-map', '[a]'] if ep.get('bgm') else []) +
-            ['-t', f'{total}', '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '192k', ep['out']])
+            ['-t', f'{total}', '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', '30', '-fps_mode', 'cfr',
+             '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', ep['out']])
+        if ep.get('bgm'): __import__('std_av').finalize(ep['out'])   # 12/10 2-pass 음량(EBU R128)·형식 확인
     if ep.get('bgm') and ep.get('src_audio') and speech_lufs is not None:
         import mix_check
         json.dump(dict(duration=round(total, 3), source_music_ratio=0.0, ratio_rule=mix_check.RULE, speech_lufs=round(speech_lufs, 2),

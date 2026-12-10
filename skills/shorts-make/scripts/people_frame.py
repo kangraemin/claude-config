@@ -75,6 +75,11 @@ def plan(cfg, seg, sw, sh):
 
 def run(path, write=False):
     cfg = json.load(open(path))
+    import req_checks as rq
+    nm = os.path.basename(path).rsplit('.', 1)[0]
+    if cfg.get('view') is None and (rq.is_dance(cfg, nm) or rq.is_idol(cfg, nm)):
+        cfg['view'] = 1.0   # 12/10 40·51·52 "춤추는게 안보이면어떡해": 춤·아이돌 편은 기본으로 원본 폭 그대로(위아래 흐림 채움), 편 안에서 크기 하나
+        print('춤·아이돌 편 → view 1.0(원본 폭 그대로)')
     if cfg.get('people_frame') == 'off':
         print('RESULT: OK 0 (people_frame off)'); return 0
     src = cfg.get('source')

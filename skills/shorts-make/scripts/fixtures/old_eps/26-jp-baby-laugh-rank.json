@@ -1,0 +1,549 @@
+{
+ "lang": "ja",
+ "voice_color": [
+  255,
+  255,
+  255
+ ],
+ "layout": "rankfull",
+ "sfx": {
+  "boing_0": "assets/sfx/norm/boing_0.wav",
+  "boing_1": "assets/sfx/norm/boing_1.wav",
+  "boing_2": "assets/sfx/norm/boing_2.wav",
+  "chomp_0": "assets/sfx/norm/chomp_0.wav",
+  "chomp_1": "assets/sfx/norm/chomp_1.wav",
+  "chomp_2": "assets/sfx/norm/chomp_2.wav",
+  "crunch_0": "assets/sfx/norm/crunch_0.wav",
+  "crunch_1": "assets/sfx/norm/crunch_1.wav",
+  "crunch_2": "assets/sfx/norm/crunch_2.wav",
+  "ding_0": "assets/sfx/norm/ding_0.wav",
+  "ding_1": "assets/sfx/norm/ding_1.wav",
+  "ding_2": "assets/sfx/norm/ding_2.wav",
+  "giggle_0": "assets/sfx/norm/giggle_0.wav",
+  "giggle_1": "assets/sfx/norm/giggle_1.wav",
+  "giggle_2": "assets/sfx/norm/giggle_2.wav",
+  "gulp_0": "assets/sfx/norm/gulp_0.wav",
+  "gulp_1": "assets/sfx/norm/gulp_1.wav",
+  "gulp_2": "assets/sfx/norm/gulp_2.wav",
+  "laugh_0": "assets/sfx/norm/laugh_0.wav",
+  "laugh_1": "assets/sfx/norm/laugh_1.wav",
+  "laugh_2": "assets/sfx/norm/laugh_2.wav",
+  "nom_0": "assets/sfx/norm/nom_0.wav",
+  "pop_0": "assets/sfx/norm/pop_0.wav",
+  "pop_1": "assets/sfx/norm/pop_1.wav",
+  "pop_2": "assets/sfx/norm/pop_2.wav",
+  "scratch_0": "assets/sfx/norm/scratch_0.wav",
+  "scratch_1": "assets/sfx/norm/scratch_1.wav",
+  "scratch_2": "assets/sfx/norm/scratch_2.wav",
+  "sparkle_0": "assets/sfx/norm/sparkle_0.wav",
+  "sparkle_1": "assets/sfx/norm/sparkle_1.wav",
+  "teemo_0": "assets/sfx/norm/teemo_0.wav",
+  "whistle_down_0": "assets/sfx/norm/whistle_down_0.wav",
+  "whistle_up_0": "assets/sfx/norm/whistle_up_0.wav",
+  "whistle_up_1": "assets/sfx/norm/whistle_up_1.wav",
+  "whistle_up_2": "assets/sfx/norm/whistle_up_2.wav",
+  "whoosh_0": "assets/sfx/norm/whoosh_0.wav",
+  "whoosh_1": "assets/sfx/norm/whoosh_1.wav",
+  "whoosh_2": "assets/sfx/norm/whoosh_2.wav",
+  "drumroll_0": "assets/sfx/norm/drumroll_0.wav",
+  "dclick_0": "assets/sfx/norm/dclick_0.wav"
+ },
+ "sfx_vol": {
+  "boing_0": 0.4,
+  "boing_1": 0.4,
+  "boing_2": 0.4,
+  "chomp_0": 0.4,
+  "chomp_1": 0.4,
+  "chomp_2": 0.4,
+  "crunch_0": 0.4,
+  "crunch_1": 0.4,
+  "crunch_2": 0.4,
+  "ding_0": 0.4,
+  "ding_1": 0.4,
+  "ding_2": 0.4,
+  "giggle_0": 0.4,
+  "giggle_1": 0.4,
+  "giggle_2": 0.4,
+  "gulp_0": 0.4,
+  "gulp_1": 0.4,
+  "gulp_2": 0.4,
+  "laugh_0": 0.4,
+  "laugh_1": 0.4,
+  "laugh_2": 0.4,
+  "nom_0": 0.4,
+  "pop_0": 0.4,
+  "pop_1": 0.4,
+  "pop_2": 0.4,
+  "scratch_0": 0.4,
+  "scratch_1": 0.4,
+  "scratch_2": 0.4,
+  "sparkle_0": 0.4,
+  "sparkle_1": 0.4,
+  "teemo_0": 0.4,
+  "whistle_down_0": 0.4,
+  "whistle_up_0": 0.4,
+  "whistle_up_1": 0.4,
+  "whistle_up_2": 0.4,
+  "whoosh_0": 0.4,
+  "whoosh_1": 0.4,
+  "whoosh_2": 0.4,
+  "dclick_0": 0.45
+ },
+ "transition": {
+  "type": "cut",
+  "sfx": "dclick_0",
+  "lead_frames": 0,
+  "duck": 0.08,
+  "fade_in": 0.04,
+  "vol": 0.45,
+  "ref": "jYnfMDZ-bxU.mp4@45.00"
+ },
+ "end_card": {
+  "dur": 0.77
+ },
+ "title_color2": [
+  255,
+  45,
+  45
+ ],
+ "name": "jp-baby-laugh-rank",
+ "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/babyjp/build/src.mp4",
+ "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/jp-baby-laugh-rank.mp4",
+ "title": [
+  "赤ちゃんの爆笑が",
+  "止まらない瞬間 TOP4"
+ ],
+ "credit": "元動画: @frodo_07, @kahele.mccroy, @klynneyager +1 (TikTok)",
+ "bgm": "assets/bgm-buttercup.mp3",
+ "bgm_vol": 0.45,
+ "orig_vol": 0.7,
+ "genre": "an",
+ "rank": {
+  "labels": [
+   "オーブンから犬",
+   "寝ころぶパパ",
+   "パパのいたずら",
+   "ポップコーンと犬"
+  ]
+ },
+ "src_build": "build_src_v3.py (scratchpad today/babyjp)",
+ "auto_level": true,
+ "bgm_credit": "Jack Stauber - Buttercup",
+ "must_show_why": "TOP4 ranking compilation of separate baby clips, no single answer or name tag to show.",
+ "bgm_why": "사용자 메모 \"잭스타우버노래 나오면서 순위매기는걸로해\": Buttercup 한 곡을 처음부터 끝까지 깐다(원곡 14초부터, 치앙마이 참고 8편 중 6편 14~28초 시작).",
+ "must_show": [],
+ "burned_subs": false,
+ "plan_id": "2026-12-08-jp-baby-laugh-heal",
+ "hook": "1位はまさかの場所から犬が…",
+ "source_urls": {
+  "4 frodo_07 (0-13.4s)": "https://www.tiktok.com/@frodo_07/video/7134131579714112774",
+  "3 kahele.mccroy (13.4-25.2s)": "https://www.tiktok.com/@kahele.mccroy/video/7576458287449656631",
+  "2 klynneyager (25.2-42.2s)": "https://www.tiktok.com/@klynneyager/video/7310630072560553262",
+  "1 ch315eaa (42.2-61.7s)": "https://www.tiktok.com/@ch315eaa/video/7471720512461278507"
+ },
+ "bgm_start": 14,
+ "fun": {
+  "why": "아기가 장난감 오븐 문을 열자 개가 들어 있고, 볼 때마다 넘어지며 웃는 반전이 1위라 끝까지 보게 되고, 0초부터 팝콘 개를 보고 숨넘어가게 웃는 아기가 나와서 첫 장면부터 따라 웃게 된다",
+  "hook": "첫 장면부터 바로 4위 링 쌓기 아기가 링 하나에 깔깔 웃고, 위 순위 목록 1~3이 비어 있어 1위까지 보게 한다",
+  "moments": [
+   [
+    0.5,
+    "4위 링 하나 들어가자마자 아기가 깔깔",
+    "hook"
+   ],
+   [
+    2,
+    "링 하나 더 넣어도 또 폭소",
+    "웃김"
+   ],
+   [
+    33,
+    "누운 아빠 보고 두 팔 들고 대폭소",
+    "웃김"
+   ],
+   [
+    47,
+    "개가 팝콘 먹을 때마다 숨넘어가게 웃음",
+    "웃김"
+   ]
+  ],
+  "no_answer": "ranking compilation (TOP4 모음), no single answer line"
+ },
+ "segments": [
+  {
+   "src": [
+    0,
+    7
+   ],
+   "subs": [
+    [
+     0,
+     2.2,
+     "#4 犬がポップコーンを",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     2.3,
+     4.5,
+     "パクッとするたび",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     4.6,
+     6.8,
+     "笑いすぎて息が止まりそう",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "credit": "元動画: @frodo_07 (TikTok)",
+   "rank": 4
+  },
+  {
+   "src": [
+    7,
+    13.4
+   ],
+   "subs": [
+    [
+     7.1,
+     10.1,
+     "またパクッ",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     10.2,
+     13.2,
+     "もう止まらない",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "credit": "元動画: @frodo_07 (TikTok)",
+   "rank": 4
+  },
+  {
+   "src": [
+    13.4,
+    18.4
+   ],
+   "subs": [
+    [
+     13.5,
+     15.8,
+     "#3 パパのへん顔に",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     15.9,
+     18.2,
+     "笑いが止まらない",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "credit": "元動画: @kahele.mccroy (TikTok)",
+   "rank": 3
+  },
+  {
+   "src": [
+    18.4,
+    22.3
+   ],
+   "subs": [
+    [
+     18.5,
+     20.25,
+     "風船がパパにポン",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     20.35,
+     22.1,
+     "泣くほど笑う",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "credit": "元動画: @kahele.mccroy (TikTok)",
+   "rank": 3
+  },
+  {
+   "src": [
+    22.3,
+    25.2
+   ],
+   "subs": [
+    [
+     22.4,
+     23.65,
+     "パパがふるだけで",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     23.75,
+     25,
+     "この笑顔",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 820,
+   "credit": "元動画: @kahele.mccroy (TikTok)",
+   "rank": 3
+  },
+  {
+   "src": [
+    25.2,
+    31.2
+   ],
+   "subs": [
+    [
+     25.3,
+     28.1,
+     "#2 パパが床にゴロン",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     28.2,
+     31,
+     "それを見て…",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "credit": "元動画: @klynneyager (TikTok)",
+   "rank": 2
+  },
+  {
+   "src": [
+    31.2,
+    36.2
+   ],
+   "subs": [
+    [
+     31.3,
+     33.6,
+     "両手を上げて",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     33.7,
+     36,
+     "もう笑いが止まらない",
+     {
+      "style": "narry"
+     }
+    ],
+    [
+     31.7,
+     34.2,
+     "(パパ、なにしてるの!)",
+     {
+      "style": "think",
+      "x": 760,
+      "y": 560
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "credit": "元動画: @klynneyager (TikTok)",
+   "rank": 2
+  },
+  {
+   "src": [
+    36.2,
+    42.2
+   ],
+   "subs": [
+    [
+     36.3,
+     39.1,
+     "パパが起きたら",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     39.2,
+     42,
+     "パパもつられて爆笑",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "credit": "元動画: @klynneyager (TikTok)",
+   "rank": 2
+  },
+  {
+   "src": [
+    42.2,
+    43.75
+   ],
+   "subs": [
+    [
+     42.3,
+     43.7,
+     "#1 おもちゃのオーブンを開けたら",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "narr_y": 1700,
+   "chunks": [],
+   "credit": "元動画: @ch315eaa (TikTok)",
+   "rank": 1,
+   "line_y": 485,
+   "sub_y": 355
+  },
+  {
+   "src": [
+    43.75,
+    45.65
+   ],
+   "subs": [
+    [
+     43.8,
+     45.6,
+     "中から犬が!",
+     {
+      "style": "narry"
+     }
+    ],
+    [
+     44,
+     46,
+     "(ワンちゃん!?)",
+     {
+      "style": "think",
+      "x": 830,
+      "y": 560
+     }
+    ]
+   ],
+   "narr_y": 820,
+   "chunks": [],
+   "credit": "元動画: @ch315eaa (TikTok)",
+   "rank": 1
+  },
+  {
+   "src": [
+    45.65,
+    50.2
+   ],
+   "subs": [
+    [
+     45.7,
+     50.1,
+     "笑いすぎて倒れこむ",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "narr_y": 1700,
+   "chunks": [],
+   "credit": "元動画: @ch315eaa (TikTok)",
+   "rank": 1
+  },
+  {
+   "src": [
+    50.2,
+    57.2
+   ],
+   "subs": [
+    [
+     50.3,
+     53.6,
+     "床をころげ回って",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     53.7,
+     57,
+     "まだ笑ってる",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "credit": "元動画: @ch315eaa (TikTok)",
+   "rank": 1
+  },
+  {
+   "src": [
+    57.2,
+    61.7
+   ],
+   "subs": [
+    [
+     57.3,
+     59.35,
+     "何回見ても",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     59.45,
+     61.5,
+     "この笑い声で一日の疲れが消える",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 820,
+   "credit": "元動画: @ch315eaa (TikTok)",
+   "rank": 1
+  }
+ ],
+ "no_person_ok": "끝 0.77초는 검은 바탕 순위표 끝 카드(end_card)라 사람이 없음. 나머지는 전부 아기·아빠가 보이는 장면",
+ "no_preview_why": "사용자 12/09 \"그냥 바로 54321 보여줘\": 순위 편은 앞 미리보기 없이 첫 장면부터 4위로 시작(1위 미리보기 1.3초 뺌)",
+ "title_band": 370,
+ "title_band_why": "12/09 gate 출처 줄 겹침: 위 작은 흰 상자(hook) 때문에 제목 둘째 줄이 출처 줄에 닿음 → 제목 칸을 370으로 줄여 제목을 30px 올림(출처 줄은 기본 자리)",
+ "v3_why": "12/09 판정 2차 탈락(1/3): 첫 장면 고리 장난감이 AI 같고 약함·4위 목록 뒤 갈색 흐림 얼룩·흔한 모음 → 고리 장난감 클립 삭제, 0초부터 숨넘어가게 웃는 팝콘 아기를 4위로, 1위는 장난감 오븐 문을 열면 개가 나오는 반전(@ch315eaa 1,260만 회), 4위·1위 캔버스 배경은 단색(흐림 얼룩 없음)"
+}

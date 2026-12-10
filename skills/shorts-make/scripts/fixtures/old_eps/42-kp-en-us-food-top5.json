@@ -1,0 +1,1391 @@
+{
+  "lang": "en",
+  "voice_color": [
+    255,
+    255,
+    255
+  ],
+  "layout": "rankfull",
+  "sfx": {
+    "thud_ref_0": "assets/sfx/norm/thud_ref_0.wav"
+  },
+  "sfx_vol": {
+    "thud_ref_0": 0.38
+  },
+  "transition": {
+    "type": "cut",
+    "sfx": "thud_ref_0",
+    "lead_frames": 2,
+    "duck": 0.25,
+    "ref": "BLcnQ3D0qyY@3.517 (돼지감자 컷 퍽, ref_sfx_match 1위 gulp_1.wav@1.510 점수 0.16)"
+  },
+  "title_color2": [
+    255,
+    45,
+    45
+  ],
+  "genre": "kp",
+  "top": 440,
+  "name": "kp-en-us-food-top5",
+  "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/yj_c.mp4",
+  "out": "media/out/kp-en-us-food-top5.mp4",
+  "title": [
+    "Idols Try American Food",
+    "TOP 5"
+  ],
+  "credit": "Source: BuzzFeed Celeb (YouTube)",
+  "rank": {
+    "labels": [
+      "TXT YEONJUN",
+      "Hearts2Hearts",
+      "IVE",
+      "LE SSERAFIM",
+      "ITZY"
+    ]
+  },
+  "orig_vol": 1,
+  "bgm_vol": 0.3,
+  "bgm_why": "Plan bgm: bouncy Merry Go under the eating reactions, kept low under speech.",
+  "identity_note": "Names come from BuzzFeed's own on-screen name tags in each original: CHAERYEONG / YUNA (ITZY), CHAEWON / SAKURA / YUNJIN / KAZUHA / EUNCHAE (LE SSERAFIM), ANYUJIN / REI / GAEUL (IVE), JUUN / IAN / ANA / YUHA (Hearts2Hearts), YEONJUN intro 'Hey guys, I'm Yeonjun'. Group names come from each video title on BuzzFeed Celeb.",
+  "must_show": [],
+  "must_show_why": "rank compilation of five first-taste reactions; no answer screen or name tag to preserve",
+  "source_urls": {
+    "video": "https://www.youtube.com/watch?v=vL7qJacukBI",
+    "rank5 ITZY Tries American Food (BuzzFeed Celeb)": "https://www.youtube.com/watch?v=HXRvuHoInMA",
+    "rank4 LE SSERAFIM Tries American Food (BuzzFeed Celeb)": "https://www.youtube.com/watch?v=kS1MliLDk0Q",
+    "rank3 IVE Tries American Food (BuzzFeed Celeb)": "https://www.youtube.com/watch?v=pQ46hy9TfCQ",
+    "rank2 Hearts2Hearts Tries American Food (BuzzFeed Celeb)": "https://www.youtube.com/watch?v=9o-MKtl4k80",
+    "rank1 YEONJUN Tries American Food (BuzzFeed Celeb)": "https://www.youtube.com/watch?v=vL7qJacukBI",
+    "evidence": "plan 2026-12-09-idol-first-american-bites-top5, all from the official BuzzFeed Celeb channel"
+  },
+  "burned_subs": true,
+  "music_note": "Plan bgm Kevin MacLeod 'Merry Go' (CC BY 4.0) kept low under original speech. Original burned captions cropped out (box y 0.05-0.84).",
+  "variation": "format A rank: no preview, starts at #5, hard cut + thud on rank change, rank list fills one slot at a time",
+  "segments": [
+    {
+      "rank": 5,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/itzy_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.535,
+        0.05,
+        0.865,
+        0.84
+      ],
+      "src": [
+        59,
+        61.04
+      ],
+      "subs": [
+        [
+          59,
+          61.04,
+          "No spice tolerance? She RINSES her kimchi",
+          {
+            "style": "line",
+            "em": "yellow"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - ITZY video",
+      "src_orig": [
+        448,
+        "itzy"
+      ],
+      "line_y": 765,
+      "sub_y": 395
+    },
+    {
+      "rank": 5,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/itzy_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.255,
+        0.05,
+        0.585,
+        0.84
+      ],
+      "src": [
+        61.1,
+        62.35
+      ],
+      "subs": [
+        [
+          61.1,
+          62.35,
+          "(can't stop laughing)",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - ITZY video",
+      "src_orig": [
+        448,
+        "itzy"
+      ],
+      "line_y": 765,
+      "sub_y": 1218
+    },
+    {
+      "rank": 5,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/itzy_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.165,
+        0.05,
+        0.495,
+        0.84
+      ],
+      "src": [
+        2.95,
+        4.9
+      ],
+      "subs": [
+        [
+          2.95,
+          4.9,
+          "\"I really can't handle spicy food\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - ITZY video",
+      "src_orig": [
+        448,
+        "itzy"
+      ],
+      "line_y": 1211,
+      "sub_y": 1081
+    },
+    {
+      "rank": 5,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/itzy_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.185,
+        0.05,
+        0.515,
+        0.84
+      ],
+      "src": [
+        20.7,
+        23.5
+      ],
+      "subs": [
+        [
+          20.7,
+          22.3,
+          "\"Ooh, so sour!\"",
+          {
+            "style": "line"
+          }
+        ],
+        [
+          22.3,
+          23.5,
+          "\"...I like it\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - ITZY video",
+      "src_orig": [
+        448,
+        "itzy"
+      ],
+      "line_y": 765,
+      "sub_y": 1305
+    },
+    {
+      "rank": 5,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/itzy_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.105,
+        0,
+        0.435,
+        0.79
+      ],
+      "src": [
+        33.3,
+        38.6
+      ],
+      "subs": [
+        [
+          33.3,
+          35.4,
+          "\"It's so delicious\"",
+          {
+            "style": "line"
+          }
+        ],
+        [
+          35.4,
+          38.6,
+          "\"Even I can handle this one!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - ITZY video",
+      "src_orig": [
+        448,
+        "itzy"
+      ],
+      "line_y": 765,
+      "sub_y": 395
+    },
+    {
+      "rank": 4,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/lsf_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.335,
+        0.05,
+        0.665,
+        0.84
+      ],
+      "src": [
+        70.5,
+        72
+      ],
+      "subs": [
+        [
+          70.5,
+          72,
+          "Fried pickles!",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - LE SSERAFIM video",
+      "src_orig": [
+        259,
+        "lsf"
+      ],
+      "line_y": 700,
+      "sub_y": 1090
+    },
+    {
+      "rank": 4,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/lsf_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.335,
+        0.05,
+        0.665,
+        0.84
+      ],
+      "src": [
+        72,
+        74.7
+      ],
+      "subs": [
+        [
+          72,
+          73,
+          "\"Wait, really?\"",
+          {
+            "style": "line"
+          }
+        ],
+        [
+          73,
+          74.7,
+          "\"I've seen a bunch of those, too!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - LE SSERAFIM video",
+      "src_orig": [
+        259,
+        "lsf"
+      ],
+      "line_y": 1200,
+      "sub_y": 1090
+    },
+    {
+      "rank": 4,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/lsf_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.335,
+        0.05,
+        0.665,
+        0.84
+      ],
+      "src": [
+        74.7,
+        77.3
+      ],
+      "subs": [
+        [
+          74.7,
+          76,
+          "Pounds of pickles one American eats per year?",
+          {
+            "style": "line"
+          }
+        ],
+        [
+          76,
+          77.3,
+          "Their guess: \"100!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - LE SSERAFIM video",
+      "src_orig": [
+        259,
+        "lsf"
+      ],
+      "line_y": 765,
+      "sub_y": 1090
+    },
+    {
+      "rank": 4,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/lsf_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.135,
+        0.05,
+        0.465,
+        0.84
+      ],
+      "src": [
+        78.3,
+        79.35
+      ],
+      "subs": [
+        [
+          78.3,
+          79.35,
+          "Real answer: just 9 lbs (4 kg)",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - LE SSERAFIM video",
+      "src_orig": [
+        259,
+        "lsf"
+      ],
+      "line_y": 765
+    },
+    {
+      "rank": 4,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/lsf_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.335,
+        0.05,
+        0.665,
+        0.84
+      ],
+      "src": [
+        79.45,
+        82.2
+      ],
+      "subs": [
+        [
+          79.45,
+          82.2,
+          "\"WHAT?!\"",
+          {
+            "style": "line",
+            "em": "red"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - LE SSERAFIM video",
+      "src_orig": [
+        259,
+        "lsf"
+      ],
+      "line_y": 765,
+      "sub_y": 1093
+    },
+    {
+      "rank": 4,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/lsf_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.315,
+        0.05,
+        0.645,
+        0.84
+      ],
+      "src": [
+        83.3,
+        85.1
+      ],
+      "subs": [
+        [
+          83.3,
+          85.1,
+          "\"We were WAY off!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - LE SSERAFIM video",
+      "src_orig": [
+        259,
+        "lsf"
+      ],
+      "line_y": 765,
+      "sub_y": 1102
+    },
+    {
+      "rank": 3,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/ive_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.405,
+        0,
+        0.735,
+        0.57
+      ],
+      "src": [
+        1.2,
+        2.7
+      ],
+      "subs": [
+        [
+          1.2,
+          2.7,
+          "Fried pickles: final rating?",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - IVE video",
+      "src_orig": [
+        372,
+        "ive"
+      ],
+      "line_y": 800,
+      "sub_y": 395
+    },
+    {
+      "rank": 3,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/ive_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.28,
+        0.1,
+        0.58,
+        0.5
+      ],
+      "src": [
+        2.75,
+        6.4
+      ],
+      "subs": [
+        [
+          2.75,
+          4,
+          "\"4.5! I love it!\"",
+          {
+            "style": "line"
+          }
+        ],
+        [
+          4,
+          6.4,
+          "\"Really? I'm giving it a 5!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - IVE video",
+      "src_orig": [
+        372,
+        "ive"
+      ],
+      "line_y": 765
+    },
+    {
+      "rank": 3,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/ive_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.405,
+        0,
+        0.735,
+        0.57
+      ],
+      "src": [
+        6.5,
+        7.3
+      ],
+      "subs": [
+        [
+          6.5,
+          7.3,
+          "\"No offense, but...\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - IVE video",
+      "src_orig": [
+        372,
+        "ive"
+      ],
+      "line_y": 800
+    },
+    {
+      "rank": 3,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/ive_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.005,
+        0,
+        0.335,
+        0.57
+      ],
+      "src": [
+        7.4,
+        8.15
+      ],
+      "subs": [
+        [
+          7.4,
+          8.15,
+          "\"Totally honest?\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - IVE video",
+      "src_orig": [
+        372,
+        "ive"
+      ],
+      "line_y": 800
+    },
+    {
+      "rank": 3,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/ive_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.405,
+        0,
+        0.735,
+        0.57
+      ],
+      "src": [
+        8.2,
+        11
+      ],
+      "subs": [
+        [
+          8.2,
+          11,
+          "\"One star.\"",
+          {
+            "style": "line",
+            "em": "red"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - IVE video",
+      "src_orig": [
+        372,
+        "ive"
+      ],
+      "line_y": 765,
+      "sub_y": 395
+    },
+    {
+      "rank": 3,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/ive_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.005,
+        0,
+        0.335,
+        0.57
+      ],
+      "src": [
+        11.1,
+        12.1
+      ],
+      "subs": [
+        [
+          11.1,
+          12.1,
+          "\"But I respect you guys!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - IVE video",
+      "src_orig": [
+        372,
+        "ive"
+      ],
+      "line_y": 1650
+    },
+    {
+      "rank": 3,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/ive_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.335,
+        0,
+        0.665,
+        0.57
+      ],
+      "src": [
+        12.2,
+        13.4
+      ],
+      "subs": [
+        [
+          12.2,
+          13.4,
+          "\"Same. One star.\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - IVE video",
+      "src_orig": [
+        372,
+        "ive"
+      ],
+      "line_y": 765,
+      "sub_y": 395
+    },
+    {
+      "rank": 3,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/ive_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.435,
+        0,
+        0.765,
+        0.57
+      ],
+      "src": [
+        14.8,
+        16.25
+      ],
+      "subs": [
+        [
+          14.8,
+          16.25,
+          "\"Sorry! We still love you!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - IVE video",
+      "src_orig": [
+        372,
+        "ive"
+      ],
+      "line_y": 765
+    },
+    {
+      "rank": 2,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/h2h_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0,
+        0,
+        0.33,
+        0.79
+      ],
+      "src": [
+        0.2,
+        1.15
+      ],
+      "subs": [
+        [
+          0.2,
+          1.15,
+          "\"Drop the beat!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - Hearts2Hearts video",
+      "src_orig": [
+        214,
+        "h2h"
+      ],
+      "line_y": 790,
+      "sub_y": 1131
+    },
+    {
+      "rank": 2,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/h2h_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.02,
+        0.05,
+        0.35,
+        0.84
+      ],
+      "src": [
+        1.2,
+        3.2
+      ],
+      "subs": [
+        [
+          1.2,
+          3.2,
+          "(freestyle rap for a breakfast sandwich)",
+          {
+            "style": "line",
+            "em": "yellow"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - Hearts2Hearts video",
+      "src_orig": [
+        214,
+        "h2h"
+      ]
+    },
+    {
+      "rank": 2,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/h2h_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.28,
+        0.05,
+        0.61,
+        0.84
+      ],
+      "src": [
+        3.2,
+        5.2
+      ],
+      "subs": [
+        [
+          3.2,
+          5.2,
+          "\"Hey yo, McGriddle!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - Hearts2Hearts video",
+      "src_orig": [
+        214,
+        "h2h"
+      ],
+      "line_y": 1205
+    },
+    {
+      "rank": 2,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/h2h_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.285,
+        0.05,
+        0.615,
+        0.84
+      ],
+      "src": [
+        9,
+        11.1
+      ],
+      "subs": [
+        [
+          9,
+          11.1,
+          "\"You're so tiny!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - Hearts2Hearts video",
+      "src_orig": [
+        214,
+        "h2h"
+      ],
+      "line_y": 765,
+      "sub_y": 1118
+    },
+    {
+      "rank": 2,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/h2h_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.255,
+        0.05,
+        0.585,
+        0.84
+      ],
+      "src": [
+        11.2,
+        12.2
+      ],
+      "subs": [
+        [
+          11.2,
+          12.2,
+          "\"I love you, McGriddle!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - Hearts2Hearts video",
+      "src_orig": [
+        214,
+        "h2h"
+      ]
+    },
+    {
+      "rank": 2,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/h2h_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.185,
+        0.05,
+        0.515,
+        0.84
+      ],
+      "src": [
+        16.3,
+        18.6
+      ],
+      "subs": [
+        [
+          16.3,
+          18.6,
+          "(the whole table cheers)",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - Hearts2Hearts video",
+      "src_orig": [
+        214,
+        "h2h"
+      ]
+    },
+    {
+      "rank": 2,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/h2h_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.12,
+        0.05,
+        0.45,
+        0.84
+      ],
+      "src": [
+        18.6,
+        21.1
+      ],
+      "subs": [
+        [
+          18.6,
+          21.1,
+          "\"Yeah! Yeah!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - Hearts2Hearts video",
+      "src_orig": [
+        214,
+        "h2h"
+      ]
+    },
+    {
+      "rank": 2,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/h2h_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.255,
+        0.05,
+        0.585,
+        0.84
+      ],
+      "src": [
+        21.2,
+        22.05
+      ],
+      "subs": [
+        [
+          21.2,
+          22.05,
+          "\"Wow, that's so good!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - Hearts2Hearts video",
+      "src_orig": [
+        214,
+        "h2h"
+      ]
+    },
+    {
+      "rank": 2,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/h2h_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.36,
+        0.05,
+        0.69,
+        0.84
+      ],
+      "src": [
+        22.1,
+        24
+      ],
+      "subs": [
+        [
+          22.1,
+          24,
+          "\"You're so good!\"",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - Hearts2Hearts video",
+      "src_orig": [
+        214,
+        "h2h"
+      ]
+    },
+    {
+      "rank": 1,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/yj_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.254,
+        0,
+        0.599,
+        0.84
+      ],
+      "src": [
+        1.81,
+        5.8
+      ],
+      "subs": [
+        [
+          1.81,
+          3.7,
+          "Mild first, or the Reaper?",
+          {
+            "style": "line",
+            "y": 600,
+            "x": 720
+          }
+        ],
+        [
+          3.7,
+          5.8,
+          "\"Reaper!\"",
+          {
+            "style": "line",
+            "em": "yellow",
+            "x": 600,
+            "y": 745
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - TXT Yeonjun video",
+      "src_orig": [
+        234,
+        "yj"
+      ]
+    },
+    {
+      "rank": 1,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/yj_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.305,
+        0.05,
+        0.635,
+        0.84
+      ],
+      "src": [
+        9.61,
+        12.39
+      ],
+      "subs": [
+        [
+          9.61,
+          12.39,
+          "(takes one big bite)",
+          {
+            "style": "line"
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - TXT Yeonjun video",
+      "src_orig": [
+        234,
+        "yj"
+      ],
+      "line_y": 765,
+      "sub_y": 1182
+    },
+    {
+      "rank": 1,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/yj_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.274,
+        0,
+        0.619,
+        0.84
+      ],
+      "src": [
+        75.43,
+        76.89
+      ],
+      "subs": [
+        [
+          75.43,
+          76.89,
+          "(gasping for air)",
+          {
+            "style": "line",
+            "em": "red",
+            "x": 320,
+            "y": 1205
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - TXT Yeonjun video",
+      "src_orig": [
+        234,
+        "yj"
+      ]
+    },
+    {
+      "rank": 1,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/yj_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.204,
+        0,
+        0.549,
+        0.84
+      ],
+      "src": [
+        77.6,
+        79.75
+      ],
+      "subs": [
+        [
+          77.6,
+          79.75,
+          "(wiping away tears)",
+          {
+            "style": "line",
+            "x": 600,
+            "y": 745
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - TXT Yeonjun video",
+      "src_orig": [
+        234,
+        "yj"
+      ]
+    },
+    {
+      "rank": 1,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/yj_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.354,
+        0,
+        0.699,
+        0.84
+      ],
+      "src": [
+        79.81,
+        82.8
+      ],
+      "subs": [
+        [
+          79.81,
+          82.8,
+          "\"...the hottest food that I ever tried\"",
+          {
+            "style": "line",
+            "x": 600,
+            "y": 745
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - TXT Yeonjun video",
+      "src_orig": [
+        234,
+        "yj"
+      ]
+    },
+    {
+      "rank": 1,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/yj_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.189,
+        0,
+        0.534,
+        0.84
+      ],
+      "src": [
+        94.5,
+        95.6
+      ],
+      "subs": [
+        [
+          94.5,
+          95.6,
+          "\"I want to...\"",
+          {
+            "style": "line",
+            "em": "yellow",
+            "x": 600,
+            "y": 745
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - TXT Yeonjun video",
+      "src_orig": [
+        234,
+        "yj"
+      ]
+    },
+    {
+      "rank": 1,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/yj_c.mp4",
+      "cx": 0.5,
+      "box": [
+        0.394,
+        0,
+        0.739,
+        0.84
+      ],
+      "src": [
+        95.6,
+        97.45
+      ],
+      "subs": [
+        [
+          95.6,
+          97.45,
+          "\"...but I can't move my tongue\"",
+          {
+            "style": "line",
+            "em": "yellow",
+            "x": 600,
+            "y": 745
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - TXT Yeonjun video",
+      "src_orig": [
+        234,
+        "yj"
+      ]
+    },
+    {
+      "rank": 1,
+      "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/usfood5/src/yj.mp4",
+      "cx": 0.5,
+      "box": [
+        0.394,
+        0,
+        0.739,
+        0.84
+      ],
+      "src": [
+        332.25,
+        333.1
+      ],
+      "subs": [
+        [
+          332.25,
+          333.1,
+          "\"Oh, goodbye.\"",
+          {
+            "style": "line",
+            "x": 600,
+            "y": 745
+          }
+        ]
+      ],
+      "sfx": [],
+      "frame_lock": true,
+      "credit": "Source: BuzzFeed Celeb - TXT Yeonjun video",
+      "src_orig": [
+        0,
+        "yj"
+      ],
+      "fade_out": 0.3
+    }
+  ],
+  "fun": {
+    "why": "아이돌이 미국 음식을 처음 먹고 매운 거 못 먹는 채령의 김치 씻기 폭로, 피클 100kg 오답, 솔직한 별 1개, 즉석 맥그리들 랩, 리퍼 치킨 첫 입에 혀가 마비된 연준까지 점점 세게 터져서 재밌다",
+    "hook": "5위부터 바로: 매운 거 못 먹는다는 채령",
+    "no_answer": "순위 모음 편이라 정답 한 컷이 없다",
+    "moments": [
+      [
+        0,
+        "Chaeryeong cannot handle spice so she WASHES her kimchi",
+        "과장"
+      ],
+      [
+        9,
+        "Chaeryeong: even I can handle this one",
+        "기대 뒤집기"
+      ],
+      [
+        20,
+        "Guess 100 kg of pickles, real answer 9 pounds: WHAT?!",
+        "기대 뒤집기"
+      ],
+      [
+        32,
+        "4.5 and 5 points, then super honest 1 star",
+        "기대 뒤집기"
+      ],
+      [
+        42,
+        "Freestyle rap for a McGriddle",
+        "과장"
+      ],
+      [
+        59,
+        "Yeonjun takes one huge bite of the Reaper chicken",
+        "과장"
+      ],
+      [
+        68,
+        "Yeonjun can't breathe and wipes away tears",
+        "과장"
+      ],
+      [
+        76,
+        "Yeonjun after Reaper: can't move my tongue",
+        "과장"
+      ]
+    ]
+  },
+  "src_lang": "en",
+  "src_map": {
+    "note": "segments use trimmed copies of the originals; original time = src + offset",
+    "itzy": 448,
+    "lsf": 259,
+    "ive": 372,
+    "h2h": 214,
+    "yj": 234
+  },
+  "rank_row": 48,
+  "line_y": 1190,
+  "auto_bgm_off": false,
+  "bgm": "assets/bgm-merry-go.mp3",
+  "bgm_credit": "Merry Go - Kevin MacLeod (incompetech.com), CC BY 4.0"
+}

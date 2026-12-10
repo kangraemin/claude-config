@@ -85,7 +85,7 @@ def text_png(ep, path):
     for i, line in enumerate(ep['title']):
         size = 78
         while True:
-            f = ImageFont.truetype(FONT, size)
+            f = ImageFont.truetype(ep.get('font', FONT), size)
             bw = d.textbbox((0, 0), line, font=f, stroke_width=8)
             if bw[2] - bw[0] <= W - 2 * 110 or size <= 40:
                 break
@@ -98,7 +98,7 @@ def text_png(ep, path):
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     if ep.get('credit'):
-        f = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf', 34)
+        f = ImageFont.truetype(ep.get('credit_font', '/System/Library/Fonts/Supplemental/Arial Bold.ttf'), 34)
         bw = d.textbbox((0, 0), ep['credit'], font=f, stroke_width=4)
         x = (W - (bw[2] - bw[0])) // 2
         cy = ep.get('credit_y', 1440)
@@ -111,11 +111,39 @@ def text_png(ep, path):
     return cues
 
 
+def vertical(ep, src, start, dur):
+    out = ep['out']
+    os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
+    png = out + '.text.png'
+    cues = text_png(ep, png)
+    json.dump({'texts': cues, 'renderer': 'build_fancam'}, open(out + '.cues.json', 'w'), ensure_ascii=False)
+    fc = (f"[0:v]fps=30,transpose={ep['transpose']},scale={W}:{H}:flags=lanczos,setsar=1[v];"
+          f"[v][1:v]overlay=0:0:enable='lt(t,{ep.get('title_until', dur)})'[v2];[v2][2:v]overlay=0:0,format=yuv420p[o];"
+          f"[0:a]loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=in:d=0.05,afade=t=out:st={dur - 0.4:.2f}:d=0.4[a]")
+    open(out + '.crop.txt', 'w').write(fc)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(start), '-t', str(dur), '-i', src, '-loop', '1', '-t', str(dur),
+                    '-i', png, '-loop', '1', '-t', str(dur), '-i', png.replace('.text.png', '.credit.png'), '-/filter_complex', out + '.crop.txt',
+                    '-map', '[o]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-c:a', 'aac', '-b:a', '192k',
+                    '-ar', '48000', '-movflags', '+faststart', out], check=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import mix_check
+    wav = out + '.src.wav'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(start), '-t', str(dur), '-i', src, '-vn', '-ac', '2', '-ar', '44100', wav], check=True)
+    ratio = mix_check.own_music(wav, dur)
+    total = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out],
+                                 capture_output=True, text=True).stdout)
+    mix_check.write(out, total, ratio, dict(bgm_off='직캠 노래가 원본 자체 배경'))
+    print(f'원본 자체 배경 비율 {ratio:.0%}')
+    print(out)
+
+
 def main():
     __import__('sys').path.insert(0, '/Users/ram/.claude/skills/shorts-make/scripts'); __import__('speech_snap').ensure(sys.argv[1])  # 컷은 항상 문장 끝에서(12/05)
     ep = json.load(open(sys.argv[1]))
     src, start, dur = ep['source'], float(ep['start']), float(ep['dur'])
     sw, sh = probe(src)
+    if ep.get('transpose'):  # 옆으로 누운 세로 원본(12/06 하지원 편): 세운 뒤 1080x1920으로 맞춘다. 얼굴 따라 자르기 없음.
+        return vertical(ep, src, start, dur)
     cw = int(round(sh * W / H / 2) * 2)  # 원본 높이 전부 쓰고 폭만 9:16로 자른다(확대 없음)
     if cw >= sw:
         sys.exit('원본이 이미 세로다. 그대로 꽉 채우면 된다(이 스크립트 필요 없음).')

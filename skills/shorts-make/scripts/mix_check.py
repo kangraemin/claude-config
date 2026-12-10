@@ -47,6 +47,12 @@ def check(v, mp):
     if m.get('ratio_rule') != RULE:
         return '원본 배경 판정을 옛 기준(음악만)으로 잼 — 큰 배경 소리도 세는 지금 렌더러로 다시 렌더(12/05 "자체배경이랑 겹치는데")'
     if m.get('bgm_off'):
+        try:   # 사용자가 그 편에서 배경음악을 빼라고 한 편(req_checks.BGM_NONE, 사용자 원문이 붙은 고정 목록)은 원본 음악 비율과 상관없이 끈다(12/10 46 "bgm빼버려")
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from req_checks import BGM_NONE
+            nm = os.path.basename(v).rsplit('.', 1)[0]
+            if any(p.search(nm) for p, _ in BGM_NONE): return None
+        except ImportError: pass
         r = m.get('source_music_ratio', 0)
         th = m.get('off_ratio', 0.5)   # 렌더러가 적은 끄는 기준(국뽕 0.25, 12/05 "브금 넣으니까 번잡")
         return None if r >= th else f'배경음악을 껐는데 원본 음악이 {r:.0%}뿐(기준 {th:.0%})'

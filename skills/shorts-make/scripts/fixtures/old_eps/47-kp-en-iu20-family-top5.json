@@ -1,0 +1,2209 @@
+{
+ "lang": "en",
+ "voice_color": [
+  255,
+  255,
+  255
+ ],
+ "layout": "rankfull",
+ "sfx": {
+  "boing_0": "assets/sfx/norm/boing_0.wav",
+  "boing_1": "assets/sfx/norm/boing_1.wav",
+  "boing_2": "assets/sfx/norm/boing_2.wav",
+  "chomp_0": "assets/sfx/norm/chomp_0.wav",
+  "chomp_1": "assets/sfx/norm/chomp_1.wav",
+  "chomp_2": "assets/sfx/norm/chomp_2.wav",
+  "crunch_0": "assets/sfx/norm/crunch_0.wav",
+  "crunch_1": "assets/sfx/norm/crunch_1.wav",
+  "crunch_2": "assets/sfx/norm/crunch_2.wav",
+  "ding_0": "assets/sfx/norm/ding_0.wav",
+  "ding_1": "assets/sfx/norm/ding_1.wav",
+  "ding_2": "assets/sfx/norm/ding_2.wav",
+  "giggle_0": "assets/sfx/norm/giggle_0.wav",
+  "giggle_1": "assets/sfx/norm/giggle_1.wav",
+  "giggle_2": "assets/sfx/norm/giggle_2.wav",
+  "gulp_0": "assets/sfx/norm/gulp_0.wav",
+  "gulp_1": "assets/sfx/norm/gulp_1.wav",
+  "gulp_2": "assets/sfx/norm/gulp_2.wav",
+  "laugh_0": "assets/sfx/norm/laugh_0.wav",
+  "laugh_1": "assets/sfx/norm/laugh_1.wav",
+  "laugh_2": "assets/sfx/norm/laugh_2.wav",
+  "nom_0": "assets/sfx/norm/nom_0.wav",
+  "pop_0": "assets/sfx/norm/pop_0.wav",
+  "pop_1": "assets/sfx/norm/pop_1.wav",
+  "pop_2": "assets/sfx/norm/pop_2.wav",
+  "scratch_0": "assets/sfx/norm/scratch_0.wav",
+  "scratch_1": "assets/sfx/norm/scratch_1.wav",
+  "scratch_2": "assets/sfx/norm/scratch_2.wav",
+  "sparkle_0": "assets/sfx/norm/sparkle_0.wav",
+  "sparkle_1": "assets/sfx/norm/sparkle_1.wav",
+  "teemo_0": "assets/sfx/norm/teemo_0.wav",
+  "whistle_down_0": "assets/sfx/norm/whistle_down_0.wav",
+  "whistle_up_0": "assets/sfx/norm/whistle_up_0.wav",
+  "whistle_up_1": "assets/sfx/norm/whistle_up_1.wav",
+  "whistle_up_2": "assets/sfx/norm/whistle_up_2.wav",
+  "whoosh_0": "assets/sfx/norm/whoosh_0.wav",
+  "whoosh_1": "assets/sfx/norm/whoosh_1.wav",
+  "whoosh_2": "assets/sfx/norm/whoosh_2.wav",
+  "drumroll_0": "assets/sfx/norm/drumroll_0.wav",
+  "thud_ref_0": "assets/sfx/norm/thud_ref_0.wav"
+ },
+ "sfx_vol": {
+  "boing_0": 0.38,
+  "boing_1": 0.38,
+  "boing_2": 0.38,
+  "chomp_0": 0.38,
+  "chomp_1": 0.38,
+  "chomp_2": 0.38,
+  "crunch_0": 0.38,
+  "crunch_1": 0.38,
+  "crunch_2": 0.38,
+  "ding_0": 0.38,
+  "ding_1": 0.38,
+  "ding_2": 0.38,
+  "giggle_0": 0.38,
+  "giggle_1": 0.38,
+  "giggle_2": 0.38,
+  "gulp_0": 0.38,
+  "gulp_1": 0.38,
+  "gulp_2": 0.38,
+  "laugh_0": 0.38,
+  "laugh_1": 0.38,
+  "laugh_2": 0.38,
+  "nom_0": 0.38,
+  "pop_0": 0.38,
+  "pop_1": 0.38,
+  "pop_2": 0.38,
+  "scratch_0": 0.38,
+  "scratch_1": 0.38,
+  "scratch_2": 0.38,
+  "sparkle_0": 0.38,
+  "sparkle_1": 0.38,
+  "teemo_0": 0.38,
+  "whistle_down_0": 0.38,
+  "whistle_up_0": 0.38,
+  "whistle_up_1": 0.38,
+  "whistle_up_2": 0.38,
+  "whoosh_0": 0.38,
+  "whoosh_1": 0.38,
+  "whoosh_2": 0.38,
+  "drumroll_0": 0.38,
+  "thud_ref_0": 0.38
+ },
+ "transition": {
+  "type": "cut",
+  "sfx": "thud_ref_0",
+  "lead_frames": 2,
+  "duck": 0.25,
+  "ref": "BLcnQ3D0qyY@3.517 (돼지감자 컷 퍽, ref_sfx_match 1위 gulp_1.wav@1.510 점수 0.16)"
+ },
+ "title_color2": [
+  255,
+  45,
+  45
+ ],
+ "genre": "kp",
+ "top": 440,
+ "line_y": 1180,
+ "name": "kp-en-iu20-family-top5",
+ "source": "/Users/ram/programming/vibecoding/쇼츠/media/iu20/src.mp4",
+ "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/kp-en-iu20-family-top5.mp4",
+ "title": [
+  "When Idols Meet",
+  "Their Family"
+ ],
+ "credit": "Source: Mnet · SBS · M2 (see description)",
+ "rank": {
+  "labels": [
+   "Jackson's parents",
+   "Chanhyuk's family",
+   "Yuu's family",
+   "Jake's mom's letter",
+   "Yeseo's dad"
+  ]
+ },
+ "hook": "Family hits harder than any stage",
+ "orig_vol": 1,
+ "identity_note": "Mnet K-POP / M2 / SBS official uploads; each trainee or idol is named in the original video titles and on-screen captions; no individual job claim beyond the show they appear in",
+ "must_show": [],
+ "must_show_why": "rank montage of family reunions; no single answer or name tag to preserve",
+ "fun": {
+  "why": "이건 아이돌이 가족 앞에서 무너지는 순간을 순위마다 사연째 끝까지 보여 줘서 누가 왜 우는지 알고 끝까지 보게 되어 뭉클하다",
+  "hook": "Wait... is that Mom and Dad?!",
+  "moments": [
+   [
+    0.5,
+    "Yeseo's friends gasp: wait, is that Mom and Dad?",
+    "emotion"
+   ],
+   [
+    5.1,
+    "Dad on screen: Yeseo! It's Dad!",
+    "emotion"
+   ],
+   [
+    35,
+    "Jake breaks down over mom's letter",
+    "emotion"
+   ],
+   [
+    46.4,
+    "Yuu's mom sprints to him in Japan",
+    "emotion"
+   ],
+   [
+    84.3,
+    "Chanhyuk's mom: why are you so thin",
+    "emotion"
+   ],
+   [
+    99.1,
+    "Jackson finally holds his mom",
+    "peak"
+   ]
+  ]
+ },
+ "source_urls": {
+  "rank5 I-LAND (Mnet K-POP)": "https://www.youtube.com/watch?v=FMbcpVv1r8g",
+  "rank4 Girls Planet 999 finale (Mnet K-POP)": "https://www.youtube.com/watch?v=5dKBDYJxqaU",
+  "rank3 CLUB NEXZ Ep.6 (M2)": "https://www.youtube.com/watch?v=qb_qM_OWFBU",
+  "rank2 TO BE WORLD KLASS Ep.7 (Mnet K-POP)": "https://www.youtube.com/watch?v=cdM1K16WTao",
+  "rank1 SBS Roommate (SBS)": "https://www.youtube.com/watch?v=laKyA3PU5Yc"
+ },
+ "segments": [
+  {
+   "src": [
+    57.15,
+    59.21
+   ],
+   "rank": 5,
+   "box": [
+    0.33,
+    0.13,
+    0.586,
+    0.72
+   ],
+   "subs": [
+    [
+     57.15,
+     59.21,
+     "\"Wait... is that Mom and Dad?!\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.33,
+    0.13,
+    0.586,
+    0.72
+   ],
+   "line_y": 1190
+  },
+  {
+   "src": [
+    59.21,
+    60.88
+   ],
+   "rank": 5,
+   "box": [
+    0.3818,
+    0.235,
+    0.6182,
+    0.78
+   ],
+   "subs": [
+    [
+     59.21,
+     59.52,
+     "\"Wait... is that Mom and Dad?!\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     59.52,
+     60.88,
+     "Girls Planet 999: a video from Yeseo's dad",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.3818,
+    0.235,
+    0.6182,
+    0.78
+   ],
+   "line_y": 1190
+  },
+  {
+   "src": [
+    60.88,
+    63.12
+   ],
+   "rank": 5,
+   "box": [
+    0.3818,
+    0.235,
+    0.6182,
+    0.78
+   ],
+   "subs": [
+    [
+     60.88,
+     63,
+     "\"Yeseo! It's Dad!\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.3818,
+    0.235,
+    0.6182,
+    0.78
+   ],
+   "line_y": 1190
+  },
+  {
+   "src": [
+    63.12,
+    65.39
+   ],
+   "rank": 5,
+   "box": [
+    0.3633,
+    0.01,
+    0.6107,
+    0.58
+   ],
+   "subs": [
+    [
+     63.12,
+     64.45,
+     "(the tears hit instantly)",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     64.45,
+     65.39,
+     "\"My girl, working so hard...\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.3633,
+    0.01,
+    0.6107,
+    0.58
+   ],
+   "line_y": 525,
+   "sub_y": 395
+  },
+  {
+   "src": [
+    65.39,
+    68.92
+   ],
+   "rank": 5,
+   "box": [
+    0.372,
+    0.19,
+    0.628,
+    0.78
+   ],
+   "subs": [
+    [
+     65.39,
+     66.4,
+     "\"My girl, working so hard...\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     66.4,
+     68.92,
+     "\"I'm so proud of you\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.372,
+    0.19,
+    0.628,
+    0.78
+   ],
+   "line_y": 1190
+  },
+  {
+   "src": [
+    68.92,
+    73.69
+   ],
+   "rank": 5,
+   "box": [
+    0.3018,
+    0.22,
+    0.5491,
+    0.79
+   ],
+   "subs": [
+    [
+     68.92,
+     72.18,
+     "\"Dad will cheer for you even harder\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     72.18,
+     73.69,
+     "\"So stay strong. I love you!\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.3018,
+    0.22,
+    0.5491,
+    0.79
+   ],
+   "line_y": 620,
+   "rank_x": -40,
+   "rank_y": 454
+  },
+  {
+   "src": [
+    73.69,
+    75.4
+   ],
+   "rank": 5,
+   "box": [
+    0.2973,
+    0.19,
+    0.5576,
+    0.79
+   ],
+   "subs": [
+    [
+     73.69,
+     74.7,
+     "\"So stay strong. I love you!\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     74.7,
+     75.4,
+     "(crying and smiling at once)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.2973,
+    0.19,
+    0.5576,
+    0.79
+   ],
+   "line_y": 1190
+  },
+  {
+   "src": [
+    75.4,
+    78.5
+   ],
+   "rank": 5,
+   "box": [
+    0.299,
+    0.07,
+    0.581,
+    0.72
+   ],
+   "subs": [
+    [
+     75.4,
+     76.6,
+     "(crying and smiling at once)",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     76.6,
+     78.1,
+     "\"Oh my gosh!\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     78.1,
+     78.5,
+     "\"That really caught me off guard\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ],
+   "line_y": 760
+  },
+  {
+   "src": [
+    78.5,
+    79.77
+   ],
+   "rank": 5,
+   "box": [
+    0.299,
+    0.07,
+    0.581,
+    0.72
+   ],
+   "subs": [
+    [
+     78.5,
+     79.77,
+     "\"That really caught me off guard\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ],
+   "line_y": 880
+  },
+  {
+   "src": [
+    79.77,
+    81.04
+   ],
+   "rank": 5,
+   "box": [
+    0.3058,
+    0.13,
+    0.5445,
+    0.68
+   ],
+   "subs": [
+    [
+     80,
+     81.04,
+     "\"Ugh, I'm crying again...\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.3058,
+    0.13,
+    0.5445,
+    0.68
+   ],
+   "line_y": 760
+  },
+  {
+   "src": [
+    81.04,
+    83.67
+   ],
+   "rank": 5,
+   "box": [
+    0.2993,
+    0.1,
+    0.551,
+    0.68
+   ],
+   "subs": [
+    [
+     81.04,
+     82.6,
+     "\"Ugh, I'm crying again...\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     82.7,
+     83.67,
+     "\"Seeing Dad makes me so happy\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.3058,
+    0.13,
+    0.5445,
+    0.68
+   ],
+   "line_y": 760
+  },
+  {
+   "src": [
+    83.67,
+    87.58
+   ],
+   "rank": 5,
+   "box": [
+    0.346,
+    0.04,
+    0.654,
+    0.75
+   ],
+   "subs": [
+    [
+     83.67,
+     87.2,
+     "\"Seeing Dad makes me so happy\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     87.2,
+     87.58,
+     "\"Dad, I love you\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ],
+   "line_y": 880
+  },
+  {
+   "src": [
+    87.58,
+    88.74
+   ],
+   "rank": 5,
+   "box": [
+    0.3142,
+    0.04,
+    0.6396,
+    0.79
+   ],
+   "subs": [
+    [
+     87.58,
+     88.74,
+     "\"Dad, I love you\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.3142,
+    0.04,
+    0.6396,
+    0.79
+   ],
+   "line_y": 760
+  },
+  {
+   "src": [
+    88.74,
+    89.85
+   ],
+   "rank": 5,
+   "box": [
+    0.3142,
+    0.04,
+    0.6396,
+    0.79
+   ],
+   "subs": [
+    [
+     88.74,
+     89.85,
+     "\"Dad, I love you\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (Girls Planet 999)",
+   "_b0": [
+    0.3142,
+    0.04,
+    0.6396,
+    0.79
+   ],
+   "line_y": 880
+  },
+  {
+   "src": [
+    32.9,
+    37.63
+   ],
+   "rank": 4,
+   "box": [
+    0.3804,
+    0.13,
+    0.6364,
+    0.72
+   ],
+   "subs": [
+    [
+     32.9,
+     35.15,
+     "I-LAND: a friend reads Jake a letter from his mom",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     35.15,
+     37.63,
+     "\"Jake, it's Mom. Are you doing okay?\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (I-LAND)",
+   "_b0": [
+    0.3804,
+    0.13,
+    0.6364,
+    0.72
+   ],
+   "line_y": 1000
+  },
+  {
+   "src": [
+    37.63,
+    39.83
+   ],
+   "rank": 4,
+   "box": [
+    0.3804,
+    0.13,
+    0.6364,
+    0.72
+   ],
+   "subs": [
+    [
+     37.63,
+     39.83,
+     "\"All day alone in the practice room...\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (I-LAND)",
+   "_b0": [
+    0.3804,
+    0.13,
+    0.6364,
+    0.72
+   ],
+   "line_y": 1100
+  },
+  {
+   "src": [
+    39.83,
+    41.46
+   ],
+   "rank": 4,
+   "box": [
+    0.3804,
+    0.13,
+    0.6364,
+    0.72
+   ],
+   "subs": [
+    [
+     39.83,
+     40.9,
+     "\"All day alone in the practice room...\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     40.9,
+     41.46,
+     "\"When you were lonely...\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (I-LAND)",
+   "_b0": [
+    0.3804,
+    0.13,
+    0.6364,
+    0.72
+   ],
+   "line_y": 1190
+  },
+  {
+   "src": [
+    41.46,
+    43.2
+   ],
+   "rank": 4,
+   "box": [
+    0.5753,
+    0.08,
+    0.8617,
+    0.74
+   ],
+   "subs": [
+    [
+     41.46,
+     43.2,
+     "\"When you were lonely...\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (I-LAND)",
+   "_b0": [
+    0.5753,
+    0.08,
+    0.8617,
+    0.74
+   ],
+   "line_y": 1190
+  },
+  {
+   "src": [
+    43.2,
+    45.8
+   ],
+   "rank": 4,
+   "box": [
+    0.3099,
+    0.13,
+    0.5551,
+    0.695
+   ],
+   "subs": [
+    [
+     43.2,
+     45.6,
+     "\"...it broke my heart I wasn't there\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (I-LAND)",
+   "_b0": [
+    0.3099,
+    0.13,
+    0.5551,
+    0.695
+   ],
+   "line_y": 1100
+  },
+  {
+   "src": [
+    45.8,
+    47.1
+   ],
+   "rank": 4,
+   "box": [
+    0.4476,
+    0.17,
+    0.6863,
+    0.72
+   ],
+   "subs": [
+    [
+     45.8,
+     47.1,
+     "(he's about to break)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (I-LAND)",
+   "_b0": [
+    0.4476,
+    0.17,
+    0.6863,
+    0.72
+   ],
+   "line_y": 1000
+  },
+  {
+   "src": [
+    47.1,
+    49.04
+   ],
+   "rank": 4,
+   "box": [
+    0.4476,
+    0.17,
+    0.6863,
+    0.72
+   ],
+   "subs": [
+    [
+     47.1,
+     47.7,
+     "(he's about to break)",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     47.7,
+     49.04,
+     "\"Okay, okay, okay...\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (I-LAND)",
+   "_b0": [
+    0.4476,
+    0.17,
+    0.6863,
+    0.72
+   ],
+   "line_y": 1190
+  },
+  {
+   "src": [
+    49.04,
+    50.57
+   ],
+   "rank": 4,
+   "box": [
+    0.388,
+    0.1,
+    0.692,
+    0.8
+   ],
+   "subs": [
+    [
+     49.04,
+     49.6,
+     "\"Okay, okay, okay...\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     50,
+     50.57,
+     "\"You held it in! You held it in!\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (I-LAND)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ]
+  },
+  {
+   "src": [
+    50.57,
+    52.27
+   ],
+   "rank": 4,
+   "box": [
+    0.359,
+    0.1,
+    0.641,
+    0.75
+   ],
+   "subs": [
+    [
+     50.57,
+     51.9,
+     "\"You held it in! You held it in!\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     51.9,
+     52.27,
+     "(the guys laugh so Jake won't cry)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (I-LAND)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ],
+   "line_y": 760,
+   "rank_x": -40,
+   "rank_y": 454
+  },
+  {
+   "src": [
+    52.27,
+    53.74
+   ],
+   "rank": 4,
+   "box": [
+    0.3424,
+    0.02,
+    0.6461,
+    0.72
+   ],
+   "subs": [
+    [
+     52.27,
+     53.74,
+     "(the guys laugh so Jake won't cry)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (I-LAND)",
+   "_b0": [
+    0.3424,
+    0.02,
+    0.6461,
+    0.72
+   ],
+   "line_y": 880
+  },
+  {
+   "src": [
+    53.74,
+    55.24
+   ],
+   "rank": 4,
+   "box": [
+    0.3424,
+    0.02,
+    0.6461,
+    0.72
+   ],
+   "subs": [
+    [
+     53.74,
+     55.24,
+     "(the guys laugh so Jake won't cry)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (I-LAND)",
+   "_b0": [
+    0.3424,
+    0.02,
+    0.6461,
+    0.72
+   ],
+   "line_y": 880
+  },
+  {
+   "src": [
+    94.8,
+    98.69
+   ],
+   "rank": 3,
+   "box": [
+    0.2935,
+    0.1,
+    0.5625,
+    0.72
+   ],
+   "subs": [
+    [
+     94.8,
+     96.4,
+     "CLUB NEXZ: Yuu shows up at home in Japan, unannounced",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     96.4,
+     98.69,
+     "(Mom just sprints to him)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: M2 (CLUB NEXZ)",
+   "_b0": [
+    0.3,
+    0.13,
+    0.556,
+    0.72
+   ],
+   "line_y": 760
+  },
+  {
+   "src": [
+    98.69,
+    101.79
+   ],
+   "rank": 3,
+   "box": [
+    0.4143,
+    0.13,
+    0.6704,
+    0.72
+   ],
+   "subs": [
+    [
+     98.79,
+     101.1,
+     "\"You scared me!\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     101.1,
+     101.79,
+     "\"I'm home!\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: M2 (CLUB NEXZ)",
+   "_b0": [
+    0.4143,
+    0.13,
+    0.6704,
+    0.72
+   ],
+   "line_y": 1190
+  },
+  {
+   "src": [
+    101.79,
+    106.63
+   ],
+   "rank": 3,
+   "box": [
+    0.4916,
+    0.08,
+    0.7693,
+    0.72
+   ],
+   "subs": [
+    [
+     101.79,
+     104.2,
+     "\"I'm home!\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     104.2,
+     106.63,
+     "(the whole family in one hug)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: M2 (CLUB NEXZ)",
+   "_b0": [
+    0.4916,
+    0.08,
+    0.7693,
+    0.72
+   ],
+   "line_y": 880
+  },
+  {
+   "src": [
+    106.63,
+    110.03
+   ],
+   "rank": 3,
+   "box": [
+    0.3655,
+    0.13,
+    0.6345,
+    0.75
+   ],
+   "subs": [
+    [
+     106.63,
+     107,
+     "(the whole family in one hug)",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     107,
+     110.03,
+     "(nobody wants to let go)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: M2 (CLUB NEXZ)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ],
+   "line_y": 880
+  },
+  {
+   "src": [
+    110.03,
+    111.93
+   ],
+   "rank": 3,
+   "box": [
+    0.6525,
+    0.07,
+    0.9475,
+    0.75
+   ],
+   "subs": [
+    [
+     110.3,
+     111.93,
+     "\"There, there... welcome home!\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: M2 (CLUB NEXZ)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ],
+   "line_y": 760
+  },
+  {
+   "src": [
+    111.93,
+    113.97
+   ],
+   "rank": 3,
+   "box": [
+    0.54,
+    0,
+    0.8915,
+    0.81
+   ],
+   "subs": [
+    [
+     111.93,
+     112.43,
+     "\"There, there... welcome home!\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     112.43,
+     113.97,
+     "\"So THIS was the plan?\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: M2 (CLUB NEXZ)",
+   "_b0": [
+    0.2721,
+    0.13,
+    0.5282,
+    0.72
+   ],
+   "line_y": 540,
+   "rank_x": -40,
+   "rank_y": 600
+  },
+  {
+   "src": [
+    113.97,
+    117
+   ],
+   "rank": 3,
+   "box": [
+    0.28,
+    0,
+    0.5404,
+    0.6
+   ],
+   "subs": [
+    [
+     113.97,
+     116.4,
+     "\"Yep! I'm home!\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     116.4,
+     117,
+     "(she missed him so much)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: M2 (CLUB NEXZ)",
+   "_b0": [
+    0.5711,
+    0.05,
+    0.8748,
+    0.75
+   ],
+   "line_y": 880
+  },
+  {
+   "src": [
+    117,
+    122.48
+   ],
+   "rank": 3,
+   "box": [
+    0.5,
+    0,
+    0.7994,
+    0.69
+   ],
+   "subs": [
+    [
+     117,
+     118.6,
+     "(she missed him so much)",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     118.6,
+     119.8,
+     "(Mom sobs)",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     119.8,
+     121.9,
+     "\"When did you get here?\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     121.9,
+     122.48,
+     "\"Yesterday? No, today!\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: M2 (CLUB NEXZ)",
+   "_b0": [
+    0.5711,
+    0.05,
+    0.8748,
+    0.75
+   ],
+   "line_y": 760
+  },
+  {
+   "src": [
+    122.48,
+    126.34
+   ],
+   "rank": 3,
+   "box": [
+    0.42,
+    0.1,
+    0.6413,
+    0.61
+   ],
+   "subs": [
+    [
+     122.48,
+     123.4,
+     "\"Yesterday? No, today!\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     123.4,
+     125.3,
+     "\"I literally just landed\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     125.3,
+     126.34,
+     "\"Crazy, right?!\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: M2 (CLUB NEXZ)",
+   "_b0": [
+    0.3077,
+    0.07,
+    0.5897,
+    0.72
+   ],
+   "line_y": 1000
+  },
+  {
+   "src": [
+    129.28,
+    131.4
+   ],
+   "rank": 2,
+   "box": [
+    0.33,
+    0.15,
+    0.534,
+    0.62
+   ],
+   "subs": [
+    [
+     129.28,
+     131.4,
+     "TO BE WORLD KLASS: Chanhyuk's family is on stage",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (TO BE WORLD KLASS)",
+   "_b0": [
+    0.3118,
+    0.15,
+    0.507,
+    0.6
+   ],
+   "line_y": 1000
+  },
+  {
+   "src": [
+    133.7,
+    140.06
+   ],
+   "rank": 2,
+   "box": [
+    0.5253,
+    0.13,
+    0.7293,
+    0.6
+   ],
+   "subs": [
+    [
+     133.7,
+     137.5,
+     "A hug he waited so long for",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     137.5,
+     140.06,
+     "(he can't stop crying)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (TO BE WORLD KLASS)",
+   "_b0": [
+    0.5253,
+    0.13,
+    0.7293,
+    0.6
+   ],
+   "line_y": 1000
+  },
+  {
+   "src": [
+    164.95,
+    168.14
+   ],
+   "rank": 2,
+   "box": [
+    0.66,
+    0.26,
+    0.9811,
+    1
+   ],
+   "subs": [
+    [
+     164.95,
+     167.1,
+     "\"Don't cry, don't cry\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     167.1,
+     168.14,
+     "(the tough one finally breaks down)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (TO BE WORLD KLASS)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ],
+   "line_y": 540,
+   "rank_x": 0,
+   "rank_y": 980
+  },
+  {
+   "src": [
+    168.14,
+    168.9
+   ],
+   "rank": 2,
+   "box": [
+    0,
+    0.2,
+    0.3254,
+    0.95
+   ],
+   "subs": [
+    [
+     168.14,
+     168.9,
+     "(the tough one finally breaks down)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (TO BE WORLD KLASS)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ],
+   "line_y": 1190
+  },
+  {
+   "src": [
+    168.9,
+    171.29
+   ],
+   "rank": 2,
+   "box": [
+    0.04,
+    0.2,
+    0.2743,
+    0.74
+   ],
+   "subs": [
+    [
+     168.9,
+     171.29,
+     "(the tough one finally breaks down)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (TO BE WORLD KLASS)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ],
+   "line_y": 1190
+  },
+  {
+   "src": [
+    171.29,
+    175.8
+   ],
+   "rank": 2,
+   "box": [
+    0.359,
+    0.1,
+    0.641,
+    0.75
+   ],
+   "subs": [
+    [
+     171.29,
+     172.5,
+     "\"Come here\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     172.5,
+     175.8,
+     "\"Why are you crying?\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (TO BE WORLD KLASS)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ],
+   "line_y": 760
+  },
+  {
+   "src": [
+    175.8,
+    178.5
+   ],
+   "rank": 2,
+   "box": [
+    0.52,
+    0,
+    0.8585,
+    0.78
+   ],
+   "subs": [
+    [
+     175.8,
+     176.5,
+     "\"Why are you crying?\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (TO BE WORLD KLASS)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ],
+   "line_y": 760,
+   "rank_x": -40,
+   "rank_y": 454
+  },
+  {
+   "src": [
+    178.5,
+    181.47
+   ],
+   "rank": 2,
+   "box": [
+    0.263,
+    0.15,
+    0.497,
+    0.68
+   ],
+   "subs": [
+    [
+     178.5,
+     181.47,
+     "\"Were you surprised?\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (TO BE WORLD KLASS)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ]
+  },
+  {
+   "src": [
+    181.47,
+    187
+   ],
+   "rank": 2,
+   "box": [
+    0.3497,
+    0.12,
+    0.5449,
+    0.57
+   ],
+   "subs": [
+    [
+     181.47,
+     182.5,
+     "\"Were you surprised?\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     182.6,
+     185.7,
+     "\"Why are you so thin?!\"",
+     {
+      "style": "redbox"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: Mnet K-POP (TO BE WORLD KLASS)",
+   "_b0": [
+    0.3432,
+    0.12,
+    0.5514,
+    0.6
+   ],
+   "line_y": 880
+  },
+  {
+   "src": [
+    192.85,
+    193.5
+   ],
+   "rank": 1,
+   "box": [
+    0.27,
+    0.15,
+    0.5477,
+    0.79
+   ],
+   "subs": [
+    [
+     192.85,
+     193.5,
+     "Roommate: a Christmas surprise for Jackson",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: SBS (Roommate)",
+   "_b0": [
+    0.4452,
+    0.01,
+    0.7706,
+    0.76
+   ],
+   "line_y": 485,
+   "rank_x": -40,
+   "rank_y": 540,
+   "sub_y": 395
+  },
+  {
+   "src": [
+    193.5,
+    196.92
+   ],
+   "rank": 1,
+   "box": [
+    0.4,
+    0,
+    0.7471,
+    0.8
+   ],
+   "subs": [
+    [
+     193.5,
+     194.8,
+     "Roommate: a Christmas surprise for Jackson",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     194.8,
+     196.92,
+     "(the \"present\" is his mom!)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: SBS (Roommate)",
+   "_b0": [
+    0.4452,
+    0.01,
+    0.7706,
+    0.76
+   ],
+   "line_y": 485,
+   "rank_x": -40,
+   "rank_y": 540
+  },
+  {
+   "src": [
+    196.92,
+    201.7
+   ],
+   "rank": 1,
+   "box": [
+    0.1861,
+    0.13,
+    0.4074,
+    0.64
+   ],
+   "subs": [
+    [
+     196.92,
+     201.7,
+     "(he runs straight to her)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: SBS (Roommate)",
+   "_b0": [
+    0.2461,
+    0.13,
+    0.4674,
+    0.64
+   ],
+   "line_y": 880
+  },
+  {
+   "src": [
+    201.7,
+    203.83
+   ],
+   "rank": 1,
+   "box": [
+    0.2461,
+    0.13,
+    0.4674,
+    0.64
+   ],
+   "subs": [
+    [
+     201.7,
+     203.83,
+     "(straight into her arms)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: SBS (Roommate)",
+   "_b0": [
+    0.2461,
+    0.13,
+    0.4674,
+    0.64
+   ],
+   "line_y": 1190
+  },
+  {
+   "src": [
+    205.4,
+    208
+   ],
+   "rank": 1,
+   "box": [
+    0.36,
+    0,
+    0.7939,
+    1
+   ],
+   "subs": [
+    [
+     205.4,
+     208,
+     "He finally holds his mom",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: SBS (Roommate)",
+   "_b0": [
+    0.3578,
+    0.02,
+    0.6528,
+    0.7
+   ],
+   "line_y": 1100
+  },
+  {
+   "src": [
+    208,
+    211.14
+   ],
+   "rank": 1,
+   "box": [
+    0.3578,
+    0.02,
+    0.6528,
+    0.7
+   ],
+   "subs": [
+    [
+     208,
+     211.14,
+     "(the mom he missed so much)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: SBS (Roommate)",
+   "_b0": [
+    0.3578,
+    0.02,
+    0.6528,
+    0.7
+   ],
+   "line_y": 1100
+  },
+  {
+   "src": [
+    211.14,
+    213.27
+   ],
+   "rank": 1,
+   "box": [
+    0.4125,
+    0.01,
+    0.7467,
+    0.78
+   ],
+   "subs": [
+    [
+     211.14,
+     213.27,
+     "And Dad is here too",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: SBS (Roommate)",
+   "_b0": [
+    0.4125,
+    0.01,
+    0.7467,
+    0.78
+   ],
+   "line_y": 880
+  },
+  {
+   "src": [
+    213.27,
+    215.58
+   ],
+   "rank": 1,
+   "box": [
+    0.325,
+    0.22,
+    0.555,
+    0.75
+   ],
+   "subs": [
+    [
+     213.27,
+     215.58,
+     "(Mom, Dad and son in one hug)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: SBS (Roommate)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ],
+   "line_y": 1133,
+   "sub_y": 1003
+  },
+  {
+   "src": [
+    215.58,
+    217.35
+   ],
+   "rank": 1,
+   "box": [
+    0.269,
+    0.14,
+    0.499,
+    0.67
+   ],
+   "subs": [
+    [
+     215.58,
+     217.35,
+     "(Mom, Dad and son in one hug)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: SBS (Roommate)",
+   "_b0": [
+    0.2755,
+    0.14,
+    0.4925,
+    0.64
+   ],
+   "line_y": 1190,
+   "rank_x": -40,
+   "rank_y": 454
+  },
+  {
+   "src": [
+    217.35,
+    222.25
+   ],
+   "rank": 1,
+   "box": [
+    0.46,
+    0,
+    0.7637,
+    0.7
+   ],
+   "subs": [
+    [
+     217.35,
+     218.6,
+     "(Mom, Dad and son in one hug)",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     218.6,
+     222.25,
+     "All the tears he held back pour out",
+     {
+      "style": "redbox"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: SBS (Roommate)",
+   "_b0": [
+    0.329,
+    0.13,
+    0.5503,
+    0.64
+   ],
+   "line_y": 1100
+  },
+  {
+   "src": [
+    229.26,
+    233.03
+   ],
+   "rank": 1,
+   "box": [
+    0.3655,
+    0.13,
+    0.6345,
+    0.75
+   ],
+   "subs": [
+    [
+     229.26,
+     233.03,
+     "(Dad holds him tight)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: SBS (Roommate)",
+   "_b0": [
+    0.35,
+    0.13,
+    0.65,
+    0.75
+   ],
+   "line_y": 880
+  },
+  {
+   "src": [
+    233.03,
+    236.83
+   ],
+   "rank": 1,
+   "box": [
+    0.4493,
+    0.1,
+    0.7618,
+    0.82
+   ],
+   "subs": [
+    [
+     233.03,
+     236.83,
+     "Everything he held in, finally let go",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "frame_lock": true,
+   "credit": "Source: SBS (Roommate)",
+   "_b0": [
+    0.4493,
+    0.1,
+    0.7618,
+    0.82
+   ],
+   "line_y": 540,
+   "rank_x": 0,
+   "rank_y": 980
+  }
+ ],
+ "end_fade": 2,
+ "fit": "width",
+ "bgm": "assets/bgm-lasting-hope.mp3",
+ "bgm_credit": "Kevin MacLeod - Lasting Hope (incompetech.com), CC BY 4.0",
+ "bgm_start": 0,
+ "rank_row": 50,
+ "bgm_why": "12/10 Content ID 전 세계 차단(Buttercup 등 무라이선스 곡) 정리 → 라이선스 곡으로 교체(Wang OK 'Before Spring Ends' 제거). 눈물 나는 가족 상봉의 잔잔한 감성 피아노 ↔ Lasting Hope(슬프고 뭉클한 피아노). 원본 방송 음악이 깔린 구간은 자동으로 음악 끔"
+}

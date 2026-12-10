@@ -14,6 +14,7 @@ except (ImportError, AttributeError):
                      'python', os.path.abspath(__file__), *sys.argv[1:]])
 
 SAFE_BOTTOM = 1480  # make_short.py와 같은 값(자막 아래 끝 상한)
+UI_LINE = 1920 - 672  # gate.UI_BOTTOM: 쇼츠 아래 UI 자리 위끝. fix가 자막을 여기 아래로 옮기면 gate ui_zone이 막는다(12/10 bp-roast 1385~1435로 옮겨 실패)
 HALF = 55           # 자막 한 줄 박스 반 높이
 CASC = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
 
@@ -29,12 +30,15 @@ YUNET = os.path.expanduser('~/.cache/yunet_2023mar.onnx')  # 12/10 haar(정면�
 YUNET_URL = 'https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx'
 
 
-def yunet_faces(v, t):
+def yunet_faces(v, t, img=None):
     if not os.path.exists(YUNET):
         subprocess.run(['curl', '-sSL', '-o', YUNET, YUNET_URL])
     if not os.path.exists(YUNET) or os.path.getsize(YUNET) < 100000:
         return None
-    with tempfile.TemporaryDirectory() as d:
+    if img is not None:
+        im = cv2.imread(img)
+    else:
+      with tempfile.TemporaryDirectory() as d:
         f = os.path.join(d, 'f.jpg')
         subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-threads', '2', '-ss', f'{t:.3f}', '-i', v, '-frames:v', '1', f], check=True)
         im = cv2.imread(f)
@@ -51,6 +55,35 @@ def faces(v, t, g=None):
     g = gray_at(v, t) if g is None else g
     # 얼굴 상자 위 15%는 이마라 자막이 걸려도 된다 → 눈썹~턱만 센다
     return [(x, y + int(h * 0.15), x + w, y + h) for x, y, w, h in CASC.detectMultiScale(g, 1.1, 6, minSize=(120, 120))]
+
+
+def vision_heads(paths):
+    """12/10 39·40 "자막이 얼굴을 다가리잖아": YuNet·haar는 정면·큰 얼굴 위주라 옆얼굴·고개 숙인 얼굴·무리 춤의 작은 얼굴을 놓쳤다.
+    macOS Vision 얼굴(VNDetectFaceRectangles)과 사람 자세 점(VNDetectHumanBodyPose 눈·코)으로 만든 머리 상자를 더한다(vision_heads.py, 상주 일꾼 fastvision).
+    작은 얼굴도 센다(가로 30px 이상). 얼굴 상자는 이마 30%를 붙여 돌려주므로 위 23%를 덜어 눈썹~턱만 남긴다."""
+    if not paths or os.environ.get('SUB_FACE_VISION', '1') == '0':
+        return {}
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import fastvision
+        o = fastvision.run('vision_heads.py', paths, chunk=15, retries=0)
+        if o.returncode:
+            return {}
+        raw = json.loads(o.stdout)
+    except Exception:
+        return {}
+    out = {}
+    for p, hs in raw.items():
+        L = []
+        for h in hs:
+            x0, y0, x1, y1, kind = h[0], h[1], h[2], h[3], h[4]
+            if kind not in ('face', 'hpose') or x1 - x0 < 30:
+                continue
+            if kind == 'face':
+                y0 = y0 + (y1 - y0) * 0.23
+            L.append((int(x0), int(y0), int(x1), int(y1)))
+        out[p] = L
+    return out
 
 
 def center(s):
@@ -80,17 +113,29 @@ def scan(v):
     if not c:
         return None, []
     bad = []
-    for i, s in enumerate(c['subs']):
-        if s.get('style') == 'animlabel':  # 원본 이름표를 같은 자리에 다시 쓴 것(12/05) — 자리를 옮기면 원본과 어긋난다
-            continue
-        # haar는 한 장에서 놓치기 쉬워 4장을 합친다(12/10 4장을 동시에 뽑는다 — 같은 프레임, 얼굴 찾기는 차례로)
-        from concurrent.futures import ThreadPoolExecutor
+    from concurrent.futures import ThreadPoolExecutor
+    todo = [(i, s) for i, s in enumerate(c['subs']) if s.get('style') != 'animlabel']  # 원본 이름표를 같은 자리에 다시 쓴 것(12/05) — 자리를 옮기면 원본과 어긋난다
+    tmp = tempfile.mkdtemp(prefix='subface_')
+    def grab(job):
+        i, s = job
         ts = [min(s['a'] + (s['b'] - s['a']) * (k + 0.5) / 4, s['b'] - 0.05) for k in range(4)]
-        with ThreadPoolExecutor(4) as ex:
-            gs = list(ex.map(lambda t: gray_at(v, t), ts))
-        fs = sum((faces(v, t, g) for t, g in zip(ts, gs)), [])
+        out = []
+        for k, t in enumerate(ts):
+            f = os.path.join(tmp, f'{i}_{k}.jpg')
+            subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-threads', '2', '-ss', f'{t:.3f}', '-i', v, '-frames:v', '1', '-q:v', '3', f], check=True)
+            out.append((t, f))
+        return out
+    with ThreadPoolExecutor(6) as ex:   # 자막마다 4장(12/10 한 번에 뽑고 Vision은 한 번에 묻는다)
+        frames = dict(zip([i for i, _ in todo], ex.map(grab, todo)))
+    VH = vision_heads([f for fr in frames.values() for _, f in fr])
+    for i, s in todo:
+        fs = []
+        for t, f in frames[i]:
+            y = yunet_faces(v, t, f)
+            fs += (y if y is not None else faces(v, t, cv2.cvtColor(cv2.imread(f), cv2.COLOR_BGR2GRAY))) + VH.get(f, [])
         if hit(fs, center(s), xr=xrange_(s)):
             bad.append((i, s, fs))
+    import shutil; shutil.rmtree(tmp, ignore_errors=True)
     return c, bad
 
 
@@ -102,6 +147,15 @@ def check(v):
         print(f'  {s["a"]:.1f}s 자막 가운데 y {center(s)} ← 얼굴 {[(f[1], f[3]) for f in fs]} "{s["text"][:16]}"')
     print(f'FACE FAIL 자막 {len(bad)}개가 얼굴 위 → sub_face.py fix 편.json 완성.mp4 후 다시 렌더' if bad else 'FACE PASS')
     return 1 if bad else 0
+
+
+def pick_y(fs, top):
+    """얼굴(fs: (x0, y0, x1, y1))을 안 가리고 쇼츠 아래 UI 자리(UI_LINE 아래)에도 안 들어가는 자막 가운데 y. 턱 아래 → 얼굴 위 → 제목 띠 바로 밑 순서."""
+    lim = min(SAFE_BOTTOM - 45, UI_LINE - HALF)
+    lows = [min(lim, max(f[3] for f in fs) + HALF + 20)]
+    highs = [min(f[1] for f in fs) - HALF - 20]
+    cands = [y for y in lows + highs if y >= top + HALF + 30] + [top + HALF + 30]
+    return next((y for y in cands if not hit(fs, y) and y <= lim), cands[-1])
 
 
 def fix(ep, v):
@@ -123,10 +177,7 @@ def fix(ep, v):
     for i, s, fs in bad:
         k = max(j for j, a in enumerate(starts[:-1]) if a <= s['a'] + 1e-3)
         seg = cfg['segments'][k]
-        lows = [min(SAFE_BOTTOM - 45, max(f[3] for f in fs) + HALF + 20)]       # 턱 아래
-        cands = lows + [top + HALF + 30]                                             # 제목 띠 바로 밑
-        cy = next((y for y in cands if not hit(fs, y) and y <= SAFE_BOTTOM - 45), cands[-1])
-        seg['line_y'] = cy = int(cy)
+        seg['line_y'] = cy = int(pick_y(fs, top))
         seg['sub_y'] = cy - 130
         if s.get('style') in ('narr', 'narry'):  # 설명 자막은 line_y가 아니라 narr_y를 읽는다(make_short.py)
             seg['narr_y'] = cy
@@ -143,4 +194,6 @@ if __name__ == '__main__':
         sys.exit(check(a[1]))
     if a[:1] == ['fix']:
         sys.exit(fix(a[1], a[2]))
+    if a[:1] == ['pick']:   # 시험용: pick '[[x0,y0,x1,y1],...]' 제목띠아래y → 고를 자막 가운데 y
+        print(json.dumps({'y': int(pick_y([tuple(f) for f in json.loads(a[1])], int(a[2]))), 'half': HALF, 'ui': UI_LINE})); sys.exit(0)
     print(__doc__); sys.exit(2)

@@ -1,0 +1,496 @@
+{
+ "name": "cm6-result-first-fails",
+ "channel_name": "웃음배달",
+ "genre": "vb",
+ "lang": "ko",
+ "format": "번호 순위형 TOP 3(두더지 유머 틀), 나레이션 없음, 원본 화면 + Jack Stauber Buttercup 배경음악, 전환은 검은 화면 + 딸깍, 렌더러 make_short.py",
+ "layout": "rankfull",
+ "top": 460,
+ "title": [
+  "우당탕 실수 모음집",
+  "랭킹 TOP 3"
+ ],
+ "title_c1": [
+  255,
+  105,
+  180
+ ],
+ "title_color2": [
+  255,
+  255,
+  255
+ ],
+ "title_sub": "(1등 반사신경 뭐임 ㄷㄷ)",
+ "rank": {
+  "labels": [
+   "반사신경 탈출",
+   "오믈렛 추락",
+   "웅덩이 다이브"
+  ]
+ },
+ "rank_hide_first": false,
+ "transition": {
+  "type": "black",
+  "frames": 20,
+  "sfx": "dclick_0",
+  "ref": "두더지 유머 검은 전환 0.67초, 효과음은 사용자 12/08 지퍼 소리 대신 딸깍·팝"
+ },
+ "end_card": {
+  "dur": 0.77
+ },
+ "sfx": {
+  "boing_0": "assets/sfx/norm/boing_0.wav",
+  "boing_1": "assets/sfx/norm/boing_1.wav",
+  "boing_2": "assets/sfx/norm/boing_2.wav",
+  "chomp_0": "assets/sfx/norm/chomp_0.wav",
+  "chomp_1": "assets/sfx/norm/chomp_1.wav",
+  "chomp_2": "assets/sfx/norm/chomp_2.wav",
+  "crunch_0": "assets/sfx/norm/crunch_0.wav",
+  "crunch_1": "assets/sfx/norm/crunch_1.wav",
+  "crunch_2": "assets/sfx/norm/crunch_2.wav",
+  "ding_0": "assets/sfx/norm/ding_0.wav",
+  "ding_1": "assets/sfx/norm/ding_1.wav",
+  "ding_2": "assets/sfx/norm/ding_2.wav",
+  "giggle_0": "assets/sfx/norm/giggle_0.wav",
+  "giggle_1": "assets/sfx/norm/giggle_1.wav",
+  "giggle_2": "assets/sfx/norm/giggle_2.wav",
+  "gulp_0": "assets/sfx/norm/gulp_0.wav",
+  "gulp_1": "assets/sfx/norm/gulp_1.wav",
+  "gulp_2": "assets/sfx/norm/gulp_2.wav",
+  "laugh_0": "assets/sfx/norm/laugh_0.wav",
+  "laugh_1": "assets/sfx/norm/laugh_1.wav",
+  "laugh_2": "assets/sfx/norm/laugh_2.wav",
+  "nom_0": "assets/sfx/norm/nom_0.wav",
+  "pop_0": "assets/sfx/norm/pop_0.wav",
+  "pop_1": "assets/sfx/norm/pop_1.wav",
+  "pop_2": "assets/sfx/norm/pop_2.wav",
+  "scratch_0": "assets/sfx/norm/scratch_0.wav",
+  "scratch_1": "assets/sfx/norm/scratch_1.wav",
+  "scratch_2": "assets/sfx/norm/scratch_2.wav",
+  "sparkle_0": "assets/sfx/norm/sparkle_0.wav",
+  "sparkle_1": "assets/sfx/norm/sparkle_1.wav",
+  "teemo_0": "assets/sfx/norm/teemo_0.wav",
+  "whistle_down_0": "assets/sfx/norm/whistle_down_0.wav",
+  "whistle_up_0": "assets/sfx/norm/whistle_up_0.wav",
+  "whistle_up_1": "assets/sfx/norm/whistle_up_1.wav",
+  "whistle_up_2": "assets/sfx/norm/whistle_up_2.wav",
+  "whoosh_0": "assets/sfx/norm/whoosh_0.wav",
+  "whoosh_1": "assets/sfx/norm/whoosh_1.wav",
+  "whoosh_2": "assets/sfx/norm/whoosh_2.wav",
+  "drumroll_0": "assets/sfx/norm/drumroll_0.wav",
+  "dclick_0": "assets/sfx/norm/dclick_0.wav",
+  "vineboom_0": "assets/sfx/norm/vineboom_0.wav"
+ },
+ "sfx_vol": {
+  "boing_0": 0.4,
+  "boing_1": 0.4,
+  "boing_2": 0.4,
+  "chomp_0": 0.4,
+  "chomp_1": 0.4,
+  "chomp_2": 0.4,
+  "crunch_0": 0.4,
+  "crunch_1": 0.4,
+  "crunch_2": 0.4,
+  "ding_0": 0.4,
+  "ding_1": 0.4,
+  "ding_2": 0.4,
+  "giggle_0": 0.4,
+  "giggle_1": 0.4,
+  "giggle_2": 0.4,
+  "gulp_0": 0.4,
+  "gulp_1": 0.4,
+  "gulp_2": 0.4,
+  "laugh_0": 0.4,
+  "laugh_1": 0.4,
+  "laugh_2": 0.4,
+  "nom_0": 0.4,
+  "pop_0": 0.4,
+  "pop_1": 0.4,
+  "pop_2": 0.4,
+  "scratch_0": 0.4,
+  "scratch_1": 0.4,
+  "scratch_2": 0.4,
+  "sparkle_0": 0.4,
+  "sparkle_1": 0.4,
+  "teemo_0": 0.4,
+  "whistle_down_0": 0.4,
+  "whistle_up_0": 0.4,
+  "whistle_up_1": 0.4,
+  "whistle_up_2": 0.4,
+  "whoosh_0": 0.4,
+  "whoosh_1": 0.4,
+  "whoosh_2": 0.4,
+  "dclick_0": 0.45,
+  "vineboom_0": 0.8
+ },
+ "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/cm6/v4/src3a.mp4",
+ "out": "/private/tmp/claude-502/s/045020791088/scratchpad/today/cm6/v5/cm6-result-first-fails.mp4",
+ "credit": "원본 틱톡: moximoments, keonrb, maura.lifts12",
+ "source_urls": {
+  "src": "https://www.tiktok.com/@moximoments/video/6971885827928460549",
+  "clips": [
+   {
+    "url": "https://www.tiktok.com/@moximoments/video/6971885827928460549",
+    "who": "moximoments",
+    "views": 27100000,
+    "dl": 0,
+    "what": "오믈렛 팬 뒤집기 실패, 바닥에 쏟음"
+   },
+   {
+    "url": "https://www.tiktok.com/@keonrb/video/6933750518154136838",
+    "who": "keonrb",
+    "views": 10400000,
+    "dl": 0,
+    "what": "물웅덩이 점프하다 미끄러져 철퍼덕, 바로 일어남"
+   },
+   {
+    "url": "https://www.tiktok.com/@maura.lifts12/video/7711111103643684129",
+    "who": "maura.lifts12",
+    "views": 1600000,
+    "dl": 0,
+    "what": "역도 머리 위 바벨이 뒤로 떨어지고 주저앉음, 다침 없음"
+   }
+  ],
+  "who": "moximoments, keonrb, maura.lifts12",
+  "views": 27100000,
+  "dl": "yes",
+  "reference": "https://youtube.com/shorts/KJ6JJvTCknc",
+  "why": "말 없이 결과가 한눈에 보이는 실수 3개(음식·몸개그·운동), 다친 장면 없음",
+  "evidence": "참고(핫픽스 죽을 뻔한 순간)는 사고 직전 아찔함이라 다친 장면 위험이 커서 같은 결의 '우당탕 실수'로 바꿈. 틱톡 공개·다운로드 허용(dl=0)·100만 회 이상만",
+  "video": "https://www.tiktok.com/@moximoments/video/6971885827928460549"
+ },
+ "bgm": "assets/bgm-buttercup.mp3",
+ "auto_bgm_off": false,
+ "speech_level": false,
+ "no_person_ok": true,
+ "bgm_why": "사용자 12/09 \"나레이션빼도될듯 브금만넣고 브금도 저거말고 jack stauer 그걸로넣어\". 원본 3개 소리는 전부 틱톡 음원이라 계속 뺀다. 곡 32.7~34.0초 쉼표가 무음으로 잡혀 34초부터 깐다",
+ "segments": [
+  {
+   "min_speed": 1,
+   "max_speed": 1,
+   "orig_vol": 0,
+   "bgm_off": false,
+   "src": [
+    9.5,
+    12.0967
+   ],
+   "rank": 3
+  },
+  {
+   "min_speed": 1,
+   "max_speed": 1,
+   "orig_vol": 0,
+   "bgm_off": false,
+   "src": [
+    12.0967,
+    13.6
+   ],
+   "rank": 3,
+   "subs": [
+    [
+     12.4,
+     13.5,
+     "철퍼덕",
+     {
+      "style": "hit",
+      "x": 540,
+      "y": 900
+     }
+    ]
+   ]
+  },
+  {
+   "min_speed": 1,
+   "max_speed": 1,
+   "orig_vol": 0,
+   "bgm_off": false,
+   "src": [
+    13.6,
+    18.4
+   ],
+   "rank": 3,
+   "subs": [
+    [
+     14,
+     17.6,
+     "(웃으면서 일어나는 거 뭔데ㅋㅋ)",
+     {
+      "style": "react",
+      "x": 540,
+      "y": 1450
+     }
+    ]
+   ]
+  },
+  {
+   "min_speed": 1,
+   "max_speed": 1,
+   "orig_vol": 0,
+   "bgm_off": false,
+   "src": [
+    0,
+    3.0798
+   ],
+   "rank": 2,
+   "cy": 0
+  },
+  {
+   "min_speed": 1,
+   "max_speed": 1,
+   "orig_vol": 0,
+   "bgm_off": false,
+   "src": [
+    3.0798,
+    5.5047
+   ],
+   "rank": 2,
+   "cy": 0
+  },
+  {
+   "min_speed": 1,
+   "max_speed": 1,
+   "orig_vol": 0,
+   "bgm_off": false,
+   "src": [
+    5.5047,
+    6.4
+   ],
+   "rank": 2,
+   "cy": 0.3,
+   "subs": [
+    [
+     5.55,
+     6.38,
+     "어어?",
+     {
+      "style": "hit",
+      "x": 540,
+      "y": 900
+     }
+    ]
+   ]
+  },
+  {
+   "min_speed": 1,
+   "max_speed": 1,
+   "orig_vol": 0,
+   "bgm_off": false,
+   "src": [
+    6.4,
+    9.5
+   ],
+   "rank": 2,
+   "subs": [
+    [
+     6.8,
+     9.3,
+     "(아침밥 사망...)",
+     {
+      "style": "react",
+      "x": 540,
+      "y": 1450
+     }
+    ]
+   ]
+  },
+  {
+   "min_speed": 1,
+   "max_speed": 1,
+   "orig_vol": 0,
+   "bgm_off": false,
+   "src": [
+    20.7,
+    23.4611
+   ],
+   "rank": 1
+  },
+  {
+   "min_speed": 1,
+   "max_speed": 1,
+   "orig_vol": 0,
+   "bgm_off": false,
+   "src": [
+    23.4611,
+    24.3
+   ],
+   "rank": 1,
+   "subs": [
+    [
+     23.6,
+     24.25,
+     "헉",
+     {
+      "style": "hit",
+      "x": 540,
+      "y": 820
+     }
+    ]
+   ]
+  },
+  {
+   "min_speed": 0.5,
+   "max_speed": 0.5,
+   "orig_vol": 0,
+   "bgm_off": false,
+   "src": [
+    23.3,
+    24.9
+   ],
+   "rank": 1,
+   "replay": true,
+   "subs": [
+    [
+     23.4,
+     24.85,
+     "(몸만 쏙 빠져나옴)",
+     {
+      "style": "react",
+      "x": 540,
+      "y": 1450
+     }
+    ]
+   ],
+   "speed": 0.5
+  },
+  {
+   "min_speed": 1,
+   "max_speed": 1,
+   "orig_vol": 0,
+   "bgm_off": false,
+   "src": [
+    24.9,
+    29.6
+   ],
+   "rank": 1,
+   "subs": [
+    [
+     25.4,
+     29.3,
+     "(다친 데 없이 멀쩡)",
+     {
+      "style": "react",
+      "x": 540,
+      "y": 1450
+     }
+    ]
+   ]
+  }
+ ],
+ "must_show": [
+  [
+   12.4,
+   13.2,
+   "웅덩이에 엎어지는 순간"
+  ],
+  [
+   5.8,
+   6.5,
+   "팬째 바닥으로 떨어지는 순간"
+  ],
+  [
+   23.6,
+   24.4,
+   "바벨이 뒤로 떨어지는 순간"
+  ]
+ ],
+ "must_show_why": "사고 순간이 구간 안에 다 들어가게 둔다",
+ "fun": {
+  "why": "이건 자신만만하게 시작한 세 사람이 웅덩이·오믈렛·바벨 앞에서 차례로 체면을 구기고, 1위는 바벨이 넘어가는 순간 몸만 쏙 빠져나와 멀쩡한 반전이라 재밌다",
+  "hook": "0초부터 웅덩이로 달려가는 아저씨, 2.6초에 철퍼덕. 왼쪽 위 1위는 비어 있어 끝까지 궁금하다",
+  "moments": [
+   [
+    2.8,
+    "웅덩이에 엎어지는 아저씨, 철퍼덕",
+    "몸개그"
+   ],
+   [
+    5,
+    "넘어지고도 웃으며 일어남",
+    "반전"
+   ],
+   [
+    10,
+    "2위 오믈렛, 한 번에 뒤집으려는 형",
+    "기대"
+   ],
+   [
+    15.3,
+    "오믈렛이 팬째 바닥으로",
+    "몸개그"
+   ],
+   [
+    20,
+    "1위 바벨을 머리 위로 번쩍",
+    "긴장"
+   ],
+   [
+    22.6,
+    "바벨이 뒤로 넘어감, 헉",
+    "절정"
+   ],
+   [
+    23.6,
+    "느린 다시보기: 몸만 쏙 빠져나옴",
+    "반전"
+   ],
+   [
+    27,
+    "다친 데 없이 멀쩡",
+    "안도"
+   ]
+  ],
+  "answer": [
+   29.5,
+   "반사신경 탈출"
+  ]
+ },
+ "arc": {
+  "기": [
+   0,
+   8.9,
+   "3위 웅덩이: 건너뛰다 철퍼덕, 웃으며 일어나 걸어감"
+  ],
+  "승": [
+   9.6,
+   19.1,
+   "2위 오믈렛: 뒤집다 팬째 추락, 바닥 난장판"
+  ],
+  "전": [
+   19.7,
+   23.3,
+   "1위 바벨: 들어 올렸다 뒤로 넘어감"
+  ],
+  "결": [
+   23.3,
+   31.2,
+   "느린 다시보기로 몸만 빠져나온 반사신경, 멀쩡"
+  ]
+ },
+ "ref_drop": [
+  [
+   0,
+   44.1,
+   "참고(핫픽스)는 순위형 죽을 뻔한 순간 모음이고 클립 원본 대부분 못 찾음(5위만 찾음, 블랙박스라 다친 위험·말 많음). cm6는 같은 결의 틱톡 우당탕 실수 3개를 결말 먼저 포맷으로 써서 참고 화면은 이 원본에 없음"
+  ]
+ ],
+ "plan_id": "2026-12-08-funny-cm6-result-first",
+ "src_build": "make_short.py (원본 이어붙인 src3.mp4는 cm6 3차본 그대로), 소리 없는 src3에 무음 트랙만 붙인 src3a.mp4",
+ "prev_version": "b73fa01 나레이션판(v4). 사용자 12/09 \"1,2,3 짧고 그리고 나레이션빼도될듯 브금만넣고\"로 번호 구간을 클립 끝까지 늘리고 나레이션 빼고 Buttercup으로 교체",
+ "credit_y": 418,
+ "credit_y_fixed": true,
+ "bgm_credit": "Jack Stauber - Buttercup",
+ "ref_bgm": {
+  "title": "Jack Stauber - Buttercup",
+  "found_by": "사용자 12/09 지정(참고 KJ6JJvTCknc의 QKThr 대신 cm1·cm2·cm5와 같은 곡)"
+ },
+ "ref_file": "/private/tmp/claude-502/s/045020791088/scratchpad/today/cm6/ref.mp4",
+ "bgm_start": 34,
+ "user_approval": {
+  "kind": "user_direct_upload",
+  "date": "2026-12-09",
+  "quote": "사이트 만든 영상 상세에서 나레이션 빼고 Buttercup 깐 1,2,3 수정본 올리기, 예약 2026-12-12T12:00 (판정 탈락)",
+  "video_sha256": "84e072b3d14d2a847ea8912c8350017f0fe646a848e201ac4a82f6ccde890b49",
+  "queue_id": "shorts-useumbaedal-cm6-result-first-fails",
+  "at": "2026-12-12T12:00"
+ }
+}

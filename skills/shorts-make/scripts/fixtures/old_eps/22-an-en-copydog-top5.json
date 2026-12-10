@@ -1,0 +1,339 @@
+{
+ "lang": "en",
+ "voice_color": [
+  255,
+  255,
+  255
+ ],
+ "layout": "rankfull",
+ "sfx": {
+  "boing_0": "assets/sfx/norm/boing_0.wav",
+  "boing_1": "assets/sfx/norm/boing_1.wav",
+  "boing_2": "assets/sfx/norm/boing_2.wav",
+  "chomp_0": "assets/sfx/norm/chomp_0.wav",
+  "chomp_1": "assets/sfx/norm/chomp_1.wav",
+  "chomp_2": "assets/sfx/norm/chomp_2.wav",
+  "crunch_0": "assets/sfx/norm/crunch_0.wav",
+  "crunch_1": "assets/sfx/norm/crunch_1.wav",
+  "crunch_2": "assets/sfx/norm/crunch_2.wav",
+  "ding_0": "assets/sfx/norm/ding_0.wav",
+  "ding_1": "assets/sfx/norm/ding_1.wav",
+  "ding_2": "assets/sfx/norm/ding_2.wav",
+  "giggle_0": "assets/sfx/norm/giggle_0.wav",
+  "giggle_1": "assets/sfx/norm/giggle_1.wav",
+  "giggle_2": "assets/sfx/norm/giggle_2.wav",
+  "gulp_0": "assets/sfx/norm/gulp_0.wav",
+  "gulp_1": "assets/sfx/norm/gulp_1.wav",
+  "gulp_2": "assets/sfx/norm/gulp_2.wav",
+  "laugh_0": "assets/sfx/norm/laugh_0.wav",
+  "laugh_1": "assets/sfx/norm/laugh_1.wav",
+  "laugh_2": "assets/sfx/norm/laugh_2.wav",
+  "nom_0": "assets/sfx/norm/nom_0.wav",
+  "pop_0": "assets/sfx/norm/pop_0.wav",
+  "pop_1": "assets/sfx/norm/pop_1.wav",
+  "pop_2": "assets/sfx/norm/pop_2.wav",
+  "scratch_0": "assets/sfx/norm/scratch_0.wav",
+  "scratch_1": "assets/sfx/norm/scratch_1.wav",
+  "scratch_2": "assets/sfx/norm/scratch_2.wav",
+  "sparkle_0": "assets/sfx/norm/sparkle_0.wav",
+  "sparkle_1": "assets/sfx/norm/sparkle_1.wav",
+  "teemo_0": "assets/sfx/norm/teemo_0.wav",
+  "whistle_down_0": "assets/sfx/norm/whistle_down_0.wav",
+  "whistle_up_0": "assets/sfx/norm/whistle_up_0.wav",
+  "whistle_up_1": "assets/sfx/norm/whistle_up_1.wav",
+  "whistle_up_2": "assets/sfx/norm/whistle_up_2.wav",
+  "whoosh_0": "assets/sfx/norm/whoosh_0.wav",
+  "whoosh_1": "assets/sfx/norm/whoosh_1.wav",
+  "whoosh_2": "assets/sfx/norm/whoosh_2.wav",
+  "drumroll_0": "assets/sfx/norm/drumroll_0.wav",
+  "dclick_0": "assets/sfx/norm/dclick_0.wav"
+ },
+ "sfx_vol": {
+  "boing_0": 0.4,
+  "boing_1": 0.4,
+  "boing_2": 0.4,
+  "chomp_0": 0.4,
+  "chomp_1": 0.4,
+  "chomp_2": 0.4,
+  "crunch_0": 0.4,
+  "crunch_1": 0.4,
+  "crunch_2": 0.4,
+  "ding_0": 0.4,
+  "ding_1": 0.4,
+  "ding_2": 0.4,
+  "giggle_0": 0.4,
+  "giggle_1": 0.4,
+  "giggle_2": 0.4,
+  "gulp_0": 0.4,
+  "gulp_1": 0.4,
+  "gulp_2": 0.4,
+  "laugh_0": 0.4,
+  "laugh_1": 0.4,
+  "laugh_2": 0.4,
+  "nom_0": 0.4,
+  "pop_0": 0.4,
+  "pop_1": 0.4,
+  "pop_2": 0.4,
+  "scratch_0": 0.4,
+  "scratch_1": 0.4,
+  "scratch_2": 0.4,
+  "sparkle_0": 0.4,
+  "sparkle_1": 0.4,
+  "teemo_0": 0.4,
+  "whistle_down_0": 0.4,
+  "whistle_up_0": 0.4,
+  "whistle_up_1": 0.4,
+  "whistle_up_2": 0.4,
+  "whoosh_0": 0.4,
+  "whoosh_1": 0.4,
+  "whoosh_2": 0.4,
+  "dclick_0": 0.45
+ },
+ "transition": {
+  "type": "cut",
+  "sfx": "dclick_0",
+  "lead_frames": 0,
+  "duck": 0.08,
+  "fade_in": 0.04,
+  "vol": 0.45,
+  "ref": "jYnfMDZ-bxU.mp4@45.00"
+ },
+ "end_card": {
+  "dur": 0.77
+ },
+ "title_color2": [
+  255,
+  45,
+  45
+ ],
+ "name": "an-en-copydog-top5",
+ "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/copydog/v3/an-en-copydog-top5/build/src.mp4",
+ "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/an-en-copydog-top5.mp4",
+ "title": [
+  "I Copied My Dog",
+  "Their Reaction TOP 5"
+ ],
+ "credit": "Source: @dycederottweiler, @hugothemalamute, @sashlxh99, @cute.dogs222, @_megjones_ (TikTok)",
+ "bgm": "assets/bgm-fluffing-a-duck.mp3",
+ "bgm_vol": 0.45,
+ "orig_vol": 0.7,
+ "genre": "an",
+ "rank": {
+  "labels": [
+   "The paw",
+   "Opera whines",
+   "Here comes the dog",
+   "Gets up and leaves",
+   "Pinned down"
+  ]
+ },
+ "segments": [
+  {
+   "src": [
+    0,
+    4.4
+   ],
+   "subs": [
+    [
+     0,
+     1.6,
+     "#5 He lies down like his dog",
+     {
+      "style": "narr",
+      "y": 520
+     }
+    ],
+    [
+     1.65,
+     4.4,
+     "The dog pins him down",
+     {
+      "style": "narr",
+      "y": 520
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "credit": "Source: @hugothemalamute (TikTok)",
+   "rank": 5,
+   "rank_x": 0,
+   "rank_y": 1620
+  },
+  {
+   "src": [
+    4.4,
+    10.433
+   ],
+   "subs": [
+    [
+     4.4,
+     7.0,
+     "#4 She makes her dog's face",
+     {
+      "style": "narr",
+      "y": 1150
+     }
+    ],
+    [
+     7.05,
+     10.433,
+     "Then the dog gets up",
+     {
+      "style": "narr",
+      "y": 1150
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "credit": "Source: @sashlxh99 (TikTok)",
+   "rank": 4
+  },
+  {
+   "src": [
+    10.433,
+    17.033
+   ],
+   "subs": [
+    [
+     10.433,
+     13.03,
+     "#3 Flat on the floor, like his dog",
+     {
+      "style": "narr",
+      "y": 600
+     }
+    ],
+    [
+     13.08,
+     17.033,
+     "Here comes the dog",
+     {
+      "style": "narr",
+      "y": 600
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "credit": "Source: @cute.dogs222 (TikTok)",
+   "rank": 3,
+   "rank_x": 0,
+   "rank_y": 1620
+  },
+  {
+   "src": [
+    17.033,
+    23.533
+   ],
+   "subs": [
+    [
+     17.033,
+     20.03,
+     "#2 Her dog whines in the bath",
+     {
+      "style": "narr",
+      "y": 560
+     }
+    ],
+    [
+     20.08,
+     23.533,
+     "So she whines back, opera style",
+     {
+      "style": "narr",
+      "y": 560
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "credit": "Source: @_megjones_ (TikTok)",
+   "rank": 2,
+   "rank_x": 0,
+   "rank_y": 1540
+  },
+  {
+   "src": [
+    23.533,
+    31.61
+   ],
+   "subs": [
+    [
+     23.533,
+     25.48,
+     "#1 She pants like her rottweiler",
+     {
+      "style": "narr",
+      "y": 1180
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "credit": "Source: @dycederottweiler (TikTok)",
+   "rank": 1,
+   "rank_x": 520
+  }
+ ],
+ "hook": "Dogs do NOT like being copied",
+ "source_urls": {
+  "video": "https://www.tiktok.com/@dycederottweiler/video/7515443760562539798",
+  "5 hugothemalamute (original 8.7-13.1s)": "https://www.tiktok.com/@hugothemalamute/video/7255868121741905194",
+  "4 sashlxh99 (original 14.4-20.45s)": "https://www.tiktok.com/@sashlxh99/video/7190749339059342598",
+  "3 cute.dogs222 (original 95.2-101.8s)": "https://www.tiktok.com/@cute.dogs222/video/7678279824531557663",
+  "2 _megjones_ (original 4.3-10.8s)": "https://www.tiktok.com/@_megjones_/video/7709262978440334623",
+  "1 dycederottweiler (original 1.2-8.2s)": "https://www.tiktok.com/@dycederottweiler/video/7515443760562539798"
+ },
+ "src_build": "an_copydog.py",
+ "rank_row": 60,
+ "auto_level": true,
+ "bgm_duck": {
+  "db": -9,
+  "thr": -36
+ },
+ "bgm_credit": "Kevin MacLeod 'Fluffing a Duck' (incompetech.com), CC BY 4.0",
+ "bgm_why": "Goofy plodding track for silly owners copying their dogs; ducks under the opera and every bark.",
+ "must_show_why": "TOP5 ranking of separate owner-copies-dog clips, no single answer or name tag to show.",
+ "must_show": [],
+ "burned_subs": false,
+ "pick_memo": "비지엠은 없냐 ? 그리고 top 5로해서 다섯개로만드러",
+ "fun": {
+  "why": "이건 주인이 강아지 흉내를 내면 강아지가 사람처럼 어이없어하거나 삐지고, 2위는 말라뮤트가 주인을 덮쳐 누르고, 1위는 헥헥 따라 하자 앞발로 막고 외면해서 재밌다",
+  "hook": "Owners copy their dogs: a malamute pin-down, opera whines and a rottweiler paw",
+  "moments": [
+   [
+    0.8,
+    "malamute jumps on the man lying on the floor like a dog",
+    "hook"
+   ],
+   [
+    3.0,
+    "malamute pins him down",
+    "payoff"
+   ],
+   [
+    9.9,
+    "rottweiler gets up off the bed",
+    "payoff"
+   ],
+   [
+    13.9,
+    "white dog runs over to the man lying flat",
+    "payoff"
+   ],
+   [
+    17.3,
+    "she sings the dachshund bath whines back like opera",
+    "absurd"
+   ],
+   [
+    25.7,
+    "rottweiler swings a paw up at her to make her stop",
+    "punchline"
+   ]
+  ],
+  "no_answer": "ranking compilation (TOP5 모음), no single answer line"
+ }
+}

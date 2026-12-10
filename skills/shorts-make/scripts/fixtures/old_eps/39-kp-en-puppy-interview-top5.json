@@ -1,0 +1,1102 @@
+{
+ "lang": "en",
+ "voice_color": [
+  255,
+  255,
+  255
+ ],
+ "layout": "rankfull",
+ "sfx": {
+  "thud_ref_0": "assets/sfx/norm/thud_ref_0.wav"
+ },
+ "sfx_vol": {
+  "thud_ref_0": 0.38
+ },
+ "transition": {
+  "type": "cut",
+  "sfx": "thud_ref_0",
+  "lead_frames": 2,
+  "duck": 0.25,
+  "ref": "BLcnQ3D0qyY@3.517 (돼지감자 컷 퍽, ref_sfx_match 1위 gulp_1.wav@1.510 점수 0.16)",
+  "vol": 0.3
+ },
+ "title_color2": [
+  255,
+  45,
+  45
+ ],
+ "genre": "kp",
+ "name": "kp-en-puppy-interview-top5",
+ "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/puppy5/build/src5.mp4",
+ "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/kp-en-puppy-interview-top5.mp4",
+ "title": [
+  "Idols vs Puppies",
+  "TOP 5"
+ ],
+ "title_sub": "(wait for #1 lol)",
+ "credit": "Source: BuzzFeed Celeb (YouTube)",
+ "rank": {
+  "labels": [
+   "KATSEYE",
+   "TXT",
+   "CORTIS",
+   "aespa",
+   "ATEEZ"
+  ]
+ },
+ "orig_vol": 1,
+ "identity_note": "All five clips are BuzzFeed Celeb official \"Puppy Interview\" uploads; groups named in each video title and self-intros (ATEEZ, aespa, CORTIS, TXT, KATSEYE). Members named only by the source captions (YEOSANG, YUNHO, SAN, JONGHO, GISELLE) or by their own lines (\"I think Megan's the biggest gamer\").",
+ "must_show": [],
+ "must_show_why": "rank compilation of five puppy-interview moments; no answer screen or name tag to preserve",
+ "source_urls": {
+  "rank5 ATEEZ Plays With Puppies (BuzzFeed Celeb)": "https://www.youtube.com/watch?v=-yasbTKdNfo",
+  "rank4 aespa Plays With Puppies (BuzzFeed Celeb)": "https://www.youtube.com/watch?v=6TW5bcscfSo",
+  "rank3 CORTIS Plays With Puppies (BuzzFeed Celeb)": "https://www.youtube.com/watch?v=V4UUIXfRmfU",
+  "rank2 TXT Plays With Puppies (BuzzFeed Celeb)": "https://www.youtube.com/watch?v=LqGsMj-jpAk",
+  "rank1 KATSEYE Plays With Puppies (BuzzFeed Celeb)": "https://www.youtube.com/watch?v=BqXEpoPkstE",
+  "evidence": "plan 2026-12-09-idol-puppy-interview-top5: all official BuzzFeed Celeb uploads, #1 KATSEYE 16.6M views"
+ },
+ "src_build": "/private/tmp/claude-502/s/045020791088/scratchpad/today/puppy5/build/list.txt concat -> src.mp4, then test-card frames frozen -> src2.mp4; then src2 + e3b(r1 420.633-422.4, continues src2 end) + 1s silent gap + e0(r5 375.2-381.6) + gap + e1b(r4 284.033-287.5) + gap + e2(r3 413.5-419.8) concat -> src3.mp4 (12/09 rank >=12s rule; gaps unused, keep whisper from merging speech across joins); 12/10 src4.mp4 = src3 video + demucs vocals stem audio (source BGM removed so our bgm never stacks on it); src5.mp4 = src4 with 1s black+silence inserted at the 4 source seams (8.4, 19.37, 30.67, 43.43 in src3) so speech detection never merges two videos; segment times shifted +1s per seam",
+ "src_map": {
+  "0.00": "r5 143",
+  "8.30": "r4 288.7",
+  "19.20": "r3 402.3",
+  "30.50": "r2 46",
+  "43.30": "r1 408.8",
+  "note": "no gap; two 0.15-0.2s test-card flashes in the originals (src 15.98-16.16, 43.41-43.62) covered by a still of the next clean frame",
+  "55.13": "r1 420.633",
+  "57.93": "r5 375.2",
+  "65.33": "r4 284.033",
+  "69.80": "r3 413.5"
+ },
+ "burned_subs": false,
+ "variation": "format A rank: no preview, 5->1 from 0s, hard cut + thud on rank change, crop under source caption line",
+ "segments": [
+  {
+   "rank": 5,
+   "src": [
+    2.65,
+    3.59
+   ],
+   "box": [
+    0.286,
+    0,
+    0.714,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     2.65,
+     3.59,
+     "Mingi squeaks the toy...",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 5,
+   "src": [
+    3.59,
+    7.12
+   ],
+   "box": [
+    0,
+    0,
+    0.427,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     3.59,
+     4.9,
+     "\"Huh? Why are they up?\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     4.9,
+     5.8,
+     "\"Why'd you wake them?!\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     5.8,
+     7.12,
+     "\"Would YOU like that while asleep?\"",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 5,
+   "src": [
+    7.12,
+    7.62
+   ],
+   "box": [
+    0.486,
+    0,
+    0.913,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     7.12,
+     7.62,
+     "\"MINGI.\"",
+     {
+      "style": "line",
+      "em": "red"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "line_y": 760,
+   "sub_y": 630
+  },
+  {
+   "rank": 5,
+   "src": [
+    7.62,
+    8.4
+   ],
+   "box": [
+    0.486,
+    0,
+    0.913,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     7.62,
+     8.4,
+     "\"They were SLEEPING.\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "orig_vol": 0.6
+  },
+  {
+   "cx": 0.5,
+   "frame_lock": true,
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "rank": 5,
+   "src": [
+    61.93,
+    65.363
+   ],
+   "box": [
+    0.19,
+    0,
+    0.62,
+    0.83
+   ],
+   "subs": [
+    [
+     62.833,
+     64.233,
+     "\"His name is Joy.\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     64.233,
+     65.363,
+     "\"Joy's got SO much energy.\"",
+     {
+      "style": "line"
+     }
+    ]
+   ]
+  },
+  {
+   "cx": 0.5,
+   "frame_lock": true,
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "rank": 5,
+   "src": [
+    65.363,
+    68.31
+   ],
+   "box": [
+    0.19,
+    0,
+    0.62,
+    0.83
+   ],
+   "subs": [
+    [
+     65.363,
+     66.833,
+     "\"Oh! They peed AGAIN?\"",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ],
+    [
+     66.833,
+     68.31,
+     "(not again lol)",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "line_y": 760,
+   "sub_y": 630,
+   "narr_y": 760
+  },
+  {
+   "cx": 0.5,
+   "frame_lock": true,
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "rank": 4,
+   "src": [
+    70.7,
+    72.8
+   ],
+   "box": [
+    0.41,
+    0,
+    0.84,
+    0.83
+   ],
+   "subs": [
+    [
+     70.7,
+     71.733,
+     "\"It's like mango.\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     71.733,
+     72.8,
+     "(...talking about the pee)",
+     {
+      "style": "narry"
+     }
+    ]
+   ]
+  },
+  {
+   "rank": 4,
+   "src": [
+    9.41,
+    12.02
+   ],
+   "box": [
+    0.286,
+    0,
+    0.714,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     9.41,
+     11.3,
+     "\"NO! Don't step in the pee pee!\"",
+     {
+      "style": "line",
+      "em": "red"
+     }
+    ],
+    [
+     11.3,
+     12.02,
+     "(a puppy had an accident)",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "line_y": 760,
+   "sub_y": 630,
+   "narr_y": 760
+  },
+  {
+   "rank": 4,
+   "src": [
+    12.02,
+    13.69
+   ],
+   "box": [
+    0.252,
+    0,
+    0.679,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     12.02,
+     13.69,
+     "(they can't stop laughing)",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 4,
+   "src": [
+    13.69,
+    14.85
+   ],
+   "box": [
+    0.037,
+    0,
+    0.464,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     13.69,
+     14.85,
+     "One of them leans in to check",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "line_y": 760,
+   "sub_y": 630,
+   "narr_y": 760
+  },
+  {
+   "rank": 4,
+   "src": [
+    14.85,
+    17
+   ],
+   "box": [
+    0.187,
+    0,
+    0.614,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     14.85,
+     17,
+     "Everyone: ???",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "line_y": 1174,
+   "sub_y": 1044,
+   "narr_y": 1174
+  },
+  {
+   "rank": 4,
+   "src": [
+    17,
+    19.39
+   ],
+   "box": [
+    0.187,
+    0,
+    0.614,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     17,
+     19.39,
+     "\"Oh, it smells...\"",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "line_y": 1212,
+   "sub_y": 1082
+  },
+  {
+   "rank": 4,
+   "src": [
+    19.39,
+    20.36
+   ],
+   "box": [
+    0.187,
+    0,
+    0.614,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     19.39,
+     20.36,
+     "(they lose it)",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "line_y": 760,
+   "sub_y": 630,
+   "narr_y": 760
+  },
+  {
+   "rank": 3,
+   "src": [
+    21.37,
+    24.25
+   ],
+   "box": [
+    0.57,
+    0.08,
+    0.869,
+    0.66
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     21.37,
+     24.25,
+     "One puppy goes full zoomies",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 3,
+   "src": [
+    24.25,
+    25.19
+   ],
+   "box": [
+    0.358,
+    0,
+    0.743,
+    0.747
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     24.25,
+     25.19,
+     "\"You gotta calm down!\"",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 3,
+   "src": [
+    25.19,
+    29.72
+   ],
+   "box": [
+    0.27,
+    0,
+    0.67,
+    0.7
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     25.19,
+     27.9,
+     "\"Oh, you're going WILD\"",
+     {
+      "style": "line",
+      "em": "red"
+     }
+    ],
+    [
+     27.9,
+     29.72,
+     "(pouncing on everyone)",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 3,
+   "src": [
+    29.72,
+    31.89
+   ],
+   "box": [
+    0.307,
+    0,
+    0.693,
+    0.747
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     29.72,
+     31.89,
+     "\"Oh my god... chill down!\"",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 3,
+   "src": [
+    31.89,
+    32.66
+   ],
+   "box": [
+    0.287,
+    0,
+    0.672,
+    0.747
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     31.89,
+     32.66,
+     "\"Too excited.\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "cx": 0.5,
+   "frame_lock": true,
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "rank": 3,
+   "src": [
+    78.35,
+    80.08
+   ],
+   "box": [
+    0.44,
+    0.05,
+    0.87,
+    0.78
+   ],
+   "subs": [
+    [
+     78.35,
+     79.1,
+     "Two puppies start a fight",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     79.1,
+     80.08,
+     "\"Stop fighting!\"",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ]
+   ]
+  },
+  {
+   "rank": 2,
+   "src": [
+    33.67,
+    34.45
+   ],
+   "box": [
+    0.237,
+    0,
+    0.663,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     33.67,
+     34.45,
+     "This puppy won't stop shaking",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 2,
+   "src": [
+    34.45,
+    35.15
+   ],
+   "box": [
+    0.317,
+    0,
+    0.744,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     34.45,
+     35.15,
+     "\"Why are you so scared?\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 2,
+   "src": [
+    35.15,
+    36.69
+   ],
+   "box": [
+    0.237,
+    0,
+    0.663,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     35.15,
+     36.69,
+     "\"I think he's scared.\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 2,
+   "src": [
+    36.69,
+    37.59
+   ],
+   "box": [
+    0.286,
+    0,
+    0.714,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     36.69,
+     37.59,
+     "\"Don't be scared.\"",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 2,
+   "src": [
+    37.59,
+    38.92
+   ],
+   "box": [
+    0.04,
+    0,
+    0.467,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     37.59,
+     38.92,
+     "(gentle pats only)",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 2,
+   "src": [
+    38.92,
+    42.22
+   ],
+   "box": [
+    0.387,
+    0,
+    0.814,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     38.92,
+     42.22,
+     "\"Do you want to play with this?\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 2,
+   "src": [
+    42.22,
+    43.72
+   ],
+   "box": [
+    0.286,
+    0,
+    0.714,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     42.22,
+     43.72,
+     "Then one goes in for a kiss",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "line_y": 760,
+   "sub_y": 630,
+   "narr_y": 760
+  },
+  {
+   "rank": 2,
+   "src": [
+    43.72,
+    46.4
+   ],
+   "box": [
+    0.206,
+    0,
+    0.633,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     43.72,
+     46.4,
+     "(smooch attack lol)",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)"
+  },
+  {
+   "rank": 1,
+   "src": [
+    47.433,
+    51.02
+   ],
+   "box": [
+    0.26,
+    0,
+    0.64,
+    0.72
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     47.433,
+     49.8,
+     "\"I used to play a lot of games\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     49.8,
+     51.02,
+     "\"Roblox, like Fortnite...\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "line_y": 760,
+   "sub_y": 630
+  },
+  {
+   "rank": 1,
+   "src": [
+    51.02,
+    59.05
+   ],
+   "box": [
+    0.286,
+    0,
+    0.714,
+    0.83
+   ],
+   "cx": 0.5,
+   "frame_lock": true,
+   "subs": [
+    [
+     51.02,
+     52.2,
+     "Then the puppy goes:",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     52.2,
+     53,
+     "\"OW!\"",
+     {
+      "style": "line",
+      "em": "red",
+      "x": 720,
+      "y": 480
+     }
+    ],
+    [
+     53,
+     54.3,
+     "\"I would play like Valorant...\"",
+     {
+      "style": "line",
+      "x": 720,
+      "y": 480
+     }
+    ],
+    [
+     54.3,
+     55.9,
+     "\"I was such a big gamer\"",
+     {
+      "style": "line",
+      "x": 720,
+      "y": 480
+     }
+    ],
+    [
+     55.9,
+     57.2,
+     "\"OW! OW!\"",
+     {
+      "style": "line",
+      "em": "red",
+      "x": 720,
+      "y": 480
+     }
+    ],
+    [
+     57.2,
+     59.05,
+     "(bitten mid-interview)",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "line_y": 485,
+   "sub_y": 355
+  },
+  {
+   "cx": 0.5,
+   "frame_lock": true,
+   "sfx": [],
+   "credit": "Source: BuzzFeed Celeb (YouTube)",
+   "rank": 1,
+   "src": [
+    59.05,
+    60.85
+   ],
+   "box": [
+    0.16,
+    0,
+    0.59,
+    0.83
+   ],
+   "fade_out": 1,
+   "subs": [
+    [
+     59.05,
+     60.003,
+     "\"...yeah, I loved games.\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     60.003,
+     60.85,
+     "\"It was so fun.\"",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ]
+   ]
+  }
+ ],
+ "fun": {
+  "why": "이건 아이돌이 진지하게 인터뷰하는 동안 강아지들이 잠 깨우기·오줌·폭주·떨기·깨물기로 인터뷰를 망치고, 마지막에 \"나 게이머였어\" 말하다 물려서 \"OW!\" 하는 반전으로 끝나기 때문에 재밌다",
+  "hook": "Opens straight on Mingi squeaking a toy next to sleeping puppies, they jolt awake and the members scold him",
+  "no_answer": "순위 모음 편이라 정답 한 컷이 없다",
+  "moments": [
+   [
+    3,
+    "Mingi squeaks a toy at sleeping puppies, members scold him",
+    "반전"
+   ],
+   [
+    8.6,
+    "\"Don't step in the pee!\" then \"smells like teen spirit\"",
+    "웃김"
+   ],
+   [
+    23.5,
+    "Wild puppy pounces on everyone: chill down",
+    "웃김"
+   ],
+   [
+    32,
+    "Shaking puppy gets comforted then kisses",
+    "힐링"
+   ],
+   [
+    48.3,
+    "Megan bitten mid-answer: OW!",
+    "반전"
+   ]
+  ]
+ },
+ "src_lang": "en",
+ "rank_plate": "lines",
+ "end_fade": 1.2,
+ "bgm_why": "이 편은 진지한 인터뷰가 강아지 때문에 계속 헛발질하는 어리둥절 코미디라 Fluffing a Duck과 맞는다. 원본 BuzzFeed 배경음악은 demucs 목소리 분리본(src3.mp4.sep vocals.wav)으로 걷어 내 src4.mp4를 만들었다 → 원본 음악과 우리 곡이 겹치지 않는다",
+ "rank_plate_alpha": 255,
+ "fit": "cover",
+ "line_y": 1150,
+ "narr_y": 1150,
+ "rank_row": 54,
+ "ko_text_ok": true,
+ "ko_text_ok_why": "KATSEYE 멤버 티셔츠 영문 프린트를 OCR이 한글('기능')로 잘못 읽음(58.5s 한 장). 원본 한글 자막 없음",
+ "bgm": "assets/bgm-fluffing-a-duck.mp3",
+ "music_note": "Kevin MacLeod 'Fluffing a Duck' (incompetech.com), CC BY 4.0, 5dB under speech via mix_check",
+ "speech_snap": "pre",
+ "speech_snap_why": "컷 지점은 원본 섞인 소리(src3) 받아쓰기로 speech_snap 통과한 값 그대로(이음새에 1초 무음만 넣고 +1초씩 옮김). 목소리 분리본+무음 이음 src5를 whisper가 다시 받아쓰면 무음 칸까지 말로 늘려 잡아(7.08~8.98 등) 'NO! Don't step…' 첫머리를 잘라 먹음"
+}

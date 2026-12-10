@@ -1,0 +1,523 @@
+{
+ "format": "안녕! 치앙마이 그림해설형(실제 영상 ↔ 같은 구도 흑백 선화), 렌더러 ~/.claude/skills/shorts-make/scripts/copy_chiangmai.py",
+ "plan_id": "2026-12-09-animal-husky-checkout-tantrum",
+ "plan_memo": "이거 그 중간중간에 그림그리는거 그걸로 가 잭스타우어노래랑",
+ "channel_name": "Tiny Wild Ones",
+ "name": "an-en-husky-checkout-draw",
+ "source_urls": {
+  "src": "https://www.instagram.com/reel/DbllVBOCdKI/",
+  "video": "https://www.instagram.com/reel/DbllVBOCdKI/",
+  "who": "@walterthedramaking (Walter the Drama King, Instagram·TikTok)",
+  "views": "좋아요 540,741·댓글 14,564(조회수 비공개)",
+  "dl": "틱톡 같은 영상 7668796899536702742 dl=0",
+  "reference": "https://youtube.com/shorts/n91wX9S1uxE",
+  "format_reference": "https://youtube.com/shorts/h-okDr6Al9A (안녕! 치앙마이, 선화·Buttercup)",
+  "why": "주인 말마다 울음으로 말대꾸하다 \"가자\"에 계산대 앞에 드러누워 대성통곡 — 떼쓰는 아이와 똑같은 의인화와 드러눕기 반전",
+  "evidence": "기획 2026-12-09-animal-husky-checkout-tantrum(clips/plans.json), 한국어판 cm-refn91과 같은 원본. ref_locate 참고 0~14초 = 원본 0~14초(corr 0.94~0.97)",
+  "extra": [
+   "https://www.tiktok.com/@walterthedramaking/video/7668803435017456899"
+  ],
+  "extra_why": "같은 계정 같은 랍스터 앞 이야기(장난감 코너에서 물고 '이번엔 네가 계산해') → 계산대 떼쓰기로 이어지는 한 이야기. 12/09 재판정 vs_ref(다른 클립 섞임)와 gate 참고 밖 4초를 둘 다 맞추려고 당근 2탄 대신 씀"
+ },
+ "work": "/private/tmp/claude-502/s/045020791088/scratchpad/today/huskydraw",
+ "src": "src.mp4",
+ "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/huskydraw/src.mp4",
+ "source_note": "src.mp4 = 0~15초 인스타 DbllVBOCdKI(계산대) + 15~30초 같은 계정 틱톡 7668803435017456899(같은 랍스터를 장난감 코너에서 무는 앞 이야기)",
+ "out": "an-en-husky-checkout-draw.mp4",
+ "ref_file": "/private/tmp/claude-502/s/045020791088/scratchpad/today/refn91/ref.mp4",
+ "ref_spans": [
+  [
+   0,
+   6.4,
+   "checkout talk-back"
+  ],
+  [
+   6.4,
+   9.4,
+   "don't argue → lies down"
+  ],
+  [
+   9.4,
+   15,
+   "wailing, owner apologizes"
+  ]
+ ],
+ "title": [
+  "Husky throws a full",
+  "tantrum at checkout"
+ ],
+ "credit": "Source: @walterthedramaking (Instagram/TikTok)",
+ "lang": "en",
+ "renderer": "copy_chiangmai.py",
+ "no_person_ok": true,
+ "src_speech_lang": "en",
+ "bgm": "episodes/assets/bgm-buttercup.mp3",
+ "bgm_db": -10,
+ "bgm_ss": 14.1,
+ "bgm_credit": "Jack Stauber - Buttercup",
+ "bgm_why": "사용자 메모 '잭스타우어노래랑' + 치앙마이 참고 8편 중 6편이 Buttercup(원곡 14~28초 시작, h-ok 14.1)",
+ "ref_bgm": {
+  "title": "Buttercup",
+  "found_by": "shazamio + 원곡 교차상관(포맷 참고 안녕! 치앙마이 h-okDr6Al9A 등 6편, docs/ref-chiangmai/분석.md 3절). 내용 참고 n91wX9S1uxE는 음악 없음"
+ },
+ "src_audio": "src.mp4",
+ "src_lufs": -17,
+ "draw_hit": "vineboom_0@0.05",
+ "draw_hit_off": 0,
+ "style_refs": [
+  "style1.png",
+  "style2.png"
+ ],
+ "box_y": 470,
+ "box_h": 1200,
+ "segments": [
+  {
+   "type": "real",
+   "src": [
+    6.4,
+    9.4
+   ],
+   "crop_y": 420,
+   "subs": [
+    [
+     0,
+     0.9,
+     "Mom: Don't argue with me.",
+     "say",
+     {
+      "x": 540,
+      "y": 680,
+      "pop": false
+     }
+    ],
+    [
+     0.9,
+     1.7,
+     "Mom: In front of these nice people!",
+     "say",
+     {
+      "x": 540,
+      "y": 680,
+      "pop": false
+     }
+    ],
+    [
+     1.75,
+     3,
+     "Mom: Put the lobster back. We're leaving.",
+     "say",
+     {
+      "x": 540,
+      "y": 680,
+      "pop": false
+     }
+    ],
+    [
+     1.75,
+     3,
+     "Walter: Fine. I'll just lie here.",
+     "think",
+     {
+      "x": 540,
+      "y": 545,
+      "pop": false
+     }
+    ]
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    21.9,
+    23.5
+   ],
+   "crop_y": 0,
+   "subs": [
+    [
+     0,
+     0.95,
+     "Five minutes earlier...",
+     "narr",
+     {
+      "x": 540,
+      "y": 500,
+      "pop": false
+     }
+    ],
+    [
+     0,
+     1.1,
+     "Mom: You have ten toys at home.",
+     "say",
+     {
+      "x": 540,
+      "y": 640,
+      "pop": false
+     }
+    ],
+    [
+     1.12,
+     1.6,
+     "Mom: Walk away!",
+     "say",
+     {
+      "x": 540,
+      "y": 640,
+      "pop": false
+     }
+    ],
+    [
+     0,
+     1.6,
+     "Walter: The lobster is calling me!",
+     "think",
+     {
+      "x": 540,
+      "y": 568,
+      "pop": false
+     }
+    ]
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    27,
+    29.85
+   ],
+   "crop_y": 0,
+   "subs": [
+    [
+     0.5,
+     1.05,
+     "Mom: Take the lobster.",
+     "say",
+     {
+      "x": 540,
+      "y": 655,
+      "pop": false
+     }
+    ],
+    [
+     1.05,
+     1.45,
+     "Mom: But I'm serious.",
+     "say",
+     {
+      "x": 540,
+      "y": 655,
+      "pop": false
+     }
+    ],
+    [
+     1.5,
+     2.25,
+     "Mom: You're paying for it this time.",
+     "say",
+     {
+      "x": 540,
+      "y": 655,
+      "pop": false
+     }
+    ],
+    [
+     2.28,
+     2.85,
+     "Mom: Get your card ready.",
+     "say",
+     {
+      "x": 540,
+      "y": 655,
+      "pop": false
+     }
+    ],
+    [
+     0.3,
+     2.85,
+     "Walter: Mine now.",
+     "think",
+     {
+      "x": 540,
+      "y": 545,
+      "pop": false
+     }
+    ]
+   ]
+  },
+  {
+   "type": "draw",
+   "at": 2.6,
+   "crop_y": 300,
+   "img": "d1_draw.png",
+   "dur": 0.7,
+   "scene": "The husky stands on its hind legs with both front paws on the checkout counter, head thrown back, wailing dramatically with a huge open mouth and big cartoon tears flying, staring longingly at the lobster plush toy on the counter which has little sparkles and a heart around it. Keep the same counter, register and store aisle composition.",
+   "subs": [
+    [
+     0,
+     0.7,
+     "Walter: I'm not leaving without him.",
+     "think",
+     {
+      "x": 540,
+      "y": 1580,
+      "pop": false
+     }
+    ]
+   ],
+   "sfx": [
+    [
+     "refboing_0",
+     0.3,
+     "선화 속 랍스터 보며 우는 허스키 띠용"
+    ]
+   ],
+   "zoom": [
+    0.5,
+    0.5605,
+    1.138
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    0,
+    6.4
+   ],
+   "crop_y": 300,
+   "subs": [
+    [
+     0,
+     1.5,
+     "Mom: Walter, no.",
+     "say",
+     {
+      "x": 330,
+      "y": 625,
+      "pop": false
+     }
+    ],
+    [
+     1.55,
+     2.45,
+     "Mom: Put it back.",
+     "say",
+     {
+      "x": 330,
+      "y": 625,
+      "pop": false
+     }
+    ],
+    [
+     2.5,
+     4,
+     "Mom: We're only here for the kibble.",
+     "say",
+     {
+      "x": 540,
+      "y": 625,
+      "pop": false
+     }
+    ],
+    [
+     0.95,
+     2.45,
+     "Walter: But he's my best friend!",
+     "think",
+     {
+      "x": 540,
+      "y": 560,
+      "pop": false
+     }
+    ],
+    [
+     2.5,
+     4,
+     "Walter: Kibble is BORING.",
+     "think",
+     {
+      "x": 540,
+      "y": 560,
+      "pop": false
+     }
+    ],
+    [
+     4.1,
+     5.6,
+     "Mom: You already have a mountain of toys at home.",
+     "say",
+     {
+      "x": 540,
+      "y": 625,
+      "pop": false
+     }
+    ],
+    [
+     5.6,
+     6.4,
+     "Walter: Those toys are OLD.",
+     "think",
+     {
+      "x": 540,
+      "y": 560,
+      "pop": false
+     }
+    ]
+   ]
+  },
+  {
+   "type": "draw",
+   "at": 8.8,
+   "crop_y": 420,
+   "img": "d2_draw.png",
+   "dur": 0.7,
+   "scene": "The husky lies completely flat on its side on the store floor like a fainting drama queen, limbs limp, one front paw dramatically on its forehead, eyes closed with a tragic face and a little ghost-like sigh puff coming out of its mouth; the owner's legs stand beside it. Keep the same checkout counter edge, floor tiles and aisle composition.",
+   "subs": [
+    [
+     0,
+     0.7,
+     "Walter: I live here now.",
+     "think",
+     {
+      "x": 540,
+      "y": 560,
+      "pop": false
+     }
+    ]
+   ],
+   "zoom": [
+    0.5,
+    0.5605,
+    1.138
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    9.6,
+    10.9
+   ],
+   "crop_y": 420,
+   "subs": [
+    [
+     0.05,
+     1.3,
+     "Walter: Life is SO unfair!",
+     "think",
+     {
+      "x": 540,
+      "y": 560,
+      "pop": false
+     }
+    ]
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    11.9,
+    15
+   ],
+   "crop_y": 420,
+   "subs": [
+    [
+     0.06,
+     0.9,
+     "Mom: Oh my God.",
+     "say",
+     {
+      "x": 540,
+      "y": 1000,
+      "pop": false
+     }
+    ],
+    [
+     0.9,
+     2.5,
+     "Mom: He's actually throwing a tantrum.",
+     "say",
+     {
+      "x": 540,
+      "y": 1000,
+      "pop": false
+     }
+    ],
+    [
+     1.76,
+     3.1,
+     "Walter: It's called a peaceful protest.",
+     "think",
+     {
+      "x": 540,
+      "y": 560,
+      "pop": false
+     }
+    ]
+   ],
+   "sfx": [
+    [
+     "refsnicker_0",
+     1.8,
+     "(I'm not.) 뜨며 킥킥"
+    ]
+   ]
+  }
+ ],
+ "fun": {
+  "why": "이건 허스키가 주인 말 한마디마다 울음으로 말대꾸하다 계산대 앞에 드러눕는 떼쓰는 아이 같은 모습에, 같은 구도 선화와 속마음이 한 번 더 과장해 줘서 재밌다",
+  "hook": "0초부터 계산대 앞 바닥으로 미끄러지듯 드러눕는 허스키, 'Put the lobster back'에 (Fine. I'll just lie here.)",
+  "moments": [
+   [
+    0.3,
+    "계산대 앞 바닥에 미끄러지듯 드러눕기",
+    "웃김"
+   ],
+   [
+    5,
+    "랍스터 물고 정면 응시 (Best day of my life.)",
+    "의인화"
+   ],
+   [
+    7.5,
+    "랍스터 보며 우는 그림 컷 (I'm not leaving without him.)",
+    "선화 과장"
+   ],
+   [
+    8.2,
+    "'Walter, no.'에 울음으로 말대꾸",
+    "웃김"
+   ],
+   [
+    15.2,
+    "기절한 척 그림 컷 (I live here now.)",
+    "선화 과장"
+   ]
+  ],
+  "answer": [
+   17.5,
+   "Mom: He's actually throwing a tantrum. / Walter: It's called a peaceful protest."
+  ]
+ },
+ "arc": {
+  "기": [
+   0,
+   3,
+   "계산대 앞 바닥에 드러눕는 결정적 장면 먼저"
+  ],
+  "승": [
+   3,
+   7.45,
+   "5분 전: 장난감 코너에서 랍스터를 물고 옴"
+  ],
+  "전": [
+   7.45,
+   16.55,
+   "계산대에서 주인 말마다 울음 말대꾸, 드러누워 버팀"
+  ],
+  "결": [
+   16.55,
+   19.55,
+   "'진짜 떼쓰네', 속마음 (It's called a peaceful protest.)"
+  ]
+ },
+ "fix_note": "12/09 사용자 수정 32 \"자막위치 올리라고\": 사람 말(say) 자막 y 1600→1170(유튜브 아래 UI 672px 위). 작업 폴더가 정리돼 선화 4장은 이전 완성본 첫 프레임에서 되살리고 남은 앞 자막 자국(위 145px)은 zoom으로 잘라 냄 / 12/09 재판정 vs_ref 탈락: 참고처럼 한 장면(인스타 0~15초)만 이어 가게 당근 2탄·선화 3·4 빼고 실제 장면으로 끝냄, 선화 속마음은 개 머리 피해 y1150 / 재판정 vs_ref: 그림 컷 0.9초로 줄이고 드러누운 채 자막만 바뀌던 2.3초를 뺌 / 12/10: 대사 받아쓰기 대조(지어낸 I'm so sorry 제거), 원어민 자막 점검 반영 / 12/10 판정 vs_ref: 드러눕는 장면을 0초로, 통로 하울링 1.6초로 줄임, 그림 컷 0.7초 2장(그림 2장 이상은 사용자 12/08 규칙) / 12/10 판정3: 자막 화자 표시(Mom:/Walter:)·문장 첫 글자 대문자, 회상은 참고 밖 4초 규칙 최소치 유지"
+}

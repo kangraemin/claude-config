@@ -27,7 +27,8 @@ STY = {   # 참고 실측(분석.md 5절): 글꼴 크기·색·테두리
 }
 
 
-def font(n, s): return ImageFont.truetype(F + n, s)
+def font(n, s): return ImageFont.truetype(n if os.path.isabs(n) else F + n, s)
+JA = '/System/Library/Fonts/ヒラギノ角ゴシック W9.ttc', '/System/Library/Fonts/ヒラギノ角ゴシック W8.ttc', 'MPLUSRounded1c-ExtraBold.ttf'   # 일본 채널(lang ja): Pretendard·Jua에는 가나가 없다(make_short.py와 같은 히라기노)
 def run(*a): return subprocess.run(a, check=True, capture_output=True, text=True)
 def dur(f): return float(run('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f).stdout)
 
@@ -47,7 +48,7 @@ def narr_subs(n, words, end):
     k = n.get('chunk', 2); at = n.get('at', 0); out = []
     for i in range(0, len(words), k):
         g = words[i:i + k]
-        out.append(dict(t0=round(at + g[0][0], 2), text=' '.join(w[2] for w in g), style='narr', auto='narr', **({'y': n['y']} if n.get('y') else {})))
+        out.append(dict(t0=round(at + g[0][0], 2), text=n.get('join', ' ').join(w[2] for w in g), style='narr', auto='narr', **({'y': n['y']} if n.get('y') else {})))
     for a, b in zip(out, out[1:]): a['t1'] = b['t0']
     out[-1]['t1'] = round(at + end + 0.2, 2)
     if n.get('hi'): out[-1]['color'] = n['hi']    # 마지막 조각(역대급 상황인데) 강조색, 참고 빨강·주황
@@ -83,6 +84,10 @@ def main():
     ep = sys.argv[1]; e = json.load(open(ep)); W = tempfile.mkdtemp(prefix='dub_')
     out = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else e['out']
     src = e['source']; cy = e.get('crop_y', 300)
+    TF, CF = 'Pretendard-Black.otf', 'Pretendard-SemiBold.otf'
+    if e.get('lang') == 'ja':
+        TF, CF = JA[0], '/System/Library/Fonts/ヒラギノ角ゴシック W5.ttc'   # 출처 줄은 W5(W9·W6은 OCR이 두 상자로 끊어 겹침 검사에 걸림)
+        for k, v in STY.items(): v['font'] = JA[2]   # 자막은 전부 M PLUS Rounded: 히라기노 각고딕 ママ·ない를 ko-KR OCR이 한글(시지·농)로 읽어 hangul_fail에 걸림(12/10 실측)
     # 1) 컷 + 확대: 원본 초 → 완성본 초
     fc = ''; cuts = []; t = 0.0
     for i, g in enumerate(e['segments']):
@@ -127,9 +132,14 @@ def main():
     tc = [tuple(c) for c in e.get('title_colors', [[255, 255, 255], [255, 222, 0]])]
     for i, ln in enumerate(e['title']):
         fs = 84
-        while font('Pretendard-Black.otf', fs).getlength(ln) > 1000 and fs > 50: fs -= 2
-        d.text((540, 140 + i * 108), ln, font=font('Pretendard-Black.otf', fs), fill=tc[i], anchor='mm', stroke_width=6, stroke_fill=(0, 0, 0))
-    d.text((540, 346), e['credit'], font=font('Pretendard-SemiBold.otf', 36), fill=(215, 215, 215), anchor='mm')
+        while font(TF, fs).getlength(ln) > 1000 and fs > 50: fs -= 2
+        d.text((540, 140 + i * 108), ln, font=font(TF, fs), fill=tc[i], anchor='mm', stroke_width=6, stroke_fill=(0, 0, 0))
+    if e.get('lang') == 'ja' and ' ' in e['credit']:   # 일본 채널: "元動画:"만 히라기노, @계정·(Instagram)은 Pretendard(히라기노 밑줄에서 ko OCR이 상자를 끊어 워터마크·겹침 검사 오탐, 12/10 실측)
+        ca, cb = e['credit'].split(' ', 1); ca += ' '; fa, fb = font(CF, 36), font('Pretendard-SemiBold.otf', 36)
+        wa = d.textlength(ca, font=fa); x0 = 540 - (wa + d.textlength(cb, font=fb)) / 2
+        d.text((x0, 346), ca, font=fa, fill=(215, 215, 215), anchor='lm'); d.text((x0 + wa, 346), cb, font=fb, fill=(215, 215, 215), anchor='lm')
+    else:
+        d.text((540, 346), e['credit'], font=font(CF, 36), fill=(215, 215, 215), anchor='mm')
     lay.save(W + '/layer.png')
     # 4) 영상 합성
     ins = ['-i', W + '/cut.mov', '-loop', '1', '-t', str(total), '-i', W + '/layer.png']

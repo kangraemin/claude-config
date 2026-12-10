@@ -78,6 +78,27 @@ def segs_of(e):
     return [s for s in ((e or {}).get('segments') or (e or {}).get('segs') or []) if isinstance(s, dict)]
 
 
+def sub_items(s):
+    """구간 자막을 (시작초, 글, 스타일)로. 목록형 [a, b, 글, 스타일, …]과 사전형 {'t'|'a'|'start', 'text', 'style'} 둘 다 읽는다(12/10 검토: 사전형을 건너뛰어 거짓 통과)."""
+    out = []
+    for x in (s.get('subs') or []):
+        if isinstance(x, (list, tuple)) and len(x) > 2:
+            st = x[3] if len(x) > 3 else None
+            if isinstance(st, dict): st = st.get('style')   # [a, b, 글, {'style': 'line'}] 꼴(12/10 bp-roast 53: 대사 줄을 못 읽어 상황 줄 검사가 거짓 통과)
+            out.append((num(x[0]), str(x[2]), st if isinstance(st, str) else None))
+        elif isinstance(x, dict) and (x.get('text') or x.get('t_text') or x.get('line')):
+            t = x.get('t', x.get('a', x.get('start', x.get('t0', 0))))
+            out.append((num(t[0] if isinstance(t, (list, tuple)) else t), str(x.get('text') or x.get('t_text') or x.get('line')), x.get('style')))
+    return out
+
+
+def all_sub_texts(e):
+    """편 전체 자막 글(구간 자막 + 편 맨 위 subs). 목록형·사전형 모두."""
+    T = [t for s in segs_of(e) for _, t, _ in sub_items(s)]
+    T += [t for _, t, _ in sub_items({'subs': (e or {}).get('subs') if isinstance((e or {}).get('subs'), list) else []})]
+    return T
+
+
 def seg_len(s):
     if s.get('src'):
         a, b = s['src'][:2]; return (float(b) - float(a)) / float(s.get('speed') or 1.0)
@@ -231,7 +252,7 @@ def rank_len_fail(e):
     for s in S:
         L = seg_len(s)
         if L is not None: tot[s['rank']] = tot.get(s['rank'], 0) + L
-    subs = [str(x[2]) for s in S for x in (s.get('subs') or []) if isinstance(x, (list, tuple)) and len(x) > 2]
+    subs = [t for s in S for _, t, _ in sub_items(s)]
     talk = len(subs) >= 4 and sum(x.strip()[:1] in '"“\'「『' for x in subs) / len(subs) >= TALK_SHARE
     lim = RANK_MIN_TALK if talk else RANK_MIN
     short = {r: round(t, 1) for r, t in tot.items() if t < lim}
@@ -266,10 +287,32 @@ def abrupt_end_fail(v, e=None):
 
 
 # ---------- 8·25 거슬리는·근본 없는 효과음, 17·25 싫다고 한 배경음악 ----------
-SFX_BANNED = {'scratch': '사용자 12/08 cm6 "지퍼지지직 소리 존나듣기싫음"', 'zip': '사용자 12/08 cm6 "지퍼지지직 소리 존나듣기싫음"'}
+SFX_BANNED = {'scratch': '사용자 12/08 cm6 "지퍼지지직 소리 존나듣기싫음"', 'zip': '사용자 12/08 cm6 "지퍼지지직 소리 존나듣기싫음"',
+              'refboing': '사용자 12/10 cm1 49 "중간에 이이이이익 하는 지퍼올리는소리같은거 좆같애"(780→3500Hz로 치솟는 소리)',
+              'refsnicker': '사용자 12/10 cm1 49 "맨끝에 웃는소리 … 없애버려"'}
+SFX_BANNED_RE = re.compile(r'laugh|giggle|snicker|chuckle|zip|riser|glide|boing', re.I)   # 12/10 36 husky "맨끝에 웃는소리 극혐", 49 cm1 "웃는소리랑 이이이익 지퍼" — 이름이 달라도 같은 가족 전부
 CARTOON = re.compile(r'pop|boing|whistle|bloop|bubble|chomp|crunch|slide|snicker|honk|squeak|cartoon|scratch|zip', re.I)
 BGM_BANNED = {'qkthr': '사용자 12/09 cm6 "브금도 저거말고 jack stauer 그걸로넣어"', 'dreamer': '사용자 12/09 shelter "앞으로 저 배경음쓰지마 개노잼이니까"'}
 TOUCHING = re.compile(r'감동|뭉클|눈물|재회|입양|보호소|구조|이별|comfort|reunion|rescue|shelter|泣|感動|再会')
+
+
+# 사용자가 편(포맷)에 콕 집은 곡. 다른 곡으로 바꾸면 실패(12/10 skillopt: cm6이 12/10 15:00 Scheming Weasel로 바뀌어 17 재발)
+BGM_WANT = [(re.compile(r'^cm6-'), re.compile(r'buttercup|stauber', re.I), '사용자 12/09 17 cm6 "브금도 저거말고 jack stauer 그걸로넣어"(Jack Stauber - Buttercup)')]
+
+
+# 사용자가 그 편에서 배경음악을 빼라고 한 편. 다시 넣으면 실패(12/10 skillopt: 46 "bgm빼버려" 뒤 다시 만든 판에 감동곡이 다시 들어감)
+BGM_NONE = [(re.compile(r'^mwobom-rescue-top5$'), '사용자 12/10 46 mwobom-rescue "bgm빼버려 중간중간에 bgm이있네"')]
+
+
+def bgm_want_fail(e, name=''):
+    bg = (e or {}).get('bgm')
+    if isinstance(bg, dict): bg = bg.get('file') or bg.get('path')
+    for pat, why in BGM_NONE:
+        if pat.search(name or '') and bg:
+            return f'배경음악 {os.path.basename(str(bg))} — 이 편은 배경음악을 빼라고 함({why})'
+    for pat, want, why in BGM_WANT:
+        if pat.search(name or '') and not want.search(' '.join([str(bg or ''), str((e or {}).get('bgm_credit') or '')])):
+            return f'배경음악 {os.path.basename(str(bg or "없음"))} — 사용자가 고른 곡이 아님({why})'
 
 
 def used_sfx(e, c):
@@ -279,6 +322,16 @@ def used_sfx(e, c):
             names.append(str(x[0] if isinstance(x, (list, tuple)) else (x.get('name') or x.get('file')) if isinstance(x, dict) else x))
     tr = e.get('transition') or {}
     if isinstance(tr, dict) and tr.get('sfx'): names.append(str(tr['sfx']))
+    # 12/10 검토: 그림 컷 효과음 draw_hit("boing_0@0.05")·편 맨 위 sfx·끝 카드 sfx도 읽는다(안 읽으면 금지음이 새어 나감)
+    for holder in [e] + segs_of(e):
+        dh = holder.get('draw_hit')
+        if dh: names += [str(x) for x in (dh if isinstance(dh, list) else [dh])]
+    top = e.get('sfx')
+    if isinstance(top, str): names.append(top)
+    elif isinstance(top, list):
+        for x in top: names.append(str(x[0] if isinstance(x, (list, tuple)) else (x.get('name') or x.get('file')) if isinstance(x, dict) else x))
+    ec = e.get('end_card')
+    if isinstance(ec, dict) and ec.get('sfx'): names.append(str(ec['sfx']))
     for x in (c or {}).get('sfx') or []:
         names.append(str(x.get('name') or '') + ' ' + os.path.basename(str(x.get('file') or '')))
     return names
@@ -294,6 +347,8 @@ def sfx_fail(e, c=None):
     for n in names:
         for k, why in SFX_BANNED.items():
             if k in n.lower(): return f'금지 효과음 {n.strip()[:30]} — {why}'
+    for n in names:
+        if SFX_BANNED_RE.search(n): return f'금지 효과음 가족 {n.strip()[:30]} — 웃음소리·지퍼·치솟는 소리는 어느 편에도 안 쓴다(사용자 12/10 "맨끝에 웃는소리 극혐", "이이이익 지퍼올리는소리 좆같애"). 효과음은 참고 영상이 같은 순간에 쓴 소리만(ref_sfx_match.py)'
     tone = ' '.join([json.dumps(e.get('title'), ensure_ascii=False), str(e.get('bgm_why') or ''), str(e.get('name') or ''), str(e.get('plan_id') or '')])
     touching = str(e.get('name') or '').startswith(('mb', 'mwobom')) or TOUCHING.search(tone)
     if touching:
@@ -327,13 +382,49 @@ def broken_audio_fail(v, e=None):
 OVERLAP_MAX = 1.5   # 원본 음악이 깔린 칸 위에 우리 배경음악이 켜진 채 이어지는 최대 초
 
 
+def _src_path(s, e):
+    src = s.get('source') or e.get('source')
+    if not isinstance(src, str): return None
+    return src if os.path.isabs(src) or os.path.exists(src) else os.path.join(REPO, 'episodes', src)
+
+
+def _cues_from_ep(e, sm):
+    """cues.json이 없을 때 make_short.py 규칙으로 컷 시각과 배경음악 끄기를 다시 만든다.
+    make_short: 구간 원본 음악 50% 이상이면 그 구간 끔 → 끈 길이가 전체 절반 이상이면 편 전체 배경음악 없음, 아니면 구간 끄기 취소(전체 켬)."""
+    t, cuts, spans, auto_off = 0.0, [], [], 0.0
+    for s in segs_of(e):
+        if not s.get('src'):
+            if (s.get('card') or s.get('still')) and s.get('dur'):   # 카드·사진 끼우기는 길이만 더한다(리뷰 12/11: 여기서 None이면 겹침 검사 전체를 건너뜀)
+                t += float(s['dur']); cuts.append(t); continue
+            return None
+        a, b = map(float, s['src'][:2]); real = (b - a) / float(s.get('speed') or 1.0)
+        if 'bgm_off' in s: off = bool(s['bgm_off'])
+        elif e.get('auto_bgm_off', True) and not s.get('card') and not s.get('still'):
+            p = _src_path(s, e)
+            if not p or not os.path.exists(p): return None
+            try: off = sm.music_ratio(p, a, b) >= 0.5
+            except Exception: return None
+        else: off = False
+        if off: spans.append((t, t + real)); auto_off += real
+        t += real; cuts.append(t)
+    if t <= 0: return None
+    if e.get('auto_bgm_off', True) and spans:
+        if auto_off >= 0.5 * t: return {'has_bgm': False}
+        spans = []
+    return {'has_bgm': True, 'bgm_off_spans': spans, 'cuts': cuts[:-1]}
+
+
 def music_overlap_fail(v, e):
     """사용자 12/09 13 tw20 "브금이랑 존나 겹치는 부분이있어". 구간 평균(50%)만 보던 자동 끄기가 구간 안 짧은 원본 노래를 놓쳤다.
     make_short 편: 구간마다 원본 0.5초 칸 음악 여부(source_music.music_mask)를 완성본 시각에 옮겨, 우리 배경음악이 켜진 채 원본 음악 칸이 1.5초 넘게 이어지면 실패."""
     if not e or not e.get('bgm') or e.get('renderer') or not e.get('segments'): return None
     c = cues_for(v)
-    if not c or not c.get('has_bgm'): return None
     import source_music as sm
+    if not c:   # 12/10 cues.json 없는 옛 렌더(45·46 mwobom)를 '확인 안 함'으로 넘기던 구멍 — make_short와 같은 방식으로 컷 시각·자동 끄기를 다시 계산(fail-closed)
+        c = _cues_from_ep(e, sm)
+        if c is None: return '원본 음악 겹침을 못 잼(cues.json 없고 원본·구간 길이로 다시 계산도 못 함) — 최신 make_short.py로 다시 렌더'   # 못 재면 실패
+    skipped = []
+    if not c.get('has_bgm'): return None
     off = [(float(a), float(b)) for a, b in c.get('bgm_off_spans') or []]
     starts = [0.0] + [float(x) for x in c.get('cuts') or []]
     run_t, worst, at = 0.0, 0.0, None
@@ -342,9 +433,9 @@ def music_overlap_fail(v, e):
         if float(s.get('orig_vol', e.get('orig_vol', 1.0)) or 0) == 0: continue   # 12/10 원본 소리를 끈 구간은 원본 노래가 안 들려 겹칠 수 없다(via-china-street-test 오탐)
         src = s.get('source') or e.get('source')
         src = src if os.path.isabs(src) else os.path.join(REPO, 'episodes', src) if not os.path.exists(src) else src
-        if not os.path.exists(src): continue
+        if not os.path.exists(src): skipped.append(i); continue
         try: mask = sm.music_mask(src)
-        except Exception: continue
+        except Exception: skipped.append(i); continue
         a, b = map(float, s['src'][:2]); sp = float(s.get('speed') or 1.0); t0 = starts[i]
         k0, k1 = int(a / sm.WIN), int(np.ceil(b / sm.WIN))
         for k in range(k0, min(k1, len(mask))):
@@ -355,6 +446,7 @@ def music_overlap_fail(v, e):
                 if run_t > worst: worst, at = run_t, t
             else: run_t = 0.0
         run_t = 0.0
+    if skipped: return f'원본 음악 겹침을 못 잰 구간 {skipped[:5]}(원본 파일 없음·분석 실패)'
     if worst > OVERLAP_MAX: return f'{at - worst:.1f}~{at:.1f}초 원본 음악 위에 우리 배경음악이 {worst:.1f}초 겹침 — 그 칸은 bgm_off로 끄거나 원본 음악을 살린다(사용자 12/09 "브금이랑 존나 겹치는 부분")'
 
 
@@ -439,13 +531,270 @@ def sub_visible_fail(v, e, name=''):
     if miss: return '자막이 화면에서 안 읽힘: ' + ', '.join(f'{t}초 "{x[:20]}"' for t, x in miss[:3]) + ' — 다른 글자·목록에 덮였거나 너무 짧음(사용자 12/09 "자막이안보임")'
 
 
+# ===== 12/10 사이트 수정 요청 36~53(references/fix-requests-1210.md) =====
+SEG_MIN = 2.0   # 44 janmang "장면 하나 쓸거면, 그장면은 최소 2초는 쓰도록해", 53 bp-roast "왤케 컷단위가 짧아", 36 husky "사진들이 중간에나오는게 너무 짧아"
+def seg_min_fail(e):
+    """한 장면(구간·사진·그림)은 2초 이상. 흰 번쩍(flash)·정지(freeze)·검은 글자 카드(card)는 뺀다.
+    카드·정지는 gate.BREAK_LEN(카드 1.0~2.5초, 정지 0.4~1.0초)이 길이를 본다 — 한 장면 하한과 끊기 길이가 서로 다른 기준으로 부딪히지 않게(12/10 검토)."""
+    short = []
+    for i, s in enumerate(segs_of(e)):
+        if s.get('flash') or s.get('freeze') or s.get('card'): continue
+        L = seg_len(s)
+        if L is not None and L < SEG_MIN - 0.05: short.append(f'{i}번 {L:.1f}초')
+    if short: return f'2초 안 되는 장면 {len(short)}개({", ".join(short[:5])}) — 한 장면은 {SEG_MIN:g}초 이상, 짧은 컷 여러 개 대신 긴 컷 하나(사용자 12/10 "장면 하나 쓸거면 최소 2초", "컷단위가 짧아")'
+
+
+DANCE = re.compile(r'dance|danc|choreo|춤|댄스|안무|ダンス|踊', re.I)
+def is_dance(e, name=''):
+    return bool(DANCE.search(name + ' ' + json.dumps(e.get('title'), ensure_ascii=False) + ' ' + str(e.get('topic') or '')))
+
+
+RANK_MAX_PEOPLE = 4      # 40 2x-dance "top 5 말고 top4정도인데 각각 길이는 늘려", 47 iu20 "top5 말고 top3정도로해서 한에피소드마다 영상길이좀길게"
+RANK_MIN_DANCE = 10.0    # 40 "영상하나하나가 너무짧게끊겨서 춤 하나도안보여"
+IDOL = re.compile(r'\bidols?\b|k-?pop|아이돌|케이팝|idol unscripted|\bbts\b|방탄|blackpink|블랙핑크|\btwice\b|트와이스|aespa|에스파|newjeans|뉴진스|seventeen|세븐틴|stray ?kids|스트레이 ?키즈|ateez|에이티즈|le ?sserafim|르세라핌|\bive\b|아이브|\bitzy\b|있지|\bexo\b|엑소|\biu\b|아이유|jungkook|정국|jimin|지민|jennie|제니|jisoo|지수|ros[eé]\b|로제|\blisa\b|리사|wonyoung|장원영|karina|카리나|\bsan\b.*ateez|g-?idle|여자아이들|\bnct\b|txt\b|enhypen|엔하이픈|boynextdoor|riize|라이즈|babymonster|베이비몬스터', re.I)
+def is_idol(e, name=''):
+    """아이돌 편: 파일 이름 kp- 또는 제목·채널·주제·원본 설명에 아이돌·K팝·그룹·멤버 이름(12/10 검토: 이름 앞머리만 보면 kp- 아닌 아이돌 편이 빠짐)."""
+    if name.startswith('kp'): return True
+    blob = ' '.join(json.dumps((e or {}).get(k), ensure_ascii=False) for k in ('title', 'channel_name', 'channel', 'topic', 'plan_id', 'plan_memo', 'source_meta', 'sources'))
+    return bool(IDOL.search(blob))
+
+
+def rank_people_fail(e, name=''):
+    """사람(아이돌) 순위 편(kp-, Idol Unscripted, 제목·채널에 아이돌·멤버)은 4개까지, 춤 순위는 한 순위 10초 이상."""
+    if not is_rank(e): return None
+    ranks = {s.get('rank') for s in segs_of(e) if s.get('rank') is not None}
+    if is_idol(e, name) and len(ranks) > RANK_MAX_PEOPLE:
+        return f'사람 순위 편인데 {len(ranks)}개 — {RANK_MAX_PEOPLE}개 이하로 줄이고 한 순위를 길게(사용자 12/10 "top5 말고 top3·top4, 하나하나 길게")'
+    if is_dance(e, name):
+        tot = {}
+        for s in segs_of(e):
+            if s.get('rank') is not None and seg_len(s) is not None: tot[s['rank']] = tot.get(s['rank'], 0) + seg_len(s)
+        short = {r: round(t, 1) for r, t in tot.items() if t < RANK_MIN_DANCE}
+        if short: return f'춤 순위 화면 시간 {short}초 — 한 순위 {RANK_MIN_DANCE:g}초 이상, 춤 한 소절이 끝까지 보이게(사용자 12/10 "너무짧게끊겨서 춤 하나도안보여")'
+
+
+EDGE = 6
+def people_cut_fail(v, e, name=''):
+    """24·40·51·52 춤 편: 세로로 꽉 채우려고 양옆을 잘라 춤추는 사람이 화면 밖으로 잘림("춤추는게 안보이면어떡해 양옆을 길게하더라도 춤추는건보여야지", "춤이 안보이잖아").
+    영상 칸 안에서 사람(YOLO)을 찾고, 큰 사람 상자가 영상 칸 왼쪽·오른쪽 끝에 닿은 장면이 25% 넘으면 실패. 고치는 법: 편 JSON "view": 1.0(원본 폭 그대로, 위아래 흐림 채움)."""
+    if not (is_dance(e, name) or is_idol(e, name)): return None   # 52 bts-games(제목에 dance 없음)도 "춤이 안보이잖아" — 아이돌 편은 전부 몸 동작이 핵심
+    if num(e.get('view')) >= 1.0 or (segs_of(e) and all(num(s.get('wide')) >= 1.0 for s in segs_of(e))): return None   # 원본 폭 그대로 보여 준 편: 원본 가장자리에 선 사람은 더 넓힐 수 없다
+    import people_frame as pf
+    from PIL import Image
+    y0, y1 = video_rect(v)
+    if y1 - y0 < 100: return None
+    d0 = dur(v); n = 16; cut = seen = 0
+    with tempfile.TemporaryDirectory() as d:
+        fr = grab(v, [d0 * (i + .5) / n for i in range(n)], d)
+        m = pf.model()
+        for t, f in fr:
+            im = Image.open(f).convert('RGB').crop((0, y0, W, y1))
+            r = m(im, verbose=False, classes=[0], conf=.4)[0]
+            bx = [b for b in r.boxes.xyxy.tolist() if (b[3] - b[1]) > .12 * (y1 - y0)]   # 무리 춤은 한 사람이 칸의 15~25%(2x-dance 실측)
+            if not bx: continue
+            seen += 1
+            if any(b[0] <= EDGE or b[2] >= W - EDGE for b in bx): cut += 1
+    if seen >= 4 and cut / seen > .25: return f'춤추는 사람이 화면 양옆에서 잘린 장면 {cut}/{seen} — 양옆을 자르지 말고 원본 폭 그대로(편 JSON "view": 1.0, 위아래는 흐림 채움)(사용자 12/10 "양옆을 길게하더라도 춤추는건보여야지")'
+
+
+# 12/10 검토: 경계 없는 sora·pika가 Pikachu·Sora Aoi를, \bai\b가 주소 /ai/를 잡았다 → 낱말 경계 + 생성기 문맥, 주소·크레딧 칸은 뺀다
+AI_WORD = re.compile(r'\bai[- ]?(generated|made|video|art|animation|created)\b|\bmade (with|by) ai\b|\b#?ai\b(?![-_./])|\baigc\b|ai영상|ai로 만든|ai 생성|\b(openai )?sora( ?2| ai|\b(?= video))|\bveo ?\d\b|\bkling( ?ai|\b)|\brunway ?(ml|gen-?\d)\b|\bhailuo\b|\bmidjourney\b|\bpika ?(labs|art|ai|\d(\.\d)?)\b|可灵|即梦|海螺|AI生成|AI動画', re.I)
+URL_RE = re.compile(r'https?://\S+|www\.\S+|\b[\w-]+\.(com|net|org|io|tv)(/\S*)?', re.I)
+UGC = re.compile(r'tiktok\.com|douyin\.com|instagram\.com|xiaohongshu|bilibili', re.I)
+def ai_source_fail(e):
+    """48 janmang "2등짜리 퍼그 저거 말고 교체해 저거 개 ai영상이잖아". 원본 정보에 AI 표시가 있으면 실패.
+    틱톡·더우인·인스타 같은 개인 영상을 쓰면 편 JSON "ai_check"에 무엇을 보고 실제 영상이라고 판단했는지(올린 사람의 다른 영상·AI 라벨·움직임 이상) 적는다."""
+    blob = json.dumps({k: e.get(k) for k in ('source_urls', 'sources', 'source', 'credit', 'credits', 'source_meta')}, ensure_ascii=False)
+    for s in segs_of(e): blob += ' ' + json.dumps({k: s.get(k) for k in ('source', 'url', 'credit', 'source_meta')}, ensure_ascii=False)
+    # AI 표시는 설명 글에서만 찾는다: 주소·크레딧(채널 이름) 칸은 빼고, 남은 글에서도 주소 모양은 지운다
+    def text_only(x, key=''):
+        if isinstance(x, dict): return ' '.join(text_only(v, k) for k, v in x.items() if not re.search(r'url|link|video|src|dl|extra$|reference|credit|who|handle|channel', str(k), re.I))
+        if isinstance(x, list): return ' '.join(text_only(v, key) for v in x)
+        return URL_RE.sub(' ', str(x)) if x is not None else ''
+    desc = text_only({k: e.get(k) for k in ('sources', 'source', 'source_meta')}) + ' ' + ' '.join(text_only({k: s.get(k) for k in ('source', 'source_meta')}) for s in segs_of(e))
+    m = AI_WORD.search(desc)
+    if m: return f'원본 정보에 AI 표시 "{m.group(0)}" — AI로 만든 영상은 쓰지 않는다(사용자 12/10 "저거 개 ai영상이잖아")'
+    if UGC.search(blob) and not str(e.get('ai_check') or '').strip():
+        return '개인 영상(틱톡·더우인·인스타) 원본인데 ai_check 없음 — 클립마다 AI 영상이 아닌지 보고 근거를 적는다(사용자 12/10 "개 ai영상이잖아")'
+
+
+# 12/10 검토: '형'이 형태·형사를, 언니·누나·오빠가 낱말 속·받아쓴 대사를 잡았다 → 한국어는 앞뒤가 낱말 경계(또는 조사)일 때만,
+# 따옴표로 시작하는 받아쓴 대사 안의 호칭은 원본이 한 말이라 뺀다. 우리가 붙인 화자 이름표("Mom: …")·설명 자막·내레이션만 본다.
+KO_PARTICLE = r'(?=$|[^가-힣]|(?:이|가|은|는|을|를|도|만|한테|에게|께|랑|이랑|하고|와|과|의|야|아|님|들)(?:$|[^가-힣]))'
+WHO_WORD = re.compile(r'\b(mom|mommy|mum|dad|daddy|grandma|grandpa|wife|husband|sister|brother)\b|(?<![가-힣])(엄마|아빠|할머니|할아버지|언니|누나|오빠|형)' + KO_PARTICLE + r'|ママ|パパ|おばあ|おじい', re.I)
+QUOTED = re.compile(r'^\s*["“”\'‘「『]')
+def who_word_fail(e):
+    """43 husky "Mom 맞아 ..? 남자목소린데 ? 그냥 주인, 사람 뭐 이런걸로 하던가". 관계·성별 단어를 자막에 쓰면 근거(원본 설명·자막·화면)를 who_check에 적는다. 없으면 Owner·사람."""
+    T = all_sub_texts(e) + [str(s.get('narr') or '') for s in segs_of(e)]
+    txt = ' \n '.join(t for t in T if not QUOTED.match(t))
+    m = WHO_WORD.search(txt)
+    if m and not str(e.get('who_check') or '').strip():
+        return f'자막에 "{m.group(0)}" — 원본에서 확인한 근거를 who_check에 적거나 Owner·주인·사람으로 바꾼다(사용자 12/10 "Mom 맞아? 남자목소린데")'
+
+
+def rank_groups(e):
+    g = {}
+    for s in segs_of(e):
+        if s.get('rank') is not None: g.setdefault(s['rank'], []).append(s)
+    return g
+
+
+TALK_STYLES = ('line', 'say', 'quote', 'dialog', 'who', 'redbox')   # make_short STYLE 대사 박스
+
+
+def talk_ep(e):
+    """대사로 웃기는 편: 자막 중 따옴표 대사이거나 대사 스타일(line 등)인 줄이 TALK_SHARE 이상."""
+    subs = [(t, st) for s in segs_of(e) for _, t, st in sub_items(s)]
+    return len(subs) >= 4 and sum(x.strip()[:1] in '"“\'「『' or st in TALK_STYLES for x, st in subs) / len(subs) >= TALK_SHARE
+
+
+CTX_STYLES = ('situ', 'narr', 'ctx')
+def context_fail(e, name=''):
+    """53 bp-roast "이게 대체 뭘 말하는 영상인지 모르겠어 쟤네들끼리 무슨 이야기하는지도 모르겠다고", 38 quiet-cats "말할거면 끝까지".
+    대사로 웃기는 편은 순위(없으면 편)마다 첫 2초 안에 상황 한 줄(자막 style situ·narr·ctx 또는 구간 narr)이 있어야 한다. 대사 번역만 이어 붙이면 보는 사람이 무슨 얘기인지 모른다."""
+    if not talk_ep(e): return None
+    groups = rank_groups(e) or {'편': segs_of(e)}
+    miss = []
+    for r, ss in groups.items():
+        t0 = None; ok = False; off = 0.0
+        for s in ss:
+            if s.get('narr'): ok = True; break
+            a = float((s.get('src') or [0])[0])
+            for t, _, st in sub_items(s):
+                at = max(t - a, 0) + off   # 사전형도 시각을 읽는다(전에는 0으로 봐 늦게 나온 상황 줄도 통과)
+                if st in CTX_STYLES and at <= 2.0: ok = True; break
+            if ok: break
+            off += seg_len(s) or 0
+            if off > 2.0: break
+        if not ok: miss.append(r)
+    if miss: return f'대사 편인데 상황 한 줄 없는 순위 {miss} — 순위 첫 2초에 "누가 무슨 상황에서 무슨 얘기를 하는지" 한 줄(style situ)(사용자 12/10 "뭘말하는영상인지 모르겠어")'
+
+
+# 12/10 검토: 'eat'·'먹'이 great·seat·"Dogs that eat everything"을 잡았다 → 음식 주제 낱말만
+FOOD = re.compile(r'\bfoods?\b|\bsnacks?\b|\bmeals?\b|\bdishes\b|taste test|\bmukbang\b|먹방|음식|맛집|간식|요리|食べ物|料理|グルメ|美食', re.I)
+def food_photo_fail(e, name=''):
+    """42 us-food "순위 영상 시작때마다 뭘먹는지는 알려줘야지; 나레이션말고 사진으로 보여줘". 음식 순위 편은 순위마다 음식 사진(구간 still 또는 food_photo)이 있어야 한다."""
+    if not is_rank(e) or not FOOD.search(name + ' ' + json.dumps(e.get('title'), ensure_ascii=False)): return None
+    miss = [r for r, ss in rank_groups(e).items() if not any(s.get('still') or s.get('food_photo') for s in ss)]
+    if miss: return f'음식 순위인데 음식 사진 없는 순위 {miss} — 순위 시작마다 무엇을 먹는지 사진(still·food_photo)으로(사용자 12/10 "나레이션말고 사진으로 보여줘 뭘먹는지")'
+
+
+# ---------- 35 끝 말 잘림·41 원본 뒤 이야기 ----------
+END_VOICE_DB = -35.0   # 목소리 칸(demucs vocals) RMS가 이보다 크면 말하는 중(ffmpeg silencedetect 관례 -30~-40dB)
+END_WIN = 0.15         # 끊는 점 앞뒤 이만큼씩 재서 둘 다 말소리면 말 한가운데
+def vocal_rms(wav, a, b):
+    r = run('ffmpeg', '-v', 'info', '-hide_banner', '-ss', f'{max(a, 0):.3f}', '-to', f'{b:.3f}', '-i', wav, '-af', 'astats=measure_overall=RMS_level:measure_perchannel=none', '-f', 'null', '-')
+    m = re.findall(r'RMS level dB: (-?[\d.]+|-inf)', r.stderr)
+    return float(m[-1]) if m and m[-1] != '-inf' else -120.0
+
+
+def vocals_near(src, t, pad=8.0):
+    """원본 t초 둘레 목소리만(demucs htdemucs two-stems). 편 원본 분리본이 있으면 그것, 없으면 둘레 12초만 분리해 캐시."""
+    for p in (src + '.sep/htdemucs/src/vocals.wav', src + '.sep/htdemucs/vocals.wav'):
+        if os.path.exists(p): return p, 0.0
+    a = max(0.0, t - pad); cache = f'{src}.endvoc.{a:.1f}.wav'
+    if not os.path.exists(cache):
+        with tempfile.TemporaryDirectory() as d:
+            w = os.path.join(d, 'cut.wav')
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{a:.3f}', '-t', '12', '-i', src, '-ac', '2', '-ar', '44100', w], check=True)
+            subprocess.run(['demucs', '--two-stems=vocals', '-n', 'htdemucs', '-o', d, w], check=True, capture_output=True)
+            os.replace(os.path.join(d, 'htdemucs', 'cut', 'vocals.wav'), cache)
+    return cache, a
+
+
+def end_cut_fail(e, name=''):
+    """35 nm22 "맨끝에 말이 좀 짤린다". 편 마지막 컷이 문장 끝(목소리 쉼)에서 끝나야 한다.
+    받아쓰기(whisper) 말 끝은 실제보다 0.5~1.5초 일찍 찍혀(nm22 받아쓰기 650.86초, 목소리는 652.1초까지) speech_snap이 통과시켰다 →
+    demucs로 뽑은 목소리 크기를 끊는 점 앞뒤 0.15초에서 재서 둘 다 -35dB 넘으면 말 한가운데로 본다. 원본 소리를 끈 편·끝 컷 소리를 끈 편은 뺀다."""
+    import speech_snap as sp
+    if e.get('renderer') == 'copy_chiangmai.py' and not e.get('keep_src_audio'): return None
+    src, C = sp.cuts(json.loads(json.dumps(e)))
+    if not src or not C: return None
+    if not os.path.isabs(src): src = os.path.join(REPO, src)
+    if not os.path.exists(src): return None
+    last = max(C, key=lambda c: c.b) if 'segs' in e else C[-1]
+    seg = getattr(last, 'seg', None) or {}
+    if num(seg.get('orig_vol', 1), 1) <= 0: return None
+    wav, off = vocals_near(src, last.b)
+    t = last.b - off
+    pre, post = vocal_rms(wav, t - END_WIN, t), vocal_rms(wav, t, t + END_WIN)
+    if pre > END_VOICE_DB and post > END_VOICE_DB:
+        return f'마지막 컷 {last.b:.2f}초가 말 한가운데(목소리 앞 {pre:.0f}dB·뒤 {post:.0f}dB) — 문장이 끝나 목소리가 멎는 곳까지 늘린다(사용자 12/10 "맨끝에 말이 좀 짤린다")'
+
+
+SINGLE_SRC_FORMATS = re.compile(r'copy_chiangmai|copy_gukppong|그림해설|치앙마이|국뽕|nm\d|cm\d', re.I)
+def src_end_fail(e, name=''):
+    """41 husky "좀 더 길게해 원본 뒤에 더있을거같은데". 원본 한 개를 따라가는 편(그림해설·국뽕 한 컷)은 원본을 끝까지 훑었다는 기록이 있어야 한다:
+    편 JSON "src_end_check": {"src_dur": 원본 초, "used_to": 쓴 마지막 초, "after": "그 뒤에 무엇이 나오는지·왜 안 썼는지"}."""
+    tag = ' '.join(str(e.get(k) or '') for k in ('renderer', 'format')) + ' ' + name
+    if not SINGLE_SRC_FORMATS.search(tag): return None
+    c = e.get('src_end_check')
+    if not isinstance(c, dict) or not c.get('src_dur') or not str(c.get('after') or '').strip():
+        return '원본 뒤 이야기 확인 기록(src_end_check: src_dur·used_to·after) 없음 — 원본을 끝까지 훑고 뒤에 더 웃긴 장면·결말이 있는지 적는다(사용자 12/10 "원본 뒤에 더있을거같은데")'
+    if num(c.get('src_dur')) - num(c.get('used_to')) > 3 and len(str(c.get('after')).strip()) < 8:
+        return f'원본이 {num(c.get("src_dur")) - num(c.get("used_to")):.0f}초 더 있는데 뒤 내용 설명이 없음 — after에 뒤 장면과 안 쓴 이유를 적는다'
+
+
+
+# ---------- 50 undercover "산이가 나오는장면이빠진거같은데" / 47 iu20 "누구야 누구야 장면" ----------
+KEY_KINDS = ('설정', '반전')
+
+
+def key_moment_fail(e, name=''):
+    """원본 하나로 만드는 편은 clips/moments.csv에 적은 그 원본의 설정·반전 순간을 다 쓰거나, 안 쓴 이유를 moment_skip에 적는다.
+    12/10 50 undercover: 순간 기록엔 '11~27초 산이 82세 할아버지로 변장'(설정)이 있었는데 편은 176.8초 춤판부터 시작해 할아버지가 산이라는 걸 안 보여 줌.
+    moment_skip = {"11-27": "안 쓴 이유 8자 이상"}."""
+    import moments
+    urls = json.dumps(e.get('source_urls') or {}, ensure_ascii=False) + ' ' + str(e.get('source') or '')
+    vids = {moments.vid(u) for u in re.findall(r'https?://[^\s"\']+', urls)} - {None, ''}
+    if len(vids) != 1: return None
+    v = vids.pop()
+    rows = [r for r in moments.load(moments.MOM, moments.MC) if r.get('vid') == v and r.get('kind') in KEY_KINDS]
+    if not rows: return None
+    used = [tuple(map(float, s['src'][:2])) if isinstance(s.get('src'), list) else (float(s.get('a', 0)), float(s.get('b', 0)))
+            for s in segs_of(e) if isinstance(s.get('src'), list) or s.get('b') is not None]
+    for s in e.get('must_show') or []:
+        try: used.append((float(s[0]), float(s[1])))
+        except Exception: pass
+    skip = {str(k): str(w) for k, w in (e.get('moment_skip') or {}).items()}
+    miss = []
+    for r in rows:
+        a, b = float(r['a']), float(r['b'])
+        hit = sum(max(0.0, min(b, y) - max(a, x)) for x, y in used)
+        key = f"{r['a'].rstrip('0').rstrip('.')}-{r['b'].rstrip('0').rstrip('.')}"
+        if hit >= min(1.5, (b - a) * .3) or any(k.replace(' ', '') in (key, f"{int(a)}-{int(b)}") and len(w) >= 8 for k, w in skip.items()): continue
+        miss.append((f"{int(a)}-{int(b)}", f"{int(a)}~{int(b)}초 {r['kind']} '{r['what'][:30]}'"))
+    if miss: return f'원본의 설정·반전 순간을 안 씀: {"; ".join(m for _, m in miss[:3])} — 넣거나 moment_skip에 "{miss[0][0]}": "안 쓴 이유"(사용자 12/10 "산이가 나오는장면이빠진거같은데 … 길어져도되니까")'
+
+
+SCREEN_KEYS = ('video_h', 'video_y', 'video_w', 'video_x', 'view', 'fit')   # 화면 위 영상 칸 크기·위치를 정하는 키(구간마다 바꾸면 컷마다 칸이 커졌다 작아짐)
+
+
+def frame_size_fail(e):
+    """12/10 사용자 규칙 "편 안에서 영상 크기·위치를 바꾸지 않는다": 구간마다 영상 칸 크기·위치 키를 다르게 주면 실패.
+    그림·카드·사진(type draw/card/photo, card·flash·freeze) 구간은 원본 영상 칸이 아니라 뺀다. 원본 안에서 자르는 자리(cx·crop x)는 칸이 그대로라 본다지 않는다."""
+    if not isinstance(e, dict): return None
+    S = e.get('segments') if isinstance(e.get('segments'), list) else e.get('segs') if isinstance(e.get('segs'), list) else []
+    seen = {}
+    for i, s in enumerate(S):
+        if not isinstance(s, dict) or s.get('type') in ('draw', 'card', 'photo', 'image', 'still') or any(s.get(k) for k in ('card', 'flash', 'freeze', 'photo', 'image', 'still')): continue
+        crop = s.get('crop') if isinstance(s.get('crop'), dict) else {}
+        key = tuple(json.dumps(s.get(k, e.get(k))) for k in SCREEN_KEYS) + (json.dumps(crop.get('h', (e.get('crop') or {}).get('h') if isinstance(e.get('crop'), dict) else None)),)
+        seen.setdefault(key, []).append(i)
+    if len(seen) <= 1: return None
+    parts = [f"{','.join(map(str, v[:4]))}번 " + ' '.join(f'{k}={x}' for k, x in zip(SCREEN_KEYS + ('crop.h',), key) if x != 'null') for key, v in list(seen.items())[:3]]
+    return f'편 안에서 영상 칸 크기·위치가 {len(seen)}가지: ' + ' / '.join(parts) + ' — 한 편은 한 칸으로(구간별 video_h·video_y·crop.h·view 지우기)'
+
+
 def check(v, e, name):
     """gate.check()가 부른다. 실패 이유 목록."""
     c = cues_for(v)
     # abrupt_end_fail은 gate에 안 건다: 실제 지적 편 jp20(끝 0.3초 소리 1%)을 못 잡고 지적 없는 refmorgan·via21·nm23(96~108%)을 떨어뜨렸다(12/09 실측) → 판정 문항 title_match로 본다
     fns = [lambda: rank_len_fail(e), lambda: credit_switch_json_fail(e), lambda: sfx_fail(e, c), lambda: preview_any_fail(e, name), lambda: topic_fail(e, name),
            lambda: narr_intro_fail(e, name), lambda: copy_format_fail(e, name), lambda: rank_overlay_fail(v, e, name), lambda: credit_screen_fail(v, e, name),
-           lambda: broken_audio_fail(v, e), lambda: music_overlap_fail(v, e), lambda: sub_visible_fail(v, e, name)]
+           lambda: broken_audio_fail(v, e), lambda: music_overlap_fail(v, e), lambda: sub_visible_fail(v, e, name),
+           lambda: seg_min_fail(e), lambda: rank_people_fail(e, name), lambda: people_cut_fail(v, e, name), lambda: ai_source_fail(e), lambda: who_word_fail(e),
+           lambda: context_fail(e, name), lambda: food_photo_fail(e, name), lambda: end_cut_fail(e, name), lambda: src_end_fail(e, name), lambda: key_moment_fail(e, name), lambda: bgm_want_fail(e, name), lambda: frame_size_fail(e)]
     def one(f):
         try: return f()
         except Exception as x: return f'요청 검사 오류로 통과 못 함({type(x).__name__}: {str(x)[:80]})'   # 못 재면 실패(통과로 넘기지 않는다)
@@ -464,7 +813,9 @@ if __name__ == '__main__':
            'preview': lambda: preview_any_fail(e, name), 'topic': lambda: topic_fail(e, name), 'narr_intro': lambda: narr_intro_fail(e, name),
            'copy_format': lambda: copy_format_fail(e, name), 'rank_overlay': lambda: rank_overlay_fail(v, e, name), 'credit_screen': lambda: credit_screen_fail(v, e, name),
            'abrupt_end': lambda: abrupt_end_fail(v, e), 'broken_audio': lambda: broken_audio_fail(v, e), 'music_overlap': lambda: music_overlap_fail(v, e),
-           'sub_visible': lambda: sub_visible_fail(v, e, name)}
+           'sub_visible': lambda: sub_visible_fail(v, e, name), 'seg_min': lambda: seg_min_fail(e), 'rank_people': lambda: rank_people_fail(e, name),
+           'people_cut': lambda: people_cut_fail(v, e, name), 'ai_source': lambda: ai_source_fail(e), 'who_word': lambda: who_word_fail(e), 'context': lambda: context_fail(e, name), 'food_photo': lambda: food_photo_fail(e, name),
+           'end_cut': lambda: end_cut_fail(e, name), 'src_end': lambda: src_end_fail(e, name), 'key_moment': lambda: key_moment_fail(e, name), 'bgm_want': lambda: bgm_want_fail(e, name), 'frame_size': lambda: frame_size_fail(e)}
     bad = 0
     for k, f in fns.items():
         if only and k not in only: continue

@@ -1,0 +1,506 @@
+{
+ "voice_color": [
+  255,
+  255,
+  255
+ ],
+ "layout": "rankfull",
+ "sfx": {
+  "boing_0": "assets/sfx/norm/boing_0.wav",
+  "boing_1": "assets/sfx/norm/boing_1.wav",
+  "boing_2": "assets/sfx/norm/boing_2.wav",
+  "chomp_0": "assets/sfx/norm/chomp_0.wav",
+  "chomp_1": "assets/sfx/norm/chomp_1.wav",
+  "chomp_2": "assets/sfx/norm/chomp_2.wav",
+  "crunch_0": "assets/sfx/norm/crunch_0.wav",
+  "crunch_1": "assets/sfx/norm/crunch_1.wav",
+  "crunch_2": "assets/sfx/norm/crunch_2.wav",
+  "ding_0": "assets/sfx/norm/ding_0.wav",
+  "ding_1": "assets/sfx/norm/ding_1.wav",
+  "ding_2": "assets/sfx/norm/ding_2.wav",
+  "giggle_0": "assets/sfx/norm/giggle_0.wav",
+  "giggle_1": "assets/sfx/norm/giggle_1.wav",
+  "giggle_2": "assets/sfx/norm/giggle_2.wav",
+  "gulp_0": "assets/sfx/norm/gulp_0.wav",
+  "gulp_1": "assets/sfx/norm/gulp_1.wav",
+  "gulp_2": "assets/sfx/norm/gulp_2.wav",
+  "laugh_0": "assets/sfx/norm/laugh_0.wav",
+  "laugh_1": "assets/sfx/norm/laugh_1.wav",
+  "laugh_2": "assets/sfx/norm/laugh_2.wav",
+  "nom_0": "assets/sfx/norm/nom_0.wav",
+  "pop_0": "assets/sfx/norm/pop_0.wav",
+  "pop_1": "assets/sfx/norm/pop_1.wav",
+  "pop_2": "assets/sfx/norm/pop_2.wav",
+  "scratch_0": "assets/sfx/norm/scratch_0.wav",
+  "scratch_1": "assets/sfx/norm/scratch_1.wav",
+  "scratch_2": "assets/sfx/norm/scratch_2.wav",
+  "sparkle_0": "assets/sfx/norm/sparkle_0.wav",
+  "sparkle_1": "assets/sfx/norm/sparkle_1.wav",
+  "teemo_0": "assets/sfx/norm/teemo_0.wav",
+  "whistle_down_0": "assets/sfx/norm/whistle_down_0.wav",
+  "whistle_up_0": "assets/sfx/norm/whistle_up_0.wav",
+  "whistle_up_1": "assets/sfx/norm/whistle_up_1.wav",
+  "whistle_up_2": "assets/sfx/norm/whistle_up_2.wav",
+  "whoosh_0": "assets/sfx/norm/whoosh_0.wav",
+  "whoosh_1": "assets/sfx/norm/whoosh_1.wav",
+  "whoosh_2": "assets/sfx/norm/whoosh_2.wav",
+  "drumroll_0": "assets/sfx/norm/drumroll_0.wav",
+  "dclick_0": "assets/sfx/norm/dclick_0_lp.wav"
+ },
+ "sfx_vol": {
+  "boing_0": 0.4,
+  "boing_1": 0.4,
+  "boing_2": 0.4,
+  "chomp_0": 0.4,
+  "chomp_1": 0.4,
+  "chomp_2": 0.4,
+  "crunch_0": 0.4,
+  "crunch_1": 0.4,
+  "crunch_2": 0.4,
+  "ding_0": 0.4,
+  "ding_1": 0.4,
+  "ding_2": 0.4,
+  "giggle_0": 0.4,
+  "giggle_1": 0.4,
+  "giggle_2": 0.4,
+  "gulp_0": 0.4,
+  "gulp_1": 0.4,
+  "gulp_2": 0.4,
+  "laugh_0": 0.4,
+  "laugh_1": 0.4,
+  "laugh_2": 0.4,
+  "nom_0": 0.4,
+  "pop_0": 0.4,
+  "pop_1": 0.4,
+  "pop_2": 0.4,
+  "scratch_0": 0.4,
+  "scratch_1": 0.4,
+  "scratch_2": 0.4,
+  "sparkle_0": 0.4,
+  "sparkle_1": 0.4,
+  "teemo_0": 0.4,
+  "whistle_down_0": 0.4,
+  "whistle_up_0": 0.4,
+  "whistle_up_1": 0.4,
+  "whistle_up_2": 0.4,
+  "whoosh_0": 0.4,
+  "whoosh_1": 0.4,
+  "whoosh_2": 0.4,
+  "dclick_0": 0.45
+ },
+ "end_card": {
+  "dur": 0.77
+ },
+ "lang": "ko",
+ "title_color2": [
+  255,
+  45,
+  45
+ ],
+ "name": "ak-janmang-top5",
+ "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/janmang/build/src.mp4",
+ "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/ak-janmang-top5.mp4",
+ "orig_vol": 1.0,
+ "genre": "an",
+ "must_show": [],
+ "src_build": "ak_janmang_build.py",
+ "rank_plate": "lines",
+ "rank_row": 62,
+ "sfx_below": 8,
+ "bgm_why": "원본 5개 모두 자체 음악이 깔려 있어 우리 배경음악은 깔지 않는다(기획안 bgm 없음).",
+ "must_show_why": "TOP5 모음(서로 다른 틱톡 클립)이라 정답·이름표 화면이 따로 없고, 각 클립은 춤·표정이 터지는 구간을 쓴다.",
+ "src_speech_lang": "none",
+ "burned_subs": false,
+ "no_person_ok": true,
+ "bgm_start": 124,
+ "transition_why": "사용자 12/09 '좆노근본 효과음' — pop_0(freesound martian 19284)은 국뽕 채널 요즘한국 cUlrsewKIiU 전환에 맞춘 소리라 동물 순위와 근거가 없었다. 동물 순위 참고 채널 동물사전 jYnfMDZ-bxU@45 전환 딸깍(dclick_0, ref_sfx_match 1위, 같은 채널 mwobom-reunion-top5도 사용)으로 바꾼다.",
+ "ui_zone_why": "12/09 gate ui_zone_fail: 자막·순위 목록이 아래 672px(유튜브 UI 자리)에 들어감 → 자막 narr_y 1190(5위·3위는 sub_face가 485로), 위쪽 자막은 왼쪽 위 목록 번호와 안 겹치게 x 600, 4위·3위 목록은 아래에서 왼쪽 위 기본 자리로",
+ "layout_why": "12/09 3위 치와와가 화면을 꽉 채워 왼쪽 위 순위 목록이 머리를 덮음 → 4위 구간은 영상을 76%로, 3위 구간은 62%로 줄여 아래로 내리고 위 검은 칸에 목록(src_pad.mp4, copydog 방식). 3위 처음 22.1~24.6초(첫 \"Max, give me your paw\")는 20minutos 원본 음악이 우리 배경음악과 겹쳐 잘라 냄",
+ "channel_name": "오늘의 동물",
+ "title": [
+  "보기만 해도 웃긴",
+  "잔망 동물 TOP 5"
+ ],
+ "credit": "원본: @crazybirbhouse 외 4명(틱톡)",
+ "rank": {
+  "labels": [
+   "줄다리기 스텝 허스키",
+   "에펠탑 앞 춤추는 퍼그",
+   "입술 까뒤집는 말",
+   "뒷발 복싱 고양이 둘",
+   "샤워봉 헤드뱅잉 앵무새"
+  ]
+ },
+ "transition": {
+  "type": "cut",
+  "sfx": "dclick_0",
+  "lead_frames": 0,
+  "duck": 0.08,
+  "fade_in": 0.04,
+  "ref": "jYnfMDZ-bxU.mp4@45.00"
+ },
+ "no_person_why": "주인공이 동물이라 사람이 나오지 않음",
+ "plan_id": "2026-12-09-animalkr-horse-nose-up-scene",
+ "segments": [
+  {
+   "src": [
+    0,
+    4.267
+   ],
+   "subs": [
+    [
+     0.1,
+     2.0,
+     "5위 샤워 커튼 봉 위의 앵무새",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     2.1,
+     4.1,
+     "노래 나오자마자 머리 흔들기",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     4.2,
+     6.2,
+     "볏을 쫙 펼쳤다 접었다",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1180,
+   "credit": "원본: @crazybirbhouse (틱톡)",
+   "rank": 5
+  },
+  {
+   "src": [
+    4.267,
+    8.533
+   ],
+   "subs": [
+    [
+     6.3,
+     8.4,
+     "헤드뱅잉 멈출 생각 없음 ㅋㅋ",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1180,
+   "credit": "원본: @crazybirbhouse (틱톡)",
+   "rank": 5
+  },
+  {
+   "src": [
+    8.533,
+    16.533
+   ],
+   "subs": [
+    [
+     8.63,
+     10.43,
+     "4위 벽 앞에서 맞붙은 고양이 둘",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     10.53,
+     12.43,
+     "뒷발로 벌떡 서서 냥냥펀치",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     12.53,
+     14.43,
+     "심판 없는 복싱 한 판 ㅋㅋ",
+     {
+      "style": "narry"
+     }
+    ],
+    [
+     14.53,
+     16.43,
+     "결국 끌어안고 레슬링으로",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1180,
+   "credit": "원본: @mochi.kalbi.nori (틱톡)",
+   "rank": 4
+  },
+  {
+   "src": [
+    16.533,
+    18.033
+   ],
+   "subs": [
+    [
+     16.63,
+     17.98,
+     "3위 윗입술 까뒤집는 말",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1180,
+   "credit": "원본: @eirinnreid (틱톡)",
+   "rank": 3,
+   "sfx": [
+    [
+     "boing_0",
+     0.35,
+     "horse lifts its nose up and curls its lip"
+    ]
+   ]
+  },
+  {
+   "src": [
+    18.033,
+    19.5
+   ],
+   "subs": [],
+   "chunks": [],
+   "narr_y": 1180,
+   "credit": "원본: @eirinnreid (틱톡)",
+   "rank": 3,
+   "rank_y": 930
+  },
+  {
+   "src": [
+    19.5,
+    20.7
+   ],
+   "subs": [
+    [
+     19.53,
+     20.63,
+     "옆 칸 친구는 머리 털며 모른 척",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1180,
+   "credit": "원본: @eirinnreid (틱톡)",
+   "rank": 3
+  },
+  {
+   "src": [
+    20.7,
+    23.7
+   ],
+   "subs": [
+    [
+     20.73,
+     23.53,
+     "느린 화면으로 다시 보면 ㅋㅋ",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1180,
+   "credit": "원본: @eirinnreid (틱톡)",
+   "rank": 3
+  },
+  {
+   "src": [
+    23.7,
+    27.967
+   ],
+   "subs": [
+    [
+     23.8,
+     25.7,
+     "2위 에펠탑 앞 난간 위 퍼그",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     25.8,
+     27.8,
+     "두 발로 벌떡 서서",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1180,
+   "credit": "원본: @nuggetonbeat (틱톡)",
+   "rank": 2
+  },
+  {
+   "src": [
+    27.967,
+    32.233
+   ],
+   "subs": [
+    [
+     28.0,
+     30.0,
+     "앞발로 박자 타는 중",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     30.1,
+     32.1,
+     "파리 야경 앞 단독 공연 ㅋㅋ",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1180,
+   "credit": "원본: @nuggetonbeat (틱톡)",
+   "rank": 2
+  },
+  {
+   "src": [
+    32.233,
+    36.733
+   ],
+   "subs": [
+    [
+     32.33,
+     34.63,
+     "1위 마당에서 줄다리기하는 개들",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     34.73,
+     36.63,
+     "뒷걸음 스텝이 노래 박자에 딱",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1180,
+   "credit": "원본: @baharfaraj1 (틱톡)",
+   "rank": 1
+  },
+  {
+   "src": [
+    36.733,
+    41.233
+   ],
+   "subs": [
+    [
+     36.83,
+     39.13,
+     "중동 전통춤 다브케 같다는 댓글",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     39.23,
+     41.23,
+     "조회수 1억 7천만 번 찍은 춤",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1180,
+   "credit": "원본: @baharfaraj1 (틱톡)",
+   "rank": 1
+  },
+  {
+   "src": [
+    41.233,
+    45.733
+   ],
+   "subs": [
+    [
+     41.33,
+     43.43,
+     "둘 다 절대 줄 안 놓음 ㅋㅋ",
+     {
+      "style": "narry"
+     }
+    ],
+    [
+     43.53,
+     45.63,
+     "여러분은 몇 위가 제일 잔망스러워요?",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1180,
+   "credit": "원본: @baharfaraj1 (틱톡)",
+   "rank": 1
+  }
+ ],
+ "source_urls": {
+  "video": "https://www.tiktok.com/@baharfaraj1/video/7513772947006311726",
+  "5위 @crazybirbhouse 조회수 590만": "https://www.tiktok.com/@crazybirbhouse/video/6937504124640513285",
+  "4위 @mochi.kalbi.nori 조회수 1,840만": "https://www.tiktok.com/@mochi.kalbi.nori/video/7709218681514904845",
+  "3위 @eirinnreid 조회수 3,970만": "https://www.tiktok.com/@eirinnreid/video/7294557167611432224",
+  "2위 @nuggetonbeat 조회수 5,250만": "https://www.tiktok.com/@nuggetonbeat/video/7639480356353101063",
+  "1위 @baharfaraj1 조회수 1억 7,160만": "https://www.tiktok.com/@baharfaraj1/video/7513772947006311726",
+  "evidence": "기획안 5위 시바 https://www.tiktok.com/@caskson_tiktok/video/7327998797450104065 는 77초 내내 화면 가운데에 일본어 가사 자막이 박혀 있어 잘라 낼 수 없음 → 같은 잔망·춤 주제의 @crazybirbhouse 앵무새(dl=0, 590만, 글자 없음)로 대체. 기획안 1위 설명(두 발로 서서 사람 손잡고 춤)은 원본과 달라 실제 장면(두 개가 줄다리기하며 스텝, 태그 #dabke #huskydancing)대로 자막을 썼다. 처음 고른 4위 아기 염소(@maison_polo https://www.tiktok.com/@maison_polo/video/7708880693123632416)는 4초 뒤부터 얼굴이 화면 전체를 덮는 클로즈업이라 순위 목록·자막이 얼굴을 가려(cover_face·sub_face 실패) 같은 잔망 주제의 @mochi.kalbi.nori 고양이 복싱(dl=0, 1,840만, 글자 없음)으로 바꿨다."
+ },
+ "fun": {
+  "why": "이건 동물들이 사람처럼 노래에 맞춰 머리 흔들고, 입술 까뒤집고, 두 발로 서서 박자 타는 게 잔망스러워서 재밌다",
+  "hook": "0초부터 샤워봉 위 앵무새가 볏을 펼치며 헤드뱅잉",
+  "moments": [
+   [
+    2.5,
+    "앵무새가 볏을 펼치며 머리를 흔듦",
+    "웃김"
+   ],
+   [
+    10.5,
+    "고양이 둘이 뒷발로 서서 앞발 펀치를 주고받음",
+    "웃김"
+   ],
+   [
+    16.9,
+    "말이 윗입술을 까뒤집음",
+    "웃김"
+   ],
+   [
+    25.9,
+    "퍼그가 두 발로 서서 앞발로 박자",
+    "놀람"
+   ],
+   [
+    35.2,
+    "개 둘이 줄다리기 스텝을 노래 박자에 맞춤",
+    "웃김"
+   ]
+  ],
+  "no_answer": "순위 모음(TOP5)이라 한 줄 정답이 없음"
+ }
+}

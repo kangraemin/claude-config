@@ -1,0 +1,659 @@
+{
+ "lang": "en",
+ "layout": "rankfull",
+ "genre": "kp",
+ "top": 400,
+ "line_y": 1180,
+ "title_color2": [
+  255,
+  105,
+  180
+ ],
+ "voice_color": [
+  255,
+  255,
+  255
+ ],
+ "name": "kp-en-undercover-dance",
+ "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/undercover/src.mp4",
+ "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/kp-en-undercover-dance.mp4",
+ "title": [
+  "Grandpa Crashes a K-pop Cover",
+  "It's Actually ATEEZ's San"
+ ],
+ "credit": "Source: hello82 (YouTube) · ATEEZ 82Challenge EP.1",
+ "orig_vol": 1,
+ "end_fade": 1.2,
+ "variation": {
+  "open": "cut",
+  "bgm": "none",
+  "subs": "line"
+ },
+ "bgm_why": "원본 현장에 커버댄스 음악(ATEEZ 곡)이 계속 깔려 있어 우리 배경음악은 넣지 않음(mix_check 원본 음악 겹침 금지)",
+ "burned_subs": true,
+ "burned_note": "hello82가 박은 영어 자막은 잘라 내고(box 아래 끝) 우리 자막으로 다시 씀. 'Who are you...??'·'It's ATEEZ' 두 컷만 원본 그래픽을 통째로 보이게 wide로 둠",
+ "segments": [
+  {
+   "src": [
+    176.8,
+    178.9
+   ],
+   "box": [
+    0,
+    0,
+    0.41,
+    1
+   ],
+   "subs": [
+    [
+     176.8,
+     178.9,
+     "(a random grandpa wanders into their dance...)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    178.9,
+    181.9
+   ],
+   "box": [
+    0.325,
+    0,
+    0.735,
+    1
+   ],
+   "subs": [
+    [
+     178.9,
+     181.9,
+     "(...and collapses right in the middle?!)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    185,
+    187.9
+   ],
+   "box": [
+    0.305,
+    0,
+    0.715,
+    1
+   ],
+   "subs": [
+    [
+     185,
+     187.9,
+     "(the dancers rush over to help)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    189.6,
+    191.9
+   ],
+   "box": [
+    0.45,
+    0,
+    0.762,
+    0.76
+   ],
+   "subs": [
+    [
+     189.6,
+     191.9,
+     "(plot twist: \"grandpa\" is ATEEZ's San)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover",
+   "line_y": 560
+  },
+  {
+   "src": [
+    191.9,
+    194.5
+   ],
+   "box": [
+    0.45,
+    0,
+    0.762,
+    0.76
+   ],
+   "subs": [
+    [
+     191.9,
+     193,
+     "\"San's such a good actor!\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     193,
+     194.5,
+     "\"San fell over.\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    194.5,
+    196.3
+   ],
+   "box": [
+    0.45,
+    0,
+    0.762,
+    0.76
+   ],
+   "subs": [
+    [
+     194.5,
+     196.3,
+     "\"They don't know. No one's caught on.\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    284.8,
+    286.9
+   ],
+   "box": [
+    0.4,
+    0,
+    0.72,
+    0.78
+   ],
+   "subs": [
+    [
+     284.8,
+     286.9,
+     "(then he joins their next song)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    300.6,
+    303
+   ],
+   "box": [
+    0.265,
+    0,
+    0.675,
+    1
+   ],
+   "subs": [
+    [
+     300.6,
+     303,
+     "(82 years old... and he knows the moves)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    289,
+    290.9
+   ],
+   "box": [
+    0.495,
+    0,
+    0.905,
+    1
+   ],
+   "subs": [
+    [
+     289,
+     290.9,
+     "(the crowd is losing it)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    323.8,
+    326.4
+   ],
+   "box": [
+    0.38,
+    0,
+    0.675,
+    0.72
+   ],
+   "subs": [
+    [
+     323.8,
+     326.4,
+     "(song over... back to being a grandpa)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover",
+   "line_y": 540
+  },
+  {
+   "src": [
+    327.5,
+    329
+   ],
+   "box": [
+    0.28,
+    0,
+    0.69,
+    1
+   ],
+   "subs": [],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    366,
+    368.4
+   ],
+   "box": [
+    0.285,
+    0,
+    0.695,
+    1
+   ],
+   "subs": [
+    [
+     366,
+     368.4,
+     "(then the REAL ATEEZ show up)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover",
+   "line_y": 1213,
+   "sub_y": 1083
+  },
+  {
+   "src": [
+    368.4,
+    370.9
+   ],
+   "box": [
+    0.285,
+    0,
+    0.695,
+    1
+   ],
+   "subs": [
+    [
+     368.4,
+     370.9,
+     "(then the REAL ATEEZ show up)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    371,
+    373.6
+   ],
+   "box": [
+    0.305,
+    0,
+    0.715,
+    1
+   ],
+   "subs": [
+    [
+     371,
+     373.6,
+     "(...and walk right into the cover team)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    373.6,
+    376.9
+   ],
+   "box": [
+    0.305,
+    0,
+    0.715,
+    1
+   ],
+   "subs": [
+    [
+     373.6,
+     376.9,
+     "(...and walk right into the cover team)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    456,
+    459.36
+   ],
+   "box": [
+    0.245,
+    0,
+    0.655,
+    1
+   ],
+   "subs": [
+    [
+     456,
+     459.36,
+     "(the cover team right now)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover",
+   "line_y": 1204,
+   "sub_y": 1074
+  },
+  {
+   "src": [
+    598.4,
+    600.8
+   ],
+   "box": [
+    0.37,
+    0,
+    0.698,
+    0.8
+   ],
+   "subs": [
+    [
+     598.4,
+     600.8,
+     "\"But when I saw them, I was like...\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover",
+   "line_y": 1205,
+   "sub_y": 1075
+  },
+  {
+   "src": [
+    600.8,
+    603
+   ],
+   "box": [
+    0.37,
+    0,
+    0.698,
+    0.8
+   ],
+   "subs": [
+    [
+     600.8,
+     603,
+     "\"Oh, okay, they're real.\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover",
+   "line_y": 980
+  },
+  {
+   "src": [
+    603,
+    605.9
+   ],
+   "box": [
+    0.37,
+    0,
+    0.698,
+    0.8
+   ],
+   "subs": [
+    [
+     603,
+     605.9,
+     "\"They're so tall.\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    592.3,
+    594.4
+   ],
+   "box": [
+    0.37,
+    0,
+    0.698,
+    0.8
+   ],
+   "subs": [
+    [
+     592.3,
+     594.4,
+     "\"Honestly, when I saw the grandpa...\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  },
+  {
+   "src": [
+    594.4,
+    597.63
+   ],
+   "box": [
+    0.37,
+    0,
+    0.698,
+    0.8
+   ],
+   "subs": [
+    [
+     594.4,
+     597.63,
+     "\"I had absolutely no idea that was actually San.\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "cover": [],
+   "frame_lock": true,
+   "fit": "cover"
+  }
+ ],
+ "source_urls": {
+  "video": "https://www.youtube.com/watch?v=I10yIHDf2s4",
+  "evidence": "hello82 official, ATEEZ 82Challenge EP.1 (41.2M views, 2020). 12/10 다시 만듦: 1~2초 조각 11개(21.7초)를 버리고 원본 1080p를 다시 받아 0.5초 장면판으로 원본 영어 자막 시각을 읽어 16구간(쓰러짐→밴 안 멤버들 '산 연기 잘한다'→할아버지 춤 합류→관객 폭소→'누구세요'→진짜 ATEEZ 등장→댄서 입 막음→인터뷰 '진짜다, 키 크다'→'산인 줄 전혀 몰랐다')으로 다시 짬. 대사는 원본에 박힌 영어 자막 그대로."
+ },
+ "must_show": [
+  [
+   181,
+   182,
+   "grandpa falls mid-dance"
+  ],
+  [
+   371,
+   373,
+   "real ATEEZ arrive"
+  ],
+  [
+   594.5,
+   597,
+   "interview: no idea it was San"
+  ]
+ ],
+ "identity_note": "Official description: \"ATEEZ's 82Challenge\", \"82 year-old-man interrupts street performance\". Video 0:11-0:20 caption \"Today's challenge is What if San was an 82-year-old man\", 0:36 caption \"Choi San (82) The intruding old man\". Dance team = SEOULA (on-screen captions), Venice Beach LA. Van captions name WOOYOUNG/HONGJOONG/SEONGHWA watching San on a phone (189-196s).",
+ "fun": {
+  "why": "이건 커버댄스 팀 춤판에 끼어들어 쓰러지고 같이 춤까지 춘 82세 할아버지가 사실 그 팀이 커버하던 ATEEZ의 산이고, 댄서들은 끝까지 몰랐다는 게 재밌다(보는 사람만 앎)",
+  "hook": "춤판 한가운데서 할아버지가 바닥에 쓰러짐 — 저 할아버지 누구?",
+  "moments": [
+   [
+    1,
+    "grandpa collapses mid-dance",
+    "놀람"
+   ],
+   [
+    10.3,
+    "ATEEZ in the van: San's such a good actor / they don't know",
+    "속마음 들킴(보는 사람만 앎)"
+   ],
+   [
+    17,
+    "82-year-old grandpa nails the choreo",
+    "기대 뒤집기"
+   ],
+   [
+    19.5,
+    "crowd screams laughing",
+    "반응"
+   ],
+   [
+    24,
+    "dancers: (Who are you...??)",
+    "의심"
+   ],
+   [
+    26,
+    "real ATEEZ arrive, fans scream",
+    "반전"
+   ],
+   [
+    41.8,
+    "dancer: Oh okay they're real / They're so tall",
+    "결말 반응"
+   ]
+  ],
+  "answer": [
+   50,
+   "\"I had absolutely no idea that was actually San.\""
+  ]
+ },
+ "arc": {
+  "기": [
+   0,
+   8,
+   "grandpa collapses mid-dance, dancers rush to help"
+  ],
+  "승": [
+   8,
+   25.2,
+   "members in the van reveal it's San, he dances with them, crowd laughs, dancers ask who he is"
+  ],
+  "전": [
+   25.2,
+   39.4,
+   "the real ATEEZ arrive and walk into the cover team"
+  ],
+  "결": [
+   39.4,
+   52.2,
+   "dancer interview: they're real, so tall, no idea that was San"
+  ]
+ }
+}

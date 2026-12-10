@@ -1,0 +1,895 @@
+{
+ "lang": "en",
+ "voice_color": [
+  255,
+  255,
+  255
+ ],
+ "layout": "rankfull",
+ "sfx": {
+  "thud_ref_0": "assets/sfx/norm/thud_ref_0.wav"
+ },
+ "sfx_vol": {
+  "thud_ref_0": 0.38
+ },
+ "transition": {
+  "type": "cut",
+  "sfx": "thud_ref_0",
+  "lead_frames": 2,
+  "duck": 0.25,
+  "ref": "BLcnQ3D0qyY@3.517 (돼지감자 컷 퍽, ref_sfx_match 1위 gulp_1.wav@1.510 점수 0.16)"
+ },
+ "title_color2": [
+  255,
+  45,
+  45
+ ],
+ "genre": "kp",
+ "top": 440,
+ "line_y": 1180,
+ "name": "kp-en-bts-games-top4",
+ "source": "/private/tmp/claude-502/s/021616766159/scratchpad/bts/build/src.mp4",
+ "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/kp-en-bts-games-top4.mp4",
+ "title": [
+  "BTS Talk Show Games",
+  "TOP 4"
+ ],
+ "credit": "Source: The Tonight Show Starring Jimmy Fallon (YouTube)",
+ "rank": {
+  "labels": [
+   "Flinch Test",
+   "Hide & Seek",
+   "Fan Ambush",
+   "Duck Battle"
+  ]
+ },
+ "hook": "Which game broke BTS the most?",
+ "orig_vol": 1,
+ "identity_note": "Members named by on-screen graphics and hosts: Tonight Show bracket card \"J-HOPE vs JIN\"; Late Late Show Flinch host intro \"first up, Jin and J-Hope\"; Hide & Seek guest Ashton Kutcher named by James Corden; Ellen clip is BTS hidden-camera on the Friends set (ellentube).",
+ "must_show": [],
+ "must_show_why": "rank compilation of four talk-show game reactions; no answer screen or name tag to preserve",
+ "source_urls": {
+  "rank4 Subway Olympics (The Tonight Show Starring Jimmy Fallon)": "https://www.youtube.com/watch?v=-ASZexdSdWE",
+  "rank3 BTS Scares Fans on 'Friends' Set (TheEllenShow)": "https://www.youtube.com/watch?v=cDgAmu_Rvgk",
+  "rank2 Hide & Seek w/ BTS & Ashton Kutcher (The Late Late Show with James Corden)": "https://www.youtube.com/watch?v=JPS3QC86Jio",
+  "rank1 Flinch w/ BTS (The Late Late Show with James Corden)": "https://www.youtube.com/watch?v=jLM2ibaRbrk",
+  "evidence": "plan 2026-12-09-idol-bts-late-night-games-top4: views 67.5M / 43.8M / 27.7M / 20.3M, all official show channels"
+ },
+ "src_build": "/private/tmp/claude-502/s/021616766159/scratchpad/bts/build_src.sh",
+ "src_map": {
+  "0.0": "flinch 74.0",
+  "41.0": "hide 258.0",
+  "76.0": "ellen 40.0",
+  "141.0": "subway 60.0",
+  "note": "1s black silent gap between originals (v2 rebuild 12/10)"
+ },
+ "burned_subs": false,
+ "music_note": "No BGM of ours. Original show audio only (plan bgm: none). Hide & Seek has the house band playing live under the game.",
+ "variation": "format A rank: start at #4 at 0s, hard cut + thud on rank change, per-clip source credit line, longer ranks (15~20s), closing reaction",
+ "segments": [
+  {
+   "rank": 4,
+   "cx": 0.5,
+   "box": [
+    0.17,
+    0,
+    0.81,
+    1
+   ],
+   "src": [
+    145.5,
+    149
+   ],
+   "subs": [
+    [
+     145.5,
+     149,
+     "Duck battle: knock the other duck off",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Tonight Show Starring Jimmy Fallon (YouTube)"
+  },
+  {
+   "rank": 4,
+   "cx": 0.5,
+   "box": [
+    0.17,
+    0,
+    0.81,
+    1
+   ],
+   "src": [
+    149,
+    153
+   ],
+   "subs": [
+    [
+     149,
+     153,
+     "(J-Hope vs Jin, ducks on their hands)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Tonight Show Starring Jimmy Fallon (YouTube)"
+  },
+  {
+   "rank": 4,
+   "cx": 0.5,
+   "box": [
+    0.3,
+    0,
+    0.84,
+    1
+   ],
+   "src": [
+    153,
+    155.4
+   ],
+   "subs": [
+    [
+     153,
+     155.4,
+     "Jin goes for it...",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Tonight Show Starring Jimmy Fallon (YouTube)"
+  },
+  {
+   "rank": 4,
+   "cx": 0.5,
+   "box": [
+    0.4,
+    0,
+    0.9,
+    1
+   ],
+   "src": [
+    155.4,
+    157.6
+   ],
+   "subs": [
+    [
+     155.4,
+     157.6,
+     "DUCK DOWN!",
+     {
+      "style": "line",
+      "em": "red",
+      "pop": true
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Tonight Show Starring Jimmy Fallon (YouTube)"
+  },
+  {
+   "rank": 4,
+   "cx": 0.5,
+   "box": [
+    0.2,
+    0,
+    0.7,
+    1
+   ],
+   "src": [
+    157.6,
+    160.4
+   ],
+   "subs": [
+    [
+     157.6,
+     160.4,
+     "(Jin acting like he won the World Cup)",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Tonight Show Starring Jimmy Fallon (YouTube)"
+  },
+  {
+   "rank": 3,
+   "cx": 0.5,
+   "box": [
+    0.25,
+    0,
+    0.75,
+    1
+   ],
+   "src": [
+    88.4,
+    90.4
+   ],
+   "subs": [
+    [
+     88.4,
+     90.4,
+     "BTS hiding on the Friends set",
+     {
+      "style": "line",
+      "y": 760
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: TheEllenShow (YouTube)"
+  },
+  {
+   "rank": 3,
+   "cx": 0.5,
+   "box": [
+    0.25,
+    0,
+    0.75,
+    1
+   ],
+   "src": [
+    90.4,
+    92.4
+   ],
+   "subs": [
+    [
+     90.4,
+     92.4,
+     "Fans think it's a script reading",
+     {
+      "style": "line",
+      "y": 525,
+      "x": 690
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: TheEllenShow (YouTube)",
+   "sub_y": 1305
+  },
+  {
+   "rank": 3,
+   "cx": 0.5,
+   "box": [
+    0.2,
+    0,
+    0.7,
+    1
+   ],
+   "src": [
+    92.4,
+    95.5
+   ],
+   "subs": [
+    [
+     92.4,
+     95.5,
+     "'Rachel again? But look who's here...'",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: TheEllenShow (YouTube)"
+  },
+  {
+   "rank": 3,
+   "cx": 0.5,
+   "box": [
+    0.3,
+    0,
+    0.8,
+    1
+   ],
+   "src": [
+    95.5,
+    98.3
+   ],
+   "subs": [
+    [
+     95.5,
+     98.3,
+     "Next line on the card: 'It's BTS!'",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: TheEllenShow (YouTube)"
+  },
+  {
+   "rank": 3,
+   "cx": 0.5,
+   "box": [
+    0.4,
+    0,
+    0.9,
+    1
+   ],
+   "src": [
+    99.4,
+    102.9
+   ],
+   "subs": [
+    [
+     99.4,
+     102.9,
+     "...and BTS is ACTUALLY there",
+     {
+      "style": "line",
+      "em": "red",
+      "pop": true
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: TheEllenShow (YouTube)"
+  },
+  {
+   "rank": 3,
+   "cx": 0.5,
+   "box": [
+    0.15,
+    0,
+    0.65,
+    1
+   ],
+   "src": [
+    105.6,
+    109.4
+   ],
+   "subs": [
+    [
+     105.6,
+     109.4,
+     "'Oh my God!'",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: TheEllenShow (YouTube)",
+   "line_y": 525,
+   "sub_y": 395
+  },
+  {
+   "rank": 3,
+   "cx": 0.5,
+   "box": [
+    0.3,
+    0,
+    0.8,
+    1
+   ],
+   "src": [
+    109.4,
+    110.85
+   ],
+   "subs": [
+    [
+     109.4,
+     110.85,
+     "'I love you!'",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: TheEllenShow (YouTube)"
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.15,
+    0,
+    0.65,
+    1
+   ],
+   "src": [
+    46,
+    48
+   ],
+   "subs": [
+    [
+     46,
+     48,
+     "Jin hid in a photo booth. Seeker: Ashton Kutcher",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)"
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.15,
+    0,
+    0.65,
+    1
+   ],
+   "src": [
+    48,
+    49
+   ],
+   "subs": [
+    [
+     48,
+     49,
+     "'Discovered.'",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)"
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.2,
+    0,
+    0.7,
+    1
+   ],
+   "src": [
+    49,
+    51.3
+   ],
+   "subs": [
+    [
+     49,
+     51.3,
+     "Ashton: 'I got you!'",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)"
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.25,
+    0,
+    0.75,
+    1
+   ],
+   "src": [
+    54,
+    57.4
+   ],
+   "subs": [
+    [
+     54,
+     57.4,
+     "...then CARRIES him out",
+     {
+      "style": "line",
+      "em": "red",
+      "pop": true
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)"
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.3,
+    0,
+    0.8,
+    1
+   ],
+   "src": [
+    58.5,
+    61
+   ],
+   "subs": [
+    [
+     58.5,
+     61,
+     "(through the whole audience)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)"
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.1,
+    0,
+    0.7,
+    1
+   ],
+   "src": [
+    66.5,
+    69
+   ],
+   "subs": [
+    [
+     66.5,
+     69,
+     "(and drops him back on stage)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)"
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.1,
+    0,
+    0.7,
+    1
+   ],
+   "src": [
+    69,
+    72.52
+   ],
+   "subs": [
+    [
+     69,
+     72.52,
+     "(Jin just accepts his fate)",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)",
+   "line_y": 1204,
+   "sub_y": 1074
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.12,
+    0,
+    0.62,
+    1
+   ],
+   "src": [
+    1.7,
+    4.9
+   ],
+   "subs": [
+    [
+     1.7,
+     2.23,
+     "'They're the most cowards...'",
+     {
+      "style": "line",
+      "y": 1215
+     }
+    ],
+    [
+     2.23,
+     4.9,
+     "'...of our group'",
+     {
+      "style": "line",
+      "y": 525,
+      "x": 700
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)",
+   "sub_y": 1131
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.06,
+    0,
+    0.7,
+    1
+   ],
+   "src": [
+    4.9,
+    6.6
+   ],
+   "subs": [
+    [
+     4.9,
+     6.6,
+     "'Cowards! But come on!'",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)"
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.06,
+    0,
+    0.7,
+    1
+   ],
+   "src": [
+    6.6,
+    8.7
+   ],
+   "subs": [
+    [
+     6.6,
+     8.7,
+     "'I'm not afraid, you know...'",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)"
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.15,
+    0,
+    0.75,
+    1
+   ],
+   "src": [
+    10.3,
+    11.6
+   ],
+   "subs": [
+    [
+     10.3,
+     11.6,
+     "SPLASH",
+     {
+      "style": "line",
+      "em": "red",
+      "pop": true
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)"
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0,
+    0,
+    0.6,
+    1
+   ],
+   "src": [
+    11.6,
+    13.3
+   ],
+   "subs": [
+    [
+     11.6,
+     13.3,
+     "...straight to the FLOOR",
+     {
+      "style": "line",
+      "em": "red",
+      "pop": true
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)"
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0,
+    0,
+    0.6,
+    1
+   ],
+   "src": [
+    24.29,
+    26.5
+   ],
+   "subs": [
+    [
+     24.29,
+     26.5,
+     "(slow-motion replay)",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)"
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0,
+    0,
+    0.6,
+    1
+   ],
+   "src": [
+    26.5,
+    28.5
+   ],
+   "subs": [
+    [
+     26.5,
+     28.5,
+     "(not afraid at all)",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)"
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.3,
+    0,
+    0.85,
+    1
+   ],
+   "src": [
+    31.6,
+    33.6
+   ],
+   "subs": [
+    [
+     31.6,
+     33.6,
+     "'That was amazing!'",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)"
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.15,
+    0,
+    0.8,
+    1
+   ],
+   "src": [
+    33.6,
+    37.3
+   ],
+   "subs": [
+    [
+     33.6,
+     37.3,
+     "'Best flinch we've EVER had'",
+     {
+      "style": "line",
+      "em": "yellow"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "credit": "Source: The Late Late Show with James Corden (YouTube)",
+   "fade_out": 1
+  }
+ ],
+ "fun": {
+  "why": "이건 BTS가 미국 토크쇼에서 진짜로 당하고 놀라는 순간을 4위부터 1위까지 점점 세게 모아서, 마지막에 '안 무섭다'던 멤버가 바로 바닥에 주저앉고 진행자가 '역대 최고 움찔'이라고 못 박아서 재밌다",
+  "hook": "0초부터 4위 오리 대결 카운트다운, 진이 오리를 쳐내고 월드컵 우승한 것처럼 소리 지름",
+  "no_answer": "순위 모음 편이라 정답 한 컷이 없다",
+  "moments": [
+   [
+    10.2,
+    "Jin knocks J-Hope's duck off and screams like he won the World Cup",
+    "과장"
+   ],
+   [
+    25.3,
+    "Fans read the cue card 'It's BTS!' and BTS is really there",
+    "기대 뒤집기"
+   ],
+   [
+    39.3,
+    "Ashton finds Jin and carries him out over his shoulder through the audience",
+    "과장"
+   ],
+   [
+    58,
+    "'I'm not afraid' then splash, J-Hope straight to the floor, host calls it the best flinch ever",
+    "기대 뒤집기"
+   ]
+  ]
+ },
+ "src_lang": "en",
+ "rank_plate": true,
+ "end_fade": 1.2,
+ "rank_row": 58
+}

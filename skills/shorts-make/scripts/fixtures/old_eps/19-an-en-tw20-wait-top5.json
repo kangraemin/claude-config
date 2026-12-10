@@ -1,0 +1,426 @@
+{
+ "lang": "en",
+ "voice_color": [
+  255,
+  255,
+  255
+ ],
+ "layout": "rankfull",
+ "sfx": {
+  "boing_0": "assets/sfx/norm/boing_0.wav",
+  "boing_1": "assets/sfx/norm/boing_1.wav",
+  "boing_2": "assets/sfx/norm/boing_2.wav",
+  "chomp_0": "assets/sfx/norm/chomp_0.wav",
+  "chomp_1": "assets/sfx/norm/chomp_1.wav",
+  "chomp_2": "assets/sfx/norm/chomp_2.wav",
+  "crunch_0": "assets/sfx/norm/crunch_0.wav",
+  "crunch_1": "assets/sfx/norm/crunch_1.wav",
+  "crunch_2": "assets/sfx/norm/crunch_2.wav",
+  "ding_0": "assets/sfx/norm/ding_0.wav",
+  "ding_1": "assets/sfx/norm/ding_1.wav",
+  "ding_2": "assets/sfx/norm/ding_2.wav",
+  "giggle_0": "assets/sfx/norm/giggle_0.wav",
+  "giggle_1": "assets/sfx/norm/giggle_1.wav",
+  "giggle_2": "assets/sfx/norm/giggle_2.wav",
+  "gulp_0": "assets/sfx/norm/gulp_0.wav",
+  "gulp_1": "assets/sfx/norm/gulp_1.wav",
+  "gulp_2": "assets/sfx/norm/gulp_2.wav",
+  "laugh_0": "assets/sfx/norm/laugh_0.wav",
+  "laugh_1": "assets/sfx/norm/laugh_1.wav",
+  "laugh_2": "assets/sfx/norm/laugh_2.wav",
+  "nom_0": "assets/sfx/norm/nom_0.wav",
+  "pop_0": "assets/sfx/norm/pop_0.wav",
+  "pop_1": "assets/sfx/norm/pop_1.wav",
+  "pop_2": "assets/sfx/norm/pop_2.wav",
+  "scratch_0": "assets/sfx/norm/scratch_0.wav",
+  "scratch_1": "assets/sfx/norm/scratch_1.wav",
+  "scratch_2": "assets/sfx/norm/scratch_2.wav",
+  "sparkle_0": "assets/sfx/norm/sparkle_0.wav",
+  "sparkle_1": "assets/sfx/norm/sparkle_1.wav",
+  "teemo_0": "assets/sfx/norm/teemo_0.wav",
+  "whistle_down_0": "assets/sfx/norm/whistle_down_0.wav",
+  "whistle_up_0": "assets/sfx/norm/whistle_up_0.wav",
+  "whistle_up_1": "assets/sfx/norm/whistle_up_1.wav",
+  "whistle_up_2": "assets/sfx/norm/whistle_up_2.wav",
+  "whoosh_0": "assets/sfx/norm/whoosh_0.wav",
+  "whoosh_1": "assets/sfx/norm/whoosh_1.wav",
+  "whoosh_2": "assets/sfx/norm/whoosh_2.wav",
+  "drumroll_0": "assets/sfx/norm/drumroll_0.wav",
+  "dclick_0": "assets/sfx/norm/dclick_0.wav"
+ },
+ "sfx_vol": {
+  "boing_0": 0.4,
+  "boing_1": 0.4,
+  "boing_2": 0.4,
+  "chomp_0": 0.4,
+  "chomp_1": 0.4,
+  "chomp_2": 0.4,
+  "crunch_0": 0.4,
+  "crunch_1": 0.4,
+  "crunch_2": 0.4,
+  "ding_0": 0.4,
+  "ding_1": 0.4,
+  "ding_2": 0.4,
+  "giggle_0": 0.4,
+  "giggle_1": 0.4,
+  "giggle_2": 0.4,
+  "gulp_0": 0.4,
+  "gulp_1": 0.4,
+  "gulp_2": 0.4,
+  "laugh_0": 0.4,
+  "laugh_1": 0.4,
+  "laugh_2": 0.4,
+  "nom_0": 0.4,
+  "pop_0": 0.4,
+  "pop_1": 0.4,
+  "pop_2": 0.4,
+  "scratch_0": 0.4,
+  "scratch_1": 0.4,
+  "scratch_2": 0.4,
+  "sparkle_0": 0.4,
+  "sparkle_1": 0.4,
+  "teemo_0": 0.4,
+  "whistle_down_0": 0.4,
+  "whistle_up_0": 0.4,
+  "whistle_up_1": 0.4,
+  "whistle_up_2": 0.4,
+  "whoosh_0": 0.4,
+  "whoosh_1": 0.4,
+  "whoosh_2": 0.4,
+  "dclick_0": 0.45
+ },
+ "transition": {
+  "type": "cut",
+  "sfx": "dclick_0",
+  "lead_frames": 0,
+  "duck": 0.08,
+  "fade_in": 0.04,
+  "vol": 0.45,
+  "ref": "jYnfMDZ-bxU.mp4@45.00"
+ },
+ "end_card": {
+  "dur": 0.77
+ },
+ "title_color2": [
+  255,
+  45,
+  45
+ ],
+ "name": "an-en-tw20-wait-top5",
+ "source": "/Users/ram/programming/vibecoding/쇼츠/media/an-tw20/src.mp4",
+ "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/an-en-tw20-wait-top5.mp4",
+ "title": [
+  "Waiting For You To Come Home",
+  "TOP 5 Pets At The Door"
+ ],
+ "credit": "Source: @shih_tzu_house +4 more (TikTok)",
+ "bgm": "assets/bgm-fluffing-a-duck.mp3",
+ "bgm_vol": 0.45,
+ "orig_vol": 0.7,
+ "genre": "an",
+ "rank": {
+  "labels": [
+   "Golden waits for Dad",
+   "Cat walks her home",
+   "Cat at the window",
+   "Shiba by the door",
+   "Puppy on the couch"
+  ]
+ },
+ "segments": [
+  {
+   "src": [
+    0,
+    1.5
+   ],
+   "subs": [
+    [
+     0.05,
+     1.45,
+     "Wait till you see #1",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700
+  },
+  {
+   "src": [
+    1.5,
+    6.433
+   ],
+   "subs": [
+    [
+     1.6,
+     3.6,
+     "#5 Puppy waits on the couch",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     3.7,
+     5.1,
+     "For Daddy to come home",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     5.2,
+     6.33,
+     "He can't sit still",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "rank_hide": true,
+   "rank": 5
+  },
+  {
+   "src": [
+    6.433,
+    12.433
+   ],
+   "subs": [
+    [
+     6.53,
+     8.37,
+     "Shiba sits by the door",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     8.47,
+     10.3,
+     "Smiling the whole time",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     10.4,
+     12.23,
+     "Waiting for her to return",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "rank": 4
+  },
+  {
+   "src": [
+    12.433,
+    17.933
+   ],
+   "subs": [
+    [
+     12.53,
+     14.2,
+     "Cat watches the window",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     14.3,
+     15.97,
+     "He spots his human",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     16.07,
+     17.73,
+     "And dashes downstairs",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "rank": 3
+  },
+  {
+   "src": [
+    17.933,
+    24.933
+   ],
+   "subs": [
+    [
+     18.03,
+     19.63,
+     "Waits by the front door",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     19.73,
+     21.33,
+     "The door opens",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     21.43,
+     23.03,
+     "Then rubs on his legs",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     23.13,
+     24.73,
+     "Best welcome home",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "rank": 3
+  },
+  {
+   "src": [
+    24.933,
+    34.433
+   ],
+   "subs": [
+    [
+     25.03,
+     27.26,
+     "#2 Her door opens at night",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     27.36,
+     29.58,
+     "Her cat is already there",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     29.68,
+     31.91,
+     "Waiting to walk her home",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     32.01,
+     34.23,
+     "Every step of the way",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1700,
+   "rank_hide": true,
+   "rank": 2
+  },
+  {
+   "src": [
+    34.433,
+    36.933
+   ],
+   "subs": [],
+   "chunks": [],
+   "narr_y": 1700,
+   "rank": 1
+  },
+  {
+   "src": [
+    36.933,
+    41.433
+   ],
+   "subs": [],
+   "chunks": [],
+   "narr_y": 1700,
+   "rank": 1
+  },
+  {
+   "src": [
+    41.433,
+    53.433
+   ],
+   "subs": [],
+   "chunks": [],
+   "narr_y": 1700,
+   "rank_hide": true,
+   "rank": 1
+  },
+  {
+   "src": [
+    53.433,
+    56.433
+   ],
+   "subs": [],
+   "chunks": [],
+   "narr_y": 1700,
+   "rank_hide": true,
+   "rank": 1
+  }
+ ],
+ "hook": "#1 hears Dad's car pull up...",
+ "source_urls": {
+  "5 shih_tzu_house (1.5-6.433s)": "https://www.tiktok.com/@shih_tzu_house/video/7694758422947843361",
+  "4 tkhk79 (6.433-12.433s)": "https://www.tiktok.com/@tkhk79/video/7348012347039976724",
+  "3 shadow.the.house.panther (12.433-24.933s)": "https://www.tiktok.com/@shadow.the.house.panther/video/7497280169044970774",
+  "2 jnp42013 (24.933-34.433s)": "https://www.tiktok.com/@jnp42013/video/7655397096308149517",
+  "1 sundaythegoldenretriever (0-1.5s, 34.433-56.433s)": "https://www.tiktok.com/@sundaythegoldenretriever/video/7338498188225088810"
+ },
+ "src_build": "an_tw20.py",
+ "bgm_duck": {
+  "db": -9,
+  "thr": -36
+ },
+ "bgm_credit": "Kevin MacLeod 'Fluffing a Duck' (incompetech.com), CC BY 4.0",
+ "must_show_why": "TOP5 ranking compilation of separate pet clips, no single answer or name tag to show.",
+ "bgm_why": "Soft bouncy track keeps the sweet, hopeful mood of pets waiting for someone to come home.",
+ "must_show": [],
+ "burned_subs": true,
+ "burned_subs_why": "1위 sundaythegoldenretriever 원본에 원작자가 박은 영어 글(Finally spots his car pull up 등)은 장면 설명이라 그대로 둔다(12/08 판정 지적: 흐림 띠)",
+ "fun": {
+  "why": "이건 집에 오는 사람을 기다리다 만나는 순간 때문에 재밌다 (감동)",
+  "hook": "A golden leaps at Dad the second he walks in: who waits best?",
+  "moments": [
+   [
+    0.5,
+    "golden jumps on dad as he walks in (preview of #1)",
+    "hook"
+   ],
+   [
+    15.4,
+    "cat watches the window then dashes to the door",
+    "payoff"
+   ],
+   [
+    47.4,
+    "golden nearly knocks dad off his feet when he gets home",
+    "payoff"
+   ]
+  ],
+  "no_answer": "ranking compilation (TOP5 모음), no single answer line"
+ }
+}

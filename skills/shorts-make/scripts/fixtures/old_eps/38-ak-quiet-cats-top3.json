@@ -1,0 +1,424 @@
+{
+ "voice_color": [
+  255,
+  255,
+  255
+ ],
+ "layout": "rankfull",
+ "sfx": {
+  "boing_0": "assets/sfx/norm/boing_0.wav",
+  "boing_1": "assets/sfx/norm/boing_1.wav",
+  "boing_2": "assets/sfx/norm/boing_2.wav",
+  "chomp_0": "assets/sfx/norm/chomp_0.wav",
+  "chomp_1": "assets/sfx/norm/chomp_1.wav",
+  "chomp_2": "assets/sfx/norm/chomp_2.wav",
+  "crunch_0": "assets/sfx/norm/crunch_0.wav",
+  "crunch_1": "assets/sfx/norm/crunch_1.wav",
+  "crunch_2": "assets/sfx/norm/crunch_2.wav",
+  "ding_0": "assets/sfx/norm/ding_0.wav",
+  "ding_1": "assets/sfx/norm/ding_1.wav",
+  "ding_2": "assets/sfx/norm/ding_2.wav",
+  "giggle_0": "assets/sfx/norm/giggle_0.wav",
+  "giggle_1": "assets/sfx/norm/giggle_1.wav",
+  "giggle_2": "assets/sfx/norm/giggle_2.wav",
+  "gulp_0": "assets/sfx/norm/gulp_0.wav",
+  "gulp_1": "assets/sfx/norm/gulp_1.wav",
+  "gulp_2": "assets/sfx/norm/gulp_2.wav",
+  "laugh_0": "assets/sfx/norm/laugh_0.wav",
+  "laugh_1": "assets/sfx/norm/laugh_1.wav",
+  "laugh_2": "assets/sfx/norm/laugh_2.wav",
+  "nom_0": "assets/sfx/norm/nom_0.wav",
+  "pop_0": "assets/sfx/norm/pop_0.wav",
+  "pop_1": "assets/sfx/norm/pop_1.wav",
+  "pop_2": "assets/sfx/norm/pop_2.wav",
+  "scratch_0": "assets/sfx/norm/scratch_0.wav",
+  "scratch_1": "assets/sfx/norm/scratch_1.wav",
+  "scratch_2": "assets/sfx/norm/scratch_2.wav",
+  "sparkle_0": "assets/sfx/norm/sparkle_0.wav",
+  "sparkle_1": "assets/sfx/norm/sparkle_1.wav",
+  "teemo_0": "assets/sfx/norm/teemo_0.wav",
+  "whistle_down_0": "assets/sfx/norm/whistle_down_0.wav",
+  "whistle_up_0": "assets/sfx/norm/whistle_up_0.wav",
+  "whistle_up_1": "assets/sfx/norm/whistle_up_1.wav",
+  "whistle_up_2": "assets/sfx/norm/whistle_up_2.wav",
+  "whoosh_0": "assets/sfx/norm/whoosh_0.wav",
+  "whoosh_1": "assets/sfx/norm/whoosh_1.wav",
+  "whoosh_2": "assets/sfx/norm/whoosh_2.wav",
+  "drumroll_0": "assets/sfx/norm/drumroll_0.wav",
+  "dclick_0": "assets/sfx/norm/dclick_0.wav"
+ },
+ "sfx_vol": {
+  "boing_0": 0.4,
+  "boing_1": 0.4,
+  "boing_2": 0.4,
+  "chomp_0": 0.4,
+  "chomp_1": 0.4,
+  "chomp_2": 0.4,
+  "crunch_0": 0.4,
+  "crunch_1": 0.4,
+  "crunch_2": 0.4,
+  "ding_0": 0.4,
+  "ding_1": 0.4,
+  "ding_2": 0.4,
+  "giggle_0": 0.4,
+  "giggle_1": 0.4,
+  "giggle_2": 0.4,
+  "gulp_0": 0.4,
+  "gulp_1": 0.4,
+  "gulp_2": 0.4,
+  "laugh_0": 0.4,
+  "laugh_1": 0.4,
+  "laugh_2": 0.4,
+  "nom_0": 0.4,
+  "pop_0": 0.4,
+  "pop_1": 0.4,
+  "pop_2": 0.4,
+  "scratch_0": 0.4,
+  "scratch_1": 0.4,
+  "scratch_2": 0.4,
+  "sparkle_0": 0.4,
+  "sparkle_1": 0.4,
+  "teemo_0": 0.4,
+  "whistle_down_0": 0.4,
+  "whistle_up_0": 0.4,
+  "whistle_up_1": 0.4,
+  "whistle_up_2": 0.4,
+  "whoosh_0": 0.4,
+  "whoosh_1": 0.4,
+  "whoosh_2": 0.4,
+  "dclick_0": 0.45
+ },
+ "end_card": {
+  "dur": 0.77
+ },
+ "lang": "ko",
+ "title_color2": [
+  255,
+  45,
+  45
+ ],
+ "title": [
+  "숨죽이고 찍었더니 벌어진",
+  "고양이 사건 TOP 3"
+ ],
+ "name": "ak-quiet-cats-top3",
+ "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/quietcat/build/src.mp4",
+ "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/ak-quiet-cats-top3.mp4",
+ "credit": "원본: @miss_hazey_dazey 외 2명(틱톡)",
+ "orig_vol": 1.0,
+ "genre": "an",
+ "must_show": [],
+ "src_build": "ak_quietcat_build.py",
+ "bgm": "assets/bgm-buttercup.mp3",
+ "hook": "1위 냥이는 왜 저럴까?",
+ "credit_dy": 6,
+ "rank": {
+  "labels": [
+   "프린터 앞 잠복냥",
+   "휙 돌아앉은 삐짐냥",
+   "입 떡 얼음냥"
+  ]
+ },
+ "transition": {
+  "type": "cut",
+  "sfx": "dclick_0",
+  "lead_frames": 0,
+  "duck": 0.08,
+  "fade_in": 0.04,
+  "vol": 0.45,
+  "ref": "jYnfMDZ-bxU.mp4@45.00"
+ },
+ "rank_row": 62,
+ "sfx_below": 8,
+ "bgm_start": 34.0,
+ "bgm_credit": "Jack Stauber 'Buttercup' (공식 채널 e2qG5uwDCW4 원곡)",
+ "bgm_why": "기획안 bgm(Buttercup, 동물사전 참고 8편 중 6편이 쓴 통통 튀는 곡)을 처음부터 끝까지 깔고, 고양이 소리 구간은 음악을 낮춘다.",
+ "must_show_why": "TOP3 모음(서로 다른 틱톡 클립)이라 정답·이름표 화면이 따로 없고, 1위는 종이를 덮치는 결말까지 쓴다.",
+ "src_speech_lang": "none",
+ "burned_subs": false,
+ "no_person_ok": true,
+ "source_urls": {
+  "video": "https://www.tiktok.com/@miss_hazey_dazey/video/7700783985772858637",
+  "3위 ziming99999 (원본 0-5.4s, 3.6-5.4s 0.5배)": "https://www.tiktok.com/@ziming99999/video/7192008964048145710",
+  "2위 hal_the_dal (원본 0-5.2s, 0.9-2.4s 0.5배)": "https://www.tiktok.com/@hal_the_dal/video/7462938527320329515",
+  "1위 miss_hazey_dazey (원본 0.3-4.0s, 11.0-17.75s, 15.9-17.75s 0.5배)": "https://www.tiktok.com/@miss_hazey_dazey/video/7700783985772858637",
+  "evidence": "틱톡 dl=0 확인: 3위 ziming99999 290만(12/10 tiktok_find check), 2위 hal_the_dal 1,410만(12/10), 1위 기획안 클립 4,010만(12/09). 2·3위는 2차 판정(잔잔함·제목 불일치)으로 기획안 클립에서 교체."
+ },
+ "plan_id": "2026-12-09-animalkr-quiet-filming-cats-top3",
+ "segments": [
+  {
+   "src": [
+    0,
+    3.0
+   ],
+   "subs": [
+    [
+     0.05,
+     1.5,
+     "3위 찍다가 눈 마주친 냥이",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     1.55,
+     2.95,
+     "(…방금 뭐 봤냥)",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 690,
+   "credit": "원본:@ziming99999 (틱톡)",
+   "line_y": 690,
+   "rank": 3
+  },
+  {
+   "src": [
+    3.0,
+    5.4
+   ],
+   "subs": [
+    [
+     3.05,
+     5.35,
+     "입 떡 벌린 채 그대로 얼음 ㅋㅋ",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 690,
+   "credit": "원본:@ziming99999 (틱톡)",
+   "line_y": 690,
+   "rank": 3
+  },
+  {
+   "src": [
+    5.4,
+    9.0
+   ],
+   "subs": [
+    [
+     5.45,
+     8.95,
+     "다시 봐도 입이 안 닫힘",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 690,
+   "credit": "원본:@ziming99999 (틱톡)",
+   "line_y": 690,
+   "rank": 3
+  },
+  {
+   "src": [
+    9.0,
+    10.9
+   ],
+   "subs": [
+    [
+     9.05,
+     10.0,
+     "2위 한밤중 몰래 찍었더니",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     10.05,
+     10.85,
+     "(귀 쫑긋!!)",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 650,
+   "credit": "원본:@hal_the_dal (틱톡)",
+   "line_y": 650,
+   "rank": 2
+  },
+  {
+   "src": [
+    10.9,
+    14.2
+   ],
+   "subs": [
+    [
+     10.95,
+     12.3,
+     "(찍지 마라냥)",
+     {
+      "style": "narry"
+     }
+    ],
+    [
+     12.35,
+     14.15,
+     "휙 돌아앉아 버림 ㅋㅋ",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 650,
+   "credit": "원본:@hal_the_dal (틱톡)",
+   "line_y": 650,
+   "rank": 2
+  },
+  {
+   "src": [
+    14.2,
+    17.2
+   ],
+   "subs": [
+    [
+     14.25,
+     17.15,
+     "천천히 다시 보면 귀 쫑긋 → 휙 돌아앉음",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 650,
+   "credit": "원본:@hal_the_dal (틱톡)",
+   "line_y": 650,
+   "rank": 2
+  },
+  {
+   "src": [
+    17.2,
+    20.9
+   ],
+   "subs": [
+    [
+     17.3,
+     20.8,
+     "1위 프린터 앞에 잠복한 냥이",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1170,
+   "credit": "원본:@miss_hazey_dazey (틱톡)",
+   "rank": 1
+  },
+  {
+   "src": [
+    20.9,
+    27.633
+   ],
+   "subs": [
+    [
+     21.0,
+     23.9,
+     "종이 나오기만 기다리는 중",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     24.0,
+     26.6,
+     "(아직… 아직…)",
+     {
+      "style": "narry"
+     }
+    ],
+    [
+     26.7,
+     27.58,
+     "종이 나오자마자 다이브 ㅋㅋㅋ",
+     {
+      "style": "narry"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1170,
+   "credit": "원본:@miss_hazey_dazey (틱톡)",
+   "rank": 1
+  },
+  {
+   "src": [
+    27.633,
+    31.3
+   ],
+   "subs": [
+    [
+     27.68,
+     28.83,
+     "다시 천천히 보면",
+     {
+      "style": "narr"
+     }
+    ],
+    [
+     28.88,
+     30.13,
+     "(종이를 향해 다이브!!)",
+     {
+      "style": "narry"
+     }
+    ],
+    [
+     30.18,
+     31.25,
+     "움직이는 종이는 사냥감이라서",
+     {
+      "style": "narr"
+     }
+    ]
+   ],
+   "chunks": [],
+   "narr_y": 1170,
+   "credit": "원본:@miss_hazey_dazey (틱톡)",
+   "rank": 1
+  }
+ ],
+ "fun": {
+  "why": "이건 집사가 숨죽이고 찍다 들킨 순간 고양이가 입 떡 벌리고 얼어붙고(3위), 귀 세우고 노려보다 휙 돌아앉고(2위), 꾹 참다가 종이를 사냥감처럼 덮치기(1위) 때문에 재밌다",
+  "hook": "0초부터 3위 냥이가 찍는 카메라를 보고 입을 떡 벌린 얼굴, 제목 위 상자 '1위 냥이는 왜 저럴까?'가 끝까지 떠 있고 답은 1위 다시보기 자막",
+  "moments": [
+   [
+    0.3,
+    "입 떡 벌린 채 카메라 보며 얼음",
+    "표정"
+   ],
+   [
+    10.0,
+    "귀 쫑긋 세우고 노려봄",
+    "들킴"
+   ],
+   [
+    11.2,
+    "휙 돌아앉음",
+    "반전"
+   ],
+   [
+    26.7,
+    "종이가 나오자 프린터를 덮침",
+    "참다 터짐"
+   ],
+   [
+    28.1,
+    "덮치는 순간 느린 다시보기",
+    "한 방"
+   ]
+  ],
+  "no_answer": "순위 모음(TOP3)이라 한 줄 정답이 없음. 위 상자 질문의 답은 1위 다시보기 자막(움직이는 종이는 사냥감)"
+ }
+}

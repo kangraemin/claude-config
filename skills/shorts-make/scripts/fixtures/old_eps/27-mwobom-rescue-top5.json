@@ -1,0 +1,637 @@
+{
+  "lang": "ko",
+  "voice_color": [
+    255,
+    255,
+    255
+  ],
+  "layout": "rankfull",
+  "sfx": {
+    "boing_0": "assets/sfx/norm/boing_0.wav",
+    "boing_1": "assets/sfx/norm/boing_1.wav",
+    "boing_2": "assets/sfx/norm/boing_2.wav",
+    "chomp_0": "assets/sfx/norm/chomp_0.wav",
+    "chomp_1": "assets/sfx/norm/chomp_1.wav",
+    "chomp_2": "assets/sfx/norm/chomp_2.wav",
+    "crunch_0": "assets/sfx/norm/crunch_0.wav",
+    "crunch_1": "assets/sfx/norm/crunch_1.wav",
+    "crunch_2": "assets/sfx/norm/crunch_2.wav",
+    "ding_0": "assets/sfx/norm/ding_0.wav",
+    "ding_1": "assets/sfx/norm/ding_1.wav",
+    "ding_2": "assets/sfx/norm/ding_2.wav",
+    "giggle_0": "assets/sfx/norm/giggle_0.wav",
+    "giggle_1": "assets/sfx/norm/giggle_1.wav",
+    "giggle_2": "assets/sfx/norm/giggle_2.wav",
+    "gulp_0": "assets/sfx/norm/gulp_0.wav",
+    "gulp_1": "assets/sfx/norm/gulp_1.wav",
+    "gulp_2": "assets/sfx/norm/gulp_2.wav",
+    "laugh_0": "assets/sfx/norm/laugh_0.wav",
+    "laugh_1": "assets/sfx/norm/laugh_1.wav",
+    "laugh_2": "assets/sfx/norm/laugh_2.wav",
+    "nom_0": "assets/sfx/norm/nom_0.wav",
+    "pop_0": "assets/sfx/norm/pop_0.wav",
+    "pop_1": "assets/sfx/norm/pop_1.wav",
+    "pop_2": "assets/sfx/norm/pop_2.wav",
+    "scratch_0": "assets/sfx/norm/scratch_0.wav",
+    "scratch_1": "assets/sfx/norm/scratch_1.wav",
+    "scratch_2": "assets/sfx/norm/scratch_2.wav",
+    "sparkle_0": "assets/sfx/norm/sparkle_0.wav",
+    "sparkle_1": "assets/sfx/norm/sparkle_1.wav",
+    "teemo_0": "assets/sfx/norm/teemo_0.wav",
+    "whistle_down_0": "assets/sfx/norm/whistle_down_0.wav",
+    "whistle_up_0": "assets/sfx/norm/whistle_up_0.wav",
+    "whistle_up_1": "assets/sfx/norm/whistle_up_1.wav",
+    "whistle_up_2": "assets/sfx/norm/whistle_up_2.wav",
+    "whoosh_0": "assets/sfx/norm/whoosh_0.wav",
+    "whoosh_1": "assets/sfx/norm/whoosh_1.wav",
+    "whoosh_2": "assets/sfx/norm/whoosh_2.wav",
+    "drumroll_0": "assets/sfx/norm/drumroll_0.wav",
+    "dclick_0": "assets/sfx/norm/dclick_0.wav"
+  },
+  "sfx_vol": {
+    "boing_0": 0.4,
+    "boing_1": 0.4,
+    "boing_2": 0.4,
+    "chomp_0": 0.4,
+    "chomp_1": 0.4,
+    "chomp_2": 0.4,
+    "crunch_0": 0.4,
+    "crunch_1": 0.4,
+    "crunch_2": 0.4,
+    "ding_0": 0.4,
+    "ding_1": 0.4,
+    "ding_2": 0.4,
+    "giggle_0": 0.4,
+    "giggle_1": 0.4,
+    "giggle_2": 0.4,
+    "gulp_0": 0.4,
+    "gulp_1": 0.4,
+    "gulp_2": 0.4,
+    "laugh_0": 0.4,
+    "laugh_1": 0.4,
+    "laugh_2": 0.4,
+    "nom_0": 0.4,
+    "pop_0": 0.4,
+    "pop_1": 0.4,
+    "pop_2": 0.4,
+    "scratch_0": 0.4,
+    "scratch_1": 0.4,
+    "scratch_2": 0.4,
+    "sparkle_0": 0.4,
+    "sparkle_1": 0.4,
+    "teemo_0": 0.4,
+    "whistle_down_0": 0.4,
+    "whistle_up_0": 0.4,
+    "whistle_up_1": 0.4,
+    "whistle_up_2": 0.4,
+    "whoosh_0": 0.4,
+    "whoosh_1": 0.4,
+    "whoosh_2": 0.4,
+    "dclick_0": 0.45
+  },
+  "transition": {
+    "type": "cut",
+    "sfx": "dclick_0",
+    "lead_frames": 0,
+    "duck": 0.08,
+    "fade_in": 0.04,
+    "vol": 0.45,
+    "ref": "jYnfMDZ-bxU.mp4@45.00"
+  },
+  "end_card": {
+    "dur": 0.77
+  },
+  "title_color2": [
+    255,
+    45,
+    45
+  ],
+  "name": "mwobom-rescue-top5",
+  "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/rescue5/build/src.mp4",
+  "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/mwobom-rescue-top5.mp4",
+  "bgm_vol": 0.45,
+  "orig_vol": 0.7,
+  "genre": "an",
+  "rank_row": 56,
+  "title": [
+    "죽을 뻔한 동물을 구해 주면?",
+    "구조된 동물 TOP 5"
+  ],
+  "hook": "1등, 종이봉투 속 아기의 정체는?",
+  "credit": "원본: @pawsandpagesofficial 외 3명(틱톡)",
+  "plan_id": "2026-12-09-touching-animal-rescue-top5",
+  "rank": {
+    "labels": [
+      "길에서 주운 아기 미어캣",
+      "물살 속 아기 고양이",
+      "홍수 지붕 위 강아지",
+      "도랑에 빠진 아기 말",
+      "벽 틈에 낀 아기 고양이"
+    ]
+  },
+  "src_build": "an_rescue5.py (scratchpad today/rescue5)",
+  "source_urls": {
+    "5 pawsandpagesofficial (2.3-16.633s)": "https://www.tiktok.com/@pawsandpagesofficial/video/7713739418397347111",
+    "4·3 shelley9971 (16.633-31.0s)": "https://www.tiktok.com/@shelley9971/video/7684223948975885581",
+    "2 lujina778 (0-2.3s, 31.0-44.8s)": "https://www.tiktok.com/@lujina778/video/7533260205090475319",
+    "1 russochristopher (44.8-67.0s)": "https://www.tiktok.com/@russochristopher/video/7716502432238341407"
+  },
+  "segments": [
+    {
+      "src": [
+        0,
+        2.3
+      ],
+      "subs": [
+        [
+          0.1,
+          2.1,
+          "물살에 휩쓸리기 직전",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @lujina778 (틱톡)",
+      "rank_hide": true
+    },
+    {
+      "src": [
+        2.3,
+        9.2
+      ],
+      "subs": [
+        [
+          2.4,
+          4.53,
+          "#5 벽 틈에 낀 아기 고양이",
+          {
+            "style": "narr"
+          }
+        ],
+        [
+          4.63,
+          6.77,
+          "혼자서는 못 빠져나와요",
+          {
+            "style": "narr"
+          }
+        ],
+        [
+          6.87,
+          9,
+          "목이 쉬도록 울어요",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @pawsandpagesofficial (틱톡)",
+      "rank": 5
+    },
+    {
+      "src": [
+        9.2,
+        11.633
+      ],
+      "subs": [
+        [
+          9.3,
+          11.43,
+          "드디어 틈 밖으로 엉금엉금",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 485,
+      "credit": "원본: @pawsandpagesofficial (틱톡)",
+      "rank": 5,
+      "line_y": 485,
+      "sub_y": 355
+    },
+    {
+      "src": [
+        11.633,
+        16.633
+      ],
+      "subs": [
+        [
+          11.73,
+          14.03,
+          "손바닥에 올려 주니",
+          {
+            "style": "narr"
+          }
+        ],
+        [
+          14.13,
+          16.43,
+          "그제야 스르르 잠들어요",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @pawsandpagesofficial (틱톡)",
+      "rank": 5
+    },
+    {
+      "src": [
+        16.633,
+        20.433
+      ],
+      "subs": [
+        [
+          16.73,
+          18.43,
+          "#4 도랑에 빠진 아기 말",
+          {
+            "style": "narr"
+          }
+        ],
+        [
+          18.53,
+          20.23,
+          "장화도 벗고 손을 뻗어요",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 485,
+      "credit": "원본: @shelley9971 (틱톡)",
+      "rank": 4,
+      "line_y": 485,
+      "sub_y": 355
+    },
+    {
+      "src": [
+        20.433,
+        24.533
+      ],
+      "subs": [
+        [
+          20.53,
+          22.38,
+          "온몸으로 끌어안아서",
+          {
+            "style": "narr"
+          }
+        ],
+        [
+          22.48,
+          24.33,
+          "드디어 땅 위로!",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @shelley9971 (틱톡)",
+      "rank": 4
+    },
+    {
+      "src": [
+        24.533,
+        26.8
+      ],
+      "subs": [
+        [
+          24.63,
+          25.57,
+          "#3 홍수에 갇힌 강아지",
+          {
+            "style": "narr"
+          }
+        ],
+        [
+          25.67,
+          26.6,
+          "지붕 위에서 떨고 있어요",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @shelley9971 (틱톡)",
+      "rank": 3
+    },
+    {
+      "src": [
+        26.8,
+        31
+      ],
+      "subs": [
+        [
+          26.9,
+          28.8,
+          "가슴까지 물에 잠긴 채",
+          {
+            "style": "narr"
+          }
+        ],
+        [
+          28.9,
+          30.8,
+          "번쩍 안아서 구조!",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @shelley9971 (틱톡)",
+      "rank": 3
+    },
+    {
+      "src": [
+        31,
+        35
+      ],
+      "subs": [
+        [
+          31.1,
+          32.9,
+          "#2 거센 물살 속 아기 고양이",
+          {
+            "style": "narr"
+          }
+        ],
+        [
+          33,
+          34.8,
+          "기둥에 겨우 매달려 있어요",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @lujina778 (틱톡)",
+      "rank": 2
+    },
+    {
+      "src": [
+        35,
+        38.6
+      ],
+      "subs": [
+        [
+          35.1,
+          36.7,
+          "손을 뻗어서",
+          {
+            "style": "narr"
+          }
+        ],
+        [
+          36.8,
+          38.4,
+          "목덜미를 꽉!",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @lujina778 (틱톡)",
+      "rank": 2
+    },
+    {
+      "src": [
+        38.6,
+        41.8
+      ],
+      "subs": [
+        [
+          38.7,
+          41.6,
+          "물 밖으로 건져 냈어요",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @lujina778 (틱톡)",
+      "rank": 2
+    },
+    {
+      "src": [
+        41.8,
+        44.8
+      ],
+      "subs": [
+        [
+          41.9,
+          44.6,
+          "보송보송 마른 뒤 모습",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @lujina778 (틱톡)",
+      "rank": 2
+    },
+    {
+      "src": [
+        44.8,
+        51.4
+      ],
+      "subs": [
+        [
+          44.9,
+          48,
+          "#1 길가에서 발견한 갓난 생명",
+          {
+            "style": "narr"
+          }
+        ],
+        [
+          48.1,
+          51.2,
+          "종이봉투에 조심조심 담아요",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @russochristopher (틱톡)",
+      "rank": 1
+    },
+    {
+      "src": [
+        51.4,
+        55.3
+      ],
+      "subs": [
+        [
+          51.5,
+          55.1,
+          "젖병으로 우유를 먹이고",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @russochristopher (틱톡)",
+      "rank": 1
+    },
+    {
+      "src": [
+        55.3,
+        58.2
+      ],
+      "subs": [
+        [
+          55.4,
+          58,
+          "알고 보니 아기 미어캣!",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @russochristopher (틱톡)",
+      "rank": 1
+    },
+    {
+      "src": [
+        58.2,
+        61.1
+      ],
+      "subs": [
+        [
+          58.3,
+          60.9,
+          "이제 혼자 일어서요",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @russochristopher (틱톡)",
+      "rank": 1
+    },
+    {
+      "src": [
+        61.1,
+        64
+      ],
+      "subs": [
+        [
+          61.2,
+          63.8,
+          "아빠 코를 콕콕",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 800,
+      "credit": "원본: @russochristopher (틱톡)",
+      "rank": 1
+    },
+    {
+      "src": [
+        64,
+        67
+      ],
+      "subs": [
+        [
+          64.1,
+          65.4,
+          "이제는 우리 가족",
+          {
+            "style": "narr"
+          }
+        ],
+        [
+          65.5,
+          66.8,
+          "너라면 구했을까?",
+          {
+            "style": "narry"
+          }
+        ]
+      ],
+      "chunks": [],
+      "narr_y": 1700,
+      "credit": "원본: @russochristopher (틱톡)",
+      "rank": 1
+    }
+  ],
+  "bgm": "assets/bgm-qkthr.mp3",
+  "bgm_in": 2.3,
+  "bgm_duck": {
+    "db": -9,
+    "thr": -36
+  },
+  "bgm_credit": "Aphex Twin - QKThr",
+  "bgm_why": "기획안 지정곡: 느린 오르골·피아노가 아찔한 구조 순간의 긴장과 구조 뒤 안도에 맞는다. 처음 3초는 원본 소리만, 그 뒤 작게 깐다.",
+  "must_show": [],
+  "must_show_why": "TOP5 구조 모음이라 한 가지 정답·이름표 화면이 없다.",
+  "no_person_ok": "동물 구조 TOP5 모음이라 동물이 주인공(사람은 손·뒷모습)",
+  "fun": {
+    "why": "이건 죽을 뻔한 아기 동물이 낯선 사람 손에 구해져 안심하는 순간이 연달아 나와 뭉클하기 때문에 끝까지 보게 된다",
+    "hook": "물살에 휩쓸리기 직전 고양이에게 손이 닿는 순간을 먼저 보여 주고, 1등 종이봉투 속 아기의 정체를 궁금하게 한다",
+    "moments": [
+      [
+        0.5,
+        "물살 속 기둥에 매달린 고양이에게 손이 닿음(2위 미리보기)",
+        "놀람"
+      ],
+      [
+        14.1,
+        "울던 아기 고양이가 손바닥 위에서 스르르 잠듦",
+        "감동"
+      ],
+      [
+        22.4,
+        "맨발의 여자가 도랑 속 망아지를 끌어안아 올림",
+        "감동"
+      ],
+      [
+        36.8,
+        "물살 속 고양이 목덜미를 잡아 건져 올림",
+        "놀람"
+      ],
+      [
+        56.3,
+        "종이봉투 속 갓난 생명이 미어캣이었다",
+        "반전"
+      ]
+    ],
+    "no_answer": "ranking compilation (TOP5 구조 순위 모음), no single answer line"
+  },
+  "title_band": 360
+}

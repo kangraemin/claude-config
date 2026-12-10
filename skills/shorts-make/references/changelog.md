@@ -1,5 +1,25 @@
 # 스킬 변경 기록
 
+## 2026-12-10 (밤) skillopt 2차 — 표준 방식·전후 측정·재발 방지
+- 사용자 12/10 "ffmpeg 고수들이 제일 많이 쓰는 방법 도입해", "전 후 비교효과확실히측정해", "내가지적한것들두번다시발생안하는지 확인해", "테스트코드도 존나써".
+- std_av.py 새로 만듦: 2-pass loudnorm 마감(-14 LUFS·-1.5 dBTP), sidechaincompress 덕킹, blur pad, 2초 미만 컷 자동 보정(장면 경계 안), 끝 말 늘리기(demucs 목소리), scdet·PySceneDetect·black/freeze/silencedetect·SSIM/VMAF 측정.
+- make_short.py: 표준 마감을 소리 맞춤(level_out)·end_fade 뒤 맨 끝으로 옮김(앞에 두면 다시 인코딩돼 -14.7 LUFS·faststart 풀림).
+- std_av.detect: 파일 끝까지 이어진 멈춤·무음을 세지 않던 버그를 고침.
+- qa_short: 연예인 순위 컷 평균 상한 3.2초(12/01 참고)를 하한 2초로 바꿈(사용자 12/10 "컷단위가 짧아", "최소 2초"). our-format·variations의 짧게 쪼개기 규칙도 고침.
+- req_checks: key_moment_fail(원본 설정·반전 순간 빠짐, 50 undercover), bgm_want_fail(편에 지정한 곡, 17 cm6), context의 대사 편 판정(사전형 자막 style), sub_items 사전형 4번째 칸.
+- 시험: test_gate 364개, test_std_av 48개, test_video_checks 25개(lavfi 합성 영상) 전부 통과.
+- 공식 문서 링크: references/std-methods.md.
+- 전후 측정 중 찾아 고친 것(12/11 새벽):
+  - std_av.loudnorm_2pass: 피크 때문에 linear가 dynamic으로 떨어져 nm22가 -16.0 LUFS로 나옴 → alimiter로 피크를 먼저 누르고 다시 잰 뒤 linear(최대 3번). nm22 -16.0 → -14.7.
+  - req_checks.BGM_NONE: 사용자가 배경음악을 빼라고 한 편(46 mwobom-rescue "bgm빼버려"). 곡이 붙으면 bgm_want가 실패. mix_check도 이 편은 원본 음악 비율과 상관없이 배경음악 끔을 받는다(사용자 지시라서, 다른 편 기준은 그대로).
+  - req_checks.music_overlap: cues.json 없는 옛 렌더는 건너뛰던 것을 make_short 규칙으로 컷 시각·배경음악 끔을 다시 계산해 본다(건너뛰기 = 통과였던 구멍).
+  - sub_face.fix: 얼굴을 피하려고 자막을 쇼츠 아래 UI 자리(y 1248 아래)로 보내 gate ui_zone에 다시 걸리던 왕복을 고침. 턱 아래(UI 위까지) → 얼굴 위 → 제목 띠 밑 순서(pick_y).
+  - std_av.ensure_segments: 짧은 컷을 늘릴 때 원본 장면 경계를 넘겨 다음 장면 0.5초 조각이 새던 것(husky) → PySceneDetect 경계를 fix_short_segments에 넘김.
+  - req_checks.frame_size_fail 새로 만듦: 구간마다 영상 칸 크기·위치(video_h·video_y·view·fit·crop.h)를 다르게 주면 실패. nm22 옛 판 9·35와 after 첫 렌더(구간별 video_h 580~884)가 걸림 → 한 칸 900으로 다시 렌더.
+  - 서브에이전트 재검토 반영: music_overlap이 못 재면(원본 없음·분석 실패·카드 구간) 통과하던 것을 실패로, finalize가 결과 음량이 목표 ±1 LUFS 밖이면 형식 실패로 적음, frame_size에서 still 구간 제외.
+  - 남은 것(이번에 안 고침): ensure_segments가 구간별 source 편은 장면 경계를 못 넘김, sub_face Vision 실패 시 YuNet만으로 판정, music_overlap 규칙이 make_short와 이중 구현.
+  - gate: sub_face 출력이 비면 IndexError로 멈추던 것을 실패로 적음. review.json 이름 안내를 '<영상.mp4>.review.json'으로 분명히.
+
 ## 2026-12-01
 - 스킬 만들기 도구로 다시 만듦. 4단계(원본 찾기 근거 → 편집 → 화면·자막 검사 → 효과음 검사) + 매일 학습.
 - 효과음: 파일 앞 무음(최대 1.7초)이 뜬금없음의 원인이었다 → 잘라 둠, qa_short.py가 60ms 넘으면 실패.
@@ -224,3 +244,16 @@
 - make_short.py: 구간 `card`(검은 글자 카드, 그 동안 배경음악 끔)·`still`(사진 끼우기)·`freeze`+`gray`(정지·흑백)·`flash`(흰 번쩍), 편 `bgm_resume`(카드 뒤 곡 위치), 자막 스타일 `card`·`aside`·`note`, cues.json `breaks`·`card_spans`.
 - gate.py break_fail(카드 1.0~2.5초·사진 0.8~3.2초·정지 0.4~1.0초·번쩍 0.15~0.4초·카드 글자·카드 2개까지·O 길이 10~40초), black_fail은 카드 구간을 뺀다. test_gate.py 13건 추가.
 - 시험 렌더(VIAvrRg-u5c 655~672초)로 고친 것: `\n` 카드 글자가 sub_png에서 죽던 것, 카드 뒤 음악 재진입이 ffmpeg 멈춤(이은 곡을 먼저 wav로), 흰 번쩍 조각이 yuv444p라 그 뒤 제목이 사라지던 것(fade 뒤 format=yuv420p).
+
+## 2026-12-10 매일 학습
+- 근거: 쇼츠 레포 `trend/2026-12-10/learned.md`(https://youtube.com/shorts/4wj5FmB3ElU , https://youtube.com/shorts/Y6HZywCAgsc , https://youtube.com/shorts/IsFkKUaEjUE 등 10편).
+- scripts/daily_trend.py: yt-dlp 해시태그 목록이 view_count를 안 줘(전부 None) 0편이 나왔다. 조회수가 없으면 꼬리표별 목록 순서로 돌려 가며 후보를 뽑고, 상세는 6개 동시에 받아 하루 조회수로 줄 세운다. 다시 돌려 10편.
+- our-format.md '3일 연속 확인된 틀'에 "끝 해골 💀"를 올렸다(12/04·06·10, 6편).
+- format-bank: 반복+어긋남 28, 반응 얼굴 18, 고정 문구 18, 해골 6, 새 틀 2개(착각 들킴 별표 속마음·전후 변신, 하루 관찰).
+- 3단계: 기획안 `2026-12-10-idol-youngji-sakura-resign`(포맷 M, 지구오락실2 ypXggT_y9ys 1063~1170초)을 올렸다. moments 8개·전체 1196초 훑음 기록.
+
+## 2026-12-10 사이트 수정 요청 34~53 반영(사용자 "그것들 보고 스킬부터수정해")
+- 원문·원인·검사 표: references/fix-requests-1210.md. SKILL.md '사이트 수정 요청 36~53 규칙' 절.
+- req_checks.py 새 검사 7개: seg_min_fail(장면 2초), rank_people_fail(kp 순위 4개 이하·춤 순위 10초), people_cut_fail(kp·춤 편 양옆 잘림, YOLO), ai_source_fail(ai_check), who_word_fail(who_check), context_fail(대사 편 상황 한 줄), food_photo_fail(음식 순위 사진).
+- sfx_fail: 웃음·지퍼·치솟는 소리 가족(laugh·giggle·snicker·chuckle·zip·riser·glide·boing) 전 편 금지. SKILL.md·our-format.md·kr-foreign-clips.md의 띠용·슬라이드 휘슬·웃음소리 권장 줄을 지웠다.
+- gate.py break_fail 사진 컷 0.8→2.0초 하한. test_gate.py 예 24개 추가·옛 1.3초 통과 예를 2.4초로 바꿈. 전부 통과.

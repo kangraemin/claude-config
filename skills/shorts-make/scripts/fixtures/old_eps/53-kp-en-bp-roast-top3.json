@@ -1,0 +1,713 @@
+{
+ "lang": "en",
+ "voice_color": [
+  255,
+  255,
+  255
+ ],
+ "layout": "rankfull",
+ "sfx": {
+  "boing_0": "assets/sfx/norm/boing_0.wav",
+  "boing_1": "assets/sfx/norm/boing_1.wav",
+  "boing_2": "assets/sfx/norm/boing_2.wav",
+  "chomp_0": "assets/sfx/norm/chomp_0.wav",
+  "chomp_1": "assets/sfx/norm/chomp_1.wav",
+  "chomp_2": "assets/sfx/norm/chomp_2.wav",
+  "crunch_0": "assets/sfx/norm/crunch_0.wav",
+  "crunch_1": "assets/sfx/norm/crunch_1.wav",
+  "crunch_2": "assets/sfx/norm/crunch_2.wav",
+  "ding_0": "assets/sfx/norm/ding_0.wav",
+  "ding_1": "assets/sfx/norm/ding_1.wav",
+  "ding_2": "assets/sfx/norm/ding_2.wav",
+  "giggle_0": "assets/sfx/norm/giggle_0.wav",
+  "giggle_1": "assets/sfx/norm/giggle_1.wav",
+  "giggle_2": "assets/sfx/norm/giggle_2.wav",
+  "gulp_0": "assets/sfx/norm/gulp_0.wav",
+  "gulp_1": "assets/sfx/norm/gulp_1.wav",
+  "gulp_2": "assets/sfx/norm/gulp_2.wav",
+  "laugh_0": "assets/sfx/norm/laugh_0.wav",
+  "laugh_1": "assets/sfx/norm/laugh_1.wav",
+  "laugh_2": "assets/sfx/norm/laugh_2.wav",
+  "nom_0": "assets/sfx/norm/nom_0.wav",
+  "pop_0": "assets/sfx/norm/pop_0.wav",
+  "pop_1": "assets/sfx/norm/pop_1.wav",
+  "pop_2": "assets/sfx/norm/pop_2.wav",
+  "scratch_0": "assets/sfx/norm/scratch_0.wav",
+  "scratch_1": "assets/sfx/norm/scratch_1.wav",
+  "scratch_2": "assets/sfx/norm/scratch_2.wav",
+  "sparkle_0": "assets/sfx/norm/sparkle_0.wav",
+  "sparkle_1": "assets/sfx/norm/sparkle_1.wav",
+  "teemo_0": "assets/sfx/norm/teemo_0.wav",
+  "whistle_down_0": "assets/sfx/norm/whistle_down_0.wav",
+  "whistle_up_0": "assets/sfx/norm/whistle_up_0.wav",
+  "whistle_up_1": "assets/sfx/norm/whistle_up_1.wav",
+  "whistle_up_2": "assets/sfx/norm/whistle_up_2.wav",
+  "whoosh_0": "assets/sfx/norm/whoosh_0.wav",
+  "whoosh_1": "assets/sfx/norm/whoosh_1.wav",
+  "whoosh_2": "assets/sfx/norm/whoosh_2.wav",
+  "drumroll_0": "assets/sfx/norm/drumroll_0.wav",
+  "thud_ref_0": "assets/sfx/norm/thud_ref_0.wav"
+ },
+ "sfx_vol": {
+  "boing_0": 0.38,
+  "boing_1": 0.38,
+  "boing_2": 0.38,
+  "chomp_0": 0.38,
+  "chomp_1": 0.38,
+  "chomp_2": 0.38,
+  "crunch_0": 0.38,
+  "crunch_1": 0.38,
+  "crunch_2": 0.38,
+  "ding_0": 0.38,
+  "ding_1": 0.38,
+  "ding_2": 0.38,
+  "giggle_0": 0.38,
+  "giggle_1": 0.38,
+  "giggle_2": 0.38,
+  "gulp_0": 0.38,
+  "gulp_1": 0.38,
+  "gulp_2": 0.38,
+  "laugh_0": 0.38,
+  "laugh_1": 0.38,
+  "laugh_2": 0.38,
+  "nom_0": 0.38,
+  "pop_0": 0.38,
+  "pop_1": 0.38,
+  "pop_2": 0.38,
+  "scratch_0": 0.38,
+  "scratch_1": 0.38,
+  "scratch_2": 0.38,
+  "sparkle_0": 0.38,
+  "sparkle_1": 0.38,
+  "teemo_0": 0.38,
+  "whistle_down_0": 0.38,
+  "whistle_up_0": 0.38,
+  "whistle_up_1": 0.38,
+  "whistle_up_2": 0.38,
+  "whoosh_0": 0.38,
+  "whoosh_1": 0.38,
+  "whoosh_2": 0.38,
+  "drumroll_0": 0.38,
+  "thud_ref_0": 0.38
+ },
+ "transition": {
+  "type": "cut",
+  "sfx": "thud_ref_0",
+  "lead_frames": 2,
+  "duck": 0.25,
+  "ref": "BLcnQ3D0qyY@3.517 (돼지감자 컷 퍽, ref_sfx_match 1위 gulp_1.wav@1.510 점수 0.16)"
+ },
+ "title_color2": [
+  255,
+  45,
+  45
+ ],
+ "genre": "kp",
+ "top": 560,
+ "line_y": 508,
+ "name": "kp-en-bp-roast-top3",
+ "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/bpquiz3/src.mp4",
+ "out": "/Users/ram/programming/vibecoding/쇼츠/media/out/kp-en-bp-roast-top3.mp4",
+ "title": [
+  "BLACKPINK Roasts",
+  "Each Other TOP3"
+ ],
+ "credit": "Source: Still Watching Netflix (YouTube)",
+ "rank": {
+  "labels": [
+   "Jisoo: Snorlax",
+   "Jennie: \"I'm student\"",
+   "Rosé & Lisa: die young"
+  ]
+ },
+ "hook": "They expose each other",
+ "orig_vol": 1,
+ "identity_note": "Official Netflix upload (Still Watching Netflix, BLACKPINK: Light Up the Sky promo); members introduce themselves by name at 0:10-0:14, and vote counts (+3/+2) appear over each member on screen",
+ "must_show": [
+  [
+   51.7,
+   53.3,
+   "+2 votes each for Rosé and Lisa"
+  ],
+  [
+   362.6,
+   363.9,
+   "+3 votes over Jisoo for sleeping all day"
+  ]
+ ],
+ "must_show_why": "3위 석기시대 투표(+2 로제·리사)와 1위 하루 종일 잘 사람 투표(+3 지수) 화면을 넣는다. 2위 흥정은 지수가 제니 흥정 대사를 폭로하는 말로 보여 준다",
+ "source_urls": {
+  "video": "https://www.youtube.com/watch?v=Pq8dyZyxS_k",
+  "evidence": "Still Watching Netflix 공식 업로드 769만 회. 2차 판정(12/09) 탈락 뒤 멤버마다 놀림받는 사람이 다르게 다시 짬: 3위 석기시대 못 버틸 사람(로제·리사 +2, 'We might die young'), 2위 흥정(제니 'Too expensive. I am a student.' → 지수가 'Can I take this for free, then?' 폭로), 1위 하루 종일 잘 사람(지수 +3, 리사 탓 → 'You're like Snorlax'). 자막은 원본 공식 영어 자막 문장 그대로(제니 영어 대사는 들리는 그대로)"
+ },
+ "segments": [
+  {
+   "rank": 3,
+   "cx": 0.5,
+   "box": [
+    0.56,
+    0,
+    0.908,
+    0.78
+   ],
+   "src": [
+    51.6,
+    53.4
+   ],
+   "subs": [
+    [
+     51.6,
+     52.6,
+     "Is it me?",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     52.6,
+     53.4,
+     "It's me, right?",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 3,
+   "cx": 0.5,
+   "box": [
+    0.245,
+    0,
+    0.593,
+    0.78
+   ],
+   "src": [
+    53.4,
+    55.9
+   ],
+   "subs": [
+    [
+     53.4,
+     54.6,
+     "Two of us picked Lisa,",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     54.6,
+     55.9,
+     "and the other two picked me.",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 3,
+   "cx": 0.5,
+   "box": [
+    0.275,
+    0,
+    0.623,
+    0.78
+   ],
+   "src": [
+    55.9,
+    57.4
+   ],
+   "subs": [
+    [
+     55.9,
+     56.6,
+     "Really?",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     56.6,
+     57.4,
+     "Oh, the youngest ones.",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 3,
+   "cx": 0.5,
+   "box": [
+    0.545,
+    0,
+    0.893,
+    0.78
+   ],
+   "src": [
+    57.4,
+    60.9
+   ],
+   "subs": [
+    [
+     57.4,
+     58.6,
+     "Not us.",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     58.6,
+     59.9,
+     "We can't keep up.",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     59.9,
+     60.9,
+     "We might die young.",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.285,
+    0,
+    0.633,
+    0.78
+   ],
+   "src": [
+    213.22,
+    214.9
+   ],
+   "subs": [
+    [
+     213.22,
+     214.9,
+     "Sometimes I pretend I don't speak the language.",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.305,
+    0,
+    0.653,
+    0.78
+   ],
+   "src": [
+    214.9,
+    216.5
+   ],
+   "subs": [],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.245,
+    0,
+    0.593,
+    0.78
+   ],
+   "src": [
+    216.5,
+    219.3
+   ],
+   "subs": [
+    [
+     216.5,
+     218.1,
+     "Like, \"Oh, too expensive.\"",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     218.1,
+     219.3,
+     "\"I'm student.\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.245,
+    0,
+    0.593,
+    0.78
+   ],
+   "src": [
+    219.3,
+    221.5
+   ],
+   "subs": [
+    [
+     219.3,
+     221.5,
+     "Like when we went to a flea market.",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.225,
+    0,
+    0.573,
+    0.78
+   ],
+   "src": [
+    221.5,
+    223.9
+   ],
+   "subs": [
+    [
+     221.5,
+     223.9,
+     "When Jennie can't get a discount,",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.325,
+    0,
+    0.673,
+    0.78
+   ],
+   "src": [
+    223.9,
+    228.3
+   ],
+   "subs": [
+    [
+     223.9,
+     228.3,
+     "she says, \"Can I just have it for free, then?\"",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.245,
+    0,
+    0.593,
+    0.78
+   ],
+   "src": [
+    228.3,
+    229.9
+   ],
+   "subs": [],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 2,
+   "cx": 0.5,
+   "box": [
+    0.295,
+    0,
+    0.643,
+    0.78
+   ],
+   "src": [
+    229.9,
+    233.16
+   ],
+   "subs": [
+    [
+     229.9,
+     231.7,
+     "I thought that was so cool.",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     231.7,
+     233.16,
+     "I can't do that, surprisingly.",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.033,
+    0,
+    0.381,
+    0.78
+   ],
+   "src": [
+    362.57,
+    363.95
+   ],
+   "subs": [
+    [
+     362.57,
+     363.95,
+     "Who's most likely to sleep all day?",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.033,
+    0,
+    0.381,
+    0.78
+   ],
+   "src": [
+    363.95,
+    365.7
+   ],
+   "subs": [
+    [
+     363.95,
+     365.7,
+     "She looks shocked.",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.033,
+    0,
+    0.381,
+    0.78
+   ],
+   "src": [
+    365.7,
+    368.87
+   ],
+   "subs": [
+    [
+     365.7,
+     367.2,
+     "I was gonna pick myself too.",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     367.2,
+     368.87,
+     "But Lisa can sleep anywhere.",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.235,
+    0,
+    0.583,
+    0.78
+   ],
+   "src": [
+    368.87,
+    369.74
+   ],
+   "subs": [
+    [
+     368.87,
+     369.74,
+     "Me?",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572
+  },
+  {
+   "rank": 1,
+   "cx": 0.5,
+   "box": [
+    0.033,
+    0,
+    0.381,
+    0.78
+   ],
+   "src": [
+    369.74,
+    372.85
+   ],
+   "subs": [
+    [
+     369.74,
+     371.0,
+     "Be honest!",
+     {
+      "style": "line"
+     }
+    ],
+    [
+     371.0,
+     372.85,
+     "You're basically Snorlax.",
+     {
+      "style": "line"
+     }
+    ]
+   ],
+   "sfx": [],
+   "frame_lock": true,
+   "rank_y": 572,
+   "fade_out": 1.5
+  }
+ ],
+ "fun": {
+  "why": "이건 네 멤버가 돌아가며 서로를 찍고 폭로하는(막내 둘은 '석기시대면 일찍 죽을 듯', 제니는 지수가 '공짜로 주면 안 돼요?' 흥정을 폭로, 지수는 리사 탓하다 'Snorlax'로 역공) 반전 때문에 재밌다",
+  "hook": "0초에 로제·리사 머리 위 +2 표가 뜨고 로제가 'Is it me?' 하며 놀람",
+  "no_answer": "순위 모음 편이라 마지막은 1위 지수가 'You're basically Snorlax' 소리를 듣는 장면으로 끝낸다",
+  "moments": [
+   [
+    0.2,
+    "+2 over Rosé & Lisa, Rosé 'Is it me?'",
+    "reveal"
+   ],
+   [
+    8.3,
+    "We might die young",
+    "punch"
+   ],
+   [
+    14.2,
+    "Jennie pleading 'Too expensive. I am a student.'",
+    "act"
+   ],
+   [
+    20.0,
+    "'Can I just have it for free, then?'",
+    "exposed"
+   ],
+   [
+    27.8,
+    "I can't do that, surprisingly.",
+    "twist"
+   ],
+   [
+    29.3,
+    "+3 Jisoo sleeping all day",
+    "reveal"
+   ],
+   [
+    33.9,
+    "But Lisa can sleep anywhere / Me?",
+    "deflect"
+   ],
+   [
+    37.7,
+    "You're basically Snorlax",
+    "busted"
+   ]
+  ]
+ },
+ "rank_plate": "lines",
+ "rank_y": 572,
+ "rank_row": 60,
+ "rank_plate_alpha": 200,
+ "title_band": 455,
+ "credit_y": 405,
+ "credit_y_fixed": true
+}

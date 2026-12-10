@@ -1,0 +1,391 @@
+{
+ "format": "결말 먼저 보여 주기(cm6 시험): [긴장 컷 2~3초] → [같은 원본 마지막 장면 정지 1.5초 + 삐] → [어떻게 됐는지 5초 이상], 렌더러 copy_chiangmai.py(draw 칸에 Codex 선화 대신 원본 정지 프레임)",
+ "source_urls": {
+  "src": "https://www.tiktok.com/@moximoments/video/6971885827928460549",
+  "clips": [
+   {
+    "url": "https://www.tiktok.com/@moximoments/video/6971885827928460549",
+    "who": "moximoments",
+    "views": 27100000,
+    "dl": 0,
+    "what": "오믈렛 팬 뒤집기 실패, 바닥에 쏟음"
+   },
+   {
+    "url": "https://www.tiktok.com/@keonrb/video/6933750518154136838",
+    "who": "keonrb",
+    "views": 10400000,
+    "dl": 0,
+    "what": "물웅덩이 점프하다 미끄러져 철퍼덕, 바로 일어남"
+   },
+   {
+    "url": "https://www.tiktok.com/@maura.lifts12/video/7711111103643684129",
+    "who": "maura.lifts12",
+    "views": 1600000,
+    "dl": 0,
+    "what": "역도 머리 위 바벨이 뒤로 떨어지고 주저앉음, 다침 없음"
+   }
+  ],
+  "who": "moximoments, keonrb, maura.lifts12",
+  "views": 27100000,
+  "dl": "yes",
+  "reference": "https://youtube.com/shorts/KJ6JJvTCknc",
+  "why": "말 없이 결과가 한눈에 보이는 실수 3개(음식·몸개그·운동), 다친 장면 없음",
+  "evidence": "참고(핫픽스 죽을 뻔한 순간)는 사고 직전 아찔함이라 다친 장면 위험이 커서 같은 결의 '우당탕 실수'로 바꿈. 틱톡 공개·다운로드 허용(dl=0)·100만 회 이상만",
+  "video": "https://www.tiktok.com/@moximoments/video/6971885827928460549"
+ },
+ "work": "/private/tmp/claude-502/s/045020791088/scratchpad/today/cm6",
+ "src": "src3.mp4",
+ "out": "cm6-result-first-fails.mp4",
+ "title": [
+  "결말부터 보여 드림",
+  "어쩌다 이렇게 됐을까"
+ ],
+ "bgm": "episodes/assets/bgm-qkthr.mp3",
+ "bgm_db": -12,
+ "bgm_credit": "Aphex Twin - QKThr (참고 채널과 같은 곡)",
+ "draw_hit": "beep_0@0",
+ "draw_hit_off": 0,
+ "segments": [
+  {
+   "type": "draw",
+   "at": 6.35,
+   "crop_y": 650,
+   "img": "f1.png",
+   "dur": 1.5,
+   "scene": "오믈렛 원본 결과(팬과 오믈렛이 바닥에 떨어진 순간) 정지, 0초 결말 먼저",
+   "subs": [
+    [
+     0,
+     1.5,
+     "(이 상황, 어쩌다?)",
+     "narr",
+     {
+      "pop": false
+     }
+    ]
+   ],
+   "sfx": [
+    [
+     "beep_0@0",
+     0,
+     "첫 결말 정지 화면 삐"
+    ]
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    29.68,
+    30.16
+   ],
+   "crop_y": 200,
+   "subs": [],
+   "sfx": [
+    [
+     "scratch_0",
+     0,
+     "되감기 시작, 빠른 역재생"
+    ]
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    3,
+    5.6
+   ],
+   "crop_y": 200,
+   "subs": [
+    [
+     0.05,
+     2.5,
+     "(오늘은 멋지게 뒤집는다)",
+     "narr",
+     {
+      "pop": false
+     }
+    ]
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    5.6,
+    6.5
+   ],
+   "crop_y": 200,
+   "subs": [
+    [
+     0.05,
+     0.9,
+     "(주말 브런치 끝)",
+     "narr",
+     {
+      "pop": false
+     }
+    ]
+   ]
+  },
+  {
+   "type": "draw",
+   "at": 13.03,
+   "crop_y": 720,
+   "img": "f2.png",
+   "dur": 1.5,
+   "scene": "물웅덩이 원본 결과(물에 대자로 누운 남자) 정지, 결말 먼저",
+   "subs": [
+    [
+     0,
+     1.5,
+     "(여긴 얕을 줄 알았지)",
+     "narr",
+     {
+      "pop": false
+     }
+    ]
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    30.17,
+    30.66
+   ],
+   "crop_y": 360,
+   "subs": [],
+   "sfx": [
+    [
+     "scratch_0",
+     0,
+     "되감기 시작, 빠른 역재생"
+    ]
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    9.9,
+    11.63
+   ],
+   "crop_y": 0,
+   "subs": [
+    [
+     0.05,
+     1.7,
+     "(점프 한 번이면 되지)",
+     "narr",
+     {
+      "pop": false
+     }
+    ]
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    11.63,
+    12.75
+   ],
+   "crop_y": 0,
+   "subs": []
+  },
+  {
+   "type": "real",
+   "src": [
+    12.75,
+    13.6
+   ],
+   "crop_y": 720,
+   "subs": []
+  },
+  {
+   "type": "draw",
+   "at": 24.45,
+   "crop_y": 500,
+   "img": "f3b.png",
+   "dur": 1.5,
+   "scene": "역도 원본에서 바벨이 선수를 덮친 것처럼 보이는 순간 정지, 결말 먼저",
+   "subs": [
+    [
+     0,
+     1.5,
+     "(오늘 기록 세우는 날)",
+     "narr",
+     {
+      "pop": false
+     }
+    ]
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    30.67,
+    31.16
+   ],
+   "crop_y": 500,
+   "subs": [],
+   "sfx": [
+    [
+     "scratch_0",
+     0,
+     "되감기 시작, 빠른 역재생"
+    ]
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    21,
+    25
+   ],
+   "crop_y": 500,
+   "subs": [
+    [
+     3.3,
+     4,
+     "(바벨아 먼저 가)",
+     "narr",
+     {
+      "pop": false
+     }
+    ]
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    31.1667,
+    32.5167
+   ],
+   "crop_y": 360,
+   "subs": []
+  },
+  {
+   "type": "draw",
+   "at": 25.9,
+   "crop_y": 500,
+   "img": "f5.png",
+   "dur": 1.5,
+   "scene": "역도 원본 결과 클로즈업: 무사한 선수 얼굴 정지, 속마음",
+   "subs": [
+    [
+     0,
+     1.5,
+     "(아무도 못 봤겠지?)",
+     "narr",
+     {
+      "pop": false
+     }
+    ]
+   ]
+  },
+  {
+   "type": "real",
+   "src": [
+    32.0667,
+    32.5167
+   ],
+   "crop_y": 360,
+   "subs": []
+  }
+ ],
+ "renderer": "copy_chiangmai.py",
+ "lang": "ko",
+ "bgm_why": "참고 KJ6JJvTCknc가 QKThr 한 곡을 처음부터 끝까지 깔았다(shazamio, docs/ref-hotfix/분석.md). 원본 3개 소리는 전부 틱톡 음원(Queen 등)이라 뺐다",
+ "fun": {
+  "why": "이건 엉망이 된 결과를 먼저 보여 주고 '어쩌다 저렇게 됐지?'를 궁금하게 만든 뒤 과정을 보여 줘서 재밌다",
+  "hook": "0초부터 바닥에 떨어진 오믈렛을 멈춰 보여 주고 '이 상황, 어쩌다?' 뒤 되감기로 과정이 시작된다",
+  "moments": [
+   [
+    0.2,
+    "바닥에 떨어진 오믈렛 결말 정지",
+    "결말 먼저"
+   ],
+   [
+    1.6,
+    "빠른 되감기와 되감기 소리",
+    "궁금증"
+   ],
+   [
+    4.6,
+    "오믈렛이 팬째 바닥으로, 주말 브런치 끝",
+    "몸개그"
+   ],
+   [
+    5.5,
+    "물웅덩이에 대자로 누운 남자, 얕을 줄 알았지",
+    "결말 먼저"
+   ],
+   [
+    10.3,
+    "점프하다 미끄러져 철퍼덕",
+    "몸개그"
+   ],
+   [
+    11.2,
+    "바벨에 깔린 듯한 정지, 오늘 기록 세우는 날",
+    "긴장"
+   ],
+   [
+    16.5,
+    "바벨이 뒤로 떨어짐, 바벨아 먼저 가",
+    "반전"
+   ],
+   [
+    17.2,
+    "무사한 얼굴 클로즈업",
+    "안도"
+   ],
+   [
+    18.6,
+    "아무도 못 봤겠지? 속마음",
+    "웃음"
+   ]
+  ],
+  "answer": [
+   18.6,
+   "(아무도 못 봤겠지?)"
+  ]
+ },
+ "credit": "원본 틱톡: moximoments, keonrb, maura.lifts12",
+ "ref_bgm": {
+  "title": "Aphex Twin - QKThr",
+  "found_by": "shazamio(참고 오디오 인식 4구간 중 3구간)"
+ },
+ "arc": {
+  "기": [
+   0,
+   5.5,
+   "오믈렛: 결말 정지→되감기→과정"
+  ],
+  "승": [
+   5.5,
+   11.2,
+   "물웅덩이: 결말 정지→되감기→과정"
+  ],
+  "전": [
+   11.2,
+   17.2,
+   "역도: 깔린 듯한 정지→되감기→바벨 놓침"
+  ],
+  "결": [
+   17.2,
+   20.5,
+   "무사한 얼굴 클로즈업과 속마음"
+  ]
+ },
+ "ref_file": "/private/tmp/claude-502/s/045020791088/scratchpad/today/cm6/ref.mp4",
+ "source": "/private/tmp/claude-502/s/045020791088/scratchpad/today/cm6/raw.mp4",
+ "ref_drop": [
+  [
+   0,
+   44.1,
+   "참고(핫픽스)는 순위형 죽을 뻔한 순간 모음이고 클립 원본 대부분 못 찾음(5위만 찾음, 블랙박스라 다친 위험·말 많음). cm6는 같은 결의 틱톡 우당탕 실수 3개를 결말 먼저 포맷으로 써서 참고 화면은 이 원본에 없음"
+  ]
+ ],
+ "box_y": 470,
+ "box_h": 1200,
+ "bgm_ss": 59.55,
+ "plan_id": "2026-12-08-funny-cm6-result-first"
+}

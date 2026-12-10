@@ -76,7 +76,9 @@ def gain_to_expr(gain, expr):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('json'); ap.add_argument('--out'); a = ap.parse_args()
-    __import__('sys').path.insert(0, '/Users/ram/.claude/skills/shorts-make/scripts'); __import__('speech_snap').ensure(a.json)  # 컷은 항상 문장 끝에서(12/05)
+    __import__('sys').path.insert(0, '/Users/ram/.claude/skills/shorts-make/scripts')
+    __import__('std_av').ensure_segments(a.json)   # 12/10 짧은 컷 정리·끝 컷은 목소리 멎는 곳까지(35 "맨끝에 말이 좀 짤린다")
+    __import__('speech_snap').ensure(a.json)  # 컷은 항상 문장 끝에서(12/05)
     p = json.load(open(a.json)); out = a.out or f"media/out/{p['id']}.mp4"
     tmp = tempfile.mkdtemp(prefix='nm_')
     vy, vh = p['video_y'], p['video_h']
@@ -324,13 +326,15 @@ def main():
         ei = inputs.count('-i'); inputs += ['-i', ec.get('sfx', 'episodes/assets/sfx/ding_0.mp3')]; ms = int(acc * 1000)
         fc.append(f"[{ei}:a]aresample=44100,aformat=channel_layouts=stereo,volume={ec.get('sfx_db', 0)}dB,adelay={ms}|{ms}[ecs];{ca}[ecs]amix=inputs=2:normalize=0:duration=first[cec]")
         ca = '[cec]'; mix_rec['end_card'] = dict(t=round(acc, 2), sfx=ec.get('sfx', 'episodes/assets/sfx/ding_0.mp3'))
-    fc.append(f"{ca}{'loudnorm=I=%s:TP=-1.5:LRA=9,' % af if af else ''}alimiter=limit=0.7:level=false:attack=1:release=50[fa]")
+    fc.append(f"{ca}alimiter=limit=0.95:level=false:attack=1:release=50[fa]")   # 음량은 렌더 뒤 2-pass(std_av.finalize), 12/10
     os.makedirs(os.path.dirname(out), exist_ok=True)
     scr = os.path.join(tmp, 'fc.txt'); open(scr, 'w').write(';\n'.join(fc))
     r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', *inputs, '-/filter_complex', scr, '-map', last, '-map', '[fa]',
-                        '-t', f'{total:.3f}', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
-                        '-c:a', 'aac', '-b:a', '192k', out], capture_output=True, text=True)
+                        '-t', f'{total:.3f}', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-fps_mode', 'cfr',
+                        '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
+                        '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], capture_output=True, text=True)
     if r.returncode: raise SystemExit(r.stderr[-1500:])
+    mix_rec['std'] = __import__('std_av').finalize(out, I=float(af) if af else -14.0)
     mix_rec.setdefault('off_ratio', th)
     write(out, total, ratio, mix_rec); shutil.rmtree(tmp, ignore_errors=True); print(out, f'{total:.1f}s')
 
