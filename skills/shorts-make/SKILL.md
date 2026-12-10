@@ -43,6 +43,7 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
 - 소재를 고르기 전 "끝까지 보면 얻는 것"을 한 문장으로 쓴다. 못 쓰면 고르지 않는다.
 - 원본에 음악이 깔려 있으면 우리 배경음악을 넣지 않는다(mix_check가 막는다). 참고 쇼츠의 배경음악은 곡 이름을 찾아 **원곡**을 쓰고, 비슷한 무료곡으로 대체하지 않는다(cm1·cm2 12/06).
 - 배경음악은 `episodes/assets/bgm.json`에 license(CC BY·CC0·Public Domain)가 적힌 곡만 쓴다(12/10 Buttercup 원곡이 Content ID로 jp-baby-laugh-rank 전 세계 차단). 참고 원곡이 상업 곡이면 bgm.json의 라이선스 곡으로 바꾸고 편 JSON `ref_bgm.swap_why`에 이유를 적는다(12/10 bgmswap). gate.py bgm_fail이 막는다.
+  - 예외: 사용자가 콕 집은 곡은 bgm.json `user_order`에 원문을 적고 쓴다. 슬픔·감동(구조·보호소·재회) 편은 Wang OK 'Before Spring Ends'(사용자 12/10 "슬픈거나 감동은 이걸로 bgm써", "튀지말고 남들이 많이 쓰는 걸로", "스킬에 다 학습시켜놨더만"). 처음 듣는 무료곡으로 바꾸지 않는다.
 - 채널 분석은 같은 채널 10편 미만이면 완료라 하지 않는다(12/06 04:57 "채널분석은 최소 10개").
 - 외국어 대사 원본인데 자막이 0줄이면 안 된다. 자막 0줄이면 `src_speech_lang`을 적는다.
 
