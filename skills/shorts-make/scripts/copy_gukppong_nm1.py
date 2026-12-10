@@ -88,7 +88,9 @@ def main():
     if p.get('note'):  # 제목 띠 안 작은 한 줄(예: 쿠팡 파트너스 수수료 고지)
         nt = p['note']; draw_center(hd, nt['text'], nt['y'], tuple(nt.get('color', [170, 170, 170, 255])), nt.get('size', 30), MAXW, name='Pretendard-Medium.otf')
     if p.get('credit'):  # 12/08 사용자 "출처 정확히 적어": 제목 바로 밑·영상 칸 바로 위 가운데 한 줄(거의 불투명 흰색, 12/08 '아래는 안 보임')
-        draw_center(hd, p['credit'], p.get('credit_y', vy - 32), (255, 255, 255, 250), p.get('credit_size', 32), MAXW, name='Pretendard-Medium.otf')
+        cs = p.get('credit_sub')  # 12/10 사용자 "출처 밑에 텍스트로 ( 한국 자율주행 버스 여러분도 알고계셧나요 ? ) 뭐이런거 추가": 출처 한 줄 밑·영상 바로 위에 질문 한 줄
+        draw_center(hd, p['credit'], p.get('credit_y', vy - (84 if cs else 32)), (255, 255, 255, 250), p.get('credit_size', 32), MAXW, name='Pretendard-Medium.otf')
+        if cs: draw_center(hd, cs, vy - 34, (255, 255, 255, 255), p.get('credit_sub_size', 40), MAXW, name='Pretendard-ExtraBold.otf')
     hp = os.path.join(tmp, 'hd.png'); hd.save(hp)
     # 출력 시각 매핑
     segs, acc, mp = p['segs'], 0.0, []
