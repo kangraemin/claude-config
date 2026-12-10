@@ -964,6 +964,13 @@ def ui_zone_fail(v, ep=None, step=1.0):
         if o.returncode: return 'OCR 실행 실패(아래 UI 자리 검사): ' + o.stderr[-80:]
         res = json.loads(o.stdout)
     hits = [(round(i * step, 1), h) for i, f in enumerate(fs) for h in ui_zone_hits(res[f], ours, H, y0)[:1]]
+    cp = v[:-4] + '.cues.json'  # 12/10 원본 티셔츠 글씨 조각("EMAN"·"Val")이 우리 자막 글 일부와 겹쳐 실패로 잡힘 → 그 시각 우리 자막 상자가 실제로 UI 자리에 닿을 때만 센다
+    if hits and os.path.exists(cp):
+        subs = json.load(open(cp)).get('subs') or []
+        lim = H - UI_BOTTOM
+        def ours_low(t):
+            return any(s['a'] - 0.5 <= t <= s['b'] + 0.5 and any(b[3] > lim + 4 for b in s.get('boxes') or [[0, 0, 0, s.get('y', 0) + 40]]) for s in subs)
+        hits = [h for h in hits if ours_low(h[0])]
     if hits: return f'자막이 쇼츠 아래 UI 자리(아래 {UI_BOTTOM}px, 유튜브 공식 안전 영역)에 들어감: ' + ', '.join(f'{t}초 "{h[0][:14]}"(y {h[1]})' for t, h in hits[:4]) + f' — 자막을 y {H - UI_BOTTOM}px 위로 올린다'
 
 
