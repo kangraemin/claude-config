@@ -55,6 +55,9 @@ def lang_fail(e, lang):
         if sum(bool(re.search('[ぁ-んァ-ン]', x)) for x in t) < len(t) * .5: return '일본 채널인데 가나 글이 절반도 안 됨'
 
 
+BGM_LICENSES = ('CC BY 4.0', 'CC BY 3.0', 'CC0', 'CC0 1.0', 'Public Domain')
+
+
 def bgm_fail(e, name):
     """12/05 "모든영상이 왜 bgm이 같냐": 곡은 episodes/assets/bgm.json 목록에서 분위기로 고르고, 같은 채널 최근 3편과 같으면 실패."""
     b = e.get('bgm')
@@ -64,6 +67,8 @@ def bgm_fail(e, name):
     k = os.path.basename(b)
     if k not in pool: return f'배경음악 {k}가 bgm.json 목록에 없음(분위기·저작권 표기 없음)'
     if pool[k].get('banned'): return f'배경음악 {k}는 사용자가 쓰지 말라고 한 곡({pool[k]["banned"][:60]})'   # 12/09 Dreamer '앞으로 저 배경음쓰지마 개노잼'
+    if pool[k].get('license') not in BGM_LICENSES:   # 12/10 Buttercup Content ID 전 세계 차단(jp-baby-laugh-rank): 라이선스 기록 있는 곡만
+        return f'배경음악 {k}는 라이선스 기록(bgm.json license: CC BY·CC0·Public Domain)이 없는 곡 — Content ID 차단 위험(12/10 Buttercup 전 세계 차단)'
     if not e.get('bgm_why'): return '배경음악 고른 이유(bgm_why: 이 편 분위기 ↔ 곡 분위기) 없음'
     if pool[k].get('ref_fixed'): return None   # 참고 채널이 한 곡으로 고정한 포맷(치앙마이 Buttercup, 사용자 12/06) — 반복 검사 면제
     pre = re.match(r'(fr3|[a-z]+)', name).group(1)

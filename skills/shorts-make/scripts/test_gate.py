@@ -289,6 +289,9 @@ _rb = {'source_urls': {'reference': 'u'}, 'bgm': 'a.mp3'}
 case('참고 곡 이름을 안 찾음', bool(gate.ref_bgm_fail(_rb)), True)
 case('참고 곡과 다른 곡(비슷한 무료곡)', bool(gate.ref_bgm_fail(dict(_rb, ref_bgm={'title': 'Buttercup', 'found_by': 'shazamio'}, bgm_credit='Kevin MacLeod Carefree'))), True)
 case('쓰지 말라고 한 곡(Dreamer)', '쓰지 말라고 한 곡' in str(gate.bgm_fail({'bgm': 'assets/bgm-dreamer.mp3', 'bgm_why': 'x'}, 'mwobom-test')), True)
+case('라이선스 없는 곡(Buttercup Content ID 차단)', 'Content ID' in str(gate.bgm_fail({'bgm': 'assets/bgm-buttercup.mp3', 'bgm_why': 'x'}, 'zzlic-test')), True)
+case('라이선스 없는 곡(RADWIMPS)', 'Content ID' in str(gate.bgm_fail({'bgm': 'episodes/assets/bgm-sparkle-radwimps.mp3', 'bgm_why': 'x'}, 'zzlic-test')), True)
+case('라이선스 있는 곡(Kevin MacLeod CC BY)', gate.bgm_fail({'bgm': 'assets/bgm-fluffing-a-duck.mp3', 'bgm_why': 'x'}, 'zzlic-test'), False)
 case('참고 곡을 씀', gate.ref_bgm_fail(dict(_rb, ref_bgm={'title': 'Buttercup', 'found_by': 'shazamio'}, bgm_credit='Jack Stauber - Buttercup')), False)
 # karina-santa(12/05): 첫 프레임에 팬 계정 워터마크
 case('팬 계정 워터마크', gate.watermark_hits([['@sakki_fancam', .9, 0, 0, .3, .05]]), True)
@@ -385,8 +388,8 @@ case('cm6 거절한 배경음악 qkthr', RQ.sfx_fail(dict(bgm='assets/bgm-qkthr.
 case('출처 줄 "원본 틱톡:a, b"(cm6) 읽음', bool(RQ.credit_hits([['원본 틱톡:moximoments, Keonrb', .8, 0, 0, 0, 0]])), True)
 case('gate가 req_checks를 부름', 'req_checks.check(v' in open(D + '/gate.py').read(), True)
 # 실제 화면(파일이 있을 때만): 판정에서 지적된 순간의 프레임을 Vision·YOLO로 보고 그 시각 순위 목록 자리와 겹치는지
-_real = [(gate.REPO + '/media/out/mwobom-rescue-top5.mp4', gate.REPO + '/media/out/mwobom-rescue-top5.cues.json', 'mwobom-rescue-top5', 7.2)]
-# bts 15.2초·jp-baby 44.8초는 수정 세션이 다시 렌더해 지적 장면이 사라짐 → 그때 사이트 판의 실제 프레임과 실제 순위 목록 상자를 fixtures/cover에 고정(12/09)
+_real = []   # mwobom-rescue-top5 7.2초도 12/10 다시 렌더돼 fixtures/cover로 옮김
+# bts 15.2초·jp-baby 44.8초·mwobom-rescue 7.2초는 수정 세션이 다시 렌더해 지적 장면이 사라짐 → 그때 사이트 판의 실제 프레임과 실제 순위 목록 상자를 fixtures/cover에 고정(12/09)
 _FX = D + '/fixtures/cover'
 _fc = json.load(open(_FX + '/cases.json'))
 _fh = cf.heads_all([_FX + '/' + x['frame'] for x in _fc.values()])
