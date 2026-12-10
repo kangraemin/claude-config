@@ -87,6 +87,8 @@ def main():
     draw_center(hd, p['title'][1], ty + 112, ORANGE, 78, MAXW)
     if p.get('note'):  # 제목 띠 안 작은 한 줄(예: 쿠팡 파트너스 수수료 고지)
         nt = p['note']; draw_center(hd, nt['text'], nt['y'], tuple(nt.get('color', [170, 170, 170, 255])), nt.get('size', 30), MAXW, name='Pretendard-Medium.otf')
+    if p.get('credit'):  # 12/08 사용자 "출처 정확히 적어": 제목 바로 밑·영상 칸 바로 위 가운데 한 줄(거의 불투명 흰색, 12/08 '아래는 안 보임')
+        draw_center(hd, p['credit'], p.get('credit_y', vy - 32), (255, 255, 255, 250), p.get('credit_size', 32), MAXW, name='Pretendard-Medium.otf')
     hp = os.path.join(tmp, 'hd.png'); hd.save(hp)
     # 출력 시각 매핑
     segs, acc, mp = p['segs'], 0.0, []
@@ -105,7 +107,7 @@ def main():
         draw_center(im, s['text'], s.get('sub_y', p.get('sub_y', 1350)), WHITE, p.get('sub_size', 76), MAXW, sw=0 if p.get('sub_box') else 7,
                     name='Pretendard-ExtraBold.otf', box=p.get('sub_box'))
         f = os.path.join(tmp, f's{i}.png'); im.save(f)
-        e = to_out(s['b']); e = (acc if p.get('end_text') else total) if hold and e >= acc - 0.05 else e   # 마지막 자막은 멈춘 장면 끝까지(end_text가 있으면 그 전까지)
+        e = to_out(s['b']); e = (acc if (p.get('end_text') or p.get('end_card')) else total) if hold and e >= acc - 0.05 else e   # 마지막 자막은 멈춘 장면 끝까지(end_text가 있으면 그 전까지)
         items.append((f, to_out(s['a']), e))
     # 12/05 사용자 "주제가뭔지맞춰보라며": 원본이 퀴즈를 내고 답 없이 끝났다. end_text는 멈춘 끝 장면(hold)에 크게 띄우는 답.
     if p.get('end_text') and hold:
@@ -113,6 +115,12 @@ def main():
         draw_center(im, et['text'], et.get('y', p.get('sub_y', 1350)), tuple(et.get('color', [255, 214, 0, 255])), et.get('size', 84), MAXW, sw=0,
                     name='Pretendard-ExtraBold.otf', box=et.get('box', p.get('sub_box')))
         fe = os.path.join(tmp, 'end.png'); im.save(fe); items.append((fe, acc, total + 0.034))
+    # 12/10 사용자 "맨끝에 실제 서울 자율운행버스에대한정보 사진 한장으로 … 효과음내면서 보여주고 끝내 사람들읽을수있게"(nm22 수정 35).
+    # end_card{image, sfx, sfx_db}: 멈춘 끝 장면(hold) 동안 1080x1920 정보 카드 한 장을 화면 전체에 띄우고 뜨는 순간 효과음 하나. 글자는 확인된 사실만 그림에 굽는다.
+    ec = p.get('end_card')
+    if ec and hold:
+        ci = Image.open(ec['image']).convert('RGBA').resize((W, H)); fcard = os.path.join(tmp, 'card.png'); ci.save(fcard)
+        items.append((fcard, acc, total + 0.034))
     # 12/05 사용자 "첨에 텍스트 촤라락 나올 땐 텍스트 나오는 소리만 나오는 것도 괜찮은 듯"(참고 ahi3-EpO1MI 0~1.5초·6.5초).
     # intro{text, dur, reveal, y, sfx}: 처음 dur초 동안 빨간 상자 글자를 reveal초에 걸쳐 한 글자씩 펼치고, 그동안 원본 소리는 끄고 글자 소리만 낸다.
     # 글자 소리는 참고 0.4초를 ref_sfx_match로 맞춘 1위 textpop_1(점수 0.87). 끝난 뒤 원본 소리가 돌아온다.
@@ -136,6 +144,56 @@ def main():
             t0 = rv * (k - 1) / n; t1 = rv * k / n if k < n else idur
             items.append((fp, t0, t1 + 0.034))
             if txt[k - 1].strip() and (k - 1) % intro.get('tick_every', 2) == 0: ticks.append(t0)
+    # 12/08 사용자 "뒤에 좀 더 내용싣자 저런내용은 한국인도 잘 모를거같은데"(nm22): 대사 빈 구간에 상황을 짚는 한국어 내레이션.
+    # seg.narr: ["문장", ...] 또는 [{"text","at"}] — 그 구간 시작+narr_at(기본 0.1)초부터 차례로 읽는다. 구간 길이를 넘으면 렌더 거부.
+    # 목소리는 make_short.py와 같은 edge-tts(narr_voice 기본 ko-KR-InJoonNeural, narr_rate 기본 +12%), 숫자는 tts_guard.fix.
+    # 자막은 노랑 큰 글씨 검정 테두리(참고 요즘한국 OhQktPfokrE 내레이션 자막), 구간에 narr_box를 주면 원본에 박힌 글자를 박스로 덮는다.
+    narr_items = []
+    if any(s.get('narr') for s in segs):
+        import asyncio, hashlib
+        sys.path.insert(0, os.path.expanduser('~/programming/vibecoding/my-sns/drafts/src'))
+        import tts_guard as tgd, edge_tts
+        nvoice, nrate = p.get('narr_voice', 'ko-KR-InJoonNeural'), p.get('narr_rate', '+12%')
+        ndir = os.path.join(os.path.dirname(os.path.abspath(out)), '.narr_cache'); os.makedirs(ndir, exist_ok=True)
+        for i, s in enumerate(segs):
+            o0 = mp[i][2]; t = o0 + s.get('narr_at', 0.1); seg_end = o0 + s['b'] - s['a']
+            for ln in s.get('narr') or []:
+                ln = ln if isinstance(ln, dict) else {'text': ln}
+                spoken = tgd.fix(ln['text'])
+                key = hashlib.md5(f"{nvoice}|{nrate}|{spoken}".encode()).hexdigest()[:12]
+                wav = os.path.join(ndir, key + '.wav')
+                if not os.path.exists(wav):
+                    raw = os.path.join(tmp, key + '.mp3')
+                    asyncio.run(edge_tts.Communicate(spoken, nvoice, rate=nrate).save(raw))
+                    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,'
+                                    'silenceremove=start_periods=1:start_threshold=-45dB,areverse', '-ar', '44100', '-ac', '2', wav], check=True)
+                dd = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', wav], capture_output=True, text=True).stdout)
+                if 'at' in ln: t = o0 + ln['at']
+                if t + dd > seg_end + 0.02:
+                    raise SystemExit(f"내레이션 '{ln['text']}' {dd:.2f}초가 구간 {i} 끝({seg_end - o0:.2f}초)을 넘음 — 구간을 늘리거나 문장을 줄인다")
+                # 자막 조각: 쉼표·말줄임 또는 가운데 띄어쓰기에서 나눠 글자 수 비율로 띄운다
+                txt = ln['text']; parts = [x.strip() for x in re.split(r'(?<=,)\s+', txt) if x.strip()]
+                out_parts = []
+                for x in parts:
+                    if len(x) > p.get('narr_chunk', 15):
+                        sp_ = [k for k, c in enumerate(x) if c == ' ']; m = min(sp_, key=lambda k: abs(k - len(x) / 2)) if sp_ else None
+                        out_parts += [x[:m], x[m + 1:]] if m else [x]
+                    else: out_parts.append(x)
+                tot = sum(len(x) for x in out_parts); tc = t
+                for k, x in enumerate(out_parts):
+                    td = dd * len(x) / tot; im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+                    draw_center(im, x, s.get('narr_y', p.get('narr_y', p.get('sub_y', 1350))), (255, 221, 0, 255), p.get('narr_size', 72), MAXW,
+                                sw=7, name='Pretendard-ExtraBold.otf', box=s.get('narr_box'))
+                    fp = os.path.join(tmp, f'n{i}_{len(narr_items)}_{k}.png'); im.save(fp)
+                    e_ = seg_end if k == len(out_parts) - 1 and ln is (s.get('narr') or [None])[-1] else tc + td - 0.034  # 다음 조각과 겹치지 않게(겹치면 두 자막이 포개져 깜빡임, nm23 v5 판정)
+                    items.append((fp, tc, min(seg_end, e_) + 0.034)); tc += td
+                narr_items.append(dict(f=wav, t=round(t, 3), d=round(dd, 3), text=ln['text'], spoken=spoken, seg=i))
+                t += dd + 0.15
+            if s.get('narr_box') and s.get('narr'):   # 내레이션 사이 빈틈에도 원본 글자를 덮는다
+                im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); bx = s['narr_box']; cy = s.get('narr_y', p.get('narr_y', p.get('sub_y', 1350)))
+                ImageDraw.Draw(im).rounded_rectangle(((W - bx.get('min_w', W)) / 2, cy - bx.get('min_h', 120) / 2, (W + bx.get('min_w', W)) / 2, cy + bx.get('min_h', 120) / 2),
+                                                    radius=bx.get('r', 14), fill=tuple(bx.get('fill', [0, 0, 0, 255])))
+                fp = os.path.join(tmp, f'nb{i}.png'); im.save(fp); items.insert(0, (fp, o0, seg_end + 0.034))
     def lerp(pts, T):
         e = f'{pts[-1][1]:.2f}'
         for (t0, v0), (t1, v1) in reversed(list(zip(pts, pts[1:]))):
@@ -211,6 +269,23 @@ def main():
         sel = '+'.join(f"between(t,{s['a']},{s['b']})" for s in segs)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', p['src'], '-vn', '-af', f"aselect='{sel}',asetpts=N/SR/TB", sp], check=True)
         ratio = own_music(sp, total)
+        if narr_items:
+            # 내레이션 구간은 원본 소리를 narr_duck배로 줄이고, 내레이션은 원본 말소리보다 narr_rel dB 크게 맞춘다.
+            from mix_check import lufs as _lufs
+            s_l = _lufs(sp, total); target = s_l + p.get('narr_rel', 5)
+            spans = sorted({n['seg'] for n in narr_items})
+            expr = '+'.join(f"between(t,{mp[k][2]:.3f},{mp[k][2] + segs[k]['b'] - segs[k]['a']:.3f})" for k in spans)
+            fc.append(f"{ca}volume='if({expr},{p.get('narr_duck', 0.25)},1)':eval=frame[cdk]")
+            nl = []
+            for j, n in enumerate(narr_items):
+                g = target - _lufs(n['f'], n['d'] + 1)
+                ni = inputs.count('-i'); inputs += ['-i', n['f']]; ms_ = int(n['t'] * 1000)
+                fc.append(f"[{ni}:a]aresample=44100,aformat=channel_layouts=stereo,volume={g:.2f}dB,adelay={ms_}|{ms_}[nr{j}]"); nl.append(f'[nr{j}]')
+                n['gain_db'] = round(g, 2)
+            fc.append('[cdk]' + ''.join(nl) + f"amix=inputs={len(nl) + 1}:normalize=0:duration=first[cnr]")
+            ca = '[cnr]'
+            json.dump(dict(speech_lufs=round(s_l, 2), narr_target_lufs=round(target, 2), duck=p.get('narr_duck', 0.25), items=narr_items),
+                      open(out + '.narr.json', 'w'), ensure_ascii=False, indent=1)
     # 12/05 사용자 "놀람민국 저거 브금 넣으니까 존나 번잡한데": 원본 음악 31%에 말소리까지 있는데 우리 음악을 또 깔아 세 겹이 됐다.
     # 원본에 음악이 25% 이상 깔려 있으면 우리 음악을 끈다. "bgm": null이면 항상 끈다.
     th = 0.0 if p.get('bgm', '') is None or p.get('bgm_mode') == 'off' else p.get('bgm_off_ratio', 0.25)
@@ -230,7 +305,7 @@ def main():
             mix_rec['bgm_in'] = round(bin_, 2)
         fc.append(f"[{bi}:a]aresample=44100,aformat=channel_layouts=stereo,{vol},"
                   f"atrim=0:{total:.3f},afade=t=in:st={bin_:.3f}:d={0.3 if not bin_ else 0.6},afade=t=out:st={total - 1.2:.3f}:d=1.2[bgd];"
-                  f"[ca][bgd]amix=inputs=2:normalize=0:duration=first[cam]")
+                  f"{ca}[bgd]amix=inputs=2:normalize=0:duration=first[cam]")
         ca = '[cam]'
     if intro:
         idur = intro.get('dur', 1.6)
@@ -243,6 +318,10 @@ def main():
         fc.append('[cmu]' + ''.join(f'[tkd{j}]' for j in range(len(ticks))) + f"amix=inputs={len(ticks) + 1}:normalize=0:duration=first[cin]")
         ca = '[cin]'
         mix_rec['intro'] = dict(dur=idur, ticks=len(ticks))
+    if ec and hold:
+        ei = inputs.count('-i'); inputs += ['-i', ec.get('sfx', 'episodes/assets/sfx/ding_0.mp3')]; ms = int(acc * 1000)
+        fc.append(f"[{ei}:a]aresample=44100,aformat=channel_layouts=stereo,volume={ec.get('sfx_db', 0)}dB,adelay={ms}|{ms}[ecs];{ca}[ecs]amix=inputs=2:normalize=0:duration=first[cec]")
+        ca = '[cec]'; mix_rec['end_card'] = dict(t=round(acc, 2), sfx=ec.get('sfx', 'episodes/assets/sfx/ding_0.mp3'))
     fc.append(f"{ca}{'loudnorm=I=%s:TP=-1.5:LRA=9,' % af if af else ''}alimiter=limit=0.7:level=false:attack=1:release=50[fa]")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     scr = os.path.join(tmp, 'fc.txt'); open(scr, 'w').write(';\n'.join(fc))
