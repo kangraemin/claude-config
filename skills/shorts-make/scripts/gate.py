@@ -835,7 +835,16 @@ def ref_bgm_fail(e):
     r = e.get('ref_bgm') or {}
     if r.get('title'):
         if len(str(r.get('found_by', ''))) < 4: return 'ref_bgm.found_by(곡 이름을 찾은 방법) 없음'
-        if r['title'].lower() not in str(e.get('bgm_credit', '')).lower(): return f'참고가 쓴 곡 "{r["title"]}"이 아닌 곡을 깖(bgm_credit={e.get("bgm_credit")}) — 비슷한 무료곡 대체 금지'
+        if r['title'].lower() not in str(e.get('bgm_credit', '')).lower():
+            # 12/10 Buttercup Content ID 전 세계 차단: 참고 곡이 bgm.json에 라이선스 없는 곡으로 적혀 있으면 원곡을 못 깐다(bgm_fail).
+            # 그때만 라이선스 곡으로 바꾼 이유(ref_bgm.swap_why)를 적으면 대체를 허용한다. 라이선스 있는 참고 곡은 여전히 원곡만.
+            pool = json.load(open(f'{REPO}/episodes/assets/bgm.json'))
+            def same_song(v):   # 참고 곡 이름과 bgm.json 표기(작가 'Song' …)가 같은 곡인지: 따옴표 안 곡 이름이 ref_bgm.title에 있거나 title이 표기 안에 있으면 같다
+                c = str(v.get('credit', '')).lower(); t = r['title'].lower()
+                return t in c or any(n.strip() and n.strip() in t for n in re.findall(r"'([^']+)'", c))
+            ref_unlicensed = any(isinstance(v, dict) and same_song(v) and v.get('license') not in BGM_LICENSES for v in pool.values())
+            if ref_unlicensed and len(str(r.get('swap_why', ''))) >= 8: return None
+            return f'참고가 쓴 곡 "{r["title"]}"이 아닌 곡을 깖(bgm_credit={e.get("bgm_credit")}) — 비슷한 무료곡 대체 금지'
         return None
     if len(str(r.get('unknown', ''))) >= 8: return None
     return '참고 쇼츠의 배경음악 곡 이름(ref_bgm.title)을 찾아 적는다. 못 찾았으면 ref_bgm.unknown에 시도한 방법'

@@ -293,6 +293,8 @@ case('라이선스 없는 곡(Buttercup Content ID 차단)', 'Content ID' in str
 case('라이선스 없는 곡(RADWIMPS)', 'Content ID' in str(gate.bgm_fail({'bgm': 'episodes/assets/bgm-sparkle-radwimps.mp3', 'bgm_why': 'x'}, 'zzlic-test')), True)
 case('라이선스 있는 곡(Kevin MacLeod CC BY)', gate.bgm_fail({'bgm': 'assets/bgm-fluffing-a-duck.mp3', 'bgm_why': 'x'}, 'zzlic-test'), False)
 case('참고 곡을 씀', gate.ref_bgm_fail(dict(_rb, ref_bgm={'title': 'Buttercup', 'found_by': 'shazamio'}, bgm_credit='Jack Stauber - Buttercup')), False)
+case('라이선스 없는 참고 곡을 이유 적고 라이선스 곡으로 바꿈', gate.ref_bgm_fail(dict(_rb, ref_bgm={'title': 'Buttercup', 'found_by': 'shazamio', 'swap_why': '12/10 Content ID 전 세계 차단'}, bgm_credit='Kevin MacLeod Sneaky Snitch')), False)
+case('라이선스 있는 참고 곡을 이유 적고 바꿈', bool(gate.ref_bgm_fail(dict(_rb, ref_bgm={'title': 'Monkeys Spinning Monkeys', 'found_by': 'shazamio', 'swap_why': '그냥 다른 곡이 좋아서 바꿈'}, bgm_credit='Kevin MacLeod Carefree'))), True)
 # karina-santa(12/05): 첫 프레임에 팬 계정 워터마크
 case('팬 계정 워터마크', gate.watermark_hits([['@sakki_fancam', .9, 0, 0, .3, .05]]), True)
 case('우리가 쓴 글은 워터마크 아님', gate.watermark_hits([['@oguri', .9, 0, 0, .3, .05]], ['@oguri']), False)
