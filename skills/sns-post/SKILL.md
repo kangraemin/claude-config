@@ -59,6 +59,7 @@ description: 광고·홍보·마케팅(지식iN·카페·커뮤니티·SNS) 작�
 | 쇼츠 한국인3 요즘 뭐봄 | 유튜브 @mwobom-kr(remin1994 브랜드, 12/06 생성, UCQ3t6yTzdBLAmJBaXYHYydA). 옛 @yojeum-geotdeul 요즘것들은 사용자 12/06 "첨부터 다시파자"로 접음 | Profile 1 |
 | 쇼츠 한국인4 동물 오늘의 동물 | 유튜브 @oneuldongmul(remin1994 브랜드, 12/09 생성, UCGeHDD1YCa0JY-3AnRd-U8A). 한국어 동물 순위·웃긴 동물·감동 전용 | Profile 1 |
 | 쇼츠 일본2 동물 きょうのどうぶつ | 유튜브 @kyou-no-doubutsu(remin1994 브랜드, 12/09 생성, UCXp-fpXomnQTdmSS3JOoIpA). 일본어 동물 순위·おもしろ動物·感動 전용. 채널 키 animaljp, 편 이름 앞머리 kdb·animaljp. ちょいネタ図鑑에 이미 잡힌 동물 예약은 그대로 둔다 | Profile 1 |
+| 쇼츠 한국인5 여행 꿀템 쇼핑 짐싸는 날 | 유튜브 @jimssaneunnal(remin1994 브랜드, 12/11 생성, UCWvgLu_hVn5Yp1bAAvYsUaA). 한국 시청자 대상 여행·비행기·공항 꿀템 쇼핑 쇼츠, 쿠팡 상품 태그(YPP 낮은 단계 뒤). 출처 없는 승무원 권위·지어낸 숫자 금지 | Profile 1 |
 | 유튜브 라이브 AI Plays GTA Live(쇼츠 공장 아님) | 유튜브 @aiplaysgtalive(remin1994 브랜드, 12/09 생성, UC9aM04bpXiIW2vWK02CBfyg). AI가 GTA5 스토리 모드를 하는 24시간 라이브 전용, 하루 2편 쇼츠 예약 대상 아님. 모드 배포 링크·홍보 문구 금지 | Profile 1 |
 - 다른 프로필로 로그인하거나 게시하지 않는다. 페르소나가 섞인다.
 - 탭은 `--match id:`로 잡는다. URL로 잡으면 다른 프로필의 같은 사이트 탭을 잡는다.
