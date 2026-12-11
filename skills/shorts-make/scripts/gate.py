@@ -17,6 +17,7 @@ CH = {'kp': ('연예인', 'en'), 'ce': ('연예인', 'en'), 'dr': ('연예인', 
       'odm': ('오늘의 동물', 'ko'), 'animalkr': ('오늘의 동물', 'ko'), 'ak': ('오늘의 동물', 'ko'),
       'kdb': ('きょうのどうぶつ', 'ja'), 'animaljp': ('きょうのどうぶつ', 'ja'),  # 12/09 일본어 동물 채널 @kyou-no-doubutsu(kdb<번호>-<이름> 또는 기획안 animaljp-<이름>)
        # 12/09 한국어 동물 채널 @oneuldongmul(odm<번호>-<이름> 또는 기획안 animalkr-<이름>)
+      'travel': ('짐싸는 날', 'ko'),  # 12/11 여행 꿀템 쇼핑 채널 @jimssaneunnal(travel-<주제>, scripts/build_itemguide.py)
       'cm': ('해외바이럴', 'ko')}  # 12/05 cp=쿠팡 파트너스 @yojeum-geotdeul, 12/06 cm=안녕! 치앙마이 포맷(실제↔선화, copy_chiangmai.py)
 
 
