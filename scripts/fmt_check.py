@@ -31,7 +31,9 @@ def check(text):
                     errs.append(f"{bi + 1}번째 덩어리: 제목 없이 '- ' 줄로 시작")
                 if len(body) > MAXLEN:
                     errs.append(f"제목이 {len(body)}자(>{MAXLEN}): {s[:30]}…")
-                if two_sentences(body):
+                # 12/11 "한번불렀는데 네번씩": CLAUDE.md가 시키는 '이렇게 이해했습니다: ~' 머리말은 라벨로 보고 뒤만 센다
+                tb = re.sub(r"^(?:이렇게\s*)?이해했(?:습니다|어요)\s*[:：—-]\s*", "", body)
+                if two_sentences(tb):
                     errs.append(f"제목에 문장 두 개: {s[:30]}…")
                 continue
             if l.startswith((" ", "\t")) and l.strip().startswith("- "):
