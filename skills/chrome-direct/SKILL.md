@@ -94,6 +94,8 @@ Output: one JSON object, then a last line `RESULT: <STATUS> ...`. Exit codes: 0 
 | `reddit_comment.py <글 URL> <본문.txt> [--profile "Profile 5"] [--user oguriworks] [--submit]` | 레딧 글에 댓글. 새 reddit 입력칸은 높이 0 contenteditable이라 JS 입력 안 됨 → old.reddit textarea + save. 같은 글에 이미 달았으면 SKIP_EXISTS. `--bio`는 설정 화면이 안 열려 미완 | Submit | yes (11/6 dry-run·--submit 2건·재실행 SKIP_EXISTS) |
 | `anthropic_cost.py [--api-key-id apikey_x]` | Claude 콘솔 /cost 일별×모델 비용 표(테이블 토글 후 innerText). 키 필터는 url `api_key=` | Read | 10/25 |
 | `anthropic_billing.py [--profile "Profile 3"]` | Claude 콘솔 결제: 크레딧 잔액·프로모션 크레딧 만료·월 지출 한도. Profile 3=회사(ram@gccompany), 로그아웃이면 LOGIN_REQUIRED(로그인은 Google 버튼 rclick, 비번 `GC_COMPANY_GOOGLE_PW`) | Read | 10/25 |
+| `duet_ask.py "요청" --from <세션>` | Claude Duet(claude.ai/duet)에 일을 맡기고 답을 받음 — 모든 세션이 탭 하나 공유, 크레딧(~2027-01-08) 먼저 쓰기 | 2026-12-12 |
+| `elevenlabs_tts.py --voice "Anna Kim - Tender" --lines 문장.txt --out <폴더> [--search "Anna Kim"]` / `--credits` | 일레븐랩스 웹 Text to Speech에서 문장마다 mp3(NN.mp3) 뽑기 — API 안 씀(12/11 결정). 목소리 라이브러리 검색→Use, 있는 번호 건너뜀, 크레딧 부족이면 시작 전 멈춤. 쇼츠 편 JSON `voice_dir`로 렌더러가 씀. 함정: 생성 1번=Generation 2개, 크레딧·audio 표시 늦음, 둘째 내려받기부터 크롬 '여러 파일 다운로드' 허용 필요, 상단 광고 띠 '30,000 credits' 오독 | Write | 2026-12-12 1문장 생성·내려받기·목소리 전환(Anna Kim↔Brian S.)·멱등 경로 실행 성공 |
 | `claude_usage.py --profile "Profile 1"` | claude.ai 주간 사용량·클라우드 세션 크레딧 잔액·만료일 읽기 |
 | `claude_env_allow_domain.py <도메인>... [--env Default] [--submit]` | 클라우드 루틴 환경 네트워크 허용 목록에 도메인 추가(루틴이 "allowlist에 없음"으로 막힐 때). 이미 있으면 ALREADY. 검증 11/12 ALREADY 경로 |
 | `ait_events.py <app...> [--grep ad_]` | Per-app event names + last-14-day counts (console 이벤트 screen). POST `log/catalogs/search` body `{}` (GET → 500). Compare `app_open` vs `display_ads_all::impression__1px_banner` to check banners actually show | Read | yes (10/23 3 apps) |
@@ -154,6 +156,7 @@ Output: one JSON object, then a last line `RESULT: <STATUS> ...`. Exit codes: 0 
 | `ga_custom_dimension.py <계정ID> <속성ID> <param> <표시 이름> [--scope event|user]` | GA4 맞춤 측정기준 등록(서비스 계정은 뷰어라 API 403). 이름에 괄호 불가. 이미 있으면 EXISTS | Submit | yes (11/07) |
 | `cf_workers_build_trigger.py <worker> [--builds|--log uuid|--run branch|--add b --into w|--copy-env|--delete name]` | Cloudflare Workers Builds triggers / env vars / builds (dashboard /api/v4). tmux -L gh | Submit | yes (11/8) |
 | `cf_budget_alerts.py [금액...]` | Cloudflare 요금 예산 알림(billing_budget_alert)을 금액별로 만든다(기본 2·5·10·15·20·30·50달러, 있으면 건너뜀). dashboard /api/v4 | Submit | yes (11/17) |
+| `cf_bot_block.sh <도메인>` | Cloudflare 존에 쓸모없는 크롤러(DotBot·Semrush·Ahrefs·Baidu·Reflection·Epoch 등) 차단 커스텀 규칙. 워커 CPU·R2 요금 절감, 구글·빙·네이버·GPT·Claude는 통과. 기존 규칙 있으면 멈춤 | Submit | yes (mukmap.kr 2026-12-09, 같은 API로 수동) |
 | `ncp_maps_web_url.py <app> <url> [--submit]` | NCP Maps Application 'Web 서비스 URL' add (email login from ~/.claude/.env) | Submit | yes (11/8) |
 | `play_privacy_url.py <app_id> <url> [--submit]` | Play Console 앱 콘텐츠 > 개인정보처리방침 URL 바꾸기(저장 후 다시 열어 확인, 심사 제출 불필요) | Submit | yes (11/10 먹맵) |
 | `disquiet_product.py --name N --tagline T --desc-file d --url U --thumb a.png [--image b.png] [--submit]` | 디스콰이엇 프로덕트 등록→승인 요청(이메일 매직링크 로그인, Turnstile은 탭 앞으로). 이미지 1장 이상 필수 | Submit | 흐름 yes (2026-11-11 먹맵·상권.kr 승인 대기), 스크립트 통짜 실행 미검증 |

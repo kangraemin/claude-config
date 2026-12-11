@@ -734,6 +734,10 @@ case('보컬 맞춤: bgm_start 없으면 make_short처럼 거꾸로 잡아 통�
 case('보컬 맞춤: 곡 보컬 시작 안 잰 곡', bool(gate.bgm_vocal_fail(dict(bgm='assets/n.mp3', vocal_at=3), 15.7, _VP)), True)
 case('보컬 맞춤: 펀치 없는 편은 안 봄', gate.bgm_vocal_fail(_VE(bgm_start=0), 15.7, _VP), False)
 case('보컬 맞춤: vocal_skip 이유 있으면 통과', gate.bgm_vocal_fail(_VE(vocal_at=12.55, bgm_start=0, vocal_skip='원본 소리 위주라 곡 보컬이 대사를 가림'), 15.7, _VP), False)
+# 12/12 목소리 비교판: 원래 편과 같은 곡이어도 통과, voice_dir 없이 voice_compare_of만 적으면 그대로 막음
+_vc = {'bgm': 'assets/bgm-carefree.mp3', 'bgm_why': 'x', 'voice_dir': 'assets/voice-elevenlabs/travel-flight-sleep-items', 'voice_compare_of': 'travel-flight-sleep-items'}
+case('목소리 비교판은 원래 편과 같은 곡 허용', 'travel-flight-sleep-items.json' in str(gate.bgm_fail(_vc, 'travel-flight-sleep-items-el')), False)
+case('voice_dir 없이 voice_compare_of만 적으면 원래 편과 같은 곡 막음', 'travel-flight-sleep-items.json' in str(gate.bgm_fail({k: v for k, v in _vc.items() if k != 'voice_dir'}, 'travel-flight-sleep-items-el')), True)
 import mix_check as _MCV
 case('vocal_plan: 펀치보다 늦은 첫 입장 93.4 → 80.85', _MCV.vocal_plan({'vocal_at': 12.55}, _VP['s.mp3'], 15.7)['start'] != 80.85, False)
 print('시험', '실패: ' + ', '.join(bad) if bad else '전부 통과'); sys.exit(bool(bad))

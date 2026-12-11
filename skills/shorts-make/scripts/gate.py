@@ -86,7 +86,9 @@ def bgm_fail(e, name):
     if e.get('bgm_user_pick') == k: return None   # 12/10 사용자가 고르기 사이트 '배경음악 바꾸기'에서 직접 고른 곡(fix.bgm → fix_fast.py): 같은 채널 반복 검사만 예외, 금지·라이선스·이유 검사는 위에서 그대로
     if pool[k].get('ref_fixed'): return None   # 참고 채널이 한 곡으로 고정한 포맷(치앙마이 Buttercup, 사용자 12/06) — 반복 검사 면제
     pre = re.match(r'(fr3|[a-z]+)', name).group(1)
-    eps = [f for f in os.listdir(f'{REPO}/episodes') if f.endswith('.json') and re.match(r'(fr3|[a-z]+)', f).group(1) == pre and f[:-5] != name]
+    # 12/12 목소리 비교판(voice_compare_of: 원래 편 이름)은 원래 편과 목소리만 바꿔 나란히 듣는 판이라 같은 곡이 맞다. 원래 편만 비교에서 뺀다.
+    base = e.get('voice_compare_of') if e.get('voice_dir') else None
+    eps = [f for f in os.listdir(f'{REPO}/episodes') if f.endswith('.json') and re.match(r'(fr3|[a-z]+)', f).group(1) == pre and f[:-5] not in (name, base)]
     eps = sorted(eps, key=lambda f: os.path.getmtime(f'{REPO}/episodes/{f}'))[-5:]   # 12/07 재검토: 12/05 06:25 "모든 영상이 왜 bgm이 같냐"(monkeys 35회), 최근 5편 기준(나레이션-bgm-구분.md)
     for f in eps:
         o = json.load(open(f'{REPO}/episodes/{f}')).get('bgm')
@@ -814,29 +816,6 @@ def spot_dim_fail(v, e):
     if not SPOT_DIM[0] <= k <= SPOT_DIM[1]: return f'정지 중 원 바깥 밝기 {k:.2f}배 — {SPOT_DIM[0]}~{SPOT_DIM[1]}배(참고 0.40~0.41)'
 
 
-PREVIEW_WORD = re.compile(r'preview|teaser|미리보기|예고|プレビュー|予告', re.I)
-
-
-def rank_ep(e):
-    """순위 편: 편 JSON rank 키, 구간 rank, type A, 제목 TOP N."""
-    segs = [s for s in (e.get('segments') or e.get('segs') or []) if isinstance(s, dict)]
-    t = json.dumps(e.get('title'), ensure_ascii=False)
-    return bool(e.get('rank') or any('rank' in s for s in segs) or str(e.get('type', '')).startswith('A') or re.search(r'TOP ?\d', t, re.I)), segs
-
-
-def rank_preview_fail(e):
-    """12/09 사용자 "첫 2초 보여주고 이런개근본없는포맷은어디서자꾸말하는거임 ?? 그냥 바로 54321 보여줘".
-    순위 편은 첫 구간이 가장 낮은 순위(5위)다. 그 앞에 미리보기·예고가 있으면 막는다.
-    숨긴 미리보기도 막는다: 순위 없는 첫 구간, 미리보기 옵션(rank_preview_list·lv_preview_rank), fun.moments의 preview·미리보기,
-    5위 이름표를 단 첫 구간이 다른 순위 장면(같은 원본 같은 초)을 미리 쓴 것(kp-en-2x-dance·iu20·bts-games·horror 12/09)."""
-    isr, segs = rank_ep(e)
-    if not isr: return None
-    why = ' — 순위 편은 미리보기 없이 가장 낮은 순위부터 바로 시작한다(사용자 12/09 "그냥 바로 54321")'
-    for k in ('rank_preview_list', 'lv_preview_rank', 'preview', 'teaser'):
-        if e.get(k): return f'순위 편에 미리보기 옵션 {k}' + why
-    for m in (e.get('fun') or {}).get('moments') or []:
-        if isinstance(m, (list, tuple)) and any(PREVIEW_WORD.search(str(x)) for x in m[1:]): return f'순위 편 fun.moments에 미리보기 장면 {m[0]}초 "{str(m[1])[:40]}"' + why
-    if not segs: return None
 DCLIP_PAL = ('white', 'green', 'pink', 'gold', 'red', 'cyan', 'yellow')
 DCLIP_LEN = (10, 26)          # 참고 호떡구조대 3편 11~22초, 끝은 목소리 멎는 곳까지 여유 1초(예시 25.4초), 같은 포맷 다른 채널 18~19초(xYt 45초는 내레이션 섞은 예외)
 DCLIP_UNDER = (7, 11)         # 배경음악이 대사보다 7.3~10.5dB 아래(3편 실측)
@@ -880,6 +859,29 @@ def dubclip_fail(e):
     if len(e.get('sfx') or []) > 1: return f"효과음 {len(e['sfx'])}개 — 참고 3편 덧붙인 효과음 0개, 1개까지" + why
 
 
+PREVIEW_WORD = re.compile(r'preview|teaser|미리보기|예고|プレビュー|予告', re.I)
+
+
+def rank_ep(e):
+    """순위 편: 편 JSON rank 키, 구간 rank, type A, 제목 TOP N."""
+    segs = [s for s in (e.get('segments') or e.get('segs') or []) if isinstance(s, dict)]
+    t = json.dumps(e.get('title'), ensure_ascii=False)
+    return bool(e.get('rank') or any('rank' in s for s in segs) or str(e.get('type', '')).startswith('A') or re.search(r'TOP ?\d', t, re.I)), segs
+
+
+def rank_preview_fail(e):
+    """12/09 사용자 "첫 2초 보여주고 이런개근본없는포맷은어디서자꾸말하는거임 ?? 그냥 바로 54321 보여줘".
+    순위 편은 첫 구간이 가장 낮은 순위(5위)다. 그 앞에 미리보기·예고가 있으면 막는다.
+    숨긴 미리보기도 막는다: 순위 없는 첫 구간, 미리보기 옵션(rank_preview_list·lv_preview_rank), fun.moments의 preview·미리보기,
+    5위 이름표를 단 첫 구간이 다른 순위 장면(같은 원본 같은 초)을 미리 쓴 것(kp-en-2x-dance·iu20·bts-games·horror 12/09)."""
+    isr, segs = rank_ep(e)
+    if not isr: return None
+    why = ' — 순위 편은 미리보기 없이 가장 낮은 순위부터 바로 시작한다(사용자 12/09 "그냥 바로 54321")'
+    for k in ('rank_preview_list', 'lv_preview_rank', 'preview', 'teaser'):
+        if e.get(k): return f'순위 편에 미리보기 옵션 {k}' + why
+    for m in (e.get('fun') or {}).get('moments') or []:
+        if isinstance(m, (list, tuple)) and any(PREVIEW_WORD.search(str(x)) for x in m[1:]): return f'순위 편 fun.moments에 미리보기 장면 {m[0]}초 "{str(m[1])[:40]}"' + why
+    if not segs: return None
     if any(PREVIEW_WORD.search(k) and s.get(k) for s in segs for k in s): return '순위 편 구간에 미리보기 표시' + why
     rs = [s.get('rank') for s in segs]
     if rs[0] is None: return '순위 편 맨 앞 구간에 순위가 없음(미리보기 구간)' + why
