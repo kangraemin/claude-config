@@ -687,22 +687,34 @@ def is_r(e):
     return str(e.get('type', '')).upper() == 'R' or any(spot_seg(s) and s.get('freeze') for s in segs)
 
 
+ANIM_WAVE = dict(amp=(7, 13), wavelength=(150, 200), hz=(8, 16), dur=(0.5, 2.5))  # 12/11 참고 짭쌀떡 11.75~15.85초 대사 상자 3개 실측(폭 10.0px·파장 176px·초당 10·10·15번, 1.23·0.75·2.08초)
+WAVE_STYLES = ('blackline', 'line', 'dbox', 'redbox', 'hit', 'sound', 'situ', 'think', 'note', 'spotlabel')
 ANIM_SWAY = dict(amp=(3, 10), period=(1.2, 2.2), bob=(0, 30), dur=(0.8, 3.0))  # 12/11 참고 짭쌀떡 GJI0WFQ1Epw 생각 글씨 실측(기울기 0→-8.8°→+2.9°, 한 번 오가는 데 약 1.6초, 위아래 ±20px, 1.53초 보임)
 
 
 def anim_fail(e):
-    """자막 anim(12/11 '물결처럼 파동치는 효과도 다 봐라'): 참고는 대사 상자는 고정, 생각 글씨만 덩어리째 흔들림(sway).
-    글자마다 따로 움직이는 물결(wave)은 참고에 없어서 만들지 않았다 → wave 등 모르는 값은 실패."""
+    """자막 anim(12/11 '물결처럼 파동치는 효과도 다 봐라'): 참고 짭쌀떡 GJI0WFQ1Epw를 60fps 프레임마다 잰 두 가지만 쓴다.
+    sway: 생각 글씨(thought) 덩어리째 기울며 흔들림(6.23~7.77초).
+    wave: 대사 상자(검은 상자+글씨)가 통째로 세로 물결(11.75~15.85초 상자 3개, 폭 ±10px·파장 176px·초당 10~15번, 0.75~2.08초).
+    그 밖의 값(pop 섞인 bounce 등)·범위 밖 값·상자 없는 글씨의 wave는 실패."""
     subs = [s for s in e.get('subs', []) if isinstance(s, (list, tuple))] + [s for g in e.get('segments', []) for s in g.get('subs', [])]
     for s in subs:
         st = s[3] if len(s) > 3 and isinstance(s[3], dict) else {}
         an = st.get('anim')
         if not an:
             continue
+        if an == 'wave':
+            if st.get('style') not in WAVE_STYLES:
+                return f"wave는 상자 있는 대사 자막({'·'.join(WAVE_STYLES)})에만(참고 짭쌀떡은 검은 상자째 출렁임): {s[2]!r}"
+            for k, (lo, hi) in ANIM_WAVE.items():
+                v = (s[1] - s[0]) if k == 'dur' else st.get(k, dict(amp=10, wavelength=176, hz=10)[k])
+                if not lo <= v <= hi:
+                    return f"wave {k} {v} 범위 밖({lo}~{hi}, 참고 짭쌀떡 실측): {s[2]!r}"
+            continue
         if an != 'sway':
-            return f"자막 anim '{an}' 없음(만든 건 sway뿐, 참고 짭쌀떡은 글자별 물결 없음): {s[2]!r}"
+            return f"자막 anim '{an}' 없음(만든 건 sway·wave뿐, 참고 짭쌀떡 실측): {s[2]!r}"
         if st.get('style') != 'thought':
-            return f"sway는 생각 글씨(style thought)에만(참고 대사 상자는 고정): {s[2]!r}"
+            return f"sway는 생각 글씨(style thought)에만(참고 대사 상자는 sway 없음): {s[2]!r}"
         for k, (lo, hi) in ANIM_SWAY.items():
             v = (s[1] - s[0]) if k == 'dur' else st.get(k, dict(amp=6, period=1.6, bob=12)[k])
             if not lo <= v <= hi:

@@ -592,11 +592,19 @@ _sw = lambda **k: {'segments': [{'src': [0, 3], 'subs': [[0.2, 1.8, '(ㅎ ㅇ ?)
 case('sway 기본값 통과', gate.anim_fail(_sw()), False)
 case('sway 기울기 20° 너무 큼', bool(gate.anim_fail(_sw(amp=20))), True)
 case('sway 0.5초 주기 너무 빠름(떨림)', bool(gate.anim_fail(_sw(period=0.5))), True)
-case('wave(글자별 물결)는 참고에 없음', bool(gate.anim_fail(_sw(anim='wave'))), True)
+case('생각 글씨(thought)에 wave 실패', bool(gate.anim_fail(_sw(anim='wave'))), True)
+_wv = lambda **k: {'segments': [{'src': [0, 3], 'subs': [[0.3, 1.5, '오오옥~~~!!!!', dict({'style': 'blackline', 'anim': 'wave'}, **k)]]}]}
+case('검은 상자 wave 기본값 통과(참고 짭쌀떡 폭 10·파장 176·10Hz)', gate.anim_fail(_wv()), False)
+case('wave 셋째 상자 15Hz 통과', gate.anim_fail(_wv(hz=15)), False)
+case('wave 폭 30px 너무 큼', bool(gate.anim_fail(_wv(amp=30))), True)
+case('wave 파장 80px 너무 촘촘', bool(gate.anim_fail(_wv(wavelength=80))), True)
+case('wave 초당 3번 너무 느림', bool(gate.anim_fail(_wv(hz=3))), True)
+case('wave 4초 너무 오래', bool(gate.anim_fail({'segments': [{'subs': [[0, 4, 'x', {'style': 'blackline', 'anim': 'wave'}]]}]})), True)
+case('모르는 anim bounce 실패', bool(gate.anim_fail(_wv(anim='bounce'))), True)
 case('대사 상자(line)에 sway 실패', bool(gate.anim_fail(_sw(style='line'))), True)
 case('sway 5초 너무 오래', bool(gate.anim_fail({'segments': [{'subs': [[0, 5, 'x', {'style': 'thought', 'anim': 'sway'}]]}]})), True)
 case('gate check가 anim_fail 부름', 'add(anim_fail(e))' in open(gate.__file__).read(), True)
-case('make_short에 sway 회전·thought 모양', all(k in open(os.path.expanduser('~/programming/vibecoding/쇼츠/make_short.py')).read() for k in ("st.get('anim') == 'sway'", "rotate=a=", "'thought': dict(")), True)
+case('make_short에 sway 회전·thought 모양', all(k in open(os.path.expanduser('~/programming/vibecoding/쇼츠/make_short.py')).read() for k in ("st.get('anim') == 'sway'", "rotate=a=", "'thought': dict(", "st.get('anim') == 'wave'", "geq=r=")), True)
 # 12/11 검은 화면 쿵형(둥근 지구볼 13프레임·짭쌀떡 19프레임 + bassdrop_0) vs 드럼 롤형
 def _bk(fr, sfx='bassdrop_0', lag=0, slen=0.6):
     return {'type': 'black', 'sfx': sfx, 'gap_a': 5.0, 'gap_b': 5.0 + fr / 30, 'sfx_t': 5.0 + lag / 30, 'sfx_end': 5.0 + lag / 30 + slen}
