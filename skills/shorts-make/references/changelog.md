@@ -263,3 +263,10 @@
 - req_checks.py 새 검사 7개: seg_min_fail(장면 2초), rank_people_fail(kp 순위 4개 이하·춤 순위 10초), people_cut_fail(kp·춤 편 양옆 잘림, YOLO), ai_source_fail(ai_check), who_word_fail(who_check), context_fail(대사 편 상황 한 줄), food_photo_fail(음식 순위 사진).
 - sfx_fail: 웃음·지퍼·치솟는 소리 가족(laugh·giggle·snicker·chuckle·zip·riser·glide·boing) 전 편 금지. SKILL.md·our-format.md·kr-foreign-clips.md의 띠용·슬라이드 휘슬·웃음소리 권장 줄을 지웠다.
 - gate.py break_fail 사진 컷 0.8→2.0초 하한. test_gate.py 예 24개 추가·옛 1.3초 통과 예를 2.4초로 바꿈. 전부 통과.
+
+## 2026-12-11 매일 학습
+- 근거: 쇼츠 레포 `trend/2026-12-11/learned.md`(https://youtube.com/shorts/ak6tJ2r-Fqw , https://youtube.com/shorts/MK1Ru5WPUJU , https://youtube.com/shorts/2DQ46EWPYU0 등 10편).
+- 새로 3일째가 된 틀은 없어 SKILL.md 규칙은 안 바꿨다(끝 정면 응시·별표 자막은 이틀째).
+- our-format.md '3일 연속 확인된 틀' 편수 갱신: 반복+어긋남 30, 반응 얼굴 20, 고정 문구 22, 해골 8(4일).
+- format-bank: 같은 채널 틀 다시 찍기 4(Aura Impossible 이틀 연속), 새 틀 1개(물결·정체 숨긴 첫 장면, 하루 관찰).
+- 3단계: 기획안 `2026-12-11-touching-drama-market-uncles-piggyback`(포맷 I, 우리들의 블루스 8XlGBURQ9Yk, 채널 평소의 568배)을 요즘 뭐봄에 올렸다. 드라마 전용 채널 키가 plan_push NAMES에 없어 감동 채널로 보냈다. moments 5개·185초 훑음 기록.
