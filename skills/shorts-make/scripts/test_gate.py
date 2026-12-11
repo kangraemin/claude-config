@@ -680,6 +680,21 @@ case('규칙 영상 칸 고정: 옛 판 35 nm22 실패', bool(_RQ2.frame_size_fa
 case('규칙 영상 칸 고정: 한 칸이면 통과', bool(_RQ2.frame_size_fail({'video_h': 900, 'segs': [{'a': 0, 'b': 3, 'crop': {'x_center': 700}}, {'a': 5, 'b': 8, 'crop': {'x_center': 1100}}]})), False)
 case('규칙 영상 칸 고정: 그림 카드 구간은 빼고 봄', bool(_RQ2.frame_size_fail({'segments': [{'src': [0, 3]}, {'type': 'draw', 'dur': 2, 'view': 1.0}, {'src': [5, 8]}]})), False)
 case('규칙 영상 칸 고정: make_short view 구간마다 다르면 실패', bool(_RQ2.frame_size_fail({'segments': [{'src': [0, 3], 'view': 1.0}, {'src': [5, 8]}]})), True)
+
+# 12/11 참고 알러지원숭이 sRIdViB-W4o 계단 자막·밈 컷(stair_fail)
+_W = {'x0': 119, 'x1': 957, 'y1': 1778, 'radius': 64}
+_G = [{'lines': [[1.7, '그냥'], [2.6, '오늘 점심이'], [3.2, '없다고요']], 'end': 4.6, 'color': [70, 215, 255]},
+      {'lines': [[5.2, '음'], [5.8, '부모님이시니까']], 'end': 6.9, 'color': [250, 100, 200]}]
+_I = [{'a': 5.2, 'b': 8.3, 'file': 'owl.mp4', 'word': '부모님이시니까', 'why': '부모 책임 떠넘김에 부엉이 멀뚱'}]
+case('계단: 참고대로 2묶음·색 바뀜·밈 컷 3.1초는 통과', _RQ2.stair_fail({'window': _W, 'stairs': _G, 'inserts': _I}), False)
+case('계단: 둥근 칸 없이 쓰면 실패', bool(_RQ2.stair_fail({'stairs': _G})), True)
+case('계단: 한 줄짜리 묶음은 실패(계단이 아님)', bool(_RQ2.stair_fail({'window': _W, 'stairs': [{'lines': [[1, '안녕']], 'end': 2}]})), True)
+case('계단: 이어진 두 묶음 같은 색은 실패', bool(_RQ2.stair_fail({'window': _W, 'stairs': [dict(_G[0]), dict(_G[1], color=[70, 215, 255])]})), True)
+case('계단: 묶음 시간 겹치면 실패', bool(_RQ2.stair_fail({'window': _W, 'stairs': [dict(_G[0], end=6.0), _G[1]]})), True)
+case('계단: 밈 컷 6초는 실패(참고 1~4초)', bool(_RQ2.stair_fail({'window': _W, 'stairs': _G, 'inserts': [dict(_I[0], b=11.2)]})), True)
+case('계단: 말과 상관없는 밈 컷은 실패', bool(_RQ2.stair_fail({'window': _W, 'stairs': _G, 'inserts': [dict(_I[0], word='고릴라')]})), True)
+case('req_checks.check가 stair_fail을 부름', 'stair_fail(e)' in open(D + '/req_checks.py').read().split('def check(v, e, name)')[1], True)
+
 import mix_check as _MC
 _td = tempfile.mkdtemp()
 for _nm in ('mwobom-rescue-top5', 'mwobom-other-top5'):

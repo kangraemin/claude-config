@@ -893,6 +893,40 @@ def frame_size_fail(e):
     return f'편 안에서 영상 칸 크기·위치가 {len(seen)}가지: ' + ' / '.join(parts) + ' — 한 편은 한 칸으로(구간별 video_h·video_y·crop.h·view 지우기)'
 
 
+def stair_fail(e):
+    """12/11 포맷 계단 자막+밈 컷(참고 sRIdViB-W4o 알러지원숭이, docs/ref-allergy/분석.md 5번)을 make_short "stairs"·"inserts"로 쓸 때 참고와 어긋나면 실패.
+    - 문장 묶음은 2줄 이상, 줄 시각은 차례대로, 묶음 끝은 마지막 줄 뒤(참고 12묶음 모두 2~3줄이 아래로 쌓인 뒤 한꺼번에 사라짐)
+    - 이어지는 두 묶음의 강조색이 같으면 실패(참고는 문장마다 하늘·노랑·초록·분홍·보라로 바뀜)
+    - 묶음끼리 시간이 겹치면 실패(참고는 앞 묶음이 사라진 뒤 다음 묶음)
+    - 밈 컷은 0.9~4.1초(참고 부엉이 3.2·고릴라 4.0·용암 1.0초), 그 순간 말(word)과 이유(why)를 적고, word가 앞뒤 1.5초 안 계단 자막에 있어야 한다
+    - 계단 자막·밈 컷을 쓰면 window(둥근 칸, radius > 0)도 있어야 한다(참고는 폭 78% 둥근 칸 위에 자막을 쌓음)"""
+    if not isinstance(e, dict): return None
+    if e.get('layout') == 'dubclip': return None   # 12/11 포맷 S inserts는 {at, end, kind} 꼴(진짜 동물 사진 끼우기) — gate.dubclip_fail이 따로 잰다
+    G, I = e.get('stairs') or [], e.get('inserts') or []
+    if not G and not I: return None
+    bad = []
+    win = e.get('window') if isinstance(e.get('window'), dict) else {}
+    if not (win.get('radius') or 0) > 0: bad.append('window.radius 없음(둥근 칸 없이 계단 자막·밈 컷)')
+    prev_c, prev_end = None, -1
+    for i, g in enumerate(G):
+        L = g.get('lines') or []
+        if len(L) < 2: bad.append(f'{i}번 묶음 {len(L)}줄(2줄 이상)')
+        ts = [l[0] for l in L]
+        if ts != sorted(ts): bad.append(f'{i}번 묶음 줄 시각이 거꾸로')
+        if L and not g.get('end', 0) > ts[-1] + 0.2: bad.append(f'{i}번 묶음 끝 {g.get("end")}가 마지막 줄 {ts[-1]} 뒤 0.2초 안')
+        if L and ts[0] < prev_end - 0.05: bad.append(f'{i}번 묶음이 앞 묶음과 겹침({ts[0]} < {prev_end})')
+        c = tuple(g.get('color') or ()) or None
+        if c and c == prev_c: bad.append(f'{i}번 묶음 강조색이 앞 묶음과 같음 {list(c)}')
+        prev_c, prev_end = c, g.get('end', 0)
+    for k, s in enumerate(I):
+        d = s.get('b', 0) - s.get('a', 0)
+        if not 0.9 <= d <= 4.1: bad.append(f'밈 컷 {k}번 {d:.1f}초(0.9~4.1)')
+        if not s.get('why') or not s.get('word'): bad.append(f'밈 컷 {k}번 word·why 없음')
+        elif not any(s['word'] in tx and abs(t - s['a']) <= 1.5 for g in G for t, tx in (g.get('lines') or [])):
+            bad.append(f'밈 컷 {k}번 "{s["word"]}"가 {s["a"]}초 앞뒤 1.5초 자막에 없음(말과 상관없는 끼워 넣기)')
+    if bad: return '계단 자막·밈 컷이 참고(sRIdViB-W4o)와 어긋남: ' + ' / '.join(bad[:4])
+
+
 def check(v, e, name):
     """gate.check()가 부른다. 실패 이유 목록."""
     c = cues_for(v)
@@ -901,7 +935,7 @@ def check(v, e, name):
            lambda: narr_intro_fail(e, name), lambda: copy_format_fail(e, name), lambda: rank_overlay_fail(v, e, name), lambda: scene_height_fail(v, e, name), lambda: credit_screen_fail(v, e, name),
            lambda: broken_audio_fail(v, e), lambda: music_overlap_fail(v, e), lambda: sub_visible_fail(v, e, name),
            lambda: seg_min_fail(e), lambda: rank_people_fail(e, name), lambda: people_cut_fail(v, e, name), lambda: ai_source_fail(e), lambda: who_word_fail(e),
-           lambda: context_fail(e, name), lambda: food_photo_fail(e, name), lambda: end_cut_fail(e, name), lambda: src_end_fail(e, name), lambda: key_moment_fail(e, name), lambda: bgm_want_fail(e, name), lambda: frame_size_fail(e)]
+           lambda: context_fail(e, name), lambda: food_photo_fail(e, name), lambda: end_cut_fail(e, name), lambda: src_end_fail(e, name), lambda: key_moment_fail(e, name), lambda: bgm_want_fail(e, name), lambda: frame_size_fail(e), lambda: stair_fail(e)]
     def one(f):
         try: return f()
         except Exception as x: return f'요청 검사 오류로 통과 못 함({type(x).__name__}: {str(x)[:80]})'   # 못 재면 실패(통과로 넘기지 않는다)
@@ -922,7 +956,7 @@ if __name__ == '__main__':
            'abrupt_end': lambda: abrupt_end_fail(v, e), 'broken_audio': lambda: broken_audio_fail(v, e), 'music_overlap': lambda: music_overlap_fail(v, e),
            'sub_visible': lambda: sub_visible_fail(v, e, name), 'seg_min': lambda: seg_min_fail(e), 'rank_people': lambda: rank_people_fail(e, name),
            'people_cut': lambda: people_cut_fail(v, e, name), 'ai_source': lambda: ai_source_fail(e), 'who_word': lambda: who_word_fail(e), 'context': lambda: context_fail(e, name), 'food_photo': lambda: food_photo_fail(e, name),
-           'end_cut': lambda: end_cut_fail(e, name), 'src_end': lambda: src_end_fail(e, name), 'key_moment': lambda: key_moment_fail(e, name), 'bgm_want': lambda: bgm_want_fail(e, name), 'frame_size': lambda: frame_size_fail(e)}
+           'end_cut': lambda: end_cut_fail(e, name), 'src_end': lambda: src_end_fail(e, name), 'key_moment': lambda: key_moment_fail(e, name), 'bgm_want': lambda: bgm_want_fail(e, name), 'frame_size': lambda: frame_size_fail(e), 'stair': lambda: stair_fail(e)}
     bad = 0
     for k, f in fns.items():
         if only and k not in only: continue
