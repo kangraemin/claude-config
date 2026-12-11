@@ -52,6 +52,7 @@ description: 광고·홍보·마케팅(지식iN·카페·커뮤니티·SNS) 작�
 | 먹맵 | mukmap_kr (10/24 mukmap.kr에서 바꿈) | Profile 7 |
 | 썸 판독기 | ssum.pandok (인스타·스레드) | Profile 8 |
 | 쇼츠 영어 Idol Unscripted | 인스타 idolunscripted(Profile 18), 유튜브 @idolunscripted(remin1994 브랜드, Profile 1) — 12/01 가입, 며칠 게시 금지, 나머지 2쌍은 날을 나눠 | Profile 18 / 1 |
+| 스페인어 Hola Perrito!(예전 채널, 구독 1,226) | 유튜브 perritoabuelo@gmail.com, 채널 UC3xupXyI1u_SH_gHCiCVQKA — 12/12 로그인, 비번 ~/.claude/.env PERRITOABUELO_GOOGLE_PW | Profile 19 |
 | 쇼츠 외국인2 동물 Tiny Wild Ones | 유튜브 @thetinywildones(remin1994 브랜드, 12/03 생성) | Profile 1 |
 | 쇼츠 외국인3 Viral in Asia(아시아 바이럴을 영어로, 12/05 Koreans' First Bite에서 바꿈) | 유튜브 @viralinasiatv(remin1994 브랜드, 옛 @koreansfirstbite) | Profile 1 |
 | 쇼츠 한국인1 해외바이럴 웃음배달 | 유튜브 @useumbaedal(remin1994 브랜드, 12/03 생성) | Profile 1 |
