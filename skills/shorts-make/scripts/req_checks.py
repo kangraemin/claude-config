@@ -9,7 +9,7 @@ import numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 REPO = '/Users/ram/programming/vibecoding/쇼츠'
 W, H = 1080, 1920
-OCR_LANGS = {'ko': 'ko-KR,en-US', 'en': 'en-US', 'ja': 'ja-JP,en-US'}
+OCR_LANGS = {'ko': 'ko-KR,en-US', 'en': 'en-US', 'ja': 'ja-JP,en-US', 'es': 'es-ES,en-US'}
 
 
 def run(*c): return subprocess.run(c, capture_output=True, text=True)

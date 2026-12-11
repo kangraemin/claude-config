@@ -212,8 +212,8 @@ def sns_by_service():
     return {k: [t for _, t in sorted(v, key=lambda u: -u[0])] for k, v in out.items()}, errs
 
 
-SHORTS = {'useumbaedal': '웃음배달', 'nollam-minguk': '놀람민국', 'mwobom-kr': '요즘 뭐봄', 'thetinywildones': '동물', 'viralinasiatv': 'Viral in Asia', 'idolunscripted': '아이돌', 'choinetazukan': '일본 채널', 'sharpeyesdaily': 'Sharp Eyes Daily', 'oneuldongmul': '오늘의 동물', 'kyou-no-doubutsu': 'きょうのどうぶつ'}  # 12/05 사용자 "ga report에 앞으로 쇼츠 채널별 조회수도 통계로, 영상별 조회수 등등도 전부"
-SHORTS_LANG = {'useumbaedal': '한국', 'nollam-minguk': '한국', 'mwobom-kr': '한국', 'thetinywildones': '영어', 'viralinasiatv': '영어', 'idolunscripted': '영어', 'choinetazukan': '일본', 'sharpeyesdaily': '영어', 'oneuldongmul': '한국', 'kyou-no-doubutsu': '일본'}  # 12/09 한국어 동물 채널 오늘의 동물  # 12/06 사용자 "ga레포트에도 한국채널 영어채널 일본채널 구분해서적어줘"
+SHORTS = {'useumbaedal': '웃음배달', 'nollam-minguk': '놀람민국', 'mwobom-kr': '요즘 뭐봄', 'thetinywildones': '동물', 'viralinasiatv': 'Viral in Asia', 'idolunscripted': '아이돌', 'choinetazukan': '일본 채널', 'sharpeyesdaily': 'Sharp Eyes Daily', 'oneuldongmul': '오늘의 동물', 'kyou-no-doubutsu': 'きょうのどうぶつ', 'holaperrito-o3y': 'Hola Perrito!'}  # 12/05 사용자 "ga report에 앞으로 쇼츠 채널별 조회수도 통계로, 영상별 조회수 등등도 전부"
+SHORTS_LANG = {'useumbaedal': '한국', 'nollam-minguk': '한국', 'mwobom-kr': '한국', 'thetinywildones': '영어', 'viralinasiatv': '영어', 'idolunscripted': '영어', 'choinetazukan': '일본', 'sharpeyesdaily': '영어', 'oneuldongmul': '한국', 'kyou-no-doubutsu': '일본', 'holaperrito-o3y': '스페인어'}  # 12/09 한국어 동물 채널 오늘의 동물  # 12/06 사용자 "ga레포트에도 한국채널 영어채널 일본채널 구분해서적어줘"
 SHORTS_TG = 10  # 텔레그램엔 채널마다 조회 많은 영상 10편, 나머지는 긴 판 파일에
 
 

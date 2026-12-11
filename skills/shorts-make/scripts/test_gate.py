@@ -16,6 +16,13 @@ case('영어 채널 한글 자막', gate.lang_fail(E('안녕'), 'en'), True)
 case('영어 채널 구간 안 한글 자막', gate.lang_fail({'title': ['A'], 'segments': [{'subs': [[0, 1, '안녕']]}]}, 'en'), True)
 case('영어 채널 영어 자막', gate.lang_fail(E('hi'), 'en'), False)
 case('한국어 채널 영어 자막', gate.lang_fail(E('hi', 'yo'), 'ko'), True)
+# 12/12 Hola Perrito! 스페인어 채널: 틀린 예는 막히고 스페인어만 통과
+case('스페인어 채널 한글 자막', gate.lang_fail(E('¡Mira esto!', '안녕'), 'es'), True)
+case('스페인어 채널 일본어 자막', gate.lang_fail(E('¡Mira esto!', 'かわいい'), 'es'), True)
+case('스페인어 채널 영어 자막', gate.lang_fail(E('¡Mira esto!', 'When your dog is funny'), 'es'), True)
+case('스페인어 채널 스페인어 절반 안 됨', gate.lang_fail(E('TOP 5', 'OK', 'jaja'), 'es'), True)
+case('스페인어 채널 스페인어 자막', gate.lang_fail(E('¡Mira lo que hizo!', 'El perrito no quiere bañarse', 'Guau'), 'es'), False)
+case('hp 앞머리는 스페인어 채널', gate.channel('hp1-blind-dog') == ('Hola Perrito!', 'es') and gate.channel('animales-x') == ('Hola Perrito!', 'es'), True)
 case('자막 겹침', gate.overlap_fail({'subs': [dict(a=0, b=2, text='x'), dict(a=1, b=3, text='y')]}), True)
 case('자막 안 겹침', gate.overlap_fail(E('x', 'y')), False)
 # 12/05 애니 성별 편: 30초 오카 치나미·16.2초 칸자키 히데리 정답 화면이 컷에서 빠짐

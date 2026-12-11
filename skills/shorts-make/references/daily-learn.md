@@ -15,7 +15,7 @@
   - 하루 조회수와 그 이유 한 줄(웃김만이 아니라 슬픔·감동·놀라움·귀여움 중 무엇 때문인지, 사용자 12/02)
 
 ## 1-2. 틱톡 채널별 후보 읽기 (12/08 사용자 "틱톡에서 각 채널별로 올릴 만한 컨텐츠 중 조회수 높은 애들 매일 보라고")
-- `trend/<날짜>/tiktok/index.md`를 연다(`tiktok_daily.py`가 모델 없이 만든다). 채널 9곳(웃음배달·놀람민국·Viral in Asia·Tiny Wild Ones·Idol Unscripted·일본·요즘 뭐봄·오늘의 동물·きょうのどうぶつ)별 조회수 상위 표다.
+- `trend/<날짜>/tiktok/index.md`를 연다(`tiktok_daily.py`가 모델 없이 만든다). 채널 10곳(웃음배달·놀람민국·Viral in Asia·Tiny Wild Ones·Idol Unscripted·일본·요즘 뭐봄·오늘의 동물·きょうのどうぶつ·Hola Perrito!)별 조회수 상위 표다.
 - 아침 학습 시작 때 `python3 scripts/tiktok_picker_pull.py`(쇼츠 레포)를 돌려 `clips/picks.json`을 읽는다. 사용자가 폰 페이지(tiktok-picker)에서 고른 결과다. `go`(올리자) 영상부터 만들고, `no`(말자)는 쓰지 않으며, 각 항목 `memo`는 사용자 지시로 따른다. 후보는 daily_learn.sh가 push로 올려 둔다.
 - 묶음 요청(`picks.json`의 `combos`, 상태 `대기`)은 그 영상들을 합쳐 한 편으로 만들고 `memo`를 지시로 따른다. 시작하면 `python3 scripts/tiktok_picker_pull.py --combo-status <id> making`, 끝나면 `... done`으로 바꾼다.
 - 채널마다 '다운로드 허용'이 `허용`인 위쪽 후보를 본다. 쓸 만한 것은 그날 편 후보로 넘긴다: `clip_catalog.py find <낱말>`로 목록에서 찾아 편 JSON이나 3단계 새 쇼츠 소재로 쓴다(허용만 쓴다).

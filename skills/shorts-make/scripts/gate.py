@@ -15,7 +15,8 @@ CH = {'kp': ('연예인', 'en'), 'ce': ('연예인', 'en'), 'dr': ('연예인', 
       'cp': ('요즘것들', 'ko'),
       'mb': ('요즘 뭐봄', 'ko'), 'mwobom': ('요즘 뭐봄', 'ko'),  # 12/09 mwobom-<이름> 도 요즘 뭐봄(기획안 편 이름)  # 12/08 mb<번호>-<이름> = 요즘 뭐봄 @mwobom-kr 감동 실화 편(mb20_build.py)
       'odm': ('오늘의 동물', 'ko'), 'animalkr': ('오늘의 동물', 'ko'), 'ak': ('오늘의 동물', 'ko'),
-      'kdb': ('きょうのどうぶつ', 'ja'), 'animaljp': ('きょうのどうぶつ', 'ja'),  # 12/09 일본어 동물 채널 @kyou-no-doubutsu(kdb<번호>-<이름> 또는 기획안 animaljp-<이름>)
+      'kdb': ('きょうのどうぶつ', 'ja'), 'animaljp': ('きょうのどうぶつ', 'ja'),
+      'hp': ('Hola Perrito!', 'es'), 'animales': ('Hola Perrito!', 'es'),  # 12/12 스페인어(중남미) 동물 채널 @HolaPerrito-o3y(hp<번호>-<이름> 또는 기획안 animales-<이름>)  # 12/09 일본어 동물 채널 @kyou-no-doubutsu(kdb<번호>-<이름> 또는 기획안 animaljp-<이름>)
        # 12/09 한국어 동물 채널 @oneuldongmul(odm<번호>-<이름> 또는 기획안 animalkr-<이름>)
       'travel': ('짐싸는 날', 'ko'),  # 12/11 여행 꿀템 쇼핑 채널 @jimssaneunnal(travel-<주제>, scripts/build_itemguide.py)
       'cm': ('해외바이럴', 'ko')}  # 12/05 cp=쿠팡 파트너스 @yojeum-geotdeul, 12/06 cm=안녕! 치앙마이 포맷(실제↔선화, copy_chiangmai.py)
@@ -45,6 +46,10 @@ def texts(e):
     return out
 
 
+ES_WORDS = re.compile(r'[ñáéíóúü¡¿]|\b(el|la|los|las|un|una|unos|que|de|del|y|es|está|son|mi|tu|su|se|por|para|con|cuando|como|pero|muy|más|ya|lo|le|al|eso|esto|este|esta|perro|perrito|perros|gato|gatito|gatos|jaja\w*|guau|miau|oye|mira|hola|nunca|siempre|dueño|dueña)\b', re.I)
+EN_WORDS = re.compile(r"\b(the|you|your|this|that|what|when|with|my|is|are|and|it's|don't|i'm|she|they|was|funny|cute|dog|cat|when)\b", re.I)
+
+
 def lang_fail(e, lang):
     t = texts(e)
     if not t: return '화면 글을 하나도 못 찾음'
@@ -54,6 +59,13 @@ def lang_fail(e, lang):
     if lang == 'ja':
         if bad: return f'일본 채널인데 한글 {len(bad)}줄: {bad[0][:20]}'
         if sum(bool(re.search('[ぁ-んァ-ン]', x)) for x in t) < len(t) * .5: return '일본 채널인데 가나 글이 절반도 안 됨'
+    if lang == 'es':  # 12/12 Hola Perrito!: 한글·가나·한자 한 줄도 안 되고, 영어 문장 줄도 안 되고, 절반 넘는 줄이 스페인어로 보여야 한다
+        if bad: return f'스페인어 채널인데 한글 {len(bad)}줄: {bad[0][:20]}'
+        cjk = [x for x in t if re.search('[ぁ-んァ-ン一-龥]', x)]
+        if cjk: return f'스페인어 채널인데 일본어·한자 {len(cjk)}줄: {cjk[0][:20]}'
+        en = [x for x in t if EN_WORDS.search(x) and not ES_WORDS.search(x)]
+        if en: return f'스페인어 채널인데 영어 {len(en)}줄: {en[0][:20]}'
+        if sum(bool(ES_WORDS.search(x)) for x in t) < len(t) * .5: return '스페인어 채널인데 스페인어 글이 절반도 안 됨'
 
 
 BGM_LICENSES = ('CC BY 4.0', 'CC BY 3.0', 'CC0', 'CC0 1.0', 'Public Domain')
@@ -244,7 +256,7 @@ def fun_fail(e):
 FUN_Q = ('hook2s', 'laugh_or_wow', 'edited', 'share', 'subs_natural', 'clean_screen', 'title_match')
 NO_FAIL_Q = ('share',)   # 사용자 12/10 "소재가 약한 건 내가 보고 판단할테니까 더이상 건들지마" — share(소재 세기)는 묻고 기록만 하고 탈락 사유로 세지 않는다
 VERIFY_JUDGES = 3   # 12/07 같은 화면 재판정이 흔들림(ITZY 편) → 판정자 3명 다수결
-NATION = {'ko': '한국', 'en': '영어권', 'ja': '일본'}
+NATION = {'ko': '한국', 'en': '영어권', 'ja': '일본', 'es': '스페인어권'}
 LEDGER = os.environ.get('SHORTS_VERIFY_LEDGER') or os.path.expanduser('~/.cache/shorts-verify-ledger.jsonl')
 
 

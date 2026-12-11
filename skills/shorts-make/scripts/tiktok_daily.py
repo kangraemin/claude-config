@@ -40,6 +40,9 @@ CHANNELS = {
     # 12/09 일본어 동물 채널 きょうのどうぶつ(@kyou-no-doubutsu): 동물 순위·おもしろ動物·感動
     'animaljp': ('きょうのどうぶつ (일본어 동물)', 'animaljp', ['犬-面白い', '猫-面白い', '動物-かわいい', '動物-おもしろ', '動物-感動', '癒し-動物', '柴犬', '猫動画', '犬動画', 'ペット',
         'funny-animals', 'cute-animals', 'animal-rescue', 'funny-dog', 'funny-cat']),
+    # 12/12 스페인어(중남미) 동물 채널 Hola Perrito!(@HolaPerrito-o3y): 웃긴 개·감동·구조
+    'animales': ('Hola Perrito! (스페인어 동물)', 'animales', ['perros-graciosos', 'animales-graciosos', 'perritos', 'gatos-graciosos', 'mascotas', 'rescate-animal', 'perro',
+        'funny-animals', 'cute-animals', 'animal-rescue', 'funny-dog', 'funny-cat']),
 }
 
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'  # 'Mozilla/5.0'만 보내면 WAF 페이지(1.4KB)가 와 허용 값을 못 읽는다(12/08)

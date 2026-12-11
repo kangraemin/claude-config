@@ -52,7 +52,7 @@ description: 광고·홍보·마케팅(지식iN·카페·커뮤니티·SNS) 작�
 | 먹맵 | mukmap_kr (10/24 mukmap.kr에서 바꿈) | Profile 7 |
 | 썸 판독기 | ssum.pandok (인스타·스레드) | Profile 8 |
 | 쇼츠 영어 Idol Unscripted | 인스타 idolunscripted(Profile 18), 유튜브 @idolunscripted(remin1994 브랜드, Profile 1) — 12/01 가입, 며칠 게시 금지, 나머지 2쌍은 날을 나눠 | Profile 18 / 1 |
-| 스페인어 Hola Perrito!(예전 채널, 구독 1,226) | 유튜브 perritoabuelo@gmail.com, 채널 UC3xupXyI1u_SH_gHCiCVQKA — 12/12 로그인, 비번 ~/.claude/.env PERRITOABUELO_GOOGLE_PW | Profile 19 |
+| 쇼츠 스페인어 동물 Hola Perrito! | 유튜브 @HolaPerrito-o3y(perritoabuelo@gmail.com 계정 본채널, 예전 채널 구독 1,226, UC3xupXyI1u_SH_gHCiCVQKA) — 12/12 로그인, 비번 ~/.claude/.env PERRITOABUELO_GOOGLE_PW. 12/12부터 스페인어(중남미) 동물 쇼츠. 큐 handle holaperrito-o3y, 기획안 채널 키 animales, 편 이름 앞머리 hp·animales. **다른 쇼츠 채널과 달리 Profile 1이 아니다**(await_release.py FIXED_META가 Profile 19·채널 id를 고정) | Profile 19 |
 | 쇼츠 외국인2 동물 Tiny Wild Ones | 유튜브 @thetinywildones(remin1994 브랜드, 12/03 생성) | Profile 1 |
 | 쇼츠 외국인3 Viral in Asia(아시아 바이럴을 영어로, 12/05 Koreans' First Bite에서 바꿈) | 유튜브 @viralinasiatv(remin1994 브랜드, 옛 @koreansfirstbite) | Profile 1 |
 | 쇼츠 한국인1 해외바이럴 웃음배달 | 유튜브 @useumbaedal(remin1994 브랜드, 12/03 생성) | Profile 1 |
@@ -73,7 +73,7 @@ python3 ~/.claude/scripts/sns_tg.py check --account oguriworks   # 오늘 이 �
 ```
 - 오구리웍스 출시 소식이면 큐 표(`my-sns/drafts/oguri-release-queue.md`)의 상태 칸부터 읽는다. 어느 앱이 어느 서비스에 이미 나갔는지 거기 적혀 있다.
 - **한 계정에는 하루에 글 하나만 올린다.** 같은 글을 인스타와 스레드에 함께 올리면 하나로 친다.
-  - 예외: **쇼츠 유튜브 채널(Idol Unscripted·Tiny Wild Ones·Viral in Asia·웃음배달·놀람민국·일본 채널·요즘 뭐봄·오늘의 동물·きょうのどうぶつ)은 하루 최대 2개**(12:00·19:00, 사용자 12/08 "하루에 두개를 맥스로 치고 두개씩 받도록해"). ALREADY_TODAY 1이면 그날 남은 자리에 넣는다.
+  - 예외: **쇼츠 유튜브 채널(Idol Unscripted·Tiny Wild Ones·Viral in Asia·웃음배달·놀람민국·일본 채널·요즘 뭐봄·오늘의 동물·きょうのどうぶつ·Hola Perrito!)은 하루 최대 2개**(12:00·19:00, 사용자 12/08 "하루에 두개를 맥스로 치고 두개씩 받도록해"). ALREADY_TODAY 1이면 그날 남은 자리에 넣는다.
   - 예외: **오구리웍스(oguriworks)는 하루에 여러 개 올려도 된다**(사용자 10/24). 새 출시를 빈 날 찾아 몇 주 뒤로 미루지 않는다. 바로 다음 날에 넣는다.
   - 사용자 지시(10/22): "하루에 와다다 올리지 말고 며칠에 걸쳐서".
   - 사용자가 정한 주기가 따로 있으면 그것을 따른다. 예: 글마감은 07시와 19시에 번갈아 올린다.
