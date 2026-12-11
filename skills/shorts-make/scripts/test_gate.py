@@ -459,6 +459,8 @@ case('딸깍 순위 전환은 됨', RQ.sfx_fail(dict(segments=[_s(sfx=[['dclick_
 case('req_checks.check가 새 검사 5개를 부름', all(k in open(D + '/req_checks.py').read().split('def check(v, e, name)')[1] for k in ('seg_min_fail', 'rank_people_fail', 'people_cut_fail', 'ai_source_fail', 'who_word_fail')), True)
 _t = lambda r, st=None, n=None: _s(rank=r, src=[0, 6], narr=n, subs=[[0, 2, 'ctx line', st]] * (1 if st else 0) + [[2, 4, '"you did what?"'], [4, 6, '"no way"']])
 case('대사 순위에 상황 줄 없음(bp-roast 53)', RQ.context_fail(_rk([_t(3), _t(2), _t(1)])), True)
+_nmep = {'renderer': 'scripts/build_newsmotion.py', 'segments': [{'kind': 'video'}, {'kind': 'graphic'}], 'out': {'segments': [[0, 3], [3, 12]]}}
+case('포맷 Q 영상 구간 프레임만 고름(그래픽 카드 구간 뺌)', gate.newsmotion_video_idx(_nmep, 12.0, 24) == list(range(6)), True)
 case('대사 순위마다 situ 한 줄', RQ.context_fail(_rk([_t(3, 'situ'), _t(2, 'situ'), _t(1, 'situ')])), False)
 case('음식 순위 사진 없음(us-food 42)', RQ.food_photo_fail(_rk([_s(rank=r, src=[0, 8]) for r in (3, 2, 1)], title=['US food TOP3']), 'kp-en-us-food-top3'), True)
 case('음식 순위 사진 있음', RQ.food_photo_fail(_rk([_s(rank=r, src=[0, 8], food_photo='a.jpg') for r in (3, 2, 1)], title=['US food TOP3']), 'kp-en-us-food-top3'), False)
