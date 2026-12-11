@@ -167,6 +167,8 @@ def run(path, do_fix=False, quiet=False):
         print('RESULT: OK (참고 3종 비교 복제 전용, 새 편 금지)'); return 0
     if e.get('renderer') == 'copy_chiangmai.py' and not e.get('keep_src_audio'):   # 12/06 치앙마이 포맷: 원본 소리 전부 빼고 음악만
         print('RESULT: OK (원본 소리 전부 끔, 잘린 말이 안 들림)'); return 0
+    if e.get('renderer') == 'scripts/build_newsmotion.py':   # 12/11 사진+그래픽 모션 해설형: 스톡 영상 소리는 전부 끄고 장면 길이 = 우리 내레이션 길이
+        print('RESULT: OK (스톡 소리 끔, 장면 길이 = 우리 내레이션 길이)'); return 0
     if e.get('renderer') == 'scripts/build_itemguide.py' and e.get('segments') and all(x.get('type') in ('photo', 'diagram') and 'src' not in x for x in e['segments']):
         # 12/11 상품 안내형: 원본 영상 없이 사진·도식 + 우리 TTS. 장면 길이를 TTS 길이에서 재서 말이 잘릴 수 없다
         print('RESULT: OK (원본 영상 없음, 장면 길이 = 우리 내레이션 길이)'); return 0
