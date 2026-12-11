@@ -434,6 +434,36 @@ case('포맷 O 50초(긺)', gate.break_fail({'type': 'O', 'segments': [dict(src=
 case('O 아닌 편은 안 봄', gate.break_fail({'segments': [dict(src=[0, 5])]}), False)
 case('gate가 break_fail을 부름', 'add(break_fail(e))' in open(D + '/gate.py').read(), True)
 case('make_short가 card·still·freeze를 그림', all(k in open(gate.REPO + '/make_short.py').read() for k in ("seg.get('card')", "seg.get('still')", "seg.get('freeze')", "'card_spans'")), True)
+# 12/11 포맷 R 정지+스포트 소개(똥꾸뇨옹 6편, docs/ref-ddongkkunyong/분석.md): 정지 1.0~1.5초·시작 0.8~2.5초·음악 끔·원 반지름 150~360·▲·분홍 상자·딤 0.33~0.47배
+_SPm = lambda **k: [[1.3, 2.5, 'spot', 540, 900, 260, 300, True]] if not k else k['m']
+_R = lambda frz=dict(), first=(0, 1.3), **k: dict({'type': 'R', 'bgm': 'a.mp3', 'segments': [dict(src=list(first)), dict(dict(src=[first[1], first[1] + 1.2], freeze=True, bgm_mute=True, marks=_SPm(), subs=[[1.3, 2.5, '*배고픈 늑대*', {'style': 'spotlabel'}]]), **frz), dict(src=[10, 30])]}, **k)
+case('포맷 R 맞는 예(1.3초 시작·1.2초 정지)', gate.spot_fail(_R()), False)
+case('포맷 R 맞는 편은 포맷 O로 안 봄', gate.break_fail(_R()), False)
+case('포맷 R 정지 0.6초(짧음)', gate.spot_fail(_R(dict(src=[1.3, 1.9]))), True)
+case('포맷 R 정지 2초(긺)', gate.spot_fail(_R(dict(src=[1.3, 3.3]))), True)
+case('포맷 R 정지가 4초에 시작(늦음)', gate.spot_fail(_R(first=(0, 4))), True)
+case('포맷 R spot인데 freeze 없음', gate.spot_fail(dict(_R(), segments=[dict(src=[0, 1.3]), dict(src=[1.3, 2.5], bgm_mute=True, marks=_SPm()), dict(src=[10, 30])])), True)
+case('포맷 R 정지 동안 음악 안 끔', gate.spot_fail(_R(dict(bgm_mute=False))), True)
+case('포맷 R ▲ 없음', gate.spot_fail(_R(dict(marks=[[1.3, 2.5, 'spot', 540, 900, 260, 300]]))), True)
+case('포맷 R 원 반지름 500(화면 전체)', gate.spot_fail(_R(dict(marks=[[1.3, 2.5, 'spot', 540, 900, 500, 500, True]]))), True)
+case('포맷 R 분홍 소개 상자 없음', gate.spot_fail(_R(dict(subs=[[1.3, 2.5, 'x']]))), True)
+case('포맷 R 소개 상자가 원에서 400px 아래', gate.spot_fail(_R(dict(subs=[[1.3, 2.5, 'x', {'style': 'spotlabel', 'y': 1600}]]))), True)
+case('포맷 R 정지 앞 구간이 다른 장면', gate.spot_fail(_R(first=(0, 1.3), segments=None) if False else dict(_R(), segments=[dict(src=[50, 51.3])] + _R()['segments'][1:])), True)
+case('포맷 R 정지+스포트 두 번', gate.spot_fail(dict(_R(), segments=_R()['segments'][:2] + [dict(src=[2.5, 4]), dict(src=[4, 5.2], freeze=True, bgm_mute=True, marks=_SPm(), subs=[[4, 5, 'x', {'style': 'spotlabel'}]]), dict(src=[10, 30])])), True)
+case('포맷 R 길이 40초(긺)', gate.spot_fail(dict(_R(), segments=_R()['segments'][:2] + [dict(src=[10, 48])])), True)
+case('포맷 O 정지 1.2초는 여전히 실패(spot 없음)', gate.break_fail(_O(dict(src=[10, 11.2], freeze=True))), True)
+case('gate가 spot_fail·spot_dim_fail을 부름', 'add(spot_fail(e))' in open(D + '/gate.py').read() and 'spot_dim_fail(v, E)' in open(D + '/gate.py').read(), True)
+case('make_short spot 딤 0.41배(마스크 150)·▲·spotlabel', all(k in open(gate.REPO + '/make_short.py').read() for k in ("Image.new('L', (W, H), 150)", 'if tri:', "'spotlabel': dict(")), True)
+def _spot_vid(k):   # 정지 직전 회색 120 → 정지 중 원 바깥만 k배
+    p = f'{t}/spot{k}.mp4'
+    a = np.full((1920, 1080), 120, np.uint8); yy, xx = np.mgrid[0:1920, 0:1080]
+    b = a.copy(); b[((xx - 540) / 260) ** 2 + ((yy - 900) / 300) ** 2 > 1] = int(120 * k)
+    raw = np.concatenate([np.repeat(a[None], 39, 0), np.repeat(b[None], 36, 0), np.repeat(a[None], 15, 0)])
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'gray', '-s', '1080x1920', '-r', '30', '-i', '-', '-pix_fmt', 'yuv420p', p], input=raw.tobytes())
+    json.dump({'bgm_mute_spans': [[1.3, 2.5]]}, open(p[:-4] + '.cues.json', 'w')); return p
+case('포맷 R 렌더 딤 0.41배 통과', gate.spot_dim_fail(_spot_vid(0.41), _R()), False)
+case('포맷 R 렌더 딤 0.7배(옅음) 실패', bool(gate.spot_dim_fail(_spot_vid(0.7), _R())), True)
+case('포맷 R 렌더 딤 0.15배(새까맘) 실패', bool(gate.spot_dim_fail(_spot_vid(0.15), _R())), True)
 # 12/09 사이트 수정 요청 검사(req_checks.py) — 사용자가 지적한 편은 떨어지고 고친 편은 붙어야 한다
 import req_checks as RQ
 _s = lambda **k: dict(dict(src=[0, 4]), **k)

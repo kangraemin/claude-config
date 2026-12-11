@@ -10,7 +10,7 @@ D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 REPO = '/Users/ram/programming/vibecoding/쇼츠'
 # 채널 이름(파일 앞글자) → (채널, 보는 사람 언어)
 CH = {'kp': ('연예인', 'en'), 'ce': ('연예인', 'en'), 'dr': ('연예인', 'en'), 'an': ('동물', 'en'), 'fr3': ('외국인3', 'en'),
-      'vb': ('해외바이럴', 'ko'), 'gp': ('해외바이럴', 'ko'), 'nm': ('국뽕', 'ko'), 'via': ('Viral in Asia', 'en'),
+      'vb': ('해외바이럴', 'ko'), 'gp': ('해외바이럴', 'ko'), 'nm': ('국뽕', 'ko'), 'pm': ('국뽕', 'ko'), 'via': ('Viral in Asia', 'en'),
       'jp': ('일본 채널', 'ja'),  # 12/05 "한국 영상을 일본에도 내는 채널"
       'cp': ('요즘것들', 'ko'),
       'mb': ('요즘 뭐봄', 'ko'), 'mwobom': ('요즘 뭐봄', 'ko'),  # 12/09 mwobom-<이름> 도 요즘 뭐봄(기획안 편 이름)  # 12/08 mb<번호>-<이름> = 요즘 뭐봄 @mwobom-kr 감동 실화 편(mb20_build.py)
@@ -591,7 +591,7 @@ def title_sub_fail(e, ep):
 CUT_MAX, CUT_MIN_N = 8, 8   # nm10~13 v1, 사용자 12/06 02:55. 근거가 있는 채널(nm 국뽕)에만 건다
 def cut_fail(e, name):
     """nm10~13 v1(방송을 구간 3개 8·15·32초로 통째 자름) 사용자 12/06 02:55: 컷 길이 상한 8초, 컷 수 하한 8개. 근거가 국뽕(nm) 편뿐이라 nm에만 건다."""
-    if not name.startswith('nm'): return None
+    if not name.startswith(('nm', 'pm')): return None   # pm = 기획안 놀람민국 편(12/11)
     g = spans(e)
     if not g: return None
     L = [b - a for a, b in g]
@@ -646,7 +646,7 @@ def break_fail(e):
     - 검은 카드엔 글자(subs)가 있어야 한다. 카드는 편 하나에 2개까지(참고 0~1개).
     - type O 길이 10~40초."""
     segs = [s for s in (e.get('segments') or []) if isinstance(s, dict)]
-    kind = lambda s: 'card' if s.get('card') else 'still' if s.get('still') else 'freeze' if s.get('freeze') else None
+    kind = lambda s: 'card' if s.get('card') else 'still' if s.get('still') else 'freeze' if s.get('freeze') and not spot_seg(s) else None   # 포맷 R 정지+스포트(1.2초)는 spot_fail이 본다
     brk = [s for s in segs if kind(s) or s.get('flash')]
     is_o = str(e.get('type', '')).upper() == 'O' or any(kind(s) for s in segs)
     if not is_o: return None
@@ -668,6 +668,80 @@ def break_fail(e):
         try: tot = sum((float(s['src'][1]) - float(s['src'][0])) / s.get('speed', 1.0) for s in segs)
         except Exception: tot = None
         if tot is not None and not O_DUR[0] <= tot <= O_DUR[1]: return f'포맷 O 길이 {tot:.1f}초 — {O_DUR[0]}~{O_DUR[1]}초로'
+
+
+# ===== 12/11 포맷 R 정지+스포트 소개(똥꾸뇨옹 6편: wOmZqc2mHXM 27만·bcXq2yyPJik 2,168만·Yvb0lYagd-c 1,549만·y-OcI3PMGo8 1,466만·qbnDzxcU63Y 1,436만·i2NezufKT7A 1,217만,
+# 쇼츠 레포 docs/ref-ddongkkunyong/분석.md '같은 포맷 6편') =====
+SPOT_FREEZE = (1.0, 1.5)   # 6편 정지 1.20~1.23초(36~37프레임), i2NezufKT7A만 0.93초(28프레임)
+SPOT_START = (0.8, 2.5)    # 정지 시작 1.23~1.67초, 첫 컷 안
+SPOT_R = (150, 360)        # 딤 원 반지름(1080 기준): 5편 같은 넓이 원 178~294, 똥꾸뇨옹 타원 가로 270·세로 320
+SPOT_DIM = (0.33, 0.47)    # 정지 중 원 바깥 밝기 / 직전 프레임: 5편 0.40~0.41
+SPOT_LABEL_GAP = (80, 180) # 분홍 소개 상자 가운데 y - 원 아래 끝: 참고 bcXq2yyPJik 126(▲ 52 + 틈 37 + 상자 반 35)
+R_DUR = (17, 30)           # 6편 19.3~25.6초
+def spot_seg(s):
+    return isinstance(s, dict) and any(isinstance(m, (list, tuple)) and len(m) > 5 and m[2] == 'spot' for m in s.get('marks') or [])
+
+
+def is_r(e):
+    segs = [s for s in (e.get('segments') or []) if isinstance(s, dict)]
+    return str(e.get('type', '')).upper() == 'R' or any(spot_seg(s) and s.get('freeze') for s in segs)
+
+
+def spot_fail(e):
+    """포맷 R(정지+스포트 소개): 첫 컷 1.2~1.7초에 화면을 1.2초 멈추고, 주인공 동물만 둥글게 남기고 바깥을 0.41배로 어둡게, 원 아래 분홍 ▲ + 분홍 소개 상자, 그동안 배경음악을 끈다.
+    참고 6편이 숫자까지 같다(정지 36프레임·딤 0.40~0.41·음악 14~25dB 떨어짐). 편에 한 번만."""
+    if not is_r(e): return None
+    segs = [s for s in (e.get('segments') or []) if isinstance(s, dict)]
+    sp = [i for i, s in enumerate(segs) if spot_seg(s)]
+    why = '(포맷 R 참고 똥꾸뇨옹 6편, docs/ref-ddongkkunyong/분석.md)'
+    if not sp: return '포맷 R인데 정지+스포트 구간 없음 — 첫 컷 1.2~1.7초에 freeze + marks spot' + why
+    if len(sp) > 1: return f'정지+스포트 {len(sp)}번 — 편에 한 번(주인공 소개)만' + why
+    i = sp[0]; s = segs[i]
+    if not s.get('freeze'): return 'spot 딤 구간이 freeze가 아님 — 화면을 멈추고 딤' + why
+    try:
+        L = (float(s['src'][1]) - float(s['src'][0])) / s.get('speed', 1.0)
+        t0 = sum((float(x['src'][1]) - float(x['src'][0])) / x.get('speed', 1.0) for x in segs[:i])
+    except Exception: return f'정지 구간 src를 못 읽음: {s.get("src")}'
+    if not SPOT_FREEZE[0] <= L <= SPOT_FREEZE[1]: return f'정지+스포트 {L:.2f}초 — {SPOT_FREEZE[0]}~{SPOT_FREEZE[1]}초로(참고 1.20~1.23초)' + why
+    if not SPOT_START[0] <= t0 <= SPOT_START[1]: return f'정지+스포트가 {t0:.2f}초에 시작 — {SPOT_START[0]}~{SPOT_START[1]}초(첫 컷 안, 참고 1.23~1.67초)' + why
+    if i and abs(float(segs[i - 1]['src'][1]) - float(s['src'][0])) > 0.1: return '정지 직전 구간이 정지 프레임으로 이어지지 않음 — 달리던 장면이 그대로 멈춰야 한다(앞 구간 src 끝 = 정지 src 시작)' + why
+    if not s.get('bgm_mute'): return '정지 동안 배경음악을 안 끔 — bgm_mute: true(참고 6편 음악 -15~-24 → -35~-48dB)' + why
+    m = next(m for m in s['marks'] if len(m) > 5 and m[2] == 'spot')
+    r, ry = float(m[5]), float(m[6]) if len(m) > 6 and m[6] else float(m[5])
+    if not (SPOT_R[0] <= r <= SPOT_R[1] and SPOT_R[0] <= ry <= SPOT_R[1]): return f'딤 원 반지름 {r:.0f}x{ry:.0f} — {SPOT_R[0]}~{SPOT_R[1]}px(주인공 하나만 감싼다)' + why
+    if not (len(m) > 7 and m[7]): return '딤 원 아래 분홍 ▲ 없음 — marks spot 8번째 값 true' + why
+    lab = [x for x in s.get('subs') or [] if isinstance(x, (list, tuple)) and len(x) > 3 and isinstance(x[3], dict) and x[3].get('style') == 'spotlabel']
+    if not lab: return '분홍 소개 상자 없음 — 정지 구간 자막 style spotlabel "*배고픈 늑대*"' + why
+    y = lab[0][3].get('y')
+    if y is not None and not SPOT_LABEL_GAP[0] <= float(y) - (float(m[4]) + ry) <= SPOT_LABEL_GAP[1]:
+        return f'분홍 소개 상자가 원 아래 끝에서 {float(y) - float(m[4]) - ry:.0f}px — {SPOT_LABEL_GAP[0]}~{SPOT_LABEL_GAP[1]}px(y를 빼면 자동 126)' + why
+    if e.get('auto_bgm_off') and not e.get('bgm'): return '포맷 R인데 배경음악 없음 — 참고 6편 모두 음악이 깔리고 정지 때만 끊긴다' + why
+    if str(e.get('type', '')).upper() == 'R':
+        tot = sum((float(x['src'][1]) - float(x['src'][0])) / x.get('speed', 1.0) for x in segs)
+        if not R_DUR[0] <= tot <= R_DUR[1]: return f'포맷 R 길이 {tot:.1f}초 — {R_DUR[0]}~{R_DUR[1]}초(참고 19.3~25.6초)' + why
+
+
+def spot_dim_fail(v, e):
+    """렌더 결과에서 정지 가운데 프레임의 원 바깥 밝기를 정지 직전 프레임과 견준다(참고 5편 0.40~0.41배). cues.json bgm_mute_spans로 정지 자리를 찾는다."""
+    if not e or not is_r(e): return None
+    try: c = json.load(open(os.path.splitext(v)[0] + '.cues.json'))
+    except Exception: return '포맷 R인데 cues.json 없음 — 정지 자리를 못 찾음'
+    spans = c.get('bgm_mute_spans') or []
+    if not spans: return '포맷 R인데 cues.json bgm_mute_spans 없음 — 정지 동안 음악 끄기가 안 들어감'
+    a, b = spans[0][:2]
+    s = next(s for s in e['segments'] if isinstance(s, dict) and spot_seg(s))
+    m = next(m for m in s['marks'] if len(m) > 5 and m[2] == 'spot')
+    x, y, r = float(m[3]), float(m[4]), float(m[5]); ry = float(m[6]) if len(m) > 6 and m[6] else r
+    import numpy as np
+    def fr(t):
+        o = run_b('ffmpeg', '-v', 'error', '-i', v, '-ss', f'{t:.3f}', '-frames:v', '1', '-vf', 'scale=1080:1920,format=gray', '-f', 'rawvideo', '-')
+        return np.frombuffer(o, np.uint8).reshape(1920, 1080).astype(float)
+    pre, mid = fr(max(0, a - 0.07)), fr((a + b) / 2)
+    yy, xx = np.mgrid[0:1920, 0:1080]
+    out = (((xx - x) / (r + 90)) ** 2 + ((yy - y) / (ry + 90)) ** 2 > 1) & (yy > 480) & (yy < 1550) & (pre > 30)
+    if out.sum() < 5000: return None
+    k = float(np.median((mid[out] + 2) / (pre[out] + 2)))
+    if not SPOT_DIM[0] <= k <= SPOT_DIM[1]: return f'정지 중 원 바깥 밝기 {k:.2f}배 — {SPOT_DIM[0]}~{SPOT_DIM[1]}배(참고 0.40~0.41)'
 
 
 PREVIEW_WORD = re.compile(r'preview|teaser|미리보기|예고|プレビュー|予告', re.I)
@@ -1042,7 +1116,7 @@ def check(v, ep=None, mix=None, blind_ref=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(rank_preview_fail(e)); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e)); add(dub_sync_fail(e)); add(break_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(rank_preview_fail(e)); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e)); add(dub_sync_fail(e)); add(break_fail(e)); add(spot_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')
@@ -1088,6 +1162,7 @@ def check(v, ep=None, mix=None, blind_ref=None):
     tasks += [lambda: [faceless_fail(v, E)],                    # 12/06 얼굴 없는 컷
               lambda: [hangul_fail(v, E)],                      # 12/06 원본 한글 자막 남음
               lambda: [black_fail(v, E)],                       # 12/06 vb15 검은 화면
+              lambda: [spot_dim_fail(v, E)],                    # 12/11 포맷 R 정지+스포트 딤 밝기(똥꾸뇨옹 6편 0.40~0.41배)
               lambda: [tail_fail(v, mix)],                      # 12/05 karina-santa 곡 중간 끊김
               lambda: [watermark_fail(v, E)],                   # 12/05 팬 직캠 워터마크
               lambda: [credit_overlap_fail(v, E)],              # 12/08 출처 줄이 제목과 겹침
