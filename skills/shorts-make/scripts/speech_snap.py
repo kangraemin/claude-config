@@ -92,6 +92,8 @@ def cuts(e):
         return src('src', 'src_file', 'source'), [Cut(lambda x=x: x, lambda a, b, x=x: x.__setitem__(slice(0, 2), [a, b])) for x in e['keep']]
     if e.get('clips') and isinstance(e['clips'][0], dict) and 'src_in' in e['clips'][0] and 'ref_in' not in e['clips'][0]:
         return src('src_file', 'src', 'source'), [pair(x, 'src_in', 'src_out') for x in e['clips']]
+    if isinstance(e.get('src'), list) and len(e['src']) == 2 and isinstance(e.get('source'), str):   # 포맷 S dubclip(12/11): 원본 한 구간 src [a, b]
+        return e['source'], [Cut(lambda: e['src'], lambda a, b: e.__setitem__('src', [a, b]))]
     if isinstance(e.get('cut'), list) and len(e['cut']) == 2:
         return src('source', 'src', 'src_file'), [Cut(lambda: e['cut'], lambda a, b: e.__setitem__('cut', [a, b]))]
     for k0 in ('src_in', 'start'):
