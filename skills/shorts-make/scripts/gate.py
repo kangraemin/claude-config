@@ -993,12 +993,17 @@ def ui_zone_fail(v, ep=None, step=1.0):
     if hits: return f'자막이 쇼츠 아래 UI 자리(아래 {UI_BOTTOM}px, 유튜브 공식 안전 영역)에 들어감: ' + ', '.join(f'{t}초 "{h[0][:14]}"(y {h[1]})' for t, h in hits[:4]) + f' — 자막을 y {H - UI_BOTTOM}px 위로 올린다'
 
 
+WARN_ONLY = ('글자 상자가 머리 위', '영상에 원본 한글이 보임', 'ko_text_ok여도 한글이')   # 사용자 12/11 "순위목록이 사람머리덮는거누크게상관업ㄱ어 원본 한글자막 남아있는것도 상관없고" → 실패에서 경고로(다른 글자 상자·자막 얼굴 검사는 실패 그대로)
+WARNS = []
+
+
 def check(v, ep=None, mix=None, blind_ref=None):
     f, name = [], os.path.basename(v).rsplit('.', 1)[0]
+    WARNS.clear()
     ch = channel(name)
     if not ch: return [f'어느 채널인지 모름({name})']
     ep = ep or f'{REPO}/episodes/{name}.json'
-    add = lambda x: f.append(x) if x else None
+    add = lambda x: (WARNS.append(x) if x.startswith(WARN_ONLY) else f.append(x)) if x else None
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
@@ -1068,6 +1073,7 @@ def check(v, ep=None, mix=None, blind_ref=None):
 
 def report(v, f):
     print(('GATE PASS ' if not f else 'GATE FAIL ') + os.path.basename(v)); [print('  -', x) for x in f]
+    [print('  경고(실패 아님):', x) for x in WARNS]
 
 
 def main():

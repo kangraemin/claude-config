@@ -1,5 +1,11 @@
 # 스킬 변경 기록
 
+## 2026-12-11 머리 위 순위 목록·원본 한글은 경고로
+- 사용자 12/11 원문: "순위목록이 사람머리덮는거누크게상관업ㄱ어 원본 한글자막 남아있는것도 상관없고".
+- gate.py: '글자 상자가 머리 위'(cover_face)와 '영상에 원본 한글이 보임'(hangul_fail)을 실패 목록에서 빼고 '경고(실패 아님)' 줄로 찍는다(WARN_ONLY·WARNS).
+- 자막 얼굴 위(sub_face)·화면 가림(box_cover)·UI 자리 등 다른 글자 검사는 실패 그대로다.
+- test_gate.py: 경고 2종과 실패 유지 2종 예를 더함, 전부 통과.
+
 ## 2026-12-10 (밤) skillopt 2차 — 표준 방식·전후 측정·재발 방지
 - 사용자 12/10 "ffmpeg 고수들이 제일 많이 쓰는 방법 도입해", "전 후 비교효과확실히측정해", "내가지적한것들두번다시발생안하는지 확인해", "테스트코드도 존나써".
 - std_av.py 새로 만듦: 2-pass loudnorm 마감(-14 LUFS·-1.5 dBTP), sidechaincompress 덕킹, blur pad, 2초 미만 컷 자동 보정(장면 경계 안), 끝 말 늘리기(demucs 목소리), scdet·PySceneDetect·black/freeze/silencedetect·SSIM/VMAF 측정.

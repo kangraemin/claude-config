@@ -342,6 +342,11 @@ case('한 장만 스친 것은 통과(0.5초 미만)', cf.cover_hits(_it(_L4), [
 case('본 자막 줄(narr)은 sub_face 몫이라 여기선 안 셈', cf.sub_items({'subs': [{'a': 0, 'b': 2, 'text': 'x', 'style': 'narr', 'y': 1435, 'x': 540, 'w': 500}]}), False)
 case('렌더러가 말풍선 글 상자를 남기면 그 상자로 셈', bool(cf.cover_hits(cf.sub_items({'subs': [{'a': 0, 'b': 3, 'text': '(nope)', 'style': 'think', 'y': 0, 'x': 0, 'w': 1, 'boxes': [[540, 820, 700, 870]]}]}), _two([529, 803, 660, 971, 'face', .8]))), True)
 case('gate가 cover_face를 부름', 'cover_face.py' in open(D + '/gate.py').read(), True)
+# 12/11 사용자 "순위목록이 사람머리덮는거누크게상관업ㄱ어 원본 한글자막 남아있는것도 상관없고" → 두 검사는 경고(실패 목록에 안 들어감)
+case('머리 위 글자 상자는 경고', '글자 상자가 머리 위: x'.startswith(gate.WARN_ONLY), True)
+case('원본 한글 보임은 경고', '영상에 원본 한글이 보임: 1.0초 "내기"'.startswith(gate.WARN_ONLY), True)
+case('자막 얼굴 위는 여전히 실패', '자막이 얼굴 위: x'.startswith(gate.WARN_ONLY), False)
+case('다른 글자 상자 검사도 여전히 실패', '자막·글자 상자가 화면을 너무 가림'.startswith(gate.WARN_ONLY), False)
 case('make_short가 cues.json에 overlays를 남김', "'overlays': overlays" in open(gate.REPO + '/make_short.py').read(), True)
 # 12/09 참고 DZhUK7c21xM(EARTH GIRL) 속마음 더빙형: 자막 빈틈 0·한 줄 0.4~2초·효과음은 자막·컷 순간
 _DB = lambda subs, sfx, segs=((0, 5), (5, 10)): {'variation': {'subs': 'dub'}, 'subs': [dict(t0=a, t1=b, text='x') for a, b in subs], 'sfx': [dict(t=t, file='s.mp3') for t in sfx], 'segments': [{'src': list(g)} for g in segs]}
