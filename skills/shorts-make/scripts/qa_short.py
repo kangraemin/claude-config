@@ -68,6 +68,20 @@ FIT = [
 ]
 
 
+def trans_ref_fail(x, rank):
+    """순위 전환 컷 소리의 참고 근거(transition.ref). 12/02 사용자 "참고할 만한 영상들의 효과음을 쓰는 게 맞지".
+    예외는 사용자가 고르기 사이트 '전환 효과음 바꾸기'에서 직접 고른 소리뿐(12/11, fix_fast.py): ref가 'user_pick'으로 시작하고
+    cues의 user_pick(= 편 transition.sfx_user_pick)이 지금 소리와 같을 때. 이름만 'user_pick'이고 고른 소리와 다르면 실패."""
+    if not rank:
+        return None
+    ref = str(x.get('ref') or '').strip()
+    if not ref:
+        return f"전환 소리 @{x['cut']:.2f}s: 어느 참고 영상 소리인지 없음 → transition.ref에 참고영상@시각 적기(scripts/ref_sfx_match.py로 찾기)"
+    if ref.startswith('user_pick') and (not x.get('user_pick') or x.get('user_pick') != x.get('sfx')):
+        return f"전환 소리 @{x['cut']:.2f}s: ref가 user_pick인데 사용자가 고른 소리({x.get('user_pick')})와 지금 소리({x.get('sfx')})가 다름"
+    return None
+
+
 def fits_event(stem, event):
     ev = event.lower()
     rows = [snds for keys, snds in FIT if any(k in ev for k in keys)]
@@ -299,9 +313,10 @@ def main():
             continue
         if x['type'] == 'cut':
             lead = (x['cut'] - x['sfx_t']) * 30
-            if c.get('rank_starts') and not x.get('ref'):
+            rf = trans_ref_fail(x, c.get('rank_starts'))
+            if rf:
                 # 12/02 사용자 "하나로 정할 게 아니라 참고할 만한 영상들의 효과음을 쓰는 게 맞지"
-                fails.append(f"전환 소리 @{x['cut']:.2f}s: 어느 참고 영상 소리인지 없음 → transition.ref에 참고영상@시각 적기(scripts/ref_sfx_match.py로 찾기)")
+                fails.append(rf)
             if str(x.get('sfx', '')).startswith('dclick'):
                 # 동물사전 순위 전환 딸깍 두 번은 컷 직후 0.03~0.26초에 난다(4v0·jYnf·k2w0·DdVN 소리 측정, 12/02)
                 (fails if not -8 <= lead <= 1 else oks).append(f"전환 딸깍 @{x['cut']:.2f}s: 컷 기준 {-lead:+.1f}프레임")
