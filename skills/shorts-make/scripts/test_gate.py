@@ -717,5 +717,17 @@ case('전환 소리 user_pick = 지금 소리면 통과', _QA.trans_ref_fail(dic
 case('전환 소리 user_pick인데 고른 소리와 다르면 실패', bool(_QA.trans_ref_fail(dict(_tx, ref='user_pick: 12/11 사용자 고름', user_pick='pop_0'), [0, 8])), True)
 case('전환 소리 user_pick 글만 있고 고른 기록 없으면 실패', bool(_QA.trans_ref_fail(dict(_tx, ref='user_pick: 아무 말'), [0, 8])), True)
 case('순위 편 아니면 전환 ref 검사 안 함', _QA.trans_ref_fail(dict(_tx), []), False)
+# 12/11 드림필름 B7Zy5fF0pOE: 원곡 ただ声一つ 80.85초부터 → 보컬 입장(원곡 93.4초)이 상자 빼는 순간 12.55초
+_VP = {'s.mp3': {'vocal_in': [8.2, 93.4, 120.0], 'vocal_kind': 'vocal', 'dur': 161.6}, 'n.mp3': {}}
+_VE = lambda **k: dict(dict(bgm='assets/s.mp3'), **k)
+case('보컬 맞춤: 펀치 12.55에 곡 80.85초부터(드림필름)', gate.bgm_vocal_fail(_VE(vocal_at=12.55, bgm_start=80.85), 15.7, _VP), False)
+case('보컬 맞춤: 곡 80초부터면 보컬이 13.4초(0.85초 늦음)', bool(gate.bgm_vocal_fail(_VE(vocal_at=12.55, bgm_start=80.0), 15.7, _VP)), True)
+case('보컬 맞춤: 곡 0초부터 그냥 깔면 실패', bool(gate.bgm_vocal_fail(_VE(vocal_at=12.55, bgm_start=0), 15.7, _VP)), True)
+case('보컬 맞춤: bgm_start 없으면 make_short처럼 거꾸로 잡아 통과', gate.bgm_vocal_fail(_VE(arc={'기': [0, 3, 'aaaa'], '승': [3, 12, 'aaaa'], '전': [12.55, 14, 'aaaa'], '결': [14, 15.7, 'aaaa']}), 15.7, _VP), False)
+case('보컬 맞춤: 곡 보컬 시작 안 잰 곡', bool(gate.bgm_vocal_fail(dict(bgm='assets/n.mp3', vocal_at=3), 15.7, _VP)), True)
+case('보컬 맞춤: 펀치 없는 편은 안 봄', gate.bgm_vocal_fail(_VE(bgm_start=0), 15.7, _VP), False)
+case('보컬 맞춤: vocal_skip 이유 있으면 통과', gate.bgm_vocal_fail(_VE(vocal_at=12.55, bgm_start=0, vocal_skip='원본 소리 위주라 곡 보컬이 대사를 가림'), 15.7, _VP), False)
+import mix_check as _MCV
+case('vocal_plan: 펀치보다 늦은 첫 입장 93.4 → 80.85', _MCV.vocal_plan({'vocal_at': 12.55}, _VP['s.mp3'], 15.7)['start'] != 80.85, False)
 print('시험', '실패: ' + ', '.join(bad) if bad else '전부 통과'); sys.exit(bool(bad))
 

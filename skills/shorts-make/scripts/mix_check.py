@@ -32,6 +32,31 @@ def own_music(wav, total):
     return music_ratio(wav, 0, total)
 
 
+VOCAL_TOL = 0.3   # 보컬·드롭이 펀치에서 이만큼 안에 들어와야 한다(12/11 드림필름 3편 실측 차 0.03~0.4초, docs/ref-dreamfilm/분석.md)
+
+
+def punch_of(e):
+    """완성본 펀치 초: vocal_at(직접 적음) > arc['전'] 시작. 없으면 None."""
+    if e.get('vocal_at') is not None: return float(e['vocal_at'])
+    a = e.get('arc')
+    try: return float(a['전'][0]) if isinstance(a, dict) and a.get('전') else None
+    except Exception: return None
+
+
+def vocal_plan(e, info, total):
+    """12/11 사용자 "웃긴게 시작될때 보컬이시작되잖아": 곡 보컬(연주곡은 드롭) 입장 vocal_in[i]이 펀치에 오게 곡 시작을 거꾸로 잡는다.
+    info = bgm.json 곡 기록(vocal_in, dur). 고르는 곡 지점: vocal_pick(번호)이 있으면 그것, 없으면 펀치보다 늦고 끝까지 곡이 남는 첫 입장.
+    → dict(at=펀치, entry=곡 초, start=bgm_start) 또는 None"""
+    at = punch_of(e); vi = (info or {}).get('vocal_in') or []
+    if at is None or not vi: return None
+    if e.get('vocal_pick') is not None:
+        v = vi[int(e['vocal_pick'])]
+    else:
+        ok = [v for v in vi if v >= at and (not info.get('dur') or info['dur'] - (v - at) >= total)]
+        v = (ok or [v for v in vi if v >= at] or [vi[-1]])[0]
+    return dict(at=round(at, 2), entry=v, start=round(max(0.0, v - at), 2))
+
+
 RULE = 'music+bed-35'  # source_music.py 판정 기준. 옛 기준(음악만) 기록은 실패로 본다(12/05 via1).
 
 
