@@ -402,8 +402,16 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 ## 예약은 사용자가 보고 누른 뒤에만 (사용자 12/09 "올리기 전엔 무조건 의견받으라고", "작업세션이 예약에 넣는 거 자체가 글러먹은 거지 저걸 보고 넣어야 하는 건데")
 - 작업 세션은 완성 편을 gate 통과 + 장면판 직접 확인 뒤 `tg_send_video.sh`로 사이트 '만든 영상'에 올리고 끝낸다(판정은 안 받는다, 12/10). 3번 탈락도 같다.
 - 작업 세션은 my-sns `queue.json`을 건드리지 않는다. 예약 시각도 고르지 않는다.
-- 업로드 재료(영상 복사·제목·설명 파일)를 만들었으면 `queue-held.json`에만 넣는다.
-- 사용자가 사이트에서 '올리기'를 누르면 `scripts/await_release.py`(fix_watch가 1분마다)가 그 편만 `queue.json`에 넣는다.
+- 업로드 재료(영상 복사·제목·설명 파일)와 `queue-held.json` 항목은 작업 세션이 만들지 않는다. `scripts/await_release.py`가 만든다(12/11 사용자 "예약대기는왜 10개나있지": 세션들이 이 단계를 빠뜨려 10편이 '큐 항목 없음'으로 멈췄다).
+- 사용자가 사이트에서 '올리기'를 누르면 `scripts/await_release.py`(fix_watch가 1분마다)가 그 편을 `queue.json`에 넣는다.
+  - held 항목이 없으면 사이트 done 행의 지금 영상(R2 video 키)을 `drafts/img/shorts-<handle>-<id>/video.mp4`로 받는다.
+  - 제목·설명은 편 JSON의 title·description·source_urls(사이트 info.sources)·bgm_credit으로 쓴다. 원본 링크·"All rights belong to the original creators."·BGM 크레딧이 들어간다.
+  - 그래서 편 JSON에 원본 링크와 `bgm_credit`(음악이 있으면)을 꼭 적는다. 없으면 예약이 안 되고 사이트 행에 '예약 대기 이유'가 뜬다.
+  - 일본·한국 채널 편은 편 JSON `description`에 그 언어로 설명을 써 두면 그대로 쓴다.
+  - 안 올라간 항목은 영상이 사이트 최신판(sha1)과 다르면 최신판으로 바꾼다. 수정본은 `tg_send_video.sh`로 사이트에 올리기만 하면 된다.
+- 가둠: caption에 [검증 탈락]이 있거나 gate 미통과(ok 아님)면 올리기를 눌러도 예약하지 않는다.
+  - 다시 만드는 중인 편은 `scripts/release_hold.json`에 `{"<편>": {"why": "...", "until": "<끝나면 생기는 status 파일>"}}`로 가둔다.
+- 시험: `python3 scripts/test_await_release.py`.
 - 장치: `sns_queue.py`는 user_ok 없는 `shorts-` 항목을 안 올리고, `await_release.py`는 그런 항목을 `queue.json`에서 빼낸다.
 
 ## 검증에서 떨어지면 (사용자 12/06 "상한 3번으로하고 3번째에도떨어지면 떨어진채로 텔레그램으로보내")
