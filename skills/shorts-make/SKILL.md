@@ -21,7 +21,7 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
 - `gate.py`(+`test_gate.py`) 보내기 전 통합 검사, `layout_check.py` 세로 배치, `mix_check.py` 배경음악 크기, `level_out.py` 장면별 소리 맞춤, `sfx_level.py` 효과음 크기
 - 12/10 속도: 렌더는 VideoToolbox 인코딩(조각 q85·최종 q80, VMAF libx264 이상)으로 52초→20초, gate는 검사 동시 실행·`framegrab.py` 한 번 디코드·`fastvision.py` 상주 Vision+캐시로 70~171초→15~31초(5편 실패 문구 같음). 예전 인코딩은 `SHORTS_VENC=x264`
 - `tiktok_find.py` 틱톡 후보 찾기·다운로드 허용 확인, `top_comments.py` 원본 인기 댓글
-- 렌더러: 쇼츠 레포 `scripts/build_itemguide.py` 상품 안내형(포맷 P, 짐싸는 날, 사진+TTS+도식), `build_gamuri.py` 한국인 타겟, `build_copy.py`·`build_raw.py`·`compare3.py` 참고 3종 비교, `copy_<채널>_*.py` 채널 복제(아래 "참고 영상 3종 비교")
+- 렌더러: 쇼츠 레포 `scripts/build_itemguide.py` 상품 안내형(포맷 P, 짐싸는 날, 사진+TTS+도식), `build_newsmotion.py` 사진+그래픽 모션 해설형(포맷 Q, 실제 자료 캡처 밑줄·카운터, 12/11), `build_gamuri.py` 한국인 타겟, `build_copy.py`·`build_raw.py`·`compare3.py` 참고 3종 비교, `copy_<채널>_*.py` 채널 복제(아래 "참고 영상 3종 비교")
 - `douyin.py` 더우인 영상 찾기·받기(로그인 없이 바이두 site:douyin.com 검색 → 영상 페이지 <video> 주소 curl, 12/05. 더우인 웹 검색은 로그인 필수, +82 문자 로그인은 '앱으로 로그인'으로 막힘). `find "汉服 喷火"`, `get <id> --out dir`
 - `speech_snap.py <설정.json> [--fix]` 컷 경계가 말 한가운데면 문장 끝까지 늘림. 모든 렌더러가 시작할 때 자동으로 고치고, gate.py가 다시 검사
 - `ref_locate.py 참고.mp4 원본.mp4` 참고 쇼츠가 긴 원본의 몇 초를 썼는지 소리로 찾는다(12/05 사용자 "저부분 잘 찾아낼수있지"). 끝에 `SPAN 원본 a~b`가 나온다. 배경음악이 깔린 참고는 상관이 0.2~0.4로 낮아도 원본 시각이 고르게 이어지면 같은 구간이다.
