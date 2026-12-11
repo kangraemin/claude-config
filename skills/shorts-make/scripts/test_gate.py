@@ -587,6 +587,31 @@ case('검토: 편 맨 위 sfx laugh 읽음', RQ.sfx_fail(dict(sfx=[['laugh_1', 3
 case('검토: 끝 카드 sfx giggle 읽음', RQ.sfx_fail(dict(end_card={'sfx': 'episodes/assets/sfx/giggle_0.mp3'}, segments=[_s()])), True)
 case('검토: draw_hit vineboom은 됨', RQ.sfx_fail(dict(draw_hit='vineboom_0@0.05', segments=[_s()])), False)
 import qa_short as _QA
+# 12/11 자막 sway(참고 짭쌀떡 생각 글씨)
+_sw = lambda **k: {'segments': [{'src': [0, 3], 'subs': [[0.2, 1.8, '(ㅎ ㅇ ?)', dict({'style': 'thought', 'anim': 'sway'}, **k)]]}]}
+case('sway 기본값 통과', gate.anim_fail(_sw()), False)
+case('sway 기울기 20° 너무 큼', bool(gate.anim_fail(_sw(amp=20))), True)
+case('sway 0.5초 주기 너무 빠름(떨림)', bool(gate.anim_fail(_sw(period=0.5))), True)
+case('wave(글자별 물결)는 참고에 없음', bool(gate.anim_fail(_sw(anim='wave'))), True)
+case('대사 상자(line)에 sway 실패', bool(gate.anim_fail(_sw(style='line'))), True)
+case('sway 5초 너무 오래', bool(gate.anim_fail({'segments': [{'subs': [[0, 5, 'x', {'style': 'thought', 'anim': 'sway'}]]}]})), True)
+case('gate check가 anim_fail 부름', 'add(anim_fail(e))' in open(gate.__file__).read(), True)
+case('make_short에 sway 회전·thought 모양', all(k in open(os.path.expanduser('~/programming/vibecoding/쇼츠/make_short.py')).read() for k in ("st.get('anim') == 'sway'", "rotate=a=", "'thought': dict(")), True)
+# 12/11 검은 화면 쿵형(둥근 지구볼 13프레임·짭쌀떡 19프레임 + bassdrop_0) vs 드럼 롤형
+def _bk(fr, sfx='bassdrop_0', lag=0, slen=0.6):
+    return {'type': 'black', 'sfx': sfx, 'gap_a': 5.0, 'gap_b': 5.0 + fr / 30, 'sfx_t': 5.0 + lag / 30, 'sfx_end': 5.0 + lag / 30 + slen}
+case('쿵형 13프레임(둥근 지구볼)', _QA.thump_fail(_bk(13)), False)
+case('쿵형 19프레임(짭쌀떡)', _QA.thump_fail(_bk(19)), False)
+case('쿵형 23프레임은 틀림(드럼 롤형 길이)', bool(_QA.thump_fail(_bk(23))), True)
+case('쿵형 8프레임 틀림', bool(_QA.thump_fail(_bk(8))), True)
+case('쿵형 16프레임 틀림(13·19 사이)', bool(_QA.thump_fail(_bk(16))), True)
+case('쿵이 4프레임 늦음', bool(_QA.thump_fail(_bk(13, lag=4))), True)
+case('쿵이 검은 화면 반도 못 울림', bool(_QA.thump_fail(_bk(19, slen=0.2))), True)
+case('bassdrop·boom·thud은 쿵, drumroll은 아님', [_QA.is_thump(s) for s in ('bassdrop_0', 'assets/sfx/boom_0_n.mp3', 'thud_1', 'drumroll_0', None)] == [True, True, True, False, False], True)
+case('동물 순위 + 쿵형 검은 화면 통과', _QA.animal_black_fail({'genre': 'an', 'rank_starts': [0, 5], 'transitions': [_bk(13)]}), False)
+case('동물 순위 + 드럼 롤 검은 화면 실패', _QA.animal_black_fail({'genre': 'an', 'rank_starts': [0, 5], 'transitions': [_bk(23, 'drumroll_0')]}), True)
+case('동물 순위 + 소리 이름 없는 옛 cues 실패', _QA.animal_black_fail({'genre': 'an', 'rank_starts': [0, 5], 'transitions': [{k: v for k, v in _bk(13).items() if k != 'sfx'}]}), True)
+case('make_short가 검은 화면 전환 소리 이름을 cues에 남김', "'type': 'black', 'sfx': tr.get('sfx'" in open(os.path.expanduser('~/programming/vibecoding/쇼츠/make_short.py')).read(), True)
 case('검토: qa_short 화면사건 표에 boing·scratch·laugh 추천 없음', any(k in snd for _, sn in _QA.FIT for snd in sn for k in ('boing', 'scratch', 'laugh', 'giggle', 'zip')), False)
 case('검토: SKILL·our-format에 보잉 추천 없음', any('보잉' in open(p).read() for p in (D + '/../SKILL.md', D + '/../references/our-format.md')), False)
 case('검토 35: 끝 카드 원본 끝 검사 nm22 형식 없음', RQ.src_end_fail({'renderer': 'copy_gukppong_nm1.py', 'segs': [{'a': 0, 'b': 5}]}, 'nm22-x'), True)

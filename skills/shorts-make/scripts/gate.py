@@ -687,6 +687,29 @@ def is_r(e):
     return str(e.get('type', '')).upper() == 'R' or any(spot_seg(s) and s.get('freeze') for s in segs)
 
 
+ANIM_SWAY = dict(amp=(3, 10), period=(1.2, 2.2), bob=(0, 30), dur=(0.8, 3.0))  # 12/11 참고 짭쌀떡 GJI0WFQ1Epw 생각 글씨 실측(기울기 0→-8.8°→+2.9°, 한 번 오가는 데 약 1.6초, 위아래 ±20px, 1.53초 보임)
+
+
+def anim_fail(e):
+    """자막 anim(12/11 '물결처럼 파동치는 효과도 다 봐라'): 참고는 대사 상자는 고정, 생각 글씨만 덩어리째 흔들림(sway).
+    글자마다 따로 움직이는 물결(wave)은 참고에 없어서 만들지 않았다 → wave 등 모르는 값은 실패."""
+    subs = [s for s in e.get('subs', []) if isinstance(s, (list, tuple))] + [s for g in e.get('segments', []) for s in g.get('subs', [])]
+    for s in subs:
+        st = s[3] if len(s) > 3 and isinstance(s[3], dict) else {}
+        an = st.get('anim')
+        if not an:
+            continue
+        if an != 'sway':
+            return f"자막 anim '{an}' 없음(만든 건 sway뿐, 참고 짭쌀떡은 글자별 물결 없음): {s[2]!r}"
+        if st.get('style') != 'thought':
+            return f"sway는 생각 글씨(style thought)에만(참고 대사 상자는 고정): {s[2]!r}"
+        for k, (lo, hi) in ANIM_SWAY.items():
+            v = (s[1] - s[0]) if k == 'dur' else st.get(k, dict(amp=6, period=1.6, bob=12)[k])
+            if not lo <= v <= hi:
+                return f"sway {k} {v} 범위 밖({lo}~{hi}, 참고 짭쌀떡 실측): {s[2]!r}"
+    return None
+
+
 def spot_fail(e):
     """포맷 R(정지+스포트 소개): 첫 컷 1.2~1.7초에 화면을 1.2초 멈추고, 주인공 동물만 둥글게 남기고 바깥을 0.41배로 어둡게, 원 아래 분홍 ▲ + 분홍 소개 상자, 그동안 배경음악을 끈다.
     참고 6편이 숫자까지 같다(정지 36프레임·딤 0.40~0.41·음악 14~25dB 떨어짐). 편에 한 번만."""
@@ -1116,7 +1139,7 @@ def check(v, ep=None, mix=None, blind_ref=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(rank_preview_fail(e)); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e)); add(dub_sync_fail(e)); add(break_fail(e)); add(spot_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(rank_preview_fail(e)); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e)); add(dub_sync_fail(e)); add(break_fail(e)); add(spot_fail(e)); add(anim_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')

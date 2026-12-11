@@ -21,6 +21,34 @@ FPS = 10
 GW, GH = 72, 128  # 움직임 측정용 축소 크기
 
 
+
+THUMP = ('bassdrop', 'boom', 'thud', 'impact')  # 12/11 검은 화면 쿵형 소리(드럼 롤형과 다른 변형)
+
+
+def is_thump(sfx):
+    return any(os.path.basename(str(sfx or '')).startswith(k) for k in THUMP)
+
+
+def animal_black_fail(c):
+    """동물 순위 검은 화면은 쿵형만 된다. 드럼 롤형(또는 소리 이름 없는 옛 cues)은 실패(12/11)."""
+    return bool(c.get('genre') == 'an' and c.get('rank_starts')
+                and any(x['type'] == 'black' and not is_thump(x.get('sfx')) for x in c.get('transitions', [])))
+
+
+def thump_fail(x):
+    """쿵형 검은 화면(12/11 사용자 '참고 하나 더' N0Mr2gDWCgI·'이것도 학습해' GJI0WFQ1Epw, 동물 순위 두 채널 8곳 실측).
+    둥근 지구볼 5.03·10.30·14.77·22.13초 = 13프레임 ×4, 짭쌀떡 3.63·15.87·24.25·27.25초 = 19프레임 ×4.
+    소리는 검은 화면 첫 프레임에 저음 쿵(bassdrop_0과 멜 상관 0.85~0.96)이 나고 검은 화면 길이만큼 울린다(0.45초·0.61초)."""
+    out = []
+    gl = (x['gap_b'] - x['gap_a']) * 30
+    if not (11 <= gl <= 15 or 17 <= gl <= 21):
+        out.append(f"검은 화면(쿵형) @{x['gap_a']:.2f}s: {gl:.1f}프레임(참고 13프레임 또는 19프레임 ±2)")
+    if abs(x['sfx_t'] - x['gap_a']) > 2 / 30 + 1e-6:
+        out.append(f"쿵 @{x['gap_a']:.2f}s: 검은 화면 시작과 {(x['sfx_t'] - x['gap_a']) * 30:+.1f}프레임 어긋남(±2프레임 안이어야 함)")
+    elif x.get('sfx_end') is not None and (x['sfx_end'] - x['sfx_t']) < 0.6 * (x['gap_b'] - x['gap_a']):
+        out.append(f"쿵 @{x['gap_a']:.2f}s: 소리 {x['sfx_end'] - x['sfx_t']:.2f}초가 검은 화면 {x['gap_b'] - x['gap_a']:.2f}초의 60%도 못 울림(참고는 끝까지)")
+    return out
+
 def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True)
 
@@ -304,8 +332,8 @@ def main():
     (fails if hi - lo > 9 else oks).append(f'장면별 소리 크기 퍼짐 {hi - lo:.1f}dB' + (' (9 넘음, level_out 필요)' if hi - lo > 9 else ''))
 
     # ── 3-1) 순위 전환 타이밍·목록 개수 (참고 순위 쇼츠 4편 프레임 정렬)
-    if c.get('genre') == 'an' and c.get('rank_starts') and any(x['type'] == 'black' for x in c.get('transitions', [])):
-        fails.append("동물 순위에 검은 화면+드럼 롤 전환(참고 동물사전은 하드컷 + 컷에 짧은 타격음, transition {type:cut, sfx:pop_0})")
+    if animal_black_fail(c):
+        fails.append("동물 순위에 검은 화면+드럼 롤 전환(동물 순위 검은 화면은 쿵형만: transition {type:black, frames:13 또는 19, sfx:bassdrop_0})")
     for x in c.get('transitions', []):
         if x['type'] == 'cut' and x.get('sfx_t') is None:
             # 12/02 사용자 "순위 넘어갈 때 소리가 없음": 참고(동물사전·돼지감자·K팝 순위) 모두 순위 컷에 짧은 타격음이 있다
@@ -325,6 +353,11 @@ def main():
                 fails.append(f"전환 팝 @{x['cut']:.2f}s: 컷보다 {lead:.1f}프레임 앞(1~2프레임 앞이어야 함)")
             else:
                 oks.append(f"전환 팝 @{x['cut']:.2f}s: 컷 {lead:.1f}프레임 앞")
+        elif is_thump(x.get('sfx')):
+            ff = thump_fail(x)
+            fails.extend(ff)
+            if not ff:
+                oks.append(f"검은 화면 {(x['gap_b'] - x['gap_a']) * 30:.0f}프레임 + 쿵, 시작 {(x['sfx_t'] - x['gap_a']) * 30:+.1f}프레임")
         else:
             gl = (x['gap_b'] - x['gap_a']) * 30
             before = (x['gap_b'] - x['sfx_end']) * 30
