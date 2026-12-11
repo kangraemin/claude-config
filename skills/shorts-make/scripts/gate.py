@@ -962,7 +962,19 @@ def ui_zone_hits(res, ours, H=1920, crop_y=0, ch=None):
     """OCR 결과(잘라 낸 그림 기준 0~1, 아래가 0)에서 우리 자막 글이 화면 아래 UI_BOTTOM px 안에 들어간 것."""
     ch = ch or H - crop_y; lim = H - UI_BOTTOM; out = []
     ours = [_norm(x) for x in ours if len(_norm(x)) >= 3]
+def newsmotion_video_idx(ep, total, n=24):
+    """12/11 포맷 Q(build_newsmotion): 그래픽 구간은 영상이 없고 흐린 정지 배경 위 기사 캡처 카드가 내용 자체다(사용자 지시 2 "자료 찾아서 보여주고").
+    자막이 영상을 가리는지는 영상(video) 구간 프레임에서만 잰다. frames_hi와 같은 시각 d*(i+.5)/n."""
+    O = ((ep or {}).get('out') or {}).get('segments') or []; K = (ep or {}).get('segments') or []
+    if not O or len(O) != len(K) or not total: return None   # out.segments = 구간마다 [a, b] (완성본 초), 종류는 segments[i].kind
+    vids = [o for o, s in zip(O, K) if s.get('kind') == 'video']
+    return [i for i in range(n) if any(a <= total * (i + .5) / n < b for a, b in vids)]
+
+
     for t, c, x, y, w, h in res:
+    if a is None and (ep or {}).get('renderer') == 'scripts/build_newsmotion.py':
+        a = frames_hi(v); idx = newsmotion_video_idx(ep, dur(v), len(a))
+        if idx is not None: a = a[idx]
         n = _norm(t)
         if len(n) < 3 or c < .3: continue
         bottom = crop_y + (1 - y) * ch                  # 글 상자 아래끝(위에서 잰 px)
