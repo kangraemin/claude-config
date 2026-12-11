@@ -20,7 +20,7 @@ CELLS = {
     'one-scene':   dict(open=['cold'], bgm=['off'], subs=['line'], frame=['white', 'band']),
     'an-moment':   dict(open=['narrhook', 'narr1', 'cold'], bgm=['full'], subs=['narr+think', 'dub'], end=['ask', 'plain'], mark=['circle', 'spot', 'none']),   # dub: 12/09 R15 DZhUK7c21xM, 렌더러 build_dub.py
     'social':      dict(open=['narrhook'], bgm=['off'], subs=['narrbox'], end=['remark']),   # 해외 사회현상 소개(R10 평양냉면 9KoKnh45NRA)
-    'punch':       dict(open=['cold'], bgm=['full', 'off'], subs=['line', 'narr+think'], brk=['card', 'still', 'flash']),   # 12/09 포맷 O 끊고 한 방(docs/ref-juys/분석.md), make_short.py card·still·freeze·flash
+    'punch':       dict(open=['cold'], bgm=['full', 'off'], subs=['line', 'narr+think'], brk=['card', 'still', 'flash', 'spot']),   # 12/09 포맷 O 끊고 한 방(docs/ref-juys/분석.md), make_short.py card·still·freeze·flash
 }
 NOT_BUILT = set()   # 12/05 boxnote·narr+green·circle·spot·white·강조색 전부 make_short.py에 만들고 시험 렌더로 확인함. 새 값을 칸에 넣었는데 렌더러가 없으면 여기에 적는다
 
@@ -44,7 +44,7 @@ def infer(c):
                 end='ask' if endtxt.endswith('?') else 'remark' if endtxt else 'plain',
                 mark=next((m[2] for g in segs for m in g.get('marks', []) if m[2] in ('circle', 'spot')), 'none'),
                 **({'trans': tr} if tr else {}),
-                **({'brk': 'card' if any(g.get('card') for g in segs) else 'still' if any(g.get('still') for g in segs) else 'flash'} if any(g.get(k) for g in segs for k in ('card', 'still', 'freeze', 'flash')) else {}), _guess=True)
+                **({'brk': 'card' if any(g.get('card') for g in segs) else 'still' if any(g.get('still') for g in segs) else 'spot' if any(g.get('freeze') and any(m[2] == 'spot' for m in g.get('marks', [])) for g in segs) else 'flash'} if any(g.get(k) for g in segs for k in ('card', 'still', 'freeze', 'flash')) else {}), _guess=True)
 
 
 def main():

@@ -83,7 +83,8 @@
 - `none`: 없음(기본).
 - `circle`: 빨간 동그라미로 손·물건을 짚음(R8).
 - `spot`: 대상 둘레만 밝히고 영상 나머지를 어둡게(R8). 제목 띠는 어둡게 하지 않는다.
-- make_short.py 구간에 `"marks": [[원본a, 원본b, "circle"|"spot"|"arrow", x, y, r]]`. x·y는 완성 화면 좌표, `arrow`는 끝이 x·y에 닿는 빨간 화살표(mark 기록은 circle·spot만 센다).
+- spot 수치(똥꾸뇨옹 https://youtube.com/shorts/wOmZqc2mHXM 1.433~2.667초): 바깥 밝기 0.40배, 가장자리 60~75px 부드럽게, 페이드 없이 켜고 끔, 개 머리 둘레 타원 가로 270·세로 320. 8번째 값 없으면 원.
+- make_short.py 구간에 `"marks": [[원본a, 원본b, "circle"|"spot"|"arrow", x, y, r, (spot 세로 반지름)]]`. spot은 자막 아래에 깔린다(12/11). x·y는 완성 화면 좌표, `arrow`는 끝이 x·y에 닿는 빨간 화살표(mark 기록은 circle·spot만 센다).
 
 순위 전환(trans, 순위형만)
 - `cut`: 하드컷 + 딸깍·팝(동물사전·돼지감자). `"transition": {"type": "cut", ...}`.
@@ -102,7 +103,7 @@
 | 신기한 현상·지식 | cold | off, full | boxnote | - |
 | 동물 한 장면(놀라움·웃음) | narrhook, narr1, cold | full | narr+think, dub | - |
 | 한 장면 그대로(N) | cold | off | line | - |
-| 끊고 한 방(O) | cold | full, off | line, narr+think | 끊기 brk: card, still, flash |
+| 끊고 한 방(O) | cold | full, off | line, narr+think | 끊기 brk: card, still, flash, spot |
 - 화면 틀(frame)은 한 장면 그대로(N)·신기한 현상에 `white`·`band`, K팝 직캠에 `full`을 연다. 나머지 종류는 `band`다.
 - 한중일 영상 소개(사용자 12/05 RUBbs1FvXV4 "이런 것도 외국에 보내면 되잖아")는 Viral in Asia 줄을 쓴다.
 - 시작 `narrsetup`은 국뽕·해외바이럴/Viral in Asia 칸에 연다(R9).
@@ -122,6 +123,7 @@
 - `card`: 검은 글자 카드 1.0~2.5초, 음악 끔, 목소리 유지(juys·npkc). make_short.py 구간 `"card": true`, 카드 뒤 음악 점프 `"bgm_resume"`.
 - `still`: 사진 끼우기 2.0~3.2초 하드컷(12/10 하한 2초)(juys 5장·npkc 3장). 구간 `"still": "그림"`.
 - `flash`: 흰 번쩍 0.27초 + 흑백 정지 0.6초 + 쾅(q4). 구간 `"flash": 0.27`, `"freeze": true, "gray": true`.
+- `spot`: 정지 1.2초 + 가운데 스포트 딤 + 소개 상자 + 음악 끔(똥꾸뇨옹 https://youtube.com/shorts/wOmZqc2mHXM 1.433~2.667초, 27만, docs/ref-ddongkkunyong/분석.md). 주인공을 처음 보여 줄 때 한 번. 효과음·확대 없음. 구간 `"freeze": true, "bgm_mute": true, "marks": [[a, b, "spot", x, y, rx, ry]]` + 자막 `{"style": "redbox", "y": 1396, "styled": true}`.
 - 포맷 O에서 bgm `off`는 동물판처럼 원본 소리를 빼고 노래만 까는 경우다. 이땐 bgm 대신 노래 파일을 `bgm`에 두고 구간 `orig_vol: 0`.
 
 ## 4. 고르는 법
