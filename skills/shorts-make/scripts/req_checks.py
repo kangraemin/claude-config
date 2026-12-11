@@ -120,7 +120,9 @@ def video_rect(v):
 
 
 # ---------- 22·24·26·33 순위 숫자·목록은 영상 위 왼쪽 위에 얹는다, 영상이 화면 반만 보이면 실패 ----------
-RANK_VIDEO_MIN = .70     # 순위 편 영상 칸 높이 하한(화면 비율). rankfull 기본(제목 띠 400px 아래 꽉) = 79%. 2x-dance(top 760) = 60%로 "영상이 반밖에 안 보이노"
+# 12/11 메인 결정: 순위 편 70% 한 줄 실패선은 춤 편 people_cut(원본 폭)과 서로 막아 2x-dance·bts-games·puppy가 어느 판으로도 못 지나갔다.
+# SKILL.md 영상 크기 표(실패 40%, 목표 60%, 연예인 순위 75%는 '목표')에 맞춰 장면 종류별 실패선으로 바꿨다(scene_height_fail). 검사 완화가 아니라 두 규칙의 모순 해소다.
+RANK_VIDEO_MIN = .70     # 옛 값(기록용). 실패선은 SCENE_MIN이 정한다
 RANK_BOX_X1 = .62        # 목록 오른쪽 끝 ≤ 화면 62%(왼쪽)
 RANK_BOX_X0 = .20        # 목록 왼쪽 끝 ≤ 화면 20%
 RANK_BOX_TOP = .45       # 목록 위 끝 ≤ 영상 칸 위에서 45%(영상 위쪽)
@@ -148,11 +150,10 @@ def rank_boxes_from_ocr(v, e, lang):
 def rank_overlay_fail(v, e, name=''):
     """사용자 12/09 22 "숫자위치개씨발왜저기임 왼쪽위에하라고", 24 "왜 영상이 반밖에안보이노 영상이랑 순위랑 겹쳐있어야지",
     26 "숫자가 왜 영상위에없고 영상의 위에있어 영상을 위에 글자를얹도록해", 33 "숫자 텍스트 순위 텍스트 왼쪽위로올려".
-    순위 편: 영상 칸이 화면 70% 이상이고, 순위 목록(숫자·이름표)은 영상 칸 안 왼쪽 위에 얹는다(제목 띠·영상 밖·아래·오른쪽 금지)."""
+    순위 편: 영상 칸 높이는 scene_height_fail(춤 45%·말 60%)이 보고, 여기서는 순위 목록(숫자·이름표)은 영상 칸 안 왼쪽 위에 얹는다(제목 띠·영상 밖·아래·오른쪽 금지)."""
     if not is_rank(e): return None
     y0, y1 = video_rect(v)
     if y1 - y0 < 40: return None
-    if (y1 - y0) / H < RANK_VIDEO_MIN: return f'순위 편 영상 칸이 화면의 {(y1 - y0) / H:.0%}뿐({RANK_VIDEO_MIN:.0%} 미만) — 영상을 제목 띠 아래 끝까지 꽉 채우고 순위 목록은 그 위에 얹는다(사용자 12/09 "영상이 반밖에안보이노")'
     c = cues_for(v)
     B = rank_boxes_from_cues(c) if c else rank_boxes_from_ocr(v, e, lang_of(e, name))
     if not B: return None if c is not None and not c.get('rank_labels') else ('순위 목록 글자를 화면에서 못 찾음 — 순위 편은 첫 순위부터 1위 끝까지 왼쪽 위에 목록을 얹는다' if c is None else None)
@@ -573,6 +574,98 @@ def rank_people_fail(e, name=''):
         if short: return f'춤 순위 화면 시간 {short}초 — 한 순위 {RANK_MIN_DANCE:g}초 이상, 춤 한 소절이 끝까지 보이게(사용자 12/10 "너무짧게끊겨서 춤 하나도안보여")'
 
 
+# ---------- 12/11 장면 종류별 영상 높이 실패선(메인 결정) ----------
+# 근거: 사용자 12/10 51·52 "양옆을 길게하더라도 춤추는건보여야지"(춤은 몸 전체 = 넓게 → 낮아짐),
+#       사용자 12/11 iu20 "갑갑해보이는데"·12/09 24 "영상이 반밖에안보이노"(영상이 좁은 띠면 안 됨),
+#       SKILL.md 영상 크기 표(실패 40%, 목표 60%). 16:9 원본 기준 폭 0.7 = 45%, 폭 0.5 = 63%.
+# 춤 장면(몸 전체가 움직임)은 선명한 영상 45% 이상, 말·반응 장면은 60% 이상. 편 JSON 구간에 "scene": "dance"를 적은 것만 춤 장면이다(안 적으면 말 장면 60%).
+SCENE_MIN = {'dance': .45, 'talk': .60}
+
+
+def seg_kind(s):
+    return 'dance' if str((s or {}).get('scene') or '').lower() == 'dance' else 'talk'
+
+
+def longest_run(mask, gap):
+    r = np.where(mask)[0]
+    if not len(r): return 0
+    best, s = 0, r[0]
+    for p, q in zip(r, r[1:]):
+        if q - p > gap: best = max(best, p - s + 1); s = q
+    return max(best, r[-1] - s + 1)
+
+
+def scene_line_fail(rows):
+    """rows: [(구간 번호, 'dance'|'talk', 선명한 영상 높이 비율, 시작초, 끝초)]. 실패선 아래 구간을 모아 실패 문구."""
+    bad = [(i, k, h, a, b) for i, k, h, a, b in rows if h < SCENE_MIN[k] - .005]
+    if not bad: return None
+    part = ', '.join(f'{i}번 {a:.1f}~{b:.1f}초 {"춤" if k == "dance" else "말"} {h:.0%}' for i, k, h, a, b in bad[:5])
+    return (f'영상 높이가 장면 실패선 아래인 구간 {len(bad)}개({part}) — 춤 장면 {SCENE_MIN["dance"]:.0%}·말 장면 {SCENE_MIN["talk"]:.0%} 이상'
+            f'(사용자 12/10 "춤추는건보여야지", 12/11 "갑갑해보이는데", SKILL 영상 크기 표). 춤 구간은 "scene": "dance"와 wide 0.6~0.7, 말 구간은 사람 쪽 폭 0.5 안팎')
+
+
+def scene_heights(v, e):
+    """구간마다 영상 칸 높이(화면 비율). make_short.py가 cues.json seg_rects에 남긴, 렌더가 실제로 놓은 칸 [y, 높이]를 쓴다.
+    프레임으로 재 봤더니 영상 밖 자막·제목 글자가 선명한 줄로, 흰 벽·검은 정장이 흐린 줄로 잡혀 구간별 값이 틀렸다(puppy 21%, undercover 폭 0.6이 70%).
+    편 전체 선명한 영상 칸은 gate.picture_fail이 프레임으로 따로 잰다. seg_rects가 없는 렌더러 편은 None."""
+    c = cues_for(v); S = segs_of(e)
+    if not c or not S or not c.get('seg_rects') or c.get('cuts') is None: return None
+    b = [0.0] + [float(x) for x in c['cuts']] + [float(c.get('total') or dur(v))]
+    R_ = c['seg_rects']
+    if len(R_) != len(S) or len(b) - 1 != len(S): return None
+    return [(i, seg_kind(s), R_[i][1] / H, b[i], b[i + 1]) for i, s in enumerate(S)
+            if not any(s.get(x) for x in ('card', 'img', 'still', 'flash', 'freeze'))]
+
+
+def scene_height_fail(v, e, name=''):
+    """순위 편·아이돌·춤 편(예전 RANK_VIDEO_MIN 70%와 people_cut이 걸리던 편)에 장면 종류별 실패선을 건다. 전체 40% 하한은 gate.picture_fail이 그대로 본다."""
+    if not (is_rank(e) or is_idol(e, name) or is_dance(e, name)): return None
+    rows = scene_heights(v, e)
+    if rows is None:   # 구간 경계를 모르는 렌더러 편: 편 전체 영상 칸으로, 전부 춤 구간이면 춤 선, 아니면 말 선
+        y0, y1 = video_rect(v)
+        if y1 - y0 < 40: return None
+        k = 'dance' if segs_of(e) and all(seg_kind(s) == 'dance' for s in segs_of(e)) else 'talk'
+        rows = [(0, k, (y1 - y0) / H, 0.0, dur(v))]
+    return scene_line_fail(rows)
+
+
+# ---------- 12/11 people_cut은 주인공만 ----------
+# 왜: 무리 춤·거리 공연 장면은 구경꾼·촬영하는 사람이 화면 양끝에 늘 걸린다. 폭을 아무리 넓혀도(원본 가장자리) 그들은 잘려 있다.
+# 사용자 지적(12/10 51·52 "춤추는건보여야지")은 춤추는 사람이 잘린 것이다. 그래서 주인공만 본다.
+# 주인공 판정: (1) 키가 가장 큰 사람의 60% 이상인 사람 중 화면 가운데에 가장 가까운 사람 — 편집이 cx를 사람 쪽으로 맞추므로(people_frame) 주인공이 가운데에 온다.
+#              (2) 그 사람과 같은 줄에 선 사람(키 ±15%, 발끝 높이 차가 칸 높이 8% 안) — 같이 추는 무리 댄서는 같은 거리·같은 바닥선에 선다. 뒤 구경꾼은 작고 발끝이 높다.
+def protagonists(bx, vw=W, vh=H, group=True):
+    """group=False(말·반응 장면): 말하는 사람 한 명만 주인공. 토크쇼·메이크업 의자 옆에 앉은 사람은 같은 줄에 있어도 구경꾼이다(undercover 메이크업·puppy 패널 6/6이 옆사람 때문에 잘림으로 잡힘)."""
+    bx = [list(map(float, b)) for b in bx]
+    if not bx: return []
+    hmax = max(b[3] - b[1] for b in bx)
+    big = [b for b in bx if b[3] - b[1] >= .6 * hmax]
+    m = min(big, key=lambda b: abs((b[0] + b[2]) / 2 - vw / 2))
+    hm = m[3] - m[1]
+    if not group: return [m]
+    return [b for b in bx if b is m or (abs((b[3] - b[1]) - hm) <= .15 * hm and abs(b[3] - m[3]) <= .08 * vh)]
+
+
+def protag_cut(bx, vw=W, vh=H, edge=6, group=True, src_edge=(False, False)):
+    # 양끝에 다 닿은 사람은 클로즈업(한 사람이 칸을 꽉 채움)이다. 잘린 게 아니라 크게 잡은 것(12/11 "갑갑해보이는데" — 크게 보여 달라는 쪽). 한쪽 끝에만 닿아야 잘린 사람이다.
+    #  폭 90% 넘게 차는 사람도 클로즈업이다(undercover 18.6초 [50,1079]·8.0초 [0,1070] — 얼굴·상반신이 칸을 거의 채운 인터뷰, 몸이 밖으로 나간 게 아님).
+    # src_edge=(왼, 오른): 그 구간 화면 끝이 원본 화면 끝과 같으면(cx 0·1, wide 1) 그쪽에 닿은 사람은 원본 카메라가 자른 것이다.
+    #  편 전체 view 1.0 면제(people_cut_fail 첫 줄 "원본 가장자리에 선 사람은 더 넓힐 수 없다")와 같은 근거를 구간·가장자리마다 적용(12/11 2x-dance 41.1초·62.8초: cx 0 구간 왼쪽 끝 댄서).
+    def cut(b):
+        l, r = b[0] <= edge, b[2] >= vw - edge
+        return l != r and (b[2] - b[0]) < .9 * vw and ((l and not src_edge[0]) or (r and not src_edge[1]))
+    return any(cut(b) for b in protagonists(bx, vw, vh, group))
+
+
+def src_edges(seg):
+    """구간 화면의 왼쪽·오른쪽 끝이 원본 화면 끝과 같은지. make_short.py fit_vf: box로 먼저 자르고(x0..x1), wide<1이면 crop x=(원본폭-보이는폭)*cx."""
+    bx = seg.get('box') or [0, 0, 1, 1]
+    wd = num(seg.get('wide')) or 1.0
+    cx = num(seg.get('cx')) if seg.get('cx') is not None else .5
+    full = wd >= 1.0
+    return (bx[0] <= 0 and (full or cx <= 0), bx[2] >= 1 and (full or cx >= 1))
+
+
 EDGE = 6
 def people_cut_fail(v, e, name=''):
     """24·40·51·52 춤 편: 세로로 꽉 채우려고 양옆을 잘라 춤추는 사람이 화면 밖으로 잘림("춤추는게 안보이면어떡해 양옆을 길게하더라도 춤추는건보여야지", "춤이 안보이잖아").
@@ -588,17 +681,26 @@ def people_cut_fail(v, e, name=''):
     y0, y1 = video_rect(v)
     if y1 - y0 < 100: return None
     d0 = dur(v); n = 16; cut = seen = 0
+    c = cues_for(v) or {}; S = segs_of(e); RT = c.get('seg_rects')
+    bd = [0.0] + [float(x) for x in (c.get('cuts') or [])] + [d0]
+
+    def at(t):   # 그 초의 구간: 영상 칸(seg_rects), 춤 장면인지, 화면 끝이 원본 끝인지. 구간 정보가 없으면 편 전체 칸·춤
+        if RT and S and len(RT) == len(S) == len(bd) - 1:
+            k = max(0, min(len(S) - 1, sum(1 for x in bd[1:-1] if t >= x)))
+            return (RT[k][0], RT[k][0] + RT[k][1]), seg_kind(S[k]) == 'dance', src_edges(S[k])
+        return (y0, y1), True, (False, False)
     with tempfile.TemporaryDirectory() as d:
         fr = grab(v, [d0 * (i + .5) / n for i in range(n)], d)
         m = pf.model()
         for t, f in fr:
-            im = Image.open(f).convert('RGB').crop((0, y0, W, y1))
+            (a0, a1), grp, se = at(t)
+            im = Image.open(f).convert('RGB').crop((0, a0, W, a1))
             r = m(im, verbose=False, classes=[0], conf=.4)[0]
-            bx = [b for b in r.boxes.xyxy.tolist() if (b[3] - b[1]) > .12 * (y1 - y0)]   # 무리 춤은 한 사람이 칸의 15~25%(2x-dance 실측)
+            bx = [b for b in r.boxes.xyxy.tolist() if (b[3] - b[1]) > .12 * (a1 - a0)]   # 무리 춤은 한 사람이 칸의 15~25%(2x-dance 실측)
             if not bx: continue
             seen += 1
-            if any(b[0] <= EDGE or b[2] >= W - EDGE for b in bx): cut += 1
-    if seen >= 4 and cut / seen > .25: return f'춤추는 사람이 화면 양옆에서 잘린 장면 {cut}/{seen} — 양옆을 자르지 말고 원본 폭 그대로(편 JSON "view": 1.0, 위아래는 흐림 채움)(사용자 12/10 "양옆을 길게하더라도 춤추는건보여야지")'
+            if protag_cut(bx, W, a1 - a0, EDGE, grp, se): cut += 1   # 12/11 구경꾼 말고 주인공(가운데 큰 사람과 같은 줄 댄서)만
+    if seen >= 4 and cut / seen > .25: return f'주인공(춤추는 사람)이 화면 양옆에서 잘린 장면 {cut}/{seen} — 양옆을 자르지 말고 원본 폭 그대로(편 JSON "view": 1.0, 위아래는 흐림 채움)(사용자 12/10 "양옆을 길게하더라도 춤추는건보여야지")'
 
 
 # 12/10 검토: 경계 없는 sora·pika가 Pikachu·Sora Aoi를, \bai\b가 주소 /ai/를 잡았다 → 낱말 경계 + 생성기 문맥, 주소·크레딧 칸은 뺀다
@@ -796,7 +898,7 @@ def check(v, e, name):
     c = cues_for(v)
     # abrupt_end_fail은 gate에 안 건다: 실제 지적 편 jp20(끝 0.3초 소리 1%)을 못 잡고 지적 없는 refmorgan·via21·nm23(96~108%)을 떨어뜨렸다(12/09 실측) → 판정 문항 title_match로 본다
     fns = [lambda: rank_len_fail(e), lambda: credit_switch_json_fail(e), lambda: sfx_fail(e, c), lambda: preview_any_fail(e, name), lambda: topic_fail(e, name),
-           lambda: narr_intro_fail(e, name), lambda: copy_format_fail(e, name), lambda: rank_overlay_fail(v, e, name), lambda: credit_screen_fail(v, e, name),
+           lambda: narr_intro_fail(e, name), lambda: copy_format_fail(e, name), lambda: rank_overlay_fail(v, e, name), lambda: scene_height_fail(v, e, name), lambda: credit_screen_fail(v, e, name),
            lambda: broken_audio_fail(v, e), lambda: music_overlap_fail(v, e), lambda: sub_visible_fail(v, e, name),
            lambda: seg_min_fail(e), lambda: rank_people_fail(e, name), lambda: people_cut_fail(v, e, name), lambda: ai_source_fail(e), lambda: who_word_fail(e),
            lambda: context_fail(e, name), lambda: food_photo_fail(e, name), lambda: end_cut_fail(e, name), lambda: src_end_fail(e, name), lambda: key_moment_fail(e, name), lambda: bgm_want_fail(e, name), lambda: frame_size_fail(e)]
@@ -816,7 +918,7 @@ if __name__ == '__main__':
     only = a[a.index('--only') + 1].split(',') if '--only' in a else None
     fns = {'rank_len': lambda: rank_len_fail(e), 'credit_json': lambda: credit_switch_json_fail(e), 'sfx': lambda: sfx_fail(e, cues_for(v)),
            'preview': lambda: preview_any_fail(e, name), 'topic': lambda: topic_fail(e, name), 'narr_intro': lambda: narr_intro_fail(e, name),
-           'copy_format': lambda: copy_format_fail(e, name), 'rank_overlay': lambda: rank_overlay_fail(v, e, name), 'credit_screen': lambda: credit_screen_fail(v, e, name),
+           'copy_format': lambda: copy_format_fail(e, name), 'rank_overlay': lambda: rank_overlay_fail(v, e, name), 'scene_height': lambda: scene_height_fail(v, e, name), 'credit_screen': lambda: credit_screen_fail(v, e, name),
            'abrupt_end': lambda: abrupt_end_fail(v, e), 'broken_audio': lambda: broken_audio_fail(v, e), 'music_overlap': lambda: music_overlap_fail(v, e),
            'sub_visible': lambda: sub_visible_fail(v, e, name), 'seg_min': lambda: seg_min_fail(e), 'rank_people': lambda: rank_people_fail(e, name),
            'people_cut': lambda: people_cut_fail(v, e, name), 'ai_source': lambda: ai_source_fail(e), 'who_word': lambda: who_word_fail(e), 'context': lambda: context_fail(e, name), 'food_photo': lambda: food_photo_fail(e, name),

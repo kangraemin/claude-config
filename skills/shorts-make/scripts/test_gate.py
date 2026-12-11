@@ -91,6 +91,42 @@ def _nodate_skip():
     try: return _rq.people_cut_fail('/없음.mp4', {'title': 'When Idols Meet Their Family', 'view': .42, 'people_cut_skip': '그냥 넓게 보여 주고 싶어서 면제합니다 이유 있음'}, 'kp-en-iu20-family-top5') is not None
     except Exception: return True
 case('people_cut_skip 날짜 없는 사유는 면제 안 됨', _nodate_skip(), True)
+# 12/11 장면 종류별 영상 높이 실패선(춤 45%·말 60%) — 순위 70% 한 줄과 people_cut이 서로 막던 모순 해소
+case('춤 장면 46%는 통과', _rq.scene_line_fail([(0, 'dance', .46, 0, 5)]), False)
+case('춤 장면 43%는 실패', _rq.scene_line_fail([(0, 'dance', .43, 0, 5)]) is not None, True)
+case('말 장면 62%는 통과', _rq.scene_line_fail([(0, 'talk', .62, 0, 5)]), False)
+case('말 장면 55%는 실패(춤 선 아님)', _rq.scene_line_fail([(0, 'talk', .55, 0, 5)]) is not None, True)
+case('scene 안 적으면 말 장면', _rq.seg_kind({'src': [0, 3]}) == 'talk', True)
+case('scene dance는 춤 장면', _rq.seg_kind({'src': [0, 3], 'scene': 'dance'}) == 'dance', True)
+# 12/11 people_cut은 주인공만: 가운데 큰 댄서 + 같은 줄 댄서. 뒤 구경꾼이 양끝에 잘린 건 통과
+_vw, _vh = 1080, 1000
+_main = [440, 200, 640, 900]                     # 가운데 춤추는 사람(키 700, 발끝 900)
+case('구경꾼만 양끝에 잘림 → 통과', _rq.protag_cut([_main, [0, 300, 90, 640], [1000, 280, 1080, 650]], _vw, _vh), False)
+case('주인공이 오른쪽 끝에 잘림 → 실패', _rq.protag_cut([[900, 200, 1080, 900], [0, 300, 90, 640]], _vw, _vh), True)
+case('같은 줄 댄서가 왼쪽 끝에 잘림 → 실패', _rq.protag_cut([_main, [0, 220, 180, 905]], _vw, _vh), True)
+case('앞에 선 큰 촬영자 대신 가운데 댄서가 주인공', _rq.protag_cut([_main, [0, 0, 260, 1000]], _vw, _vh), False)
+case('말 장면: 옆자리 패널이 끝에 잘림 → 통과', _rq.protag_cut([_main, [0, 220, 180, 905]], _vw, _vh, 6, False), False)
+case('클로즈업(양끝에 다 닿음)은 잘림 아님 → 통과', _rq.protag_cut([[0, 100, 1080, 1000]], _vw, _vh, 6, False), False)
+case('폭 90% 넘는 클로즈업은 한쪽만 닿아도 통과', _rq.protag_cut([[50, 100, 1080, 1000]], _vw, _vh, 6, False), False)
+case('말 장면: 말하는 사람이 끝에 잘림 → 실패', _rq.protag_cut([[900, 200, 1080, 900]], _vw, _vh, 6, False), True)
+# 12/11 2x-dance: cx 0 구간은 화면 왼쪽 끝 = 원본 왼쪽 끝 → 거기 선 댄서는 원본 카메라가 자른 것(편 전체 view 1.0 면제와 같은 근거)
+case('원본 왼쪽 끝에 선 댄서(cx 0) → 통과', _rq.protag_cut([[0, 200, 300, 900]], _vw, _vh, 6, True, (True, False)), False)
+case('원본 끝이 아닌 오른쪽에서 잘린 댄서(cx 0) → 실패', _rq.protag_cut([[800, 200, 1080, 900]], _vw, _vh, 6, True, (True, False)), True)
+case('src_edges: cx 0·wide 0.5 → 왼쪽만 원본 끝', _rq.src_edges({'wide': .5, 'cx': 0}) == (True, False), True)
+case('src_edges: cx 0.025 → 원본 끝 아님', _rq.src_edges({'wide': .5, 'cx': .025}) == (False, False), True)
+case('src_edges: box로 왼쪽을 잘랐으면 원본 끝 아님', _rq.src_edges({'wide': .5, 'cx': 0, 'box': [.1, 0, 1, 1]}) == (False, False), True)
+case('src_edges: wide 1 → 양쪽 원본 끝', _rq.src_edges({'wide': 1.0}) == (True, True), True)
+# 12/11 undercover: 화면 높이 절반 넘는 얼굴 상자는 오검출(13.8초 y98~1920, 74초 y475~1920)
+import ast as _ast   # sub_face.py는 cv2가 없으면 uv로 다시 실행하므로 import하지 않고 거름 함수만 꺼내 돌린다
+_sft = _ast.parse(open(D + '/sub_face.py').read())
+_ns = {}
+exec(compile(_ast.Module([n for n in _sft.body if (isinstance(n, _ast.Assign) and any(getattr(t, 'id', '') == 'FACE_MAX_H' for t in n.targets)) or (isinstance(n, _ast.FunctionDef) and n.name in ('real_faces', 'seg_rect_at', 'in_video'))], []), 'sub_face_part', 'exec'), _ns)
+case('화면 전체 높이 얼굴 상자는 버림', _ns['real_faces']([(0, 98, 300, 1920), (0, 475, 300, 1920)]) == [], True)
+case('실제 클로즈업 얼굴(600px)은 남김', _ns['real_faces']([(300, 700, 800, 1300)]) == [(300, 700, 800, 1300)], True)
+# 12/11 2x-dance 53.3초: 사람 무더기를 얼굴 상자 y392~1200으로 줬는데 영상 칸은 y440~1047 → 칸 밖으로 나간 상자는 얼굴 아님
+case('영상 칸 밖(제목 띠)으로 나간 얼굴 상자는 버림', _ns['in_video']([(194, 392, 777, 1200)], [440, 607]) == [], True)
+case('영상 칸 안 얼굴은 남김', _ns['in_video']([(400, 650, 460, 700)], [440, 607]) == [(400, 650, 460, 700)], True)
+case('구간 칸은 컷 시각으로 고른다', _ns['seg_rect_at']({'seg_rects': [[400, 1000], [440, 607]], 'cuts': [9.6]}, 12.0) == [440, 607], True)
 # 12/06 RESCENE: 둘로 나뉜 화면 가운데(띠+벽)만 확대해 얼굴 0 → 1초 넘게 이어지면 막는다
 case('사람 없는 프레임 1초 이어짐', gate.faceless_runs([True, False, False, True]), True)
 case('사람 없는 프레임 0.5초만', gate.faceless_runs([True, False, True]), False)

@@ -85,7 +85,8 @@ b = vid('rk_tl', lab(40, 460))
 c = vid('rk_half', lab(40, 800), top=760, bot=1560)
 ok('22·33 rank_overlay: 목록 오른쪽 아래 실패', bool(RQ.rank_overlay_fail(a, ER)), RQ.rank_overlay_fail(a, ER))
 ok('22·33 rank_overlay: 목록 영상 위 왼쪽 위 통과', RQ.rank_overlay_fail(b, ER) is None, RQ.rank_overlay_fail(b, ER))
-ok('24 rank_overlay: 영상이 화면 반(42%) 실패', bool(RQ.rank_overlay_fail(c, ER)), RQ.rank_overlay_fail(c, ER))
+# 12/11 순위 70% 한 줄은 장면 종류별 실패선으로 옮겼다(scene_height_fail). 42% 말 장면은 그 선에 걸린다
+ok('24 scene_height: 영상이 화면 반(42%) 말 장면 실패', bool(RQ.scene_line_fail([(0, 'talk', .42, 0, 5)])), RQ.scene_line_fail([(0, 'talk', .42, 0, 5)]))
 d = vid('rk_band', lab(40, 120))
 ok('26 rank_overlay: 목록이 영상 밖 제목 띠 실패', bool(RQ.rank_overlay_fail(d, ER)), RQ.rank_overlay_fail(d, ER))
 

@@ -16,6 +16,30 @@ except (ImportError, AttributeError):
 SAFE_BOTTOM = 1480  # make_short.py와 같은 값(자막 아래 끝 상한)
 UI_LINE = 1920 - 672  # gate.UI_BOTTOM: 쇼츠 아래 UI 자리 위끝. fix가 자막을 여기 아래로 옮기면 gate ui_zone이 막는다(12/10 bp-roast 1385~1435로 옮겨 실패)
 HALF = 55           # 자막 한 줄 박스 반 높이
+# 12/11 undercover 13.8·74초: Vision 자세 점 머리 상자가 y98~1920·y475~1920처럼 화면 높이 거의 전부로 잡혔다(프레임을 직접 보니 그 자리는 밴·거리 장면 전체이고 얼굴은 y700 아래).
+# 쇼츠 세로 화면에서 얼굴(눈썹~턱) 한 개가 화면 높이 절반(960px)을 넘는 일은 없다 — 가장 큰 클로즈업(iu20·bp-roast 얼굴 클로즈업)도 600px 안팎. 그보다 큰 상자는 얼굴이 아니다.
+FACE_MAX_H = 1920 // 2
+
+
+def real_faces(fs):
+    return [f for f in fs if f[3] - f[1] <= FACE_MAX_H]
+
+
+def seg_rect_at(c, t):
+    """make_short.py가 cues.json seg_rects에 적은 그 시각 구간의 선명한 영상 칸 [y0, 높이]. 없으면 None."""
+    rs = c.get('seg_rects') or []
+    if not rs:
+        return None
+    k = sum(1 for x in c.get('cuts', []) if t + 1e-3 >= x)
+    return rs[min(k, len(rs) - 1)]
+
+
+def in_video(fs, r, pad=20):
+    """12/11 2x-dance 53.3초: Vision이 엎드린 사람 무더기를 얼굴 상자 (194,392)-(777,1200)으로 줬다. 영상 칸은 y 440부터라
+    상자 위쪽 48px가 제목 띠(영상 없는 자리)에 걸쳐 있었다. 얼굴은 영상 칸 밖으로 나갈 수 없으니 칸 밖으로 pad 넘게 나간 상자는 뺀다."""
+    if not r:
+        return fs
+    return [f for f in fs if f[1] >= r[0] - pad and f[3] <= r[0] + r[1] + pad]
 CASC = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
 
 
@@ -133,6 +157,7 @@ def scan(v):
         for t, f in frames[i]:
             y = yunet_faces(v, t, f)
             fs += (y if y is not None else faces(v, t, cv2.cvtColor(cv2.imread(f), cv2.COLOR_BGR2GRAY))) + VH.get(f, [])
+        fs = in_video(real_faces(fs), seg_rect_at(c, s['a']))
         if hit(fs, center(s), xr=xrange_(s)):
             bad.append((i, s, fs))
     import shutil; shutil.rmtree(tmp, ignore_errors=True)

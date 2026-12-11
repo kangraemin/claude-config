@@ -439,6 +439,10 @@ def dur(v):
     return _memo('dur', v, lambda: float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout))
 
 
+# 12/11 영상 높이 실패선: 편 전체는 picture_fail 40%. 순위·아이돌·춤 편은 req_checks.scene_height_fail이 장면 종류별로 본다(춤 45%·말 60%).
+#   옛 순위 편 70% 한 줄은 춤 편 people_cut(몸 전체를 넓게)과 서로 막아 어떤 판도 못 지나갔다 — 사용자 12/10 "춤추는건보여야지"와 12/11 "갑갑해보이는데"를 같이 지키는 선(SKILL 영상 크기 표: 실패 40%·목표 60%).
+#   people_cut(req_checks)은 주인공만 본다: 춤은 가장 큰 사람과 같은 줄 댄서, 말은 말하는 사람. 구경꾼·관객이 끝에 잘린 건 실패가 아니다(12/11 메인 지시).
+#   클로즈업(양끝 닿음·폭 90%↑)과 원본 화면 끝에 선 사람(cx 0·1, wide 1)도 잘린 게 아니다.
 SHARP_MIN = 2.5    # 줄 선명도(라플라시안 절댓값, 가로 중앙값) 하한. 12/11 실측: 흐림 채움 줄 0.7~2.0, 실제 영상 줄 2.5~40(편 12개)
 SHARP_GAP = 30     # 영상 안 평평한 줄(검은 자막 상자·하늘)을 이어 붙일 최대 틈(480 기준 줄 수 = 120px)
 
