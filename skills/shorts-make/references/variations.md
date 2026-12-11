@@ -126,6 +126,13 @@
 - `spot`: 정지 1.2초 + 가운데 스포트 딤 + 소개 상자 + 음악 끔(똥꾸뇨옹 https://youtube.com/shorts/wOmZqc2mHXM 1.433~2.667초, 27만, docs/ref-ddongkkunyong/분석.md). 주인공을 처음 보여 줄 때 한 번. 효과음·확대 없음. 구간 `"freeze": true, "bgm_mute": true, "marks": [[a, b, "spot", x, y, rx, ry]]` + 자막 `{"style": "redbox", "y": 1396, "styled": true}`.
 - 포맷 O에서 bgm `off`는 동물판처럼 원본 소리를 빼고 노래만 까는 경우다. 이땐 bgm 대신 노래 파일을 `bgm`에 두고 구간 `orig_vol: 0`.
 
+낱말 쌓기(포맷 S, 12/11 docs/ref-hotteok/분석.md)
+- 칸 "옛날 더빙 애니 한 장면(S)": 시작 cold, 배경음악 full + 한 방 앞 끊김, 장면 자막 words(낱말 쌓기), 전환 없음.
+- 원본 한 구간 그대로, 컷을 넣지 않는다(호떡구조대 3편).
+- 바꿀 수 있는 축: 끼워 넣기 photo·black·clip, 끊김 1~2번, 낱말 색 6색 순서.
+- 같은 애니를 연달아 쓰지 않는다.
+- 렌더는 make_short.py `"layout": "dubclip"`(scripts/build_dubclip.py).
+
 ## 4. 고르는 법
 - 편 설정에 고른 것을 적는다: `"variation": {"open": "narr1", "bgm": "late", "subs": "think", "trans": "black"}`(한 장면형은 `"end"`·`"mark"`도).
 - 그 값에 맞는 실제 키(`bgm_in`·`intro`·`bgm_mode`·`transition`·자막 style)도 같이 넣는다. `variation`은 기록일 뿐 렌더러가 읽지 않는다.
