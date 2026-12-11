@@ -464,6 +464,25 @@ def _spot_vid(k):   # 정지 직전 회색 120 → 정지 중 원 바깥만 k배
 case('포맷 R 렌더 딤 0.41배 통과', gate.spot_dim_fail(_spot_vid(0.41), _R()), False)
 case('포맷 R 렌더 딤 0.7배(옅음) 실패', bool(gate.spot_dim_fail(_spot_vid(0.7), _R())), True)
 case('포맷 R 렌더 딤 0.15배(새까맘) 실패', bool(gate.spot_dim_fail(_spot_vid(0.15), _R())), True)
+
+# 12/11 포맷 S 옛날 더빙 애니 + 낱말 쌓기(호떡구조대 enxcdZlpbhY 등 6편, docs/ref-hotteok/분석.md): 제목 2줄·10~26초·낱말 9자 이하 팔레트 색·비우기 사이 5개 이하·사진 끼우기 0.5~4.5초·음악 7~11dB 아래·펀치 앞 음악 끊기
+import copy as _cp
+_S0 = json.load(open(os.path.expanduser('~/programming/vibecoding/쇼츠/episodes/mwobom-dub-dooly-dog-cat-raccoon.json')))
+def _S(**kw):
+    e = _cp.deepcopy(_S0); e.update(kw); return e
+case('포맷 S 예시 편 통과', gate.dubclip_fail(_S()), False)
+case('포맷 S 아닌 편은 안 봄', gate.dubclip_fail({'layout': 'x'}), False)
+case('포맷 S 제목 3줄', bool(gate.dubclip_fail(_S(title=['a', 'b', 'c']))), True)
+case('포맷 S 낱말 10자(9자 넘음)', bool(gate.dubclip_fail(_S(words=_S0['words'][:-1] + [dict(_S0['words'][-1], text='가나다라마바사아자차')]))), True)
+case('포맷 S 보라색 낱말(팔레트 밖)', bool(gate.dubclip_fail(_S(words=_S0['words'][:-1] + [dict(_S0['words'][-1], color='purple')]))), True)
+case('포맷 S 음악 끊기 없음', bool(gate.dubclip_fail(_S(bgm_cuts=[]))), True)
+case('포맷 S 음악 끊기가 마지막 낱말 뒤', bool(gate.dubclip_fail(_S(bgm_cuts=[[24.5, 25.3]]))), True)
+case('포맷 S 음악이 대사보다 4dB 아래(너무 큼)', bool(gate.dubclip_fail(_S(bgm_under_db=4))), True)
+case('포맷 S 사진 끼우기 없음', bool(gate.dubclip_fail(_S(inserts=[]))), True)
+case('포맷 S 길이 30초(긺)', bool(gate.dubclip_fail(_S(src=[0, 30]))), True)
+case('포맷 S 비우기 없이 낱말 6개 쌓임', bool(gate.dubclip_fail(_S(clears=[30]))), True)
+case('포맷 S 배경음악 없음', bool(gate.dubclip_fail(_S(bgm=None))), True)
+case('gate check가 dubclip_fail 부름', 'add(dubclip_fail(e))' in open(gate.__file__).read(), True)
 # 12/09 사이트 수정 요청 검사(req_checks.py) — 사용자가 지적한 편은 떨어지고 고친 편은 붙어야 한다
 import req_checks as RQ
 _s = lambda **k: dict(dict(src=[0, 4]), **k)
