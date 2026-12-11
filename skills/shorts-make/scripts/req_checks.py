@@ -712,6 +712,7 @@ def end_cut_fail(e, name=''):
     if not src or not C: return None
     if not os.path.isabs(src): src = os.path.join(REPO, src)
     if not os.path.exists(src): return None
+    if e.get('renderer') == 'scripts/build_newsmotion.py': return None   # 12/11 포맷 Q: 스톡 영상 소리는 전부 끄고 우리 내레이션만(speech_snap과 같은 이유)
     last = max(C, key=lambda c: c.b) if 'segs' in e else C[-1]
     seg = getattr(last, 'seg', None) or {}
     if num(seg.get('orig_vol', 1), 1) <= 0: return None
