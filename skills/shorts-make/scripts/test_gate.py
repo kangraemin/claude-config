@@ -612,5 +612,13 @@ _sk = dict(_e50, moment_skip={'11-27': '변장 소개 장면은 원본에서 자
 case('50 key_moment: moment_skip 근거 있으면 통과', RQ.key_moment_fail(_sk, 'kp-en-undercover-dance'), False)
 case('50 key_moment: 근거 8자 미만 실패', bool(RQ.key_moment_fail(dict(_e50, moment_skip={'11-27': '안씀'}), 'kp-en-undercover-dance')), True)
 moments.MOM = _tmpM
+# 12/11 순위 전환 소리 참고 근거: 사이트에서 사용자가 직접 고른 소리만 예외(fix_fast.py → transition.sfx_user_pick)
+_tx = dict(type='cut', cut=8.4, sfx_t=8.37, sfx='dclick_1')
+case('전환 소리 ref 없으면 실패', bool(_QA.trans_ref_fail(dict(_tx), [0, 8])), True)
+case('전환 소리 참고 ref 있으면 통과', _QA.trans_ref_fail(dict(_tx, ref='jYnfMDZ-bxU.mp4@45.00'), [0, 8]), False)
+case('전환 소리 user_pick = 지금 소리면 통과', _QA.trans_ref_fail(dict(_tx, ref='user_pick: 12/11 사용자 고름', user_pick='dclick_1'), [0, 8]), False)
+case('전환 소리 user_pick인데 고른 소리와 다르면 실패', bool(_QA.trans_ref_fail(dict(_tx, ref='user_pick: 12/11 사용자 고름', user_pick='pop_0'), [0, 8])), True)
+case('전환 소리 user_pick 글만 있고 고른 기록 없으면 실패', bool(_QA.trans_ref_fail(dict(_tx, ref='user_pick: 아무 말'), [0, 8])), True)
+case('순위 편 아니면 전환 ref 검사 안 함', _QA.trans_ref_fail(dict(_tx), []), False)
 print('시험', '실패: ' + ', '.join(bad) if bad else '전부 통과'); sys.exit(bool(bad))
 
