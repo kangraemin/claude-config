@@ -58,7 +58,14 @@ if o.cmd == "add":
 elif o.cmd == "find":
     ws = [w.lower() for w in o.words]
     hit = [r for r in rows if all(w in " ".join(r.values()).lower() for w in ws)]
-    hit.sort(key=lambda r: -int(float(r.get("views") or 0)))
+    def _views(v):  # 12/11 '650만'·'조회수 1,301만'·'370K'가 섞여 find가 죽던 것
+        import re as _re
+        s = str(v or "").replace(",", "").replace("조회수", "").strip()
+        m = _re.match(r"([\d.]+)\s*(억|만|천|[KkMmBb])?", s)
+        if not m:
+            return 0
+        return float(m.group(1)) * {"억": 1e8, "만": 1e4, "천": 1e3, "k": 1e3, "m": 1e6, "b": 1e9}.get((m.group(2) or "").lower(), 1)
+    hit.sort(key=lambda r: -_views(r.get("views")))
     for r in hit:
         print(f'{r["views"] or "-":>10} | {r.get("kind","")} | {r.get("subject") or r["animal"]} | {r["what"]} | {r["topics"]} | {r.get("why","")} {r["funny"]} | dl={r["dl"]} | used={r["used_in"] or "-"} | {r["url"]}')
     print(f"{len(hit)}개")
