@@ -270,3 +270,12 @@
 - our-format.md '3일 연속 확인된 틀' 편수 갱신: 반복+어긋남 30, 반응 얼굴 20, 고정 문구 22, 해골 8(4일).
 - format-bank: 같은 채널 틀 다시 찍기 4(Aura Impossible 이틀 연속), 새 틀 1개(물결·정체 숨긴 첫 장면, 하루 관찰).
 - 3단계: 기획안 `2026-12-11-touching-drama-market-uncles-piggyback`(포맷 I, 우리들의 블루스 8XlGBURQ9Yk, 채널 평소의 568배)을 요즘 뭐봄에 올렸다. 드라마 전용 채널 키가 plan_push NAMES에 없어 감동 채널로 보냈다. moments 5개·185초 훑음 기록.
+
+## 12/11 gate 영상 높이: 흐림 채움을 영상으로 세던 구멍
+- 근거: 사용자 캡처(12/11, kp-en-iu20-family-top5 3위 Yeseo's dad "Daaad!")에서 영상이 화면 가운데 약 19% 띠, 위아래는 흐림 채움.
+- 원인: gate.video_rows가 '움직이는 줄'로 영상 자리를 쟀다. 흐림 채움도 같은 영상이라 움직여서 화면 전체가 영상으로 잡혀 picture_fail(40%)·rank_overlay_fail(70%)을 통과했다.
+- 고침: 움직이면서 선명한(라플라시안 가로 중앙값 2.5 이상) 줄이 가장 길게 이어진 칸만 영상으로 센다. 실측 흐림 줄 0.7~2.0, 영상 줄 2.5~40.
+- 시험: test_gate.py에 합성 흐림 채움 띠(실패)·큰 영상(통과), 실제 렌더 프레임 fixtures/video/iu20-band-1211.npy(실패)·rankfull-ok-1211.npy(통과).
+- 새로 걸린 media/out 편: kp-en-bp-roast-top3(26%), kp-en-bts-games-top4(34%), kp-en-puppy-interview-top5(33%), kp-en-undercover-dance(39%), kp-en-iu20-family-top5 옛 판(31%).
+- 같은 날 iu20 다시 만들기: 원본 높이 전체·폭 42%(view·wide 0.42)로 영상 화면 76%. 춤 없는 편이 people_cut_fail에 걸려 req_checks에 people_cut_skip(날짜·사용자 원문 20자 이상, 춤 편 제외)을 더함. test_gate에 면제·비면제 3건.
+- 렌더 크기: VideoToolbox q80 135초 편이 182MB라 done_push 업로드가 Broken pipe(사이트 본문 상한 약 100MB). SHORTS_VENC=x264로 렌더하면 78MB. 렌더 뒤 재인코딩은 얼굴·장면 전환 검사가 달라지니 하지 말고 x264로 다시 렌더한다.

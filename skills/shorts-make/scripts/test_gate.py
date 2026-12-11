@@ -65,6 +65,32 @@ def pic(y0, y1, l, rr):
 case('제목 왼쪽 붙음', gate.picture_fail(pic(100, 480, 1, 200)), True)
 case('제목 가운데', gate.picture_fail(pic(100, 480, 35, 235)), False)
 case('영상 작음(21%)', gate.picture_fail(pic(190, 290, 35, 235)), True)
+# 12/11 사용자 캡처(iu20 3위 "Daaad!"): 영상 칸 19% 띠, 위아래는 같은 영상을 흐린 채움 → 흐림도 움직여서 화면 전체가 영상으로 잡혔다
+def blurpad(y0, y1, v0, v1):
+    a = pic(y0, y1, 35, 235); yy, xx = np.mgrid[y0:y1, 0:270]
+    a[:, y0:y1] = [127 + 100 * np.sin((xx + yy) / 25 + k) for k in range(8)]   # 흐린 채움: 장면 따라 바뀌지만(움직임) 선명도 낮음
+    a[:, v0:v1] = r.integers(0, 255, (8, v1 - v0, 270)); return a
+case('흐림 채움 속 좁은 영상 띠(19%)', gate.picture_fail(blurpad(100, 480, 245, 336)), True)
+case('흐림 채움 조금 + 큰 영상(75%)', gate.picture_fail(blurpad(100, 480, 110, 470)), False)
+case('영상 안 검은 자막 상자는 영상 칸을 안 끊음', gate.video_rows(np.concatenate([pic(100, 480, 35, 235)[:, :300], np.zeros((8, 20, 270)), pic(100, 480, 35, 235)[:, 320:]], 1))[1] - gate.video_rows(pic(100, 480, 35, 235))[0] >= 360, True)
+_iu = '/Users/ram/.claude/skills/shorts-make/scripts/fixtures/video/iu20-band-1211.npy'
+if os.path.exists(_iu):   # 실제 렌더(media/out/kp-en-iu20-family-top5.mp4 12/11 03:05판)에서 뽑은 프레임 16장
+    case('실제 iu20 띠 렌더(31%)', gate.picture_fail(np.load(_iu)), True)
+_ok = '/Users/ram/.claude/skills/shorts-make/scripts/fixtures/video/rankfull-ok-1211.npy'
+if os.path.exists(_ok):   # 통과 예: ak-janmang-top5(영상 79%)
+    case('실제 rankfull 꽉 찬 렌더(79%)', gate.picture_fail(np.load(_ok)), False)
+# 12/11 people_cut_skip: 춤 없는 대화 편만, 사유에 사용자 날짜·20자 이상. 춤 편은 면제 안 됨
+import req_checks as _rq
+_sk = '사용자 12/11 "갑갑해보이는데" 얼굴 쪽 폭만 보여 줌, 춤 없음'
+case('people_cut_skip 대화 편 면제', _rq.people_cut_fail('/없음.mp4', {'title': 'When Idols Meet Their Family', 'view': .42, 'people_cut_skip': _sk}, 'kp-en-iu20-family-top5'), False)
+def _dance_skip():
+    try: return _rq.people_cut_fail('/없음.mp4', {'title': 'Idol dance TOP5', 'view': .42, 'people_cut_skip': _sk}, 'kp-en-2x-dance-top5') is not None
+    except Exception: return True   # 면제 안 되고 영상 검사로 넘어감
+case('people_cut_skip 춤 편은 면제 안 됨', _dance_skip(), True)
+def _nodate_skip():
+    try: return _rq.people_cut_fail('/없음.mp4', {'title': 'When Idols Meet Their Family', 'view': .42, 'people_cut_skip': '그냥 넓게 보여 주고 싶어서 면제합니다 이유 있음'}, 'kp-en-iu20-family-top5') is not None
+    except Exception: return True
+case('people_cut_skip 날짜 없는 사유는 면제 안 됨', _nodate_skip(), True)
 # 12/06 RESCENE: 둘로 나뉜 화면 가운데(띠+벽)만 확대해 얼굴 0 → 1초 넘게 이어지면 막는다
 case('사람 없는 프레임 1초 이어짐', gate.faceless_runs([True, False, False, True]), True)
 case('사람 없는 프레임 0.5초만', gate.faceless_runs([True, False, True]), False)
@@ -433,6 +459,8 @@ case('영상 한가운데 가로 전체 검은 자막 띠(cm-refmorgan)', gate.b
 case('작은 댓글 카드 하나', gate.box_cover_fail('x', None, _card), False)
 case('영상 위끝 흰 벽', gate.box_cover_fail('x', None, _wall), False)
 case('박스 없는 영상', gate.box_cover_fail('x', None, _ok), False)
+_nmep = {'renderer': 'scripts/build_newsmotion.py', 'segments': [{'kind': 'video'}, {'kind': 'graphic'}], 'out': {'segments': [[0, 3], [3, 12]]}}
+case('포맷 Q 영상 구간 프레임만 고름(그래픽 카드 구간 뺌)', gate.newsmotion_video_idx(_nmep, 12.0, 24) == list(range(6)), True)
 # 쇼츠 아래 UI 자리(유튜브 공식 안전 영역 아래 672px): OCR 결과(0~1, 아래가 0)를 1920px 화면 기준으로
 _ours = ['저기요, 같이 하실래요?', '모건이다!!!']
 case('우리 자막이 y 1700(아래 UI 자리)', bool(gate.ui_zone_hits([['저기요, 같이 하실래요?', .9, .2, 1 - 1730 / 1920, .6, 30 / 1920]], _ours)), True)
@@ -459,8 +487,6 @@ case('딸깍 순위 전환은 됨', RQ.sfx_fail(dict(segments=[_s(sfx=[['dclick_
 case('req_checks.check가 새 검사 5개를 부름', all(k in open(D + '/req_checks.py').read().split('def check(v, e, name)')[1] for k in ('seg_min_fail', 'rank_people_fail', 'people_cut_fail', 'ai_source_fail', 'who_word_fail')), True)
 _t = lambda r, st=None, n=None: _s(rank=r, src=[0, 6], narr=n, subs=[[0, 2, 'ctx line', st]] * (1 if st else 0) + [[2, 4, '"you did what?"'], [4, 6, '"no way"']])
 case('대사 순위에 상황 줄 없음(bp-roast 53)', RQ.context_fail(_rk([_t(3), _t(2), _t(1)])), True)
-_nmep = {'renderer': 'scripts/build_newsmotion.py', 'segments': [{'kind': 'video'}, {'kind': 'graphic'}], 'out': {'segments': [[0, 3], [3, 12]]}}
-case('포맷 Q 영상 구간 프레임만 고름(그래픽 카드 구간 뺌)', gate.newsmotion_video_idx(_nmep, 12.0, 24) == list(range(6)), True)
 case('대사 순위마다 situ 한 줄', RQ.context_fail(_rk([_t(3, 'situ'), _t(2, 'situ'), _t(1, 'situ')])), False)
 case('음식 순위 사진 없음(us-food 42)', RQ.food_photo_fail(_rk([_s(rank=r, src=[0, 8]) for r in (3, 2, 1)], title=['US food TOP3']), 'kp-en-us-food-top3'), True)
 case('음식 순위 사진 있음', RQ.food_photo_fail(_rk([_s(rank=r, src=[0, 8], food_photo='a.jpg') for r in (3, 2, 1)], title=['US food TOP3']), 'kp-en-us-food-top3'), False)

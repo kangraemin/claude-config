@@ -579,6 +579,10 @@ def people_cut_fail(v, e, name=''):
     영상 칸 안에서 사람(YOLO)을 찾고, 큰 사람 상자가 영상 칸 왼쪽·오른쪽 끝에 닿은 장면이 25% 넘으면 실패. 고치는 법: 편 JSON "view": 1.0(원본 폭 그대로, 위아래 흐림 채움)."""
     if not (is_dance(e, name) or is_idol(e, name)): return None   # 52 bts-games(제목에 dance 없음)도 "춤이 안보이잖아" — 아이돌 편은 전부 몸 동작이 핵심
     if num(e.get('view')) >= 1.0 or (segs_of(e) and all(num(s.get('wide')) >= 1.0 for s in segs_of(e))): return None   # 원본 폭 그대로 보여 준 편: 원본 가장자리에 선 사람은 더 넓힐 수 없다
+    # 12/11 iu20(가족 상봉 대화, 춤 없음): 16:9 원본을 view 1.0으로 두면 영상이 화면 32%라 picture_fail(흐림 채움 제외)에 막힌다.
+    # 얼굴 가까이 잡은 대화 편은 사람 쪽 폭만 보여 주는 게 사용자 지시("갑갑해보이는데", 원본 크게). 춤 편은 면제 불가, 사유에 사용자 원문 날짜 필수.
+    sk = str(e.get('people_cut_skip') or '')
+    if sk and not is_dance(e, name) and re.search(r'\d{1,2}/\d{1,2}', sk) and len(sk) >= 20: return None
     import people_frame as pf
     from PIL import Image
     y0, y1 = video_rect(v)
@@ -708,11 +712,11 @@ def end_cut_fail(e, name=''):
     demucs로 뽑은 목소리 크기를 끊는 점 앞뒤 0.15초에서 재서 둘 다 -35dB 넘으면 말 한가운데로 본다. 원본 소리를 끈 편·끝 컷 소리를 끈 편은 뺀다."""
     import speech_snap as sp
     if e.get('renderer') == 'copy_chiangmai.py' and not e.get('keep_src_audio'): return None
+    if e.get('renderer') == 'scripts/build_newsmotion.py': return None   # 12/11 포맷 Q: 스톡 영상 소리는 전부 끄고 우리 내레이션만(speech_snap과 같은 이유)
     src, C = sp.cuts(json.loads(json.dumps(e)))
     if not src or not C: return None
     if not os.path.isabs(src): src = os.path.join(REPO, src)
     if not os.path.exists(src): return None
-    if e.get('renderer') == 'scripts/build_newsmotion.py': return None   # 12/11 포맷 Q: 스톡 영상 소리는 전부 끄고 우리 내레이션만(speech_snap과 같은 이유)
     last = max(C, key=lambda c: c.b) if 'segs' in e else C[-1]
     seg = getattr(last, 'seg', None) or {}
     if num(seg.get('orig_vol', 1), 1) <= 0: return None

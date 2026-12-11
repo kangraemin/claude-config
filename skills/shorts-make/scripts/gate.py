@@ -439,15 +439,34 @@ def dur(v):
     return _memo('dur', v, lambda: float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout))
 
 
+SHARP_MIN = 2.5    # 줄 선명도(라플라시안 절댓값, 가로 중앙값) 하한. 12/11 실측: 흐림 채움 줄 0.7~2.0, 실제 영상 줄 2.5~40(편 12개)
+SHARP_GAP = 30     # 영상 안 평평한 줄(검은 자막 상자·하늘)을 이어 붙일 최대 틈(480 기준 줄 수 = 120px)
+
+
 def video_rows(a):
-    """움직이는 줄(그 줄 가로의 절반 넘게 바뀜) = 영상 자리."""
-    r = np.where((a.std(0) > 8).mean(1) > .5)[0]
-    return (int(r[0]), int(r[-1]) + 1) if len(r) else (0, 0)
+    """영상 자리 = 움직이면서(그 줄 가로의 절반 넘게 바뀜) 선명한 줄이 가장 길게 이어진 칸.
+    12/11 사용자 캡처(iu20 3위 "Daaad!"): 영상이 화면 19% 띠인데 위아래 흐림 채움도 같은 영상이라 움직여서 화면 전체가 영상으로 잡혀 40% 검사를 통과했다.
+    흐림 채움(boxblur)은 선명도가 낮아 빠진다."""
+    if not len(a): return (0, 0)
+    a = np.asarray(a, float)
+    mov = (a.std(0) > 8).mean(1) > .5
+    lap = np.abs(4 * a[:, 1:-1, 1:-1] - a[:, :-2, 1:-1] - a[:, 2:, 1:-1] - a[:, 1:-1, :-2] - a[:, 1:-1, 2:])
+    sharp = np.zeros(a.shape[1], bool); sharp[1:-1] = np.median(lap.mean(0), 1) >= SHARP_MIN
+    r = np.where(mov & sharp)[0]
+    if not len(r): return (0, 0)
+    runs, s = [], r[0]
+    for p, q in zip(r, r[1:]):
+        if q - p > SHARP_GAP: runs.append((s, p)); s = q
+    runs.append((s, r[-1]))
+    y0, y1 = max(runs, key=lambda x: x[1] - x[0])
+    return int(y0), int(y1) + 1
 
 
 def picture_fail(a):
     y0, y1 = video_rows(a); out = []
-    if (y1 - y0) / 480 < .4: out.append(f'영상 높이가 화면의 {(y1 - y0) / 4.8:.0f}%뿐(40% 미만)')
+    if (y1 - y0) / 480 < .4: out.append(f'영상 높이가 화면의 {(y1 - y0) / 4.8:.0f}%뿐(40% 미만, 흐림 채움은 영상으로 안 셈)')
+    mv = np.where((a.std(0) > 8).mean(1) > .5)[0]   # 제목 띠 = 처음 움직이는 줄(흐림 채움 포함) 위. 선명한 칸 위로 재면 흐림 채움까지 제목으로 읽는다
+    y0 = int(mv[0]) if len(mv) else y0
     top = np.median(a, 0)[:y0]
     if y0 > 15:
         bg = np.median(top[:, :4]); m = np.abs(top - bg) > 60
@@ -943,7 +962,19 @@ def frames_hi(v, n=24):
     return _memo(('frames_hi', n), v, go)
 
 
+def newsmotion_video_idx(ep, total, n=24):
+    """12/11 포맷 Q(build_newsmotion): 그래픽 구간은 영상이 없고 흐린 정지 배경 위 기사 캡처 카드가 내용 자체다(사용자 지시 2 "자료 찾아서 보여주고").
+    자막이 영상을 가리는지는 영상(video) 구간 프레임에서만 잰다. frames_hi와 같은 시각 d*(i+.5)/n."""
+    O = ((ep or {}).get('out') or {}).get('segments') or []; K = (ep or {}).get('segments') or []
+    if not O or len(O) != len(K) or not total: return None   # out.segments = 구간마다 [a, b] (완성본 초), 종류는 segments[i].kind
+    vids = [o for o, s in zip(O, K) if s.get('kind') == 'video']
+    return [i for i in range(n) if any(a <= total * (i + .5) / n < b for a, b in vids)]
+
+
 def box_cover_fail(v, ep=None, a=None):
+    if a is None and (ep or {}).get('renderer') == 'scripts/build_newsmotion.py':
+        a = frames_hi(v); idx = newsmotion_video_idx(ep, dur(v), len(a))
+        if idx is not None: a = a[idx]
     r = box_cover_ratio(frames_hi(v) if a is None else a)
     if r > BOX_COVER_MAX: return f'자막 박스·띠·카드가 영상 칸의 {r:.0%}를 덮음({BOX_COVER_MAX:.0%} 넘음) — 가로 전체 띠 대신 글자만(흰 글씨+검정 테두리) 쓰고 박스는 글자 크기만큼만(사용자 12/09 "자막으로는 최소한으로 가리는 게 규칙")'
 
@@ -962,19 +993,7 @@ def ui_zone_hits(res, ours, H=1920, crop_y=0, ch=None):
     """OCR 결과(잘라 낸 그림 기준 0~1, 아래가 0)에서 우리 자막 글이 화면 아래 UI_BOTTOM px 안에 들어간 것."""
     ch = ch or H - crop_y; lim = H - UI_BOTTOM; out = []
     ours = [_norm(x) for x in ours if len(_norm(x)) >= 3]
-def newsmotion_video_idx(ep, total, n=24):
-    """12/11 포맷 Q(build_newsmotion): 그래픽 구간은 영상이 없고 흐린 정지 배경 위 기사 캡처 카드가 내용 자체다(사용자 지시 2 "자료 찾아서 보여주고").
-    자막이 영상을 가리는지는 영상(video) 구간 프레임에서만 잰다. frames_hi와 같은 시각 d*(i+.5)/n."""
-    O = ((ep or {}).get('out') or {}).get('segments') or []; K = (ep or {}).get('segments') or []
-    if not O or len(O) != len(K) or not total: return None   # out.segments = 구간마다 [a, b] (완성본 초), 종류는 segments[i].kind
-    vids = [o for o, s in zip(O, K) if s.get('kind') == 'video']
-    return [i for i in range(n) if any(a <= total * (i + .5) / n < b for a, b in vids)]
-
-
     for t, c, x, y, w, h in res:
-    if a is None and (ep or {}).get('renderer') == 'scripts/build_newsmotion.py':
-        a = frames_hi(v); idx = newsmotion_video_idx(ep, dur(v), len(a))
-        if idx is not None: a = a[idx]
         n = _norm(t)
         if len(n) < 3 or c < .3: continue
         bottom = crop_y + (1 - y) * ch                  # 글 상자 아래끝(위에서 잰 px)
