@@ -802,6 +802,49 @@ def rank_preview_fail(e):
     for m in (e.get('fun') or {}).get('moments') or []:
         if isinstance(m, (list, tuple)) and any(PREVIEW_WORD.search(str(x)) for x in m[1:]): return f'순위 편 fun.moments에 미리보기 장면 {m[0]}초 "{str(m[1])[:40]}"' + why
     if not segs: return None
+DCLIP_PAL = ('white', 'green', 'pink', 'gold', 'red', 'cyan', 'yellow')
+DCLIP_LEN = (10, 26)          # 참고 호떡구조대 3편 11~22초, 끝은 목소리 멎는 곳까지 여유 1초(예시 25.4초), 같은 포맷 다른 채널 18~19초(xYt 45초는 내레이션 섞은 예외)
+DCLIP_UNDER = (7, 11)         # 배경음악이 대사보다 7.3~10.5dB 아래(3편 실측)
+DCLIP_GAP = (0.6, 3.0)        # 마지막 한 방 직전 음악 끊김 0.8~2.8초(enxc 10.2~12.2·13.7~14.9, fYy8 17.2~20.0, Op0 7.7~8.7)
+
+
+def dubclip_fail(e):
+    """포맷 S(옛날 더빙 애니 한 장면 + 낱말 쌓기, 참고 호떡구조대 enxcdZlpbhY 227만·채널 중간값의 약 191배, docs/ref-hotteok/분석.md).
+    제목 2줄, 낱말은 말한 순간 짧게(9자 이하) 쌓고 문장 끝에 지운다, 실사 사진·검은 칸 끼우기, 음악은 대사보다 7~11dB 아래 + 한 방 직전 끊김, 효과음 거의 없음."""
+    if e.get('layout') != 'dubclip': return None
+    why = '(포맷 S 참고 호떡구조대 3편, docs/ref-hotteok/분석.md)'
+    t = e.get('title') or []
+    if not (isinstance(t, list) and len(t) == 2): return '제목이 두 줄(흰 줄·노랑 줄)이 아님' + why
+    if any(len(str(x).replace(' ', '')) > 12 for x in t): return f'제목 한 줄이 12자 넘음: {t}' + why
+    try: L = float(e['src'][1]) - float(e['src'][0])
+    except Exception: return f'src [시작, 끝]을 못 읽음: {e.get("src")}'
+    if not DCLIP_LEN[0] <= L <= DCLIP_LEN[1]: return f'길이 {L:.1f}초 — {DCLIP_LEN[0]}~{DCLIP_LEN[1]}초(참고 11~22초)' + why
+    w = sorted([x for x in e.get('words') or [] if isinstance(x, dict)], key=lambda x: x.get('t', 0))
+    if len(w) < 6: return f'낱말 자막 {len(w)}개 — 말한 낱말을 말한 순간마다 띄운다(참고 19초에 37개)' + why
+    for x in w:
+        if len(str(x.get('text', '')).replace(' ', '')) > 9: return f"낱말 자막 '{x.get('text')}'가 9자 넘음 — 낱말·짧은 말 덩이로 나눈다" + why
+        c = x.get('color', 'white')
+        if isinstance(c, str) and c not in DCLIP_PAL: return f"낱말 색 '{c}'는 팔레트 밖({'·'.join(DCLIP_PAL)})" + why
+        if not (68 <= float(x.get('x', 0)) <= 1012 and 428 <= float(x.get('y', 0)) <= 1552): return f"낱말 '{x.get('text')}' 자리({x.get('x')},{x.get('y')})가 칸(68~1012, 428~1552) 밖" + why
+    cl = sorted(float(c) for c in e.get('clears') or [])
+    if not cl: return '낱말을 지우는 때(clears) 없음 — 문장 끝마다 한꺼번에 지운다' + why
+    edges = [-1.0] + cl + [1e9]
+    for a, b in zip(edges, edges[1:]):
+        n = sum(1 for x in w if a <= float(x['t']) < b)
+        if n > 5: return f'{a:.1f}~{b:.1f}초에 낱말 {n}개가 쌓임 — 한 번에 5개까지(참고 최대 4~5개)' + why
+    if not e.get('inserts'): return '끼워 넣기(실사 사진·검은 칸) 없음 — 엉뚱한 말에 진짜 사진으로 답한다(참고 오징어·등대 사진)' + why
+    for it in e['inserts']:
+        if it.get('kind') not in ('photo', 'black', 'clip'): return f"끼워 넣기 kind '{it.get('kind')}'(photo·black·clip만)"
+        if not 0.5 <= float(it['end']) - float(it['at']) <= 4.5: return f"끼워 넣기 {float(it['end']) - float(it['at']):.1f}초 — 0.5~4.5초(참고 1.8~4초)" + why
+    if not e.get('bgm'): return '배경음악 없음 — 참고 3편 모두 0초부터 깐다' + why
+    u = float(e.get('bgm_under_db', 8))
+    if not DCLIP_UNDER[0] <= u <= DCLIP_UNDER[1]: return f'bgm_under_db {u} — {DCLIP_UNDER[0]}~{DCLIP_UNDER[1]}dB(참고 7.3~10.5)' + why
+    cuts = [c for c in e.get('bgm_cuts') or [] if DCLIP_GAP[0] <= float(c[1]) - float(c[0]) <= DCLIP_GAP[1]]
+    if not cuts: return f'한 방 직전 음악 끊김(bgm_cuts {DCLIP_GAP[0]}~{DCLIP_GAP[1]}초) 없음' + why
+    if not any(float(c[1]) <= float(w[-1]['t']) + 0.3 for c in cuts): return '음악 끊김이 마지막 낱말(한 방) 뒤에 있음 — 한 방 직전에 끊고 한 방과 함께 다시 넣는다' + why
+    if len(e.get('sfx') or []) > 1: return f"효과음 {len(e['sfx'])}개 — 참고 3편 덧붙인 효과음 0개, 1개까지" + why
+
+
     if any(PREVIEW_WORD.search(k) and s.get(k) for s in segs for k in s): return '순위 편 구간에 미리보기 표시' + why
     rs = [s.get('rank') for s in segs]
     if rs[0] is None: return '순위 편 맨 앞 구간에 순위가 없음(미리보기 구간)' + why
@@ -1151,7 +1194,7 @@ def check(v, ep=None, mix=None, blind_ref=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(rank_preview_fail(e)); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e)); add(dub_sync_fail(e)); add(break_fail(e)); add(spot_fail(e)); add(anim_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(rank_preview_fail(e)); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e)); add(dub_sync_fail(e)); add(break_fail(e)); add(spot_fail(e)); add(anim_fail(e)); add(dubclip_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')
