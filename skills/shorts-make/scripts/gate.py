@@ -82,6 +82,29 @@ def bgm_fail(e, name):
         if o and os.path.basename(o) == k: return f'배경음악 {k}가 같은 채널 최근 편 {f}와 같음'
 
 
+def bgm_vocal_fail(e, total, pool=None):
+    """12/11 사용자 "배경음악에서 노래가시작되는위치 … 정확하게스킬화해둬라 웃긴게 시작될때 보컬이시작되잖아".
+    펀치(vocal_at, 없으면 arc 전 시작)가 있는 편은 곡의 보컬·드롭 입장(bgm.json vocal_in)이 펀치 ±0.3초에 들어와야 한다.
+    근거: 드림필름 3편이 같은 곡 같은 보컬 입장(원곡 93.4초)을 곡 시작만 바꿔 본론 순간에 맞춤(docs/ref-dreamfilm/분석.md).
+    꼭 빼야 하면 vocal_skip에 8자 이상 이유. bgm_resume(카드 뒤 곡 건너뛰기)은 카드 앞 구간만 본다."""
+    b = e.get('bgm'); b = b.get('file') if isinstance(b, dict) else b
+    if not b: return None
+    import mix_check
+    at = mix_check.punch_of(e)
+    if at is None: return None
+    if len(str(e.get('vocal_skip', ''))) >= 8: return None
+    pool = pool if pool is not None else json.load(open(f'{REPO}/episodes/assets/bgm.json'))
+    info = pool.get(os.path.basename(b)) or {}
+    vi = info.get('vocal_in')
+    if not vi: return f'배경음악 {os.path.basename(b)}의 보컬·드롭 시작(vocal_in)이 bgm.json에 없음 — bgm_vocal.py <곡> --write로 잰다'
+    start = float(e['bgm_start']) if e.get('bgm_start') is not None else (mix_check.vocal_plan(e, info, total) or {}).get('start', 0.0)
+    landed = [round(v - start, 2) for v in vi if -0.5 <= v - start <= total]
+    if any(abs(x - at) <= mix_check.VOCAL_TOL for x in landed): return None
+    near = min(landed, key=lambda x: abs(x - at)) if landed else None
+    return (f'펀치 {at:.2f}초에 곡 {info.get("vocal_kind", "보컬")}이 안 들어옴(곡 {start:.2f}초부터 → 입장 {near}초) — '
+            f'bgm_start를 빼고 make_short가 vocal_at으로 거꾸로 잡게 하거나 bgm_start = 곡 입장 초 − 펀치 초')
+
+
 def open_fail(e):
     """12/05 "나레이션으로 시작이 어울리는 영상이랑 아닌 것들이랑 구분해": 내레이션으로 시작하면 왜 필요한지(open_why) 적는다."""
     g = e.get('segments') or []
@@ -1194,7 +1217,7 @@ def check(v, ep=None, mix=None, blind_ref=None):
     if not os.path.exists(ep): add(f'설정 파일 없음: {ep}')
     else:
         e = json.load(open(ep))
-        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(rank_preview_fail(e)); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(credit_fail(e)); add(answer_label_fail(e)); add(dub_sync_fail(e)); add(break_fail(e)); add(spot_fail(e)); add(anim_fail(e)); add(dubclip_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
+        add(lang_fail(e, ch[1])); add(overlap_fail(e)); add(bgm_fail(e, name)); add(open_fail(e)); add(must_show_fail(e)); add(ref_cover_fail(e)); add(moments_fail(e)); add(arc_fail(e)); add(identity_fail(e)); add(edit_fail(e)); add(fun_fail(e)); add(title_sub_fail(e, ep)); add(cut_fail(e, name)); add(fun_kind_fail(e)); add(fun_order_fail(e, dur(v))); add(rank_preview_fail(e)); add(no_subs_fail(e, ch[1])); add(ref_bgm_fail(e)); add(bgm_vocal_fail(e, dur(v))); add(credit_fail(e)); add(answer_label_fail(e)); add(dub_sync_fail(e)); add(break_fail(e)); add(spot_fail(e)); add(anim_fail(e)); add(dubclip_fail(e))          # "외국인이보는거라며 근데왜 … 한국자막임 ?"
         if not re.search(r'https?://', json.dumps(e)): add('원본 링크 없음')
     s = run('ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', v).stdout.strip().strip(',')
     if s != '1080,1920': add(f'크기 {s}(1080x1920 아님)')

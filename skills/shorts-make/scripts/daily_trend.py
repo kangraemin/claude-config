@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """매일 조회수 잘 나온 쇼츠 10개를 모은다(모델 호출 없음).
 
-쓰는 법: python3 daily_trend.py [--date 2026-12-01] [--n 10]
+쓰는 법: python3 daily_trend.py [--date 2026-12-01] [--n 14]\n장르: kp·dr·an·fmt + meme(유행 밈, 그날 틱톡 상위 해시태그 포함)·prank(몰카·整蛊·恶作剧)
 결과: <쇼츠 레포>/trend/<날짜>/
   index.json, index.md   편마다 제목·채널·조회수·하루 조회수·길이·해시태그·설명
   <id>.mp4               480p 영상(커밋 안 함)
@@ -23,7 +23,23 @@ GENRES = {
     'dr': (['kdrama', 'kdramaedit', 'kdramascenes'], 2),
     'an': (['cuteanimals', 'funnyanimals', 'animals', 'animalrescue', 'wholesome'], 3),  # 웃김만 말고 감동도(사용자 12/02)
     'fmt': (['ranking', 'top5', 'tierlist', 'funny', 'emotional'], 2),
+    # 12/11 사용자 "hYIJFP60Y10 이런 소재는 왜 우리는 못찾지": 여러 계정이 같은 밈을 하는 유행(월드컵 스쿼드 등).
+    # 고정 태그 + 그날 틱톡 크리에이티브 센터 상위 해시태그(hot_tags, 매일 바뀜)를 뒤에 붙인다
+    'meme': (['trend', 'meme', 'worldcupsquad', 'tiktoktrend'], 2),
+    # 12/11 사용자 "B7Zy5fF0pOE 이런것도왜못찾지": 중국 길거리 장난(담배 자르고 상자 빼기). 중국어 제목도 받는다
+    'prank': (['prank', '整蛊', '恶作剧', '몰카'], 2),
 }
+
+
+def hot_tags():
+    """틱톡에서 오늘 뜨는 해시태그(나라마다 상위 3개). 실패해도 고정 태그로 돈다."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import tiktok_find
+        return [t for t, _, _ in tiktok_find.hot(('KR', 'US', 'JP')) if t.replace('_', '').isalnum()]
+    except Exception as e:
+        print('hot_tags 실패:', e)
+        return []
 
 
 def fits(g, j):
@@ -56,14 +72,17 @@ def listing(tag, n=40):
 def main():
     args = sys.argv[1:]
     date = args[args.index('--date') + 1] if '--date' in args else dt.date.today().isoformat()
-    n_total = int(args[args.index('--n') + 1]) if '--n' in args else 10
+    n_total = int(args[args.index('--n') + 1]) if '--n' in args else sum(q for _, q in GENRES.values())
     out = f'{REPO}/trend/{date}'
     os.makedirs(out, exist_ok=True)
     seen_p = f'{REPO}/trend/seen.json'
     seen = set(json.load(open(seen_p))) if os.path.exists(seen_p) else set()
 
+    hot = hot_tags()
     picked, taken = [], set()
     for g, (tags, quota) in GENRES.items():
+        if g == 'meme':
+            tags = tags + [t for t in hot if t not in tags][:6]
         pool = {}
         for t in tags:
             for e in listing(t):
@@ -128,7 +147,7 @@ def main():
         seen.add(p['id'])
 
     json.dump(picked, open(f'{out}/index.json', 'w'), ensure_ascii=False, indent=1)
-    md = [f'# {date} 조회수 상위 쇼츠 {len(picked)}편', '']
+    md = [f'# {date} 조회수 상위 쇼츠 {len(picked)}편', '', f"- 오늘 틱톡 뜨는 해시태그: {' '.join('#' + t for t in hot) or '못 읽음'}", '']
     for p in picked:
         md += [f"## [{p['genre']}] {p['title']}",
                f"- 링크: {p['url']}",

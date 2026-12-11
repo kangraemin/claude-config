@@ -20,7 +20,9 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
 - `std_av.py`(+`test_std_av.py`) 표준 렌더 마감·측정(2-pass loudnorm·sidechain 덕킹·흐림 채움·2초 컷 보정·끝 말 늘리기, 공식 문서 references/std-methods.md), `test_video_checks.py` 영상 검사 합성 시험
 - `gate.py`(+`test_gate.py`) 보내기 전 통합 검사, `layout_check.py` 세로 배치, `mix_check.py` 배경음악 크기, `level_out.py` 장면별 소리 맞춤, `sfx_level.py` 효과음 크기
 - 12/10 속도: 렌더는 VideoToolbox 인코딩(조각 q85·최종 q80, VMAF libx264 이상)으로 52초→20초, gate는 검사 동시 실행·`framegrab.py` 한 번 디코드·`fastvision.py` 상주 Vision+캐시로 70~171초→15~31초(5편 실패 문구 같음). 예전 인코딩은 `SHORTS_VENC=x264`
-- `tiktok_find.py` 틱톡 후보 찾기·다운로드 허용 확인, `top_comments.py` 원본 인기 댓글
+- `tiktok_find.py` 틱톡 후보 찾기·다운로드 허용 확인·`trend`(같은 소리·태그 여러 계정 묶음), `top_comments.py` 원본 인기 댓글
+- `bgm_vocal.py [곡...] [--write]` 배경음악 곡마다 보컬·드롭 들어오는 초를 bgm.json `vocal_in`에 잰다(편 JSON `vocal_at`=완성본 펀치 초 → make_short가 곡 시작을 거꾸로 계산, gate `bgm_vocal_fail` ±0.3초, 근거 docs/ref-dreamfilm/분석.md)
+- `sfx_same.py 참고조각 후보폴더` 참고 효과음과 같은 파일인지 빼기 시험(같은 파일 -27dB·음악 섞여도 1위가 3dB 앞섬, 다른 파일 0dB)
 - 렌더러: 쇼츠 레포 `scripts/build_itemguide.py` 상품 안내형(포맷 P, 짐싸는 날, 사진+TTS+도식), `build_newsmotion.py` 사진+그래픽 모션 해설형(포맷 Q, 실제 자료 캡처 밑줄·카운터, 12/11), `build_gamuri.py` 한국인 타겟, `build_copy.py`·`build_raw.py`·`compare3.py` 참고 3종 비교, `copy_<채널>_*.py` 채널 복제(아래 "참고 영상 3종 비교")
 - `douyin.py` 더우인 영상 찾기·받기(로그인 없이 바이두 site:douyin.com 검색 → 영상 페이지 <video> 주소 curl, 12/05. 더우인 웹 검색은 로그인 필수, +82 문자 로그인은 '앱으로 로그인'으로 막힘). `find "汉服 喷火"`, `get <id> --out dir`
 - `speech_snap.py <설정.json> [--fix]` 컷 경계가 말 한가운데면 문장 끝까지 늘림. 모든 렌더러가 시작할 때 자동으로 고치고, gate.py가 다시 검사
@@ -66,6 +68,11 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
 - **인기 이유는 웃음만이 아니다**(사용자 12/02 "무조건 웃긴 게 다가 아니라 인기 많은 이유들을 찾는 방향으로"). 튄 영상마다 보는 사람이 무슨 감정 때문에 끝까지 보고 퍼 갔는지를 먼저 적는다.
 - 지금까지 참고에서 확인한 이유: 웃김(사슴 가방 88만 JKPeDBP7btk), 슬픔·감동(고양이 마지막 인사 237만 iq2iYzywj-M), 놀라움·실력(포맷 F 실력 증명), 자부심(놀람민국 `docs/ref-gukppong/분석.md`), 뻔뻔함 반전·따라 하고 싶은 한마디(도레미미 e2PrfXj1r0Y 구독 5천에 18만, 포맷 M), 반전 한 방에서 화면을 끊어 멈춤(검은 글자 카드·사진 끼우기·흰 번쩍, juysT_dmkKA 57만·NpkcydqDF30 124만·50-7GIdLr3g 1,271만, 포맷 O `docs/ref-juys/분석.md`). 새 이유를 찾으면 영상 번호와 함께 이 줄에 더한다.
 - 후보를 웃긴 것으로만 거르지 않는다. 같은 채널 튄 영상들의 이유를 세어 보고 많이 터진 이유 쪽으로 주제를 고른다.
+- **유행 밈 모음 찾기**(사용자 12/11 "이런 소재는 왜 우리는 못찾지" hYIJFP60Y10 월드컵 명단 밈 408만, "이런것도왜못찾지" B7Zy5fF0pOE 담배 몰카): 여러 계정이 같은 소리·태그로 찍은 밈은 모음·순위 소재다.
+  - `tiktok_find.py trend <슬러그...>`가 계정 2개 이상 같은 소리·해시태그 묶음을 뽑는다. `trend --hot KR US JP`는 오늘 뜨는 해시태그다.
+  - `daily_trend.py`에 meme 장르(그날 뜨는 소리·태그)와 prank 장르(prank·整蛊·恶作剧·몰카)가 있다.
+  - 틱톡 계정 영상 목록은 `yt-dlp --flat-playlist https://www.tiktok.com/@계정`으로 열린다(12/11, 계정 하나는 'secondary user ID' 오류).
+  - 중국 몰카 원본은 바이두가 보안문자라 소구 영상(v.sogou.com) 검색 → link 값 base32 풀기 → QQ 공유 페이지 <video> 주소 curl로 받는다(12/11 B7Zy 원본 qq 1480946079972093358, ref_locate 0.95).
 - `find_sources.py --channel <공식 채널> --tab videos|shorts` 또는 `--search "<키워드>"` → 배수 표.
 - **연예인 쇼츠 기준 채널은 돼지감자**(사용자 12/01 "이채널에 영상들도 바바 연예인영상 난 이런걸원햇음", 13편 봄, 쇼츠 중간값 115만). 만들기 전에 `references/our-format.md` "포맷 A-연예인"을 연다. 자막은 대사 검정 박스 흰 글자(`line`)가 기본이고(`docs/ref-dwaejigamja/copy-learnings.md` 채널 공통 규칙) 화자 괄호(`who`)·빨간 박스(`redbox`)·큰 빨간 글씨(`boom`)를 얹는다(`docs/ref-dwaejigamja/분석.md` 자막). 사람 중심 세로 채움(머리·어깨 보임), 왼쪽 위 색 순위 목록, 하드컷, 배경음악은 한 곡을 처음부터 끝까지 대사보다 약 5dB만 작게 깐다(13편 중 12편, 분석.md 배경음악).
 - **한국인 타겟(해외 영상 가져와 한국어로) 채널**은 `references/kr-foreign-clips.md`를 먼저 연다(가무리·유머스낵·체육왕·대박s쇼츠·숏똥·컷스위치, 프사·채널 설명·영상 설명 특징 포함). 만들기는 `scripts/build_gamuri.py`.
