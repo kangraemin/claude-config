@@ -89,7 +89,8 @@ def main():
     draw_center(hd, p['title'][1], ty + 112, ORANGE, 78, MAXW)
     if p.get('note'):  # 제목 띠 안 작은 한 줄(예: 쿠팡 파트너스 수수료 고지)
         nt = p['note']; draw_center(hd, nt['text'], nt['y'], tuple(nt.get('color', [170, 170, 170, 255])), nt.get('size', 30), MAXW, name='Pretendard-Medium.otf')
-    if p.get('credit'):  # 12/08 사용자 "출처 정확히 적어": 제목 바로 밑·영상 칸 바로 위 가운데 한 줄(거의 불투명 흰색, 12/08 '아래는 안 보임')
+    seg_cr = any(s.get('credit') for s in p['segs'])   # 12/11 편 안 원본이 여러 개면 구간마다 출처 줄을 바꿔 띄운다(고정 한 줄은 안 그림)
+    if p.get('credit') and not seg_cr:  # 12/08 사용자 "출처 정확히 적어": 제목 바로 밑·영상 칸 바로 위 가운데 한 줄(거의 불투명 흰색, 12/08 '아래는 안 보임')
         cs = p.get('credit_sub')  # 12/10 사용자 "출처 밑에 텍스트로 ( 한국 자율주행 버스 여러분도 알고계셧나요 ? ) 뭐이런거 추가": 출처 한 줄 밑·영상 바로 위에 질문 한 줄
         draw_center(hd, p['credit'], p.get('credit_y', vy - (84 if cs else 32)), (255, 255, 255, 250), p.get('credit_size', 32), MAXW, name='Pretendard-Medium.otf')
         if cs: draw_center(hd, cs, vy - 34, (255, 255, 255, 255), p.get('credit_sub_size', 40), MAXW, name='Pretendard-ExtraBold.otf')
@@ -106,6 +107,12 @@ def main():
             if a0 - 1e-6 <= t <= b0 + 1e-6: return o + t - a0
         raise SystemExit(f'자막 시각 {t}가 구간 밖')
     items = []
+    if seg_cr:
+        for i, (s, (a0, b0, o)) in enumerate(zip(segs, mp)):
+            im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+            draw_center(im, s.get('credit') or p.get('credit'), p.get('credit_y', vy - 32), (255, 255, 255, 250), p.get('credit_size', 32), MAXW, name='Pretendard-Medium.otf')
+            f = os.path.join(tmp, f'cr{i}.png'); im.save(f)
+            items.append((f, o, (total + 0.034) if i == len(segs) - 1 else o + (b0 - a0)))
     for i, s in enumerate(p['subs']):
         im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         draw_center(im, s['text'], s.get('sub_y', p.get('sub_y', 1350)), WHITE, p.get('sub_size', 76), MAXW, sw=0 if p.get('sub_box') else 7,
@@ -249,11 +256,13 @@ def main():
             fc.append(f"[vt{i}][vb{i}]vstack=inputs=2[v{i}]")
         else:
             pad = f",pad={W}:{vh}:0:{0 if s.get('pad_top') else (vh - vhs) // 2}:black" if vhs < vh else ''
-            fc.append(f"{src_v}setsar=1{pad},setsar=1[v{i}]")
+            fi_ = f",fade=t=in:st=0:d={s['fade_in']}:color=black" if s.get('fade_in') else ''   # 12/11 seg.fade_in(초): 클립이 바뀌는 컷에 검정에서 올라오는 짧은 전환(장면 전환 검사가 컷을 못 잡을 만큼 비슷한 두 장면 사이)
+            fc.append(f"{src_v}setsar=1{pad},setsar=1{fi_}[v{i}]")
         # 시간이 이어진 구간(앞 b == 뒤 a)은 소리 페이드를 넣지 않는다(소리 끊김 방지)
         fi = '' if i > 0 and abs(segs[i - 1]['b'] - s['a']) < 1e-6 else ',afade=t=in:d=0.02'
         fo = '' if i + 1 < len(segs) and abs(segs[i + 1]['a'] - s['b']) < 1e-6 else f",afade=t=out:st={d - 0.02:.3f}:d=0.02"
-        fc.append(f"[0:a]atrim={s['a']}:{s['b']},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=stereo{fi}{fo}[a{i}]")
+        gn = f",volume={s['gain_db']}dB" if s.get('gain_db') else ''   # 12/11 seg.gain_db: 원본 말소리가 유독 작은 구간만 올린다(없으면 예전과 같음)
+        fc.append(f"[0:a]atrim={s['a']}:{s['b']},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=stereo{gn}{fi}{fo}[a{i}]")
         vl.append(f'[v{i}]'); al.append(f'[a{i}]')
     fc.append(''.join(x + y for x, y in zip(vl, al)) + f'concat=n={len(segs)}:v=1:a=1[cv0][ca0]')
     fc.append(f"[cv0]tpad=stop_mode=clone:stop_duration={hold:.3f}[cv];[ca0]apad=pad_dur={hold:.3f}[ca]")
