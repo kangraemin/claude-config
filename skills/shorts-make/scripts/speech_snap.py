@@ -81,8 +81,11 @@ def cuts(e):
         return Cut(lambda: (d[ka], d[kb]), lambda a, b: d.update({ka: a, kb: b}))
     src = lambda *ks: next((e[k] for k in ks if isinstance(e.get(k), str)), None)
     if any('src' in x for x in e.get('segments', [])):
-        L = [x for x in e['segments'] if 'src' in x]
-        return src('source', 'src'), [Cut(lambda x=x: x['src'], lambda a, b, x=x: x.__setitem__('src', [a, b]), x.get('subs'), x) for x in L]
+        top = src('source', 'src')
+        # 원본 소리를 끈 구간(orig_vol 0, 내레이션만 들림)은 말이 잘려도 안 들려 건너뛴다.
+        # 구간마다 다른 원본(source)이면 맨 위 원본 대사로 재면 엉뚱하게 밀린다 → 같은 원본 구간만 본다(12/05 R15 오도리동 구간이 애니 화면으로 밀림)
+        L = [x for x in e['segments'] if 'src' in x and x.get('orig_vol', 1) > 0 and x.get('source', top) == top]
+        return top, [Cut(lambda x=x: x['src'], lambda a, b, x=x: x.__setitem__('src', [a, b]), x.get('subs'), x) for x in L]
     if e.get('segs') and isinstance(e['segs'][0], dict) and 'a' in e['segs'][0]:
         return src('src', 'src_file', 'source'), [pair(x, 'a', 'b') for x in e['segs']]
     if e.get('keep'):
@@ -128,9 +131,12 @@ def follow(e, old, new):
 def fix(e, C, R):
     old = [(c.a, c.b) for c in C]
     pe = None
-    for c in C:
+    cn = [i + 1 < len(C) and abs(C[i].b - C[i + 1].a) < 0.01 for i in range(len(C))]   # 12/06 이어진 조각(같은 원본 연속, 화면만 바뀜)은 컷이 아니라 경계를 건드리지 않는다
+    for ci, c in enumerate(C):
         a0, b0 = c.a, c.b
         na, nb = snap(a0, b0, R, pe)
+        if ci > 0 and cn[ci - 1]: na = a0
+        if cn[ci]: nb = b0
         if pe is not None and na < pe and a0 >= pe - 1.0: na = pe
         pe = nb
         c.put(na, nb)
@@ -159,7 +165,14 @@ def run(path, do_fix=False, quiet=False):
         print('RESULT: OK (조각 단계에서 맞춤)'); return 0
     if any(isinstance(c, dict) and 'ref_in' in c for c in e.get('clips', [])):
         print('RESULT: OK (참고 3종 비교 복제 전용, 새 편 금지)'); return 0
+    if e.get('renderer') == 'copy_chiangmai.py' and not e.get('keep_src_audio'):   # 12/06 치앙마이 포맷: 원본 소리 전부 빼고 음악만
+        print('RESULT: OK (원본 소리 전부 끔, 잘린 말이 안 들림)'); return 0
+    if e.get('renderer') == 'scripts/build_itemguide.py' and e.get('segments') and all(x.get('type') in ('photo', 'diagram') and 'src' not in x for x in e['segments']):
+        # 12/11 상품 안내형: 원본 영상 없이 사진·도식 + 우리 TTS. 장면 길이를 TTS 길이에서 재서 말이 잘릴 수 없다
+        print('RESULT: OK (원본 영상 없음, 장면 길이 = 우리 내레이션 길이)'); return 0
     sp, C = cuts(e)
+    if sp and not C and e.get('segments') and all('src' in x for x in e['segments']):
+        print('RESULT: OK (모든 구간 원본 소리 끔·다른 원본, 잘린 말이 안 들림)'); return 0
     if not C or not sp:
         print('RESULT: FAIL 원본 구간 형식을 모름 → speech_snap.cuts()에 형식 추가'); return 1
     if not os.path.isabs(sp) and not os.path.exists(sp):
@@ -168,7 +181,8 @@ def run(path, do_fix=False, quiet=False):
         print(f'RESULT: FAIL 원본 파일 없음 {sp}'); return 1
     lo = (min(c.a for c in C) - 5) // 30 * 30; hi = (max(c.b for c in C) // 30 + 1) * 30  # 30초 단위라 고친 뒤 다시 재도 같은 받아쓰기
     R = [u[:2] for u in utterances(sp, max(0, lo), hi, e.get('src_lang', ''))]
-    bad = lambda: [(i, k, t, inside(t, R)) for i, c in enumerate(C) for k, t in (('시작', c.a), ('끝', c.b)) if inside(t, R)]
+    joined = lambda i, k: (k == '시작' and i > 0 and abs(C[i - 1].b - C[i].a) < 0.01) or (k == '끝' and i + 1 < len(C) and abs(C[i].b - C[i + 1].a) < 0.01)
+    bad = lambda: [(i, k, t, inside(t, R)) for i, c in enumerate(C) for k, t in (('시작', c.a), ('끝', c.b)) if inside(t, R) and not joined(i, k)]
     B = bad()
     for i, k, t, r in B:
         print(f'구간 {i} {k} {t:.2f}초가 말 {r[0]:.2f}~{r[1]:.2f} 한가운데')
