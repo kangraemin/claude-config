@@ -19,6 +19,7 @@
 - 아침 학습 시작 때 `python3 scripts/tiktok_picker_pull.py`(쇼츠 레포)를 돌려 `clips/picks.json`을 읽는다. 사용자가 폰 페이지(tiktok-picker)에서 고른 결과다. `go`(올리자) 영상부터 만들고, `no`(말자)는 쓰지 않으며, 각 항목 `memo`는 사용자 지시로 따른다. 후보는 daily_learn.sh가 push로 올려 둔다.
 - 묶음 요청(`picks.json`의 `combos`, 상태 `대기`)은 그 영상들을 합쳐 한 편으로 만들고 `memo`를 지시로 따른다. 시작하면 `python3 scripts/tiktok_picker_pull.py --combo-status <id> making`, 끝나면 `... done`으로 바꾼다.
 - 채널마다 '다운로드 허용'이 `허용`인 위쪽 후보를 본다. 쓸 만한 것은 그날 편 후보로 넘긴다: `clip_catalog.py find <낱말>`로 목록에서 찾아 편 JSON이나 3단계 새 쇼츠 소재로 쓴다(허용만 쓴다).
+- 소재의 틱톡 주제 페이지가 없으면 재업로드 편 설명의 @계정을 찾아 `yt-dlp --flat-playlist https://www.tiktok.com/@계정`으로 원본 계정을 훑는다(12/12 주머니쥐 카슨 원본 8편을 이렇게 찾음).
 - 그날 보고 고른 것과 이유 한 줄을 `learned.md`에 `## 틱톡 후보` 절로 적는다. 후보가 비었거나 건너뜀(보안문자)이 많으면 그 사실만 적고 넘어간다.
 
 ## 2. 배우기

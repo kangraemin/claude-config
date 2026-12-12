@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """매일 조회수 잘 나온 쇼츠 10개를 모은다(모델 호출 없음).
 
-쓰는 법: python3 daily_trend.py [--date 2026-12-01] [--n 14]\n장르: kp·dr·an·fmt + meme(유행 밈, 그날 틱톡 상위 해시태그 포함)·prank(몰카·整蛊·恶作剧)
+쓰는 법: python3 daily_trend.py [--date 2026-12-01] [--n 14]\n      python3 daily_trend.py --date 2026-12-12 --refetch   (장면판이 빠진 편만 다시 받기)\n장르: kp·dr·an·fmt + meme(유행 밈, 그날 틱톡 상위 해시태그 포함)·prank(몰카·整蛊·恶作剧)
 결과: <쇼츠 레포>/trend/<날짜>/
   index.json, index.md   편마다 제목·채널·조회수·하루 조회수·길이·해시태그·설명
   <id>.mp4               480p 영상(커밋 안 함)
@@ -14,6 +14,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 REPO = '/Users/ram/programming/vibecoding/쇼츠'
@@ -69,6 +70,49 @@ def listing(tag, n=40):
         return []
 
 
+def fetch(p, out, tries=3):
+    """영상을 받아 장면판·소리 기록을 만든다. 12/12 13편이 전부 실패했는데 이유가 안 남아 빈 학습이 됐다 → 재시도·이유 기록."""
+    mp4 = f"{out}/{p['id']}.mp4"
+    err = ''
+    for i in range(tries):
+        if os.path.exists(mp4):
+            break
+        try:
+            # 세로 영상은 height<=480이면 240p가 걸린다. 폭으로 고른다
+            r = sh(YT + ['-f', 'bv*[width<=480]+ba/b[width<=480]/b', '--merge-output-format', 'mp4', '--remux-video', 'mp4',
+                         '-o', mp4, p['url']], timeout=300)
+            err = (r.stderr or r.stdout).strip()[-300:]
+        except subprocess.TimeoutExpired:
+            err = '300초 초과'
+        if not os.path.exists(mp4) and i < tries - 1:
+            time.sleep(20 * (i + 1))
+    if not os.path.exists(mp4):
+        p['error'] = f'download failed: {err}'
+        print(p['id'], p['error'])
+        return False
+    p.pop('error', None)
+    sh(['ffmpeg', '-y', '-v', 'error', '-i', mp4, '-vf', 'fps=2,scale=180:-2,tile=10x6',
+        '-frames:v', '1', f"{out}/{p['id']}_sheet.jpg"])
+    a = sh(['ffmpeg', '-i', mp4, '-af', 'volumedetect,silencedetect=n=-35dB:d=0.3', '-f', 'null', '-'])
+    lines = [ln for ln in a.stderr.splitlines() if 'mean_volume' in ln or 'max_volume' in ln or 'silence_' in ln]
+    open(f"{out}/{p['id']}_audio.txt", 'w').write('\n'.join(lines))
+    return True
+
+
+def refetch(out, seen_p):
+    """이미 고른 편(index.json) 중 장면판이 없는 것만 다시 받는다."""
+    picked = json.load(open(f'{out}/index.json'))
+    seen = set(json.load(open(seen_p))) if os.path.exists(seen_p) else set()
+    for p in picked:
+        if not os.path.exists(f"{out}/{p['id']}_sheet.jpg") and fetch(p, out):
+            seen.add(p['id'])
+    json.dump(picked, open(f'{out}/index.json', 'w'), ensure_ascii=False, indent=1)
+    json.dump(sorted(seen), open(seen_p, 'w'))
+    bad = [p['id'] for p in picked if p.get('error')]
+    print(f'{out}: 다시 받기 끝, 실패 {len(bad)}편 {bad}')
+    return len(bad) < len(picked)
+
+
 def main():
     args = sys.argv[1:]
     date = args[args.index('--date') + 1] if '--date' in args else dt.date.today().isoformat()
@@ -76,6 +120,8 @@ def main():
     out = f'{REPO}/trend/{date}'
     os.makedirs(out, exist_ok=True)
     seen_p = f'{REPO}/trend/seen.json'
+    if '--refetch' in args:
+        sys.exit(0 if refetch(out, seen_p) else 1)
     seen = set(json.load(open(seen_p))) if os.path.exists(seen_p) else set()
 
     hot = hot_tags()
@@ -133,18 +179,8 @@ def main():
     picked = picked[:n_total]
 
     for p in picked:
-        mp4 = f"{out}/{p['id']}.mp4"
-        sh(YT + ['-f', 'bv*[height<=480]+ba/b[height<=480]/b', '--merge-output-format', 'mp4', '--remux-video', 'mp4',
-                 '-o', mp4, p['url']], timeout=300)
-        if not os.path.exists(mp4):
-            p['error'] = 'download failed'
-            continue
-        sh(['ffmpeg', '-y', '-v', 'error', '-i', mp4, '-vf', 'fps=2,scale=180:-2,tile=10x6',
-            '-frames:v', '1', f"{out}/{p['id']}_sheet.jpg"])
-        a = sh(['ffmpeg', '-i', mp4, '-af', 'volumedetect,silencedetect=n=-35dB:d=0.3', '-f', 'null', '-'])
-        lines = [ln for ln in a.stderr.splitlines() if 'mean_volume' in ln or 'max_volume' in ln or 'silence_' in ln]
-        open(f"{out}/{p['id']}_audio.txt", 'w').write('\n'.join(lines))
-        seen.add(p['id'])
+        if fetch(p, out):
+            seen.add(p['id'])
 
     json.dump(picked, open(f'{out}/index.json', 'w'), ensure_ascii=False, indent=1)
     md = [f'# {date} 조회수 상위 쇼츠 {len(picked)}편', '', f"- 오늘 틱톡 뜨는 해시태그: {' '.join('#' + t for t in hot) or '못 읽음'}", '']
@@ -157,7 +193,8 @@ def main():
                f"- 장면 모음: {p['id']}_sheet.jpg", '']
     open(f'{out}/index.md', 'w').write('\n'.join(md))
     json.dump(sorted(seen), open(seen_p, 'w'))
-    print(f'{out}: {len(picked)}편')
+    bad = [p for p in picked if p.get('error')]
+    print(f'{out}: {len(picked)}편, 받기 실패 {len(bad)}편')
 
 
 if __name__ == '__main__':

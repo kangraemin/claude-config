@@ -1,5 +1,16 @@
 # 스킬 변경 기록
 
+## 2026-12-12 매일 학습
+- 근거: 쇼츠 레포 `trend/2026-12-12/learned.md`(https://youtube.com/shorts/XcRshwH4CHY , https://youtube.com/shorts/VHOem7s8kR8 , https://youtube.com/shorts/iPxxn86eLq8 등 13편).
+- format-bank: 기존 틀 6개 횟수를 늘렸다(반복+어긋남 33, 반응 얼굴 23, 고정 문구 23, 처음 구도로 끝 8, 틀 다시 찍기 7, 전후 변신 2).
+- format-bank: 새 틀 4개(가짜 상처 들킴, 실제 ↔ 선화, 몰래 반칙하는 동물, 젤리로 바뀜)를 하루 관찰로 넣었다.
+- our-format.md '3일 연속 확인된 틀': 세 틀 편수를 갱신하고 "같은 틀로 소재만 바꿔 다시 만들기"를 올렸다(12/06·10·11·12).
+- daily_trend.py: 오늘 13편이 전부 download failed로 끝나 있었다. 받기를 3번까지 다시 하고 오류 글을 남기며, `--refetch`로 실패한 편만 다시 받는다. 다시 받아 13편 모두 성공했다.
+- daily_trend.py: 처음 실패한 원인은 로그에 없어 모른다. 전체 수집 경로는 고친 뒤 아직 안 돌려 봤다.
+- 3단계: 기획안 2026-12-12-animal-carson-opossum-dies-daily 를 올렸다(Tiny Wild Ones, 원본 @forfoxsakewildlife 3편).
+- 막힌 곳: 첫 소재(꾀병 고양이와 물떼새)는 plan_overlap.py에서 고양이·새가 채널에 이미 2개씩이라 걸려 소재를 바꿨다.
+- 배운 것: 틱톡 주제 페이지가 없으면 재업로드 편 설명의 @계정을 찾아 `yt-dlp --flat-playlist`로 원본 계정을 훑는다(daily-learn.md 1-2에 적음).
+
 ## 2026-12-11 머리 위 순위 목록·원본 한글은 경고로
 - 사용자 12/11 원문: "순위목록이 사람머리덮는거누크게상관업ㄱ어 원본 한글자막 남아있는것도 상관없고".
 - gate.py: '글자 상자가 머리 위'(cover_face)와 '영상에 원본 한글이 보임'(hangul_fail)을 실패 목록에서 빼고 '경고(실패 아님)' 줄로 찍는다(WARN_ONLY·WARNS).
