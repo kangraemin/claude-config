@@ -8,7 +8,12 @@ description: 네이버 블로그 mibent(MIB엔터테이먼트, 마술공연·진
 위치
 - 코드: /Users/ram/programming/vibecoding/네이버블로그/style/
 - 규칙: guide.md (손으로 쓴 규칙) + guide_auto.md (학습 글 70개 숫자 범위·스티커 목록, learn.py stats가 만듦)
-- 학습 기록: ROUNDS.md (꼴 정답률 99.6%, 원글 천장 96.4%)
+- 종류별 배운 점: learned/*.md, learned.py (글 종류 가르기 kind_of).
+- 글마다 달라지는 것: gen.py habits·plan 이 같은 종류 최근 글에서 분량·소제목·사진 설명·끝 칸 버릇과 이번 글 스티커·첫머리 본보기를 뽑아 프롬프트에 넣는다.
+- 쓴 뒤 확인: `python3 count.py <글 파일>` 이 글자 수와 틀 문장(banned.txt)을 찍는다.
+- 학습 기록: ROUNDS.md (r11 까지).
+- 꼴 정답률 99.6%는 숫자 범위 검사일 뿐이다. 원글 유사도는 62 안팎이고 주인 글끼리도 평균 65라 95는 나올 수 없다.
+- 꼼꼼한 판별자는 생성 글을 전부 가려낸다. 남은 단서는 사진 장면 묘사, 오타 없음, 반듯한 짜임이다.
 
 글 쓰기 (한 편)
 - `cd /Users/ram/programming/vibecoding/네이버블로그/style`
@@ -29,5 +34,6 @@ description: 네이버 블로그 mibent(MIB엔터테이먼트, 마술공연·진
 - 다른 계정 시험: chrome-direct scenarios/naver_blog_draft.py --save.
 
 다시 학습
-- `python3 scrape.py --n 100` → `python3 learn.py stats` → `python3 evaluate.py --round rN` → `python3 blind_pairs.py rN <dir>` 후 opus 서브에이전트 판별.
+- `python3 scrape.py --n 100` → `python3 learn.py stats` → `python3 evaluate.py --round rN` → `python3 blind_pairs.py rN <dir>` 후 서브에이전트 판별.
+- 평가 글은 claude -p 대신 서브에이전트(fable)로 쓰면 상한을 안 쓴다. 같은 프롬프트에서 fable 이 sonnet 보다 2점 높았다.
 - 결과는 ROUNDS.md에 회차마다 한 줄씩 적는다.
