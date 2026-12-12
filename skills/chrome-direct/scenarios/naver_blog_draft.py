@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""[네이버 블로그] 표기(markup) 글을 SmartEditor ONE에 꾸밈 그대로 넣고 '저장'(임시저장)만 한다. 발행 버튼은 절대 누르지 않는다.
+네이버 에디터에 이미 있는 스티커를 고르기만 한다 — 스티커 그림 만들기·부품 조립은 하지 않는다.
+
+  naver_blog_draft.py --profile "Profile 5" --file draft.txt --photos <사진 폴더> [--save] [--shot s.png]
+
+- draft.txt: 첫 줄 '제목: …', '---' 뒤 표기 본문(네이버블로그/style/markup.py 꼴: [가운데] [사진N] [사진N,M] [스티커 팩/original_N] [인용 모양] 글 [구분선] **굵게**).
+- 사진 폴더의 파일은 이름 숫자 순서가 1,2,3… 번호다.
+- 글 넣기는 키보드(⌘V) 대신 에디터 입력 iframe에 paste 이벤트(DataTransfer text/html)를 보낸다. 12/12부터 System Events 키 입력이 에디터에 안 먹음.
+  굵게(<b>)·가운데(text-align:center)가 그대로 들어간다.
+- 인용구·구분선은 뒤에 글 칸을 안 만들어서, 글 끝에 빈 줄을 하나 더 넣고 그 앞 줄에 커서를 둔 채 넣는다(글 칸이 갈라져 뒤 칸이 생김).
+- 사진·스티커는 넣으면 뒤에 빈 글 칸이 생긴다. 묶음 사진([사진3,4])은 한 장씩 넣는다.
+Exit 0 = OK/SAVED, 1 = 실패, 2 = BLOCKED.
+"""
+import base64, glob, json, mimetypes, os, re, sys, time
+from pathlib import Path
+
+from _common import NO_UNLOAD, Blocked, emit, js, parser, poll, run, tab
+import chromectl as c
+
+sys.path.insert(0, "/Users/ram/programming/vibecoding/네이버블로그/style")
+from markup import markup_to_blocks  # noqa: E402
+
+ap = parser(__doc__)
+ap.add_argument("--file", required=True)
+ap.add_argument("--photos", required=True)
+ap.add_argument("--save", action="store_true")
+ap.add_argument("--shot")
+a = ap.parse_args()
+a.no_fallback = True
+
+PASTE = """const dt=new DataTransfer(); dt.setData('text/html', __HTML__); dt.setData('text/plain', __PLAIN__);
+const ev=new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true});
+let tg=document.activeElement; if(tg&&tg.tagName==='IFRAME'&&tg.contentDocument){ const d=tg.contentDocument; tg=d.activeElement||d.body; }
+tg.dispatchEvent(ev); return ev.defaultPrevented ? 'OK' : 'NOT_HANDLED'"""
+CARET = """const e=[...document.querySelectorAll(__SEL__)].filter(x=>x.getClientRects().length).pop(); if(!e) return 'NF';
+e.scrollIntoView({block:'center'}); const b=e.getBoundingClientRect(); const x=b.right-2, y=b.top+b.height/2;
+for (const t of ['mousedown','mouseup','click']) e.dispatchEvent(new MouseEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,view:window}));
+return 'OK'"""
+LAST_TEXT = "const cs=[...document.querySelectorAll('.se-component.se-text')]; cs.forEach(e=>e.removeAttribute('data-nb-last')); const l=cs[cs.length-1]; if(!l) return 0; l.setAttribute('data-nb-last','1'); return l.querySelectorAll('p').length"
+COMPS = "return [...document.querySelectorAll('.se-component')].map(e=>e.className.split(' ')[1].replace('se-',''))"
+
+
+def esc(s):
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def paste(tid, html, plain):
+    r = js(tid, PASTE.replace("__HTML__", json.dumps(html)).replace("__PLAIN__", json.dumps(plain)))
+    if r != "OK":
+        raise RuntimeError(f"paste: {r}")
+    time.sleep(0.8)
+
+
+def caret(tid, sel):
+    r = js(tid, CARET.replace("__SEL__", json.dumps(sel)))
+    if r != "OK":
+        raise RuntimeError(f"caret: {sel} {r}")
+    time.sleep(0.4)
+
+
+def caret_last_text(tid, second_last=False):
+    n = js(tid, LAST_TEXT)
+    if not n:
+        raise RuntimeError("no text component")
+    if second_last and n >= 2:
+        caret(tid, f".se-component.se-text[data-nb-last] p:nth-of-type({n - 1})")
+    else:
+        caret(tid, ".se-component.se-text[data-nb-last] p")
+
+
+def set_align(tid, align):
+    # 현재 문단 정렬: 정렬 드롭다운 → 가운데/왼쪽/오른쪽
+    js(tid, "const b=[...document.querySelectorAll('button.se-property-toolbar-drop-down-button')].find(b=>/정렬/.test(b.innerText)); if(b) b.click(); return !!b")
+    time.sleep(0.5)
+    ok = js(tid, f"const b=[...document.querySelectorAll('button')].find(b=>b.getClientRects().length && /align-{align}/.test(b.className) && /option|toolbar-option/.test(b.className)); if(!b) return false; b.click(); return true")
+    time.sleep(0.4)
+    return ok
+
+
+def text_html(t, align):
+    ps = []
+    for ln in t.split("\n"):
+        s = ln.strip()
+        body = "<br>" if not s else (f"<b>{esc(s[2:-2])}</b>" if s.startswith("**") and s.endswith("**") and len(s) > 4 else esc(ln))
+        ps.append(f'<p style="text-align:{align}">{body}</p>')
+    return "".join(ps)
+
+
+def add_photo(tid, path):
+    n_img = "return document.querySelectorAll('.se-main-container img.se-image-resource, .se-component.se-image img').length"
+    before = js(tid, n_img) or 0
+    js(tid, """if(!window.__nbPick){window.__nbPick=1;const o=HTMLInputElement.prototype.click;
+      HTMLInputElement.prototype.click=function(){if(this.type==='file'){window.__nbFile=this;return;}return o.call(this);};}
+      window.__nbFile=null;return 1""")
+    c.press(tid, sel="button.se-image-toolbar-button")
+    time.sleep(1.2)
+    b64 = base64.b64encode(Path(path).read_bytes()).decode()
+    mime = mimetypes.guess_type(path)[0] or "image/jpeg"
+    c.run_js(tid, "window.__nbCu=[];1")
+    for i in range(0, len(b64), 300000):
+        c.run_js(tid, f"window.__nbCu.push({c.q(b64[i:i+300000])});1", 60)
+    r = js(tid, f"""const inp=window.__nbFile||document.querySelector('input[type=file]'); if(!inp) return 'NO_INPUT';
+      const s=atob(window.__nbCu.join('')); window.__nbCu=null; const u=new Uint8Array(s.length);
+      for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i);
+      const dt=new DataTransfer(); dt.items.add(new File([u],{c.q(Path(path).name)},{{type:{c.q(mime)}}}));
+      inp.files=dt.files; inp.dispatchEvent(new Event('change',{{bubbles:true}})); return 'SET'""", 120)
+    if r != "SET":
+        raise RuntimeError(f"photo input: {r}")
+    end = time.time() + 90
+    while time.time() < end:
+        if (js(tid, n_img) or 0) > before and not js(tid, "return !!document.querySelector('.se-image-loading, .se-loading, [class*=uploading]')"):
+            time.sleep(0.8)
+            return
+        time.sleep(1.5)
+    c.shot(tid, "/tmp/nb_photo_fail.png")
+    raise RuntimeError(f"photo not uploaded: {Path(path).name} n={js(tid, n_img)} before={before} comps={js(tid, COMPS)} srcs={js(tid, "return [...document.querySelectorAll('.se-main-container img')].slice(-3).map(i=>i.className+'|'+i.src.slice(0,60))")}")
+
+
+def add_sticker(tid, src):
+    m = re.match(r"([^/]+)/original_(\d+)", src or "")
+    if not m:
+        return False
+    pack, n = m.group(1), m.group(2)
+    if not js(tid, "return !!document.querySelector('.se-sidebar-element-sticker')"):
+        c.press(tid, sel="button.se-sticker-toolbar-button")
+        time.sleep(2)
+    if not js(tid, f"const t=[...document.querySelectorAll('.se-tab-button')].find(b=>b.innerHTML.includes({json.dumps(pack)})); if(!t) return false; t.click(); return true"):
+        return False
+    time.sleep(1.5)
+    ok = js(tid, f"const b=[...document.querySelectorAll('.se-sidebar-element-sticker')].find(b=>(b.querySelector('.se-blind')||{{}}).innerText==={json.dumps(pack + '-' + n)}); if(!b) return false; b.click(); return true")
+    time.sleep(1.2)
+    js(tid, "const b=document.querySelector('.se-sidebar-close-button'); if(b) b.click(); return 1")
+    time.sleep(0.5)
+    return ok
+
+
+def split_point(tid):
+    """인용구·구분선 앞: 마지막 글 칸 끝에 빈 줄을 더하고 그 앞 줄에 커서."""
+    caret_last_text(tid)
+    # 빈 문단만 붙이면 무시돼서 보이지 않는 글자(ZWSP) 두 문단을 붙여 줄을 확실히 하나 늘린다
+    paste(tid, "<p>\u200b</p><p>\u200b</p>", "\u200b\n\u200b")
+    if (js(tid, LAST_TEXT) or 0) < 2:
+        raise RuntimeError("split point: 문단이 안 늘어남")
+    caret_last_text(tid, second_last=True)
+
+
+def add_quote(tid, style, text):
+    split_point(tid)
+    js(tid, "[...document.querySelectorAll('button.se-document-toolbar-select-option-button')].find(b=>/인용구/.test(b.innerText)).click(); return 1")
+    time.sleep(0.7)
+    if not js(tid, f"const b=document.querySelector('.se-toolbar-option-insert-quotation-{style}-button')||document.querySelector('.se-toolbar-option-insert-quotation-default-button'); b.click(); return true"):
+        raise RuntimeError("quote button")
+    time.sleep(1.2)
+    lines = text.split("\n")
+    paste(tid, "".join(f"<p>{esc(l)}</p>" for l in lines), text)
+
+
+def add_line(tid):
+    split_point(tid)
+    c.press(tid, sel="button.se-insert-horizontal-line-default-toolbar-button")
+    time.sleep(1)
+
+
+def main():
+    raw = Path(a.file).read_text()
+    m = re.match(r"제목\s*:\s*(.+)", raw.strip())
+    title = m.group(1).strip()
+    body = raw.split("---", 1)[1].strip("\n")
+    blocks = markup_to_blocks(body)
+    photos = sorted(glob.glob(os.path.join(a.photos, "*")), key=lambda x: int(re.sub(r"\D", "", Path(x).stem) or 0))
+    out = {"title": title, "blocks": len(blocks), "photos": len(photos)}
+    with tab("https://blog.naver.com/GoBlogWrite.naver", a) as tid:
+        c.goto(tid, "https://blog.naver.com/GoBlogWrite.naver")
+        u = poll(tid, "const u=location.href; return /nid\\.naver\\.com/.test(u)||/Redirect=Write/.test(u) ? u : null", 30)
+        if "nid.naver.com" in u:
+            raise Blocked("LOGGED_OUT naver_login.py 먼저")
+        bid = re.search(r"blog\.naver\.com/([A-Za-z0-9_-]+)\?Redirect=Write", u).group(1)
+        out["blogId"] = bid
+        c.goto(tid, f"https://blog.naver.com/PostWriteForm.naver?blogId={bid}&Redirect=Write&redirect=Write&widgetTypeCall=true&noTrackingCode=true&directAccess=false")
+        poll(tid, "return document.querySelector('.se-documentTitle .se-text-paragraph') ? 1 : null", 40)
+        time.sleep(2)
+        js(tid, NO_UNLOAD)
+        js(tid, "const b=[...document.querySelectorAll('.se-popup-button-cancel')].find(e=>e.getClientRects().length); if(b) b.click(); return !!b")
+        time.sleep(1)
+        js(tid, "const b=document.querySelector('.se-help-panel-close-button'); if(b&&b.getClientRects().length) b.click(); return 1")
+        caret(tid, ".se-documentTitle .se-text-paragraph")
+        paste(tid, esc(title), title)
+        caret_last_text(tid)
+        miss = []
+        for b in blocks:
+            t = b["t"]
+            if t == "text":
+                caret_last_text(tid)
+                set_align(tid, b.get("align", "left"))
+                paste(tid, text_html(b["text"], b.get("align", "left")), b["text"])
+            elif t == "img":
+                if 0 <= b["i"] < len(photos):
+                    caret_last_text(tid)
+                    add_photo(tid, photos[b["i"]])
+                else:
+                    miss.append(f"사진{b['i'] + 1}")
+            elif t == "sticker":
+                caret_last_text(tid)
+                if not add_sticker(tid, b.get("src")):
+                    miss.append("스티커 " + str(b.get("src")))
+            elif t == "quote":
+                add_quote(tid, b.get("style") or "default", b.get("text", ""))
+            elif t == "line":
+                add_line(tid)
+        out["missing"] = miss
+        out["components"] = js(tid, COMPS)
+        out["imgs"] = js(tid, "return document.querySelectorAll('.se-component.se-image img').length")
+        out["title_in_editor"] = js(tid, "return document.querySelector('.se-documentTitle').innerText.trim()")
+        if a.save:
+            before = js(tid, "const b=document.querySelector('button[class*=save_count_btn]'); return b? b.innerText.trim():''")
+            c.press(tid, sel="button[class*=save_btn]")
+            time.sleep(3)
+            out["saved_count"] = [before, js(tid, "const b=document.querySelector('button[class*=save_count_btn]'); return b? b.innerText.trim():''")]
+        if a.shot:
+            js(tid, "window.scrollTo(0,0); return 1")
+            out["shot"] = c.shot(tid, a.shot)
+        out["editor"] = f"https://blog.naver.com/{bid}?Redirect=Write"
+        emit(out, "SAVED" if a.save else "OK", "임시저장까지 (발행 안 함)" if a.save else "에디터 입력까지 (저장·발행 안 함)")
+
+
+run(main, a, "네이버 블로그 임시저장 글 쓰기")
