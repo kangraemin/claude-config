@@ -13,8 +13,10 @@
 - 두 번째 내려받기부터 크롬 '여러 파일 다운로드 허용' 질문이 뜬다. 한 번 허용하면 그 뒤로 안 뜬다(사이트 설정에 남음).
 - 다운로드가 막히면 <audio>가 data:audio/mpeg;base64 일 때만 그 값을 직접 저장한다(blob:은 fetch 실패).
 - 버튼 글이 'Generate speech\nLoading...'일 때가 있어 startsWith로 찾는다.
+- 목소리를 못 고르면 만들지 않고 FAIL(exit 1)로 끝낸다. 예전엔 앞 목소리로 조용히 만들었다(12/12).
+- 같은 문장을 목소리만 바꿔 뽑으면 앞 생성 카드를 새 카드로 착각한다. 그래서 시작할 때 화면을 새로 열고, 두 세션이 같이 쓰지 않게 잠근다(12/12).
 """
-import argparse, base64, glob, os, sys, time
+import argparse, base64, fcntl, glob, json, os, sys, time
 sys.path.insert(0, os.path.expanduser('~/.claude/skills/chrome-direct'))
 import chromectl as c  # noqa: E402
 
@@ -45,22 +47,42 @@ def cur_voice(t):
     return J(t, "const bs=[...document.querySelectorAll('button')].map(b=>[b.innerText.trim(),b.getBoundingClientRect().x]).filter(x=>x[0]&&x[0].length<90&&!x[0].includes('\\n')); const r=bs.find(x=>x[1]>700&&bs.some(y=>y[0]===x[0]&&y[1]<700)); return r?r[0]:null")
 
 
-def pick_voice(t, name, search):
+def pick_voice(t, name, search, exact=False, lang=''):
+    """목소리 창에서 이름으로 고른다. exact면 이름이 똑같은 줄만, lang(예: American, Japanese)이 있으면 그 글자가 든 줄만 고른다(같은 이름이 여러 개라 Alex가 호주 목소리로 잡혔다)."""
     now = cur_voice(t) or ''
-    if now.startswith(name):
+    if now == name and not (lang and ' - ' not in name):  # 'Alex'처럼 짧은 이름은 다른 나라 목소리일 수 있어 다시 고른다
         return 'same'
-    J(t, f"const b=[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==={now!r}&&b.getBoundingClientRect().x>700); b&&b.click(); return 1")
+    J(t, f"const b=[...document.querySelectorAll('button')].find(b=>b.innerText.trim()==={json.dumps(now, ensure_ascii=False)}&&b.getBoundingClientRect().x>700); b&&b.click(); return 1")
     time.sleep(2)
-    # 상단 'Search everything' 말고 목소리 창 안 검색칸(마지막 search 입력칸)
-    J(t, f"const i=[...document.querySelectorAll('input')].filter(i=>/search/i.test(i.placeholder||'')&&!/everything/i.test(i.placeholder||'')).pop(); if(!i) return 0; i.focus(); i.select(); document.execCommand('insertText',false,{search!r}); return 1")
-    time.sleep(3)
-    r = J(t, f"const li=[...document.querySelectorAll('li')].find(e=>e.innerText.trim().startsWith({name!r})); if(!li) return 'NF'; const u=[...li.querySelectorAll('button')].find(b=>(b.innerText||b.getAttribute('aria-label'))==='Use'); if(!u) return 'NOUSE'; u.click(); return 'ok'")
-    time.sleep(2)
-    return r if r != 'ok' else ('ok' if (cur_voice(t) or '').startswith(name) else 'notset')
+    # 창이 처음부터 언어 필터(Korean)를 걸고 열려 영어 목소리가 안 나온다(12/12) → 필터부터 지운다
+    J(t, "const b=[...document.querySelectorAll('[role=dialog] button')].find(b=>b.innerText.trim()==='Reset all filters'); b&&b.click(); return 1")
+    time.sleep(1.5)
+    r = 'NF'
+    for box in ('Explore', 'My voices'):  # 기본 목소리(Adam - Dominant, Firm 등)는 My voices 쪽에만 있을 때가 있다
+        J(t, f"const b=[...document.querySelectorAll('[role=dialog] button,[role=dialog] [role=tab],[role=dialog] [role=radio]')].find(b=>b.innerText.trim()==={box!r}); b&&b.click(); return 1")
+        time.sleep(1.5)
+        for q in dict.fromkeys([search, name]):
+            # 상단 'Search everything' 말고 목소리 창 안 검색칸(마지막 search 입력칸)
+            J(t, f"const i=[...document.querySelectorAll('input')].filter(i=>/search/i.test(i.placeholder||'')&&!/everything/i.test(i.placeholder||'')).pop(); if(!i) return 0; i.focus(); i.select(); document.execCommand('insertText',false,{json.dumps(q, ensure_ascii=False)}); return 1")
+            time.sleep(3.5)
+            r = J(t, f"const nm={json.dumps(name, ensure_ascii=False)}, lg={json.dumps(lang)}; const ls=[...document.querySelectorAll('[role=dialog] li')]; const ex=ls.filter(e=>e.innerText.trim().split('\\n')[0].trim()===nm); const li=(lg?ex.find(e=>e.innerText.includes(lg)):ex[0])||({str(not exact).lower()}?ls.find(e=>e.innerText.trim().startsWith(nm)):null); if(!li) return 'NF'; const u=[...li.querySelectorAll('button')].find(b=>(b.innerText||b.getAttribute('aria-label'))==='Use'); if(!u) return 'NOUSE'; u.click(); return 'ok '+li.innerText.replace(/\\s+/g,' ').slice(0,90)") or 'NF'
+            if r.startswith('ok'):
+                break
+        if r.startswith('ok'):
+            break
+    if not r.startswith('ok'):
+        return r
+    print('고른 줄:', r[3:])
+    for _ in range(8):
+        time.sleep(1)
+        cv = cur_voice(t) or ''
+        if cv == name or (not exact and cv.startswith(name)):
+            return 'ok'
+    return 'notset ' + cv
 
 
 def set_text(t, line):
-    return J(t, "const ed=document.querySelector('.tiptap.ProseMirror'); const cn=ed.querySelector('[data-node-view-content]')||ed; const tg=cn.querySelector('p')||cn; ed.focus(); const r=document.createRange(); r.selectNodeContents(tg); const s=getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('insertText',false," + repr(line).replace("\\'", "'") + "); return cn.innerText.trim()")
+    return J(t, "const ed=document.querySelector('.tiptap.ProseMirror'); const cn=ed.querySelector('[data-node-view-content]')||ed; const tg=cn.querySelector('p')||cn; ed.focus(); const r=document.createRange(); r.selectNodeContents(tg); const s=getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('insertText',false," + json.dumps(line, ensure_ascii=False) + "); return cn.innerText.trim()")
 
 
 def gen(t, line):
@@ -74,7 +96,7 @@ def gen(t, line):
         return False
     for _ in range(40):
         time.sleep(1.5)
-        if (J(t, f"return document.body.innerText.split({pre!r}).length-1") or 0) >= 2:
+        if (J(t, f"return document.body.innerText.split({json.dumps(pre, ensure_ascii=False)}).length-1") or 0) >= 2:
             time.sleep(3)
             return True
     return False
@@ -99,8 +121,9 @@ def save(t, dest):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--voice'); ap.add_argument('--search'); ap.add_argument('--lines'); ap.add_argument('--out')
-    ap.add_argument('--start', type=int, default=0); ap.add_argument('--credits', action='store_true')
+    ap.add_argument('--start', type=int, default=0); ap.add_argument('--exact', action='store_true'); ap.add_argument('--lang', default=''); ap.add_argument('--credits', action='store_true')
     a = ap.parse_args()
+    lock = open('/tmp/elevenlabs_tts.lock', 'w'); fcntl.flock(lock, fcntl.LOCK_EX)  # 한 탭을 두 세션이 같이 쓰면 글·목소리가 섞인다
     t, opened = tab()
     try:
         if a.credits:
@@ -112,19 +135,24 @@ def main():
         cr = int((credits(t) or '0').replace(',', ''))
         print(f'할 문장 {len(todo)}개 {need}글자, 남은 크레딧 {cr}')
         if todo and cr and need > cr:
-            print('RESULT: FAIL 크레딧 부족'); return
+            print('RESULT: FAIL 크레딧 부족'); sys.exit(1)
         if todo and a.voice:
-            print('목소리', pick_voice(t, a.voice, a.search or a.voice.split(' - ')[0]))
+            if not opened:
+                c.goto(t, URL); time.sleep(6)
+            r = pick_voice(t, a.voice, a.search or a.voice.split(' - ')[0], a.exact, a.lang)
+            print('목소리', a.voice, r)
+            if r not in ('same', 'ok'):
+                print(f'RESULT: FAIL 목소리를 못 고름 {a.voice} ({r})'); sys.exit(1)
         for i in todo:
             got = set_text(t, lines[i])
             if got != lines[i]:
-                print(f'RESULT: FAIL {i} 글 넣기 실패'); return
+                print(f'RESULT: FAIL {i} 글 넣기 실패'); sys.exit(1)
             time.sleep(1.2)
             if not gen(t, lines[i]):
-                print(f'RESULT: FAIL {i} 생성 시간 초과'); return
+                print(f'RESULT: FAIL {i} 생성 시간 초과'); sys.exit(1)
             how = save(t, f'{a.out}/{i:02d}.mp3')
             if not how:
-                print(f'RESULT: FAIL {i} 내려받기 실패(크롬 여러 파일 다운로드 허용 확인)'); return
+                print(f'RESULT: FAIL {i} 내려받기 실패(크롬 여러 파일 다운로드 허용 확인)'); sys.exit(1)
             print(f'{i:02d}.mp3 {how}')
         print(f'RESULT: OK {len(glob.glob(a.out + "/*.mp3"))}개 남은 크레딧 {credits(t)}')
     finally:

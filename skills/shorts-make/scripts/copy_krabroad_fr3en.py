@@ -140,7 +140,7 @@ def mr_of(d):
 def build_audio(d, tmp, total):
     """원본 소리(해설 구간은 끔) + 한국어 해설 + 배경음악(말소리보다 bgm_below_db 낮게)."""
     src = os.path.join(os.getcwd(), d['src_file'])
-    mute = '+'.join(f"between(t,{n['t0']},{n['t1']})" for n in d['narration'])
+    mute = '+'.join(f"between(t,{n['t0']},{n['t1']})" for n in d['narration']) or '0'
     cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-y']
     fc, labs = [], []
     n = 0
@@ -161,9 +161,15 @@ def build_audio(d, tmp, total):
     duck = 0.18 if own_music else 0
     fc.append(f"{''.join(labs)}concat=n={n}:v=0:a=1,volume={d['source_gain_db']}dB,volume={duck}:enable='{mute}'[src]")
     mix = ['[src]']
+    sys.path.insert(0, os.path.expanduser('~/programming/vibecoding/쇼츠/scripts'))
+    import voice_make
+    picked = voice_make.prepare(d['voice'], [x['text'] for x in d['narration']], d.get('narr_rate', '+6%')) if voice_make.is_custom(d.get('voice')) else None   # 12/12 사이트에서 고른 목소리, 못 뽑으면 멈춘다
     for j, nr in enumerate(d['narration']):
         mp = os.path.join(tmp, f'n{j}.mp3')
-        asyncio.run(_tts(nr['text'], mp, d.get('narr_rate', '+6%'), d.get('voice')))
+        if picked:
+            mp = str(picked[j])
+        else:
+            asyncio.run(_tts(nr['text'], mp, d.get('narr_rate', '+6%'), d.get('voice')))
         tw = os.path.join(tmp, f'n{j}.wav')   # 앞뒤 무음을 잘라 실제 말 길이로 창에 맞춘다
         run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', mp, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=1:stop_threshold=-45dB:stop_duration=0.15', tw])
         mp = tw

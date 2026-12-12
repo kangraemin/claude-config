@@ -145,6 +145,7 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
   - 겹침 묶음은 재미 근거가 가장 센 1개만 남기고 지운 뒤 다른 주제·포맷으로 채운다(제작 중·보류 제외).
   - 올리기 전 `쇼츠/scripts/plan_overlap.py <기획안.json>`으로 겹침 표(clips/overlap/<id>.md)를 남긴다. plan_push.py가 같은 검사로 막는다. 주기 찾기 지시문은 `쇼츠/briefs/planner_refill.md`.
 - 만든 영상 상세의 수정 요청은 `scripts/fix_pull.py`로 읽고 `scripts/fix_mark.py <id> 작업 중|다시 만듦|확인 중|끝`으로 상태를 바꾼다(사용자 12/08 지시). 수정 요청으로 다시 만든 편은 3번 다시 만들기 제한에 세지 않는다.
+- 나레이션 편 목소리는 사이트 '목소리 바꾸기' 칸에서 고른다(12/12). 목록은 `쇼츠/assets/voices.json`, 편 JSON `voice`에 `elevenlabs:<이름>`·`voicevox:<번호>:<이름>`을 적으면 렌더러가 `scripts/voice_make.py`로 뽑고 같은 대사는 재사용한다. 못 뽑으면 실패로 끝낸다. 목록을 바꾸면 `scripts/voice_samples.py`→`scripts/voice_r2.py`로 샘플과 사이트 목록을 올린다.
 - 만든 영상 상세의 올리기·수정하기·버리기 결정은 `scripts/done_pull.py`로 읽고 처리한 뒤 `scripts/done_mark.py <id> 처리됨 [--at 시각]`으로 표시한다. 검증 탈락 편도 사용자가 올리기를 고르면 올린다.
 - 고르기 사이트 '영상' 탭 하위 탭은 완성·제작 중·제작 대기다(기획안 탭엔 '제작' 칩 없음, 제작 고른 편은 세션이 붙기 전까지 제작 대기). '제작 중'은 `scripts/making_push.py`(fix_watch가 1분마다)가 쇼츠- tmux 세션·브리프 편 id·status 마지막 줄로 채운다(12/11). 상태(작업 중·멈춤·막힘·끝남)는 화면과 status 수정 시각으로 판정하니, 작업 세션은 status 파일에 진행을 한 줄씩 쓰고 끝나면 마지막 줄 DONE을 쓴다.
 - 제작 대기 편은 `scripts/make_watch.py`(launchd `com.ram.shorts-make-watch`, 60초)가 채널별 `쇼츠-mk-<슬러그>` 세션을 띄우거나 살아 있는 세션 브리프 끝에 넘긴다(12/11). 제작 세션은 4개까지, 내일 예약 없는 채널부터, DONE·막힘 10분·멈춤 세션은 닫는다. 조율 세션이 직접 mk 세션을 여러 개 띄우지 않는다.

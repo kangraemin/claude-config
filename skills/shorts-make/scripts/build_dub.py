@@ -119,8 +119,20 @@ def main():
     tts = None
     if e.get('narr'):
         nn = e['narr']; tts = W + '/tts.mp3'
-        words = asyncio.run(_tts(nn['text'], nn.get('voice', 'ko-KR-SunHiNeural'), nn.get('rate', '+10%'), tts))
-        ns = narr_subs(nn, words, dur(tts)); first = min(s['t0'] for s in subs) if subs else 99
+        first = min(s['t0'] for s in subs) if subs else 99
+        sys.path.insert(0, REPO + '/scripts'); import voice_make
+        vo = nn.get('voice', 'ko-KR-SunHiNeural'); cu = voice_make.is_custom(vo)
+        # 12/12 사이트에서 고른 목소리(VOICEVOX·일레븐랩스 웹)는 낱말 시각을 안 준다 → 기본 목소리로 낱말 나눔·시각을 얻어 길이 비율로 맞춘다
+        words = asyncio.run(_tts(nn['text'], (e.get('voice_before_user_pick') or voice_make.DEF.get(voice_make.lang(e), voice_make.DEF['en'])) if cu else vo, nn.get('rate', '+10%'), W + '/base.mp3' if cu else tts))
+        if cu:
+            raw = voice_make.prepare(vo, [nn['text']], nn.get('rate', '+10%'))[0]; cut = W + '/raw.wav'
+            run('ffmpeg', '-y', '-v', 'error', '-i', str(raw), '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse', '-ar', '48000', cut)
+            tempo = max(1.0, dur(cut) / max(.3, first - nn.get('at', 0)))   # 다음 자막 전에 말이 끝나게
+            if tempo > 1.35: sys.exit(f'고른 목소리가 너무 길다: {dur(cut):.2f}초, 다음 자막 {first}초 — 문장을 줄이거나 다른 목소리를 고른다')
+            run('ffmpeg', '-y', '-v', 'error', '-i', cut, '-af', f'atempo={tempo:.3f}', '-b:a', '192k', tts)
+            a0, k = words[0][0], dur(cut) / tempo / (words[-1][1] - words[0][0])
+            words = [((a - a0) * k, (b - a0) * k, w) for a, b, w in words]
+        ns = narr_subs(nn, words, dur(tts))
         spoken = nn.get('at', 0) + words[-1][1]
         if spoken > first + .05:   # 참고: 내레이션 자막은 말 끝+0.2초까지 남는다. 말이 안 끝났는데 다음 자막이 뜨면 거부
             sys.exit(f'내레이션 말이 {spoken:.2f}초에 끝나는데 다음 자막이 {first}초에 뜸 — 문장을 줄이거나 rate를 올리거나 다음 자막을 늦춘다')
@@ -173,7 +185,7 @@ def main():
         bp = bgm if os.path.isabs(bgm) else f'{REPO}/{bgm}'
         run('ffmpeg', '-y', '-v', 'error', '-ss', str(e.get('bgm_ss', 0)), '-t', str(total), '-i', bp, '-ac', '1', '-ar', '48000', W + '/bgm.wav')
         gdb, rec = mix_check.fit(W + '/speech.wav', W + '/bgm.wav', total)
-        ai += ['-i', W + '/bgm.wav']; mx += f';[{q}:a]volume={gdb:.2f}dB,afade=t=in:d=0.3,afade=t=out:st={total - .6}:d=.6[bg]'; parts.append('[bg]'); q += 1
+        ai += ['-i', W + '/bgm.wav']; mx += f';[{q}:a]volume={gdb:.2f}dB,afade=t=in:d=0.3,afade=t=out:st={total - .6:.2f}:d=0.6[bg]'; parts.append('[bg]'); q += 1
     fo = e.get('fade_out', .8)   # 끝 카드 뒤 현장음이 한창인 채 끊기지 않게(gate tail_fail)
     mx += ';' + ''.join(parts) + f'amix=inputs={len(parts)}:duration=first:normalize=0,afade=t=out:st={total - fo:.2f}:d={fo},alimiter=limit=0.8:level=false[mix]'
     run('ffmpeg', '-y', '-v', 'error', *ai, '-filter_complex', mx, '-map', '[mix]', '-ac', '2', '-ar', '48000', W + '/mix.wav')
