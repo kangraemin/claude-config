@@ -4,12 +4,13 @@
 
   naver_blog_draft.py --profile "Profile 5" --file draft.txt --photos <사진 폴더> [--save] [--shot s.png]
 
-- draft.txt: 첫 줄 '제목: …', '---' 뒤 표기 본문(네이버블로그/style/markup.py 꼴: [가운데] [사진N] [사진N,M] [스티커 팩/original_N] [인용 모양] 글 [구분선] **굵게**).
+- draft.txt: 첫 줄 '제목: …', '---' 뒤 표기 본문(네이버블로그/style/markup.py 꼴: [가운데] [사진N] 설명 [사진N,M,K] 설명 [스티커 팩/original_N] [인용 모양] 글 [구분선] **굵게**).
 - 사진 폴더의 파일은 이름 숫자 순서가 1,2,3… 번호다.
 - 글 넣기는 키보드(⌘V) 대신 에디터 입력 iframe에 paste 이벤트(DataTransfer text/html)를 보낸다. 12/12부터 System Events 키 입력이 에디터에 안 먹음.
   굵게(<b>)·가운데(text-align:center)가 그대로 들어간다.
 - 인용구·구분선은 뒤에 글 칸을 안 만들어서, 글 끝에 빈 줄을 하나 더 넣고 그 앞 줄에 커서를 둔 채 넣는다(글 칸이 갈라져 뒤 칸이 생김).
-- 사진·스티커는 넣으면 뒤에 빈 글 칸이 생긴다. 묶음 사진([사진3,4])은 한 장씩 넣는다.
+- 사진·스티커는 넣으면 뒤에 빈 글 칸이 생긴다. 묶음 사진([사진3,4])은 파일을 한꺼번에 주고 '사진 첨부 방식' 창에서 콜라주를 고른다.
+- 사진 설명(캡션)은 사진을 누르면 나오는 '사진 설명을 입력하세요' 칸에 붙여 넣는다.
 Exit 0 = OK/SAVED, 1 = 실패, 2 = BLOCKED.
 """
 import base64, glob, json, mimetypes, os, re, sys, time
@@ -112,34 +113,63 @@ def pick_font(tid):
         time.sleep(0.3)
 
 
-def add_photo(tid, path):
-    n_img = "return document.querySelectorAll('.se-main-container img.se-image-resource, .se-component.se-image img').length"
-    before = js(tid, n_img) or 0
+N_IMG = "return document.querySelectorAll('.se-component.se-image img, .se-component.se-imageGroup img, .se-component.se-imageStrip img').length"
+BUSY = "return !!document.querySelector('.se-image-loading, .se-loading, .se-component [class*=loading]')"
+
+
+def add_photos(tid, paths, caption=""):
+    """사진 한 장 또는 묶음(콜라주)을 넣고, 설명이 있으면 사진 바로 아래 설명 칸에 쓴다."""
+    before = js(tid, N_IMG) or 0
     js(tid, """if(!window.__nbPick){window.__nbPick=1;const o=HTMLInputElement.prototype.click;
       HTMLInputElement.prototype.click=function(){if(this.type==='file'){window.__nbFile=this;return;}return o.call(this);};}
       window.__nbFile=null;return 1""")
     c.press(tid, sel="button.se-image-toolbar-button")
     time.sleep(1.2)
-    b64 = base64.b64encode(Path(path).read_bytes()).decode()
-    mime = mimetypes.guess_type(path)[0] or "image/jpeg"
-    c.run_js(tid, "window.__nbCu=[];1")
-    for i in range(0, len(b64), 300000):
-        c.run_js(tid, f"window.__nbCu.push({c.q(b64[i:i+300000])});1", 60)
-    r = js(tid, f"""const inp=window.__nbFile||document.querySelector('input[type=file]'); if(!inp) return 'NO_INPUT';
-      const s=atob(window.__nbCu.join('')); window.__nbCu=null; const u=new Uint8Array(s.length);
-      for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i);
-      const dt=new DataTransfer(); dt.items.add(new File([u],{c.q(Path(path).name)},{{type:{c.q(mime)}}}));
-      inp.files=dt.files; inp.dispatchEvent(new Event('change',{{bubbles:true}})); return 'SET'""", 120)
+    c.run_js(tid, "window.__nbF=[];1")
+    for path in paths:
+        b64 = base64.b64encode(Path(path).read_bytes()).decode()
+        mime = mimetypes.guess_type(path)[0] or "image/jpeg"
+        c.run_js(tid, "window.__nbCu=[];1")
+        for i in range(0, len(b64), 300000):
+            c.run_js(tid, f"window.__nbCu.push({c.q(b64[i:i+300000])});1", 60)
+        js(tid, f"""const s=atob(window.__nbCu.join('')); window.__nbCu=null; const u=new Uint8Array(s.length);
+          for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i);
+          window.__nbF.push(new File([u],{c.q(Path(path).name)},{{type:{c.q(mime)}}})); return 1""", 120)
+    r = js(tid, """const inp=window.__nbFile||document.querySelector('input[type=file]'); if(!inp) return 'NO_INPUT';
+      const dt=new DataTransfer(); window.__nbF.forEach(f=>dt.items.add(f)); window.__nbF=null;
+      inp.files=dt.files; inp.dispatchEvent(new Event('change',{bubbles:true})); return 'SET'""", 120)
     if r != "SET":
         raise RuntimeError(f"photo input: {r}")
-    end = time.time() + 90
+    if len(paths) > 1:
+        # '사진 첨부 방식' 창에서 콜라주
+        poll(tid, "const b=[...document.querySelectorAll('li.se-image-type-item')].find(e=>e.getClientRects().length&&/콜라주/.test(e.innerText)); if(!b) return null; b.click(); return 1", 20)
+    end = time.time() + 60 + 30 * len(paths)
     while time.time() < end:
-        if (js(tid, n_img) or 0) > before and not js(tid, "return !!document.querySelector('.se-image-loading, .se-loading, [class*=uploading]')"):
+        if (js(tid, N_IMG) or 0) >= before + len(paths) and not js(tid, BUSY):
             time.sleep(0.8)
-            return
+            break
         time.sleep(1.5)
-    c.shot(tid, "/tmp/nb_photo_fail.png")
-    raise RuntimeError(f"photo not uploaded: {Path(path).name} n={js(tid, n_img)} before={before} comps={js(tid, COMPS)} srcs={js(tid, "return [...document.querySelectorAll('.se-main-container img')].slice(-3).map(i=>i.className+'|'+i.src.slice(0,60))")}")
+    else:
+        c.shot(tid, "/tmp/nb_photo_fail.png")
+        raise RuntimeError(f"사진이 안 들어감: {[Path(p).name for p in paths]} n={js(tid, N_IMG)} before={before} comps={js(tid, COMPS)}")
+    if caption:
+        add_caption(tid, caption)
+
+
+LAST_CAP = "[data-nb-img] .se-caption"
+
+
+def add_caption(tid, caption):
+    # 설명 칸은 사진을 눌러야 보인다
+    js(tid, """const cs=[...document.querySelectorAll('.se-component.se-image,.se-component.se-imageGroup,.se-component.se-imageStrip')];
+      cs.forEach(e=>e.removeAttribute('data-nb-img')); const l=cs[cs.length-1]; l.setAttribute('data-nb-img','1'); return 1""")
+    caret(tid, "[data-nb-img] img")
+    time.sleep(0.4)
+    caret(tid, LAST_CAP + " p")
+    paste(tid, f"<p>{esc(caption)}</p>", caption)
+    got = js(tid, f"const e=document.querySelector({json.dumps(LAST_CAP)}); return e ? [...e.querySelectorAll('.se-text-paragraph')].map(p=>p.innerText).join(' ').replace(/\\u200b/g,'').trim() : null")
+    if re.sub(r"\s+", "", got or "") != re.sub(r"\s+", "", caption):
+        raise RuntimeError(f"caption: {got!r} != {caption!r}")
 
 
 def add_sticker(tid, src):
@@ -220,7 +250,7 @@ def main():
         paste(tid, esc(title), title)
         caret_last_text(tid)
         miss = []
-        for b in blocks:
+        for k, b in enumerate(blocks):
             t = b["t"]
             if t == "text":
                 caret_last_text(tid)
@@ -228,11 +258,18 @@ def main():
                 pick_font(tid)
                 paste(tid, text_html(b["text"], b.get("align", "left")), plain(b["text"]))
             elif t == "img":
-                if 0 <= b["i"] < len(photos):
+                if not b.get("first", True):
+                    continue  # 묶음의 둘째 장부터는 첫 장에서 같이 넣었다
+                ids = [b["i"]]
+                for n in blocks[k + 1:]:
+                    if n["t"] != "img" or n.get("first", True):
+                        break
+                    ids.append(n["i"])
+                miss += [f"사진{i + 1}" for i in ids if not 0 <= i < len(photos)]
+                ids = [i for i in ids if 0 <= i < len(photos)]
+                if ids:
                     caret_last_text(tid)
-                    add_photo(tid, photos[b["i"]])
-                else:
-                    miss.append(f"사진{b['i'] + 1}")
+                    add_photos(tid, [photos[i] for i in ids], b.get("caption") or "")
             elif t == "sticker":
                 caret_last_text(tid)
                 if not add_sticker(tid, b.get("src")):
@@ -243,7 +280,8 @@ def main():
                 add_line(tid)
         out["missing"] = miss
         out["components"] = js(tid, COMPS)
-        out["imgs"] = js(tid, "return document.querySelectorAll('.se-component.se-image img').length")
+        out["imgs"] = js(tid, N_IMG)
+        out["captions"] = js(tid, "return [...document.querySelectorAll('.se-component .se-caption:not(.se-is-empty)')].map(e=>[...e.querySelectorAll('.se-text-paragraph')].map(p=>p.innerText.trim()).join(' '))")
         out["fonts"] = js(tid, "const c={}; document.querySelectorAll('.se-component.se-text span[class*=se-ff-]').forEach(s=>{const k=(s.className.match(/se-ff-\\w+/)||[''])[0]+' '+(s.className.match(/se-fs\\d+/)||[''])[0]; c[k]=(c[k]||0)+1}); return c")
         out["colored"] = js(tid, "return [...document.querySelectorAll('.se-component.se-text span[style*=color]')].filter(s=>!/rgb\\(0, 0, 0\\)/.test(s.style.color)).map(s=>s.style.color+'|'+s.innerText.slice(0,20))")
         out["title_in_editor"] = js(tid, "return document.querySelector('.se-documentTitle').innerText.trim()")
@@ -259,4 +297,5 @@ def main():
         emit(out, "SAVED" if a.save else "OK", "임시저장까지 (발행 안 함)" if a.save else "에디터 입력까지 (저장·발행 안 함)")
 
 
-run(main, a, "네이버 블로그 임시저장 글 쓰기")
+if __name__ == "__main__":
+    run(main, a, "네이버 블로그 임시저장 글 쓰기")
