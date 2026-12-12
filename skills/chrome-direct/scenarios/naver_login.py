@@ -93,6 +93,8 @@ def keep_login(tid):
 
 
 def env_val(key):
+    if os.environ.get(key):  # 파일에 안 남기고 부르는 쪽이 환경변수로 넘긴 값(네이버블로그/style/owner_draft.py)
+        return os.environ[key]
     for line in Path("~/.claude/sns.env").expanduser().read_text().splitlines():
         m = re.match(r"\s*(?:export\s+)?%s\s*=\s*(.*)$" % re.escape(key), line)
         if m:
@@ -224,6 +226,9 @@ def main():
             return
         for r in range(a.rounds):
             js(tid, "document.querySelector('#qrcode_login').click(); return 1")
+            # 12/10 네이버가 'QR 코드 만들기' 버튼 단계를 추가함 — 누르기 전엔 #qrImage가 비어 있음
+            time.sleep(2)
+            js(tid, "const b=document.querySelector('#qrCreateButton'); if(b&&b.offsetParent) b.click(); return !!b")
             q = poll(tid, r"""const i=document.querySelector('#qrImage'); if(!i||!i.src.startsWith('data:')) return null;
               const m=document.body.innerText.match(/QR Code\s*\n\s*(\d{1,3})/); return {src:i.src, num:m?m[1]:''}""", 20)
             png = big_png(base64.b64decode(q["src"].split(",", 1)[1].strip()))

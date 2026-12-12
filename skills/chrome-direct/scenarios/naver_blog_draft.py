@@ -25,6 +25,7 @@ ap = parser(__doc__)
 ap.add_argument("--file", required=True)
 ap.add_argument("--photos", required=True)
 ap.add_argument("--save", action="store_true")
+ap.add_argument("--expect-blog", help="이 블로그 아이디가 아니면 아무것도 쓰지 않고 멈춘다(계정 착각 방지)")
 ap.add_argument("--shot")
 a = ap.parse_args()
 a.no_fallback = True
@@ -78,13 +79,37 @@ def set_align(tid, align):
     return ok
 
 
+def inline(s):
+    # **굵게**, {#글자색:글}, {#글자색,#바탕색:글}
+    h = esc(s)
+    h = re.sub(r"\{(#[0-9a-fA-F]{6})(?:,(#[0-9a-fA-F]{6}))?:(.+?)\}",
+               lambda m: f'<span style="color:{m.group(1)}' + (f';background-color:{m.group(2)}' if m.group(2) else "") + f'">{m.group(3)}</span>', h)
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", h)
+
+
+def plain(s):
+    return re.sub(r"\{#[0-9a-fA-F]{6}(?:,#[0-9a-fA-F]{6})?:(.+?)\}", r"\1", s).replace("**", "")
+
+
 def text_html(t, align):
     ps = []
     for ln in t.split("\n"):
-        s = ln.strip()
-        body = "<br>" if not s else (f"<b>{esc(s[2:-2])}</b>" if s.startswith("**") and s.endswith("**") and len(s) > 4 else esc(ln))
-        ps.append(f'<p style="text-align:{align}">{body}</p>')
+        ps.append(f'<p style="text-align:{align}">{inline(ln) if ln.strip() else "<br>"}</p>')
     return "".join(ps)
+
+
+FONT = {"ff": None, "fs": None}
+
+
+def pick_font(tid):
+    # 붙여 넣기 전에 툴바에서 글꼴·크기를 고르면 붙인 글에 그대로 들어간다(인라인 font-family는 나눔스퀘어·바른고딕만 먹음)
+    for kind, key in (("font-family", FONT["ff"]), ("font-size-code", FONT["fs"])):
+        if not key:
+            continue
+        js(tid, f"const b=document.querySelector('button.se-{kind}-toolbar-button'); if(b) b.click(); return !!b")
+        time.sleep(0.4)
+        js(tid, f"const b=document.querySelector('button.se-toolbar-option-{kind}-{key}-button'); if(b) b.click(); return !!b")
+        time.sleep(0.3)
 
 
 def add_photo(tid, path):
@@ -153,7 +178,8 @@ def add_quote(tid, style, text):
         raise RuntimeError("quote button")
     time.sleep(1.2)
     lines = text.split("\n")
-    paste(tid, "".join(f"<p>{esc(l)}</p>" for l in lines), text)
+    pick_font(tid)
+    paste(tid, "".join(f"<p>{inline(l)}</p>" for l in lines), plain(text))
 
 
 def add_line(tid):
@@ -167,6 +193,10 @@ def main():
     m = re.match(r"제목\s*:\s*(.+)", raw.strip())
     title = m.group(1).strip()
     body = raw.split("---", 1)[1].strip("\n")
+    fm = re.match(r"\[글꼴\s+(\w+)(?:\s+(\d+))?\]\s*\n", body)
+    if fm:
+        FONT["ff"], FONT["fs"] = fm.group(1), ("fs" + fm.group(2)) if fm.group(2) else None
+        body = body[fm.end():]
     blocks = markup_to_blocks(body)
     photos = sorted(glob.glob(os.path.join(a.photos, "*")), key=lambda x: int(re.sub(r"\D", "", Path(x).stem) or 0))
     out = {"title": title, "blocks": len(blocks), "photos": len(photos)}
@@ -177,6 +207,8 @@ def main():
             raise Blocked("LOGGED_OUT naver_login.py 먼저")
         bid = re.search(r"blog\.naver\.com/([A-Za-z0-9_-]+)\?Redirect=Write", u).group(1)
         out["blogId"] = bid
+        if a.expect_blog and bid != a.expect_blog:
+            raise Blocked(f"WRONG_ACCOUNT 지금 로그인된 블로그는 {bid}, 기대한 블로그는 {a.expect_blog}")
         c.goto(tid, f"https://blog.naver.com/PostWriteForm.naver?blogId={bid}&Redirect=Write&redirect=Write&widgetTypeCall=true&noTrackingCode=true&directAccess=false")
         poll(tid, "return document.querySelector('.se-documentTitle .se-text-paragraph') ? 1 : null", 40)
         time.sleep(2)
@@ -193,7 +225,8 @@ def main():
             if t == "text":
                 caret_last_text(tid)
                 set_align(tid, b.get("align", "left"))
-                paste(tid, text_html(b["text"], b.get("align", "left")), b["text"])
+                pick_font(tid)
+                paste(tid, text_html(b["text"], b.get("align", "left")), plain(b["text"]))
             elif t == "img":
                 if 0 <= b["i"] < len(photos):
                     caret_last_text(tid)
@@ -211,6 +244,8 @@ def main():
         out["missing"] = miss
         out["components"] = js(tid, COMPS)
         out["imgs"] = js(tid, "return document.querySelectorAll('.se-component.se-image img').length")
+        out["fonts"] = js(tid, "const c={}; document.querySelectorAll('.se-component.se-text span[class*=se-ff-]').forEach(s=>{const k=(s.className.match(/se-ff-\\w+/)||[''])[0]+' '+(s.className.match(/se-fs\\d+/)||[''])[0]; c[k]=(c[k]||0)+1}); return c")
+        out["colored"] = js(tid, "return [...document.querySelectorAll('.se-component.se-text span[style*=color]')].filter(s=>!/rgb\\(0, 0, 0\\)/.test(s.style.color)).map(s=>s.style.color+'|'+s.innerText.slice(0,20))")
         out["title_in_editor"] = js(tid, "return document.querySelector('.se-documentTitle').innerText.trim()")
         if a.save:
             before = js(tid, "const b=document.querySelector('button[class*=save_count_btn]'); return b? b.innerText.trim():''")
