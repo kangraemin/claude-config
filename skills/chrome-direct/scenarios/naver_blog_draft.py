@@ -106,6 +106,9 @@ def text_html(t, align):
             fs = sz.group(1) if sz else (FONT["fs"] or "fs15")[2:]
             body = f'<span style="color:#000000;background-color:#ffffff;font-size:{fs}px;font-weight:normal">{body}</span>'
         ps.append(f'<p style="text-align:{align}">{body}</p>')
+    # 칸의 마지막 줄이 밑줄·굵게로 끝나면 커서가 그 꾸밈 안에 남아 뒤 칸들이 통째로 밑줄이 된다. 줄 끝에 꾸밈 없는 빈 글자를 둬서 커서를 꾸밈 밖에 둔다
+    if ps and re.search(r"</(u|b|strong)>(</span>)*</p>$", ps[-1]):
+        ps[-1] = ps[-1][:-4] + '<span style="color:#000000;background-color:#ffffff;font-weight:normal">\u200b</span></p>'
     return "".join(ps)
 
 
