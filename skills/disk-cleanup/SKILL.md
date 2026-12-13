@@ -33,3 +33,5 @@ bash ~/.claude/skills/disk-cleanup/scripts/cleanup.sh --apply  # 실제로 지�
 - 스크립트(3일 기준)가 0.3GB만 지우면 더 짧은 기준으로 지운다(12/13 약 17GB 확보): `/private/tmp/claude-502/s/<세션>/` 중 24~48시간 안 바뀐 폴더 약 16GB, `~/.cache/plan-clips`(고르기 사이트 영상 캐시) 1~2일 지난 파일 약 2GB, `~/.cache/shorts-gate`(gate.py 장면·판정 캐시) 12시간 지난 파일 약 2GB. 모두 다시 받거나 다시 만들어진다.
 - `uv cache prune`은 상주하는 claude-library MCP uvx 프로세스가 잠금을 쥐어 늘 '사용 중'으로 막힌다. `--force`는 다른 세션 도구를 깰 수 있어 쓰지 않는다.
 - 쇼츠 `make_watch.py`의 `MIN_FREE`는 20GiB(21.47e9바이트)라 df가 '20Gi'로 보여도 모자랄 수 있다. 21GB 이상 확보한다.
+- 디스크 여유가 몇 분 만에 22->18GB로 줄면 큰 파일이 아니라 스왑이다(`/System/Volumes/VM` 스왑파일 13GB, `sysctl vm.swapusage`). 동시 claude 세션이 많을수록 스왑이 디스크를 먹는다.
+- 쇼츠 레포는 `episodes/work/<편>` 중간 작업 폴더(48시간 안 바뀐 140개, 약 8GB)와 `media/out/_skillopt`(스킬 시험 렌더 약 4GB)를 지운다. `media/out` 본 렌더는 고르기 사이트(done_info.py)가 읽어서 지우지 않는다.
