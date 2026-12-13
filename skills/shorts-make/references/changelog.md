@@ -1,5 +1,17 @@
 # 스킬 변경 기록
 
+## 2026-12-13 매일 학습
+- 근거: 쇼츠 레포 `trend/2026-12-13/learned.md`(https://youtube.com/shorts/A8OIBybcGbA , https://youtube.com/shorts/muaFx1hKg_o , https://youtube.com/shorts/eLAn3sdwhws 등 10편).
+- format-bank: 기존 틀 5개 횟수를 늘렸다(반복+어긋남 36, 반응 얼굴 25, 고정 문구 25, 끝 해골 10, 결과 먼저 3).
+- format-bank: 새 틀 5개(같은 대신 컷, Level 순위 이름, 첫 장면 빨간 화살표, 한 낱말 자막, 거꾸로 당함)를 하루 관찰로 넣었다.
+- our-format.md '3일 연속 확인된 틀': 네 틀 편수를 갱신하고 "결과를 첫 2초에 먼저"를 올렸다(12/02·03·13, 순위 편 제외).
+- daily_trend.py: 장르마다 목록·상세 시도·상세 실패·장르 맞음 수를 찍는다.
+- daily_trend.py: 상세 조회가 112건이라 90건쯤부터 유튜브가 로그인 요구로 막았다. 그래서 맨 뒤 meme·prank가 0편이 되고 영상 받기도 실패했다(시험에서 상세 실패 meme 10/16, prank 16/16).
+- daily_trend.py: 상세 조회를 장르 몫의 8배에서 4배로 줄여 56건으로 했다.
+- daily_learn.sh: 틱톡 수집 뒤 빠진 편이 있으면 바로 한 번, 10분 뒤 한 번 더 `--refetch`한다. 실패 편 1개를 넣은 임시 폴더로 돌려 다시 받아지는 것을 확인했다.
+- 3단계: 기획안 2026-12-13-idol-illit-zombie-kiss-escape 를 올렸다(Idol Unscripted, 원본 ILLIT 공식 oT_XbuY8pGk).
+- 막힌 곳: eLAn3sdwhws 그네 장면의 공식 원본은 못 찾아 틀만 가져왔다.
+
 ## 2026-12-12 매일 학습
 - 근거: 쇼츠 레포 `trend/2026-12-12/learned.md`(https://youtube.com/shorts/XcRshwH4CHY , https://youtube.com/shorts/VHOem7s8kR8 , https://youtube.com/shorts/iPxxn86eLq8 등 13편).
 - format-bank: 기존 틀 6개 횟수를 늘렸다(반복+어긋남 33, 반응 얼굴 23, 고정 문구 23, 처음 구도로 끝 8, 틀 다시 찍기 7, 전후 변신 2).

@@ -34,20 +34,20 @@
 - 우리: our-format.md 포맷 B
 
 ## 같은 일 3번 + 마지막 어긋남 (매일 학습 12/02)
-- 본 횟수: 33 (12-12 3편 VHOem7s8kR8 98.8만 오리·닭이 화살표를 번갈아 돌림·zOT52l-Vd1w 97.1만 훔쳐 먹고 벌이 점점 세짐·ZBZSyLwvAEw 101.0만 두 번째는 스스로 뛰어듦 / 12-11 2편 ak6tJ2r-Fqw 39.3만 멤버마다 같은 동작 뒤 "MEANWHILE V:" 브이·2DQ46EWPYU0 310.4만 같은 물 붓기 장난 / 12-10 3편 eEwupdYdv4M 112.3만 추격 4번·4wj5FmB3ElU 179.8만 죽은 척 뒤 일어남·14yZiRGuN3I 42.3만 인형 춤 / 12-09 4편 bCfYuqmAM2s 90.3만·XCDBFL4cw4s 66.3만·Sg03oRToLNE 46.9만·kDp6tAE5lvA 115.7만 / 12-06 5편 Tbbid8_cQD8 408.6만·v7Ia_c9oee8 108.8만·yXK9u1Cf5ow 882.9만·zw-3o9wu1Mk 137.9만·G4mtHp_3t0s 43.1만 / 12-05 5편 z-vhSrTXSXg 278.8만·EnQkBEkzSbI 355.3만·pgKkPzz3a8k 198만·UAtpGSN0rrQ 58만·SkOlUMO1fJM 45.5만 / 12-04 4편 ECwAhmpguh4 259.8만·dM5P9cejmcc 174만·Hwjai8X7v04 116.7만·7e8UWnhVOKs 111만 / 2026-12-02 5편, 12-03 2편 nOP0j3Y-oIU 하루 43만·5fvCFWI3b4Y 80만)
+- 본 횟수: 36 (12-13 3편 A8OIBybcGbA 384.9만 미끄러운 계단 오르기·iQBw_Z4YcVo 54.7만 못 꺼낸 공을 직원이 바로 꺼냄·muaFx1hKg_o 133.9만 사고마다 같은 닭 컷 / 12-12 3편 VHOem7s8kR8 98.8만 오리·닭이 화살표를 번갈아 돌림·zOT52l-Vd1w 97.1만 훔쳐 먹고 벌이 점점 세짐·ZBZSyLwvAEw 101.0만 두 번째는 스스로 뛰어듦 / 12-11 2편 ak6tJ2r-Fqw 39.3만 멤버마다 같은 동작 뒤 "MEANWHILE V:" 브이·2DQ46EWPYU0 310.4만 같은 물 붓기 장난 / 12-10 3편 eEwupdYdv4M 112.3만 추격 4번·4wj5FmB3ElU 179.8만 죽은 척 뒤 일어남·14yZiRGuN3I 42.3만 인형 춤 / 12-09 4편 bCfYuqmAM2s 90.3만·XCDBFL4cw4s 66.3만·Sg03oRToLNE 46.9만·kDp6tAE5lvA 115.7만 / 12-06 5편 Tbbid8_cQD8 408.6만·v7Ia_c9oee8 108.8만·yXK9u1Cf5ow 882.9만·zw-3o9wu1Mk 137.9만·G4mtHp_3t0s 43.1만 / 12-05 5편 z-vhSrTXSXg 278.8만·EnQkBEkzSbI 355.3만·pgKkPzz3a8k 198만·UAtpGSN0rrQ 58만·SkOlUMO1fJM 45.5만 / 12-04 4편 ECwAhmpguh4 259.8만·dM5P9cejmcc 174만·Hwjai8X7v04 116.7만·7e8UWnhVOKs 111만 / 2026-12-02 5편, 12-03 2편 nOP0j3Y-oIU 하루 43만·5fvCFWI3b4Y 80만)
 - 대표: pTkmkmNAtNA(하루 295만, 누적 4.8억), nwSqIlnc_tA(740만), cG-cf7ajXFE(445만), apIWvoJOeH4(175만), mVZIqT6nka0(232만)
 - 고정: 같은 장소·같은 동작을 2~3번 반복, 자막 없음 또는 고정 문구 한 줄
 - 바뀌는 것: 반복마다 물건·인물, 마지막 1번만 결과가 다름
 - 우리: 포맷 A·L의 순서를 '점점 세게, 마지막 어긋남'으로 짜 시험해 본다(추천안, trend 10편 중 5편 관찰이 근거 `trend/2026-12-02/`)
 
 ## 사건 컷 ↔ 반응 얼굴 교차 (매일 학습 12/02)
-- 본 횟수: 23 (12-12: LBaYsThIfsw 45.4만 할아버지 기대 → 시무룩, 7Qd7goQYyhI 37.3만 동료 웃음이 커짐, b7iN6O0Wg-0 20.8만 이발사 놀란 얼굴 / 12-11: JHJwu5wnEHo 55.1만 오른쪽 아래 반응 얼굴 고정, jBrPpdunpu4 130.4만 아래 반응 얼굴 / 12-10: IsFkKUaEjUE 41.7만 제니가 착각해 쳐다봄 ↔ 들킨 얼굴 / 12-09: cssqHWgbnuk 149.9만 할아버지 웃음, kDp6tAE5lvA 115.7만 신부 눈물 / 12-06: vpEVLAAfdBg 738.9만 아래 반응 얼굴 끝까지 고정, 5rpULcOZoUo 260.8만, H2V1Ytswce8 211.5만 / 12-05: Jd4RWwcGNgI 431.9만, EnQkBEkzSbI 355.3만, Sl5MzQ5XPAE 28.2만 / 12-04: Hwjai8X7v04 116.7만, 8_MgRhXMmzM 61.5만, mt0JopzTwNk 43.3만 / 12-03: -dNwdwcHfPM 75.2만, PfFIPDvhRTc 3,676만 위아래 나눈 화면, 5fvCFWI3b4Y 80만 / 12-02: r3FcObQM1NU 하루 641만, wSw9H6l1GwQ 108만, 7QEDfxf-7O4 73만 위아래 나눈 화면)
+- 본 횟수: 25 (12-13: eLAn3sdwhws 50.1만 그네 사고 ↔ 멤버 웃음, f4vRHuZRNkc 38.7만 이별 ↔ 얼굴, AI처럼 보임 / 12-12: LBaYsThIfsw 45.4만 할아버지 기대 → 시무룩, 7Qd7goQYyhI 37.3만 동료 웃음이 커짐, b7iN6O0Wg-0 20.8만 이발사 놀란 얼굴 / 12-11: JHJwu5wnEHo 55.1만 오른쪽 아래 반응 얼굴 고정, jBrPpdunpu4 130.4만 아래 반응 얼굴 / 12-10: IsFkKUaEjUE 41.7만 제니가 착각해 쳐다봄 ↔ 들킨 얼굴 / 12-09: cssqHWgbnuk 149.9만 할아버지 웃음, kDp6tAE5lvA 115.7만 신부 눈물 / 12-06: vpEVLAAfdBg 738.9만 아래 반응 얼굴 끝까지 고정, 5rpULcOZoUo 260.8만, H2V1Ytswce8 211.5만 / 12-05: Jd4RWwcGNgI 431.9만, EnQkBEkzSbI 355.3만, Sl5MzQ5XPAE 28.2만 / 12-04: Hwjai8X7v04 116.7만, 8_MgRhXMmzM 61.5만, mt0JopzTwNk 43.3만 / 12-03: -dNwdwcHfPM 75.2만, PfFIPDvhRTc 3,676만 위아래 나눈 화면, 5fvCFWI3b4Y 80만 / 12-02: r3FcObQM1NU 하루 641만, wSw9H6l1GwQ 108만, 7QEDfxf-7O4 73만 위아래 나눈 화면)
 - 고정: 사건 0.5~1.5초 → 다른 대상의 놀란 얼굴 1~2초, 두 번 반복
 - 우리: 순위 클립 웃긴 순간 뒤에 반응 얼굴을 붙여 시험해 본다(추천안, 3편 관찰)
 
 ## 결과 먼저 + 끝이 처음 구도로 (매일 학습 12/02)
-- 본 횟수: 결과 먼저 2(apIWvoJOeH4, 12-03 9KLYMYN3Dj0 91만), 처음 구도로 끝 8(12-12 7Qd7goQYyhI 37.3만, apIW·7QED·r3Fc, 12-03 -dNw·duVo·9KLY, 12-05 z-vhSrTXSXg 278.8만)
-- 우리: 한 편 관찰이라 규칙으로 올리지 않는다(daily-learn 2번)
+- 본 횟수: 결과 먼저 3(12-13 eLAn3sdwhws 50.1만 그네 사고 먼저 → 되감기, apIWvoJOeH4, 12-03 9KLYMYN3Dj0 91만), 처음 구도로 끝 8(12-12 7Qd7goQYyhI 37.3만, apIW·7QED·r3Fc, 12-03 -dNw·duVo·9KLY, 12-05 z-vhSrTXSXg 278.8만)
+- 우리: 결과 먼저는 12/02·03·13 3일 관찰이라 our-format.md '3일 연속 확인된 틀'로 올렸다. 기획안 2026-12-13-idol-illit-zombie-kiss-escape에 시험
 
 ## 나쁜 일·이별 → 따뜻한 결말 (매일 학습 12/03)
 - 본 횟수: 7 (12-06 STqfls56f8g 182.6만 경찰에 끌려감 → 갤러리 선물 / 12-05 QwepCa6rtRU 505만·v35GWKHk1ro 39.6만 / 12-04 7e8UWnhVOKs 111만·k4uIPBH7eDg 104.5만 / 12-03 gSv9uzdAH-Q 하루 204만 누적 1.69억, PfFIPDvhRTc 3,676만 적이 한편이 됨)
@@ -56,7 +56,7 @@
 - 우리: 포맷 I 드라마 한 신에 시험(추천안, `episodes/dr-en-1988-dad-bag.json`). 12/03~05 3일 연속이라 our-format.md '3일 연속 확인된 틀'로 올렸다
 
 ## 고정 문구 하나로 끝까지 (매일 학습 12/02~04)
-- 본 횟수: 23 (12-12 iPxxn86eLq8 68.1만 "Aura Impossible" / 12-11 ak6tJ2r-Fqw 39.3만 "OTHER MEMBERS:"·MK1Ru5WPUJU 60.3만 "Goats are like, What just happened?"·jBrPpdunpu4 130.4만·0Mz-gauJEy8 61.8만 "Aura Impossible" / 12-10 14yZiRGuN3I 42.3만 "the kind of k-pop idols…"·iYms87nxASY 121.6만 "She Thought It Was The End"·Y6HZywCAgsc 117.6만 "Aura Impossible"·4wj5FmB3ElU 179.8만 "POLICE V/S CHOR" / 12-09 4MeSFdZW6ac 609.9만 "KINDNESS"·t_QLdIHRW0g 47.6만 "Hello dear" / 12-06 vpEVLAAfdBg 738.9만·H2V1Ytswce8 211.5만 "Bro really just fired 3 people"·2gjJV3tmO18 77.6만 / 12-05 pgKkPzz3a8k 198만·Sl5MzQ5XPAE 28.2만·v35GWKHk1ro 39.6만 / 12-04 ECwAhmpguh4 259.8만·M1fL0s-Oc3g 93.4만·m3tXxtov5tc 37.3만 / 12-02 mVZIqT6nka0 232만, 12-03 I2N3LF0iN0k 96만 "WAIT FOR IT..", PfFIPDvhRTc 3,676만)
+- 본 횟수: 25 (12-13 A8OIBybcGbA 384.9만 제목 2줄·f4vRHuZRNkc 38.7만 이모지 3개 / 12-12 iPxxn86eLq8 68.1만 "Aura Impossible" / 12-11 ak6tJ2r-Fqw 39.3만 "OTHER MEMBERS:"·MK1Ru5WPUJU 60.3만 "Goats are like, What just happened?"·jBrPpdunpu4 130.4만·0Mz-gauJEy8 61.8만 "Aura Impossible" / 12-10 14yZiRGuN3I 42.3만 "the kind of k-pop idols…"·iYms87nxASY 121.6만 "She Thought It Was The End"·Y6HZywCAgsc 117.6만 "Aura Impossible"·4wj5FmB3ElU 179.8만 "POLICE V/S CHOR" / 12-09 4MeSFdZW6ac 609.9만 "KINDNESS"·t_QLdIHRW0g 47.6만 "Hello dear" / 12-06 vpEVLAAfdBg 738.9만·H2V1Ytswce8 211.5만 "Bro really just fired 3 people"·2gjJV3tmO18 77.6만 / 12-05 pgKkPzz3a8k 198만·Sl5MzQ5XPAE 28.2만·v35GWKHk1ro 39.6만 / 12-04 ECwAhmpguh4 259.8만·M1fL0s-Oc3g 93.4만·m3tXxtov5tc 37.3만 / 12-02 mVZIqT6nka0 232만, 12-03 I2N3LF0iN0k 96만 "WAIT FOR IT..", PfFIPDvhRTc 3,676만)
 - 우리: 3일 관찰이라 our-format.md '3일 연속 확인된 틀'로 올렸다
 
 ## 단계 번호로 점점 세게 "1.0 → 2.0 → 3.0" (매일 학습 12/05)
@@ -74,8 +74,8 @@
 - 본 횟수: 1 (Jd4RWwcGNgI 431.9만 "Expected One Baby Not EIGHT" → "EIGHT BABIES??" → "TOTAL SYSTEM OVERLOAD!")
 - 우리: 하루 관찰이라 규칙으로 올리지 않는다
 
-## 끝 해골 이모지 💀 (aura) (매일 학습 12/04·06·10)
-- 본 횟수: 8 (12-11 jBrPpdunpu4 130.4만·0Mz-gauJEy8 61.8만 퓨마 끝 해골 / 12-10 Y6HZywCAgsc 117.6만 "crazy Crocodile aura movement 💀"·4wj5FmB3ElU 179.8만 "CHOR 💀" / 12-06 vpEVLAAfdBg 738.9만·5rpULcOZoUo 260.8만 / 12-04 mt0JopzTwNk 43.3만·m3tXxtov5tc 37.3만)
+## 끝 해골 이모지 💀 (aura) (매일 학습 12/04·06·10·11·13)
+- 본 횟수: 10 (12-13 mQLhsvs3UpA 28.5만·_XdCUOxGkqQ 26.2만 흑백 + 해골 / 12-11 jBrPpdunpu4 130.4만·0Mz-gauJEy8 61.8만 퓨마 끝 해골 / 12-10 Y6HZywCAgsc 117.6만 "crazy Crocodile aura movement 💀"·4wj5FmB3ElU 179.8만 "CHOR 💀" / 12-06 vpEVLAAfdBg 738.9만·5rpULcOZoUo 260.8만 / 12-04 mt0JopzTwNk 43.3만·m3tXxtov5tc 37.3만)
 - 고정: 멋진 장면 끝에 해골 이모지나 해골 반지로 '너무 멋져서 죽었다'를 표시
 - 우리: 12/10로 3일째라 our-format.md '3일 연속 확인된 틀'에 올렸다. 멋지거나 어이없는 한 방 뒤 자막 끝에만 하나 붙인다
 
@@ -138,6 +138,34 @@
 - 고정: 익숙한 것의 성질 하나만 바꾸고 튀기기·자르기·먹기로 확인
 - 바뀌는 것: 확인하는 방법
 - 우리: AI 소재라 따라 하지 않는다
+
+## 터지는 순간을 같은 대신 컷으로 바꾸기 (매일 학습 12/13)
+- 본 횟수: 1 (muaFx1hKg_o 하루 133.9만, Rank Raptor "Ranking Funniest Chicken Scream")
+- 고정: 다치기 직전에 끊고 나무 꼭대기 닭 실루엣 컷을 넣음, 매번 같은 컷
+- 바뀌는 것: 사고 장면, 뒤로 갈수록 닭 컷이 길어짐(끝 약 3초)
+- 우리: 다치는 장면을 안 보여 줘도 되는 방법이다. 하루 관찰
+
+## 순위 이름을 Level로 채우기 (매일 학습 12/13)
+- 본 횟수: 2 (247lPiqvtRA 하루 147.1만, muaFx1hKg_o 하루 133.9만, 둘 다 Rank Raptor)
+- 고정: 6→1 순위, 번호 옆 이름이 Level 1, 2, 3으로 하나씩 채워짐
+- 바뀌는 것: 주제
+- 우리: 같은 채널 두 편, 하루 관찰이라 규칙으로 올리지 않는다
+
+## 첫 장면 빨간 화살표로 볼 곳 짚기 (매일 학습 12/13)
+- 본 횟수: 2 (A8OIBybcGbA 하루 384.9만 미끄러지는 사람, iQBw_Z4YcVo 하루 54.7만 공)
+- 고정: 0초부터 빨간 화살표 하나가 사건이 날 자리를 짚음
+- 바뀌는 것: 짚는 대상
+- 우리: 사람이 많아 어디를 볼지 모르는 첫 장면에 시험한다. 하루 관찰
+
+## 한 낱말씩 갈아 끼우는 자막 (매일 학습 12/13)
+- 본 횟수: 3 (eLAn3sdwhws 50.1만 분홍, qF5EZksXKII 93.0만 인도네시아어, iQBw_Z4YcVo 54.7만 스페인어)
+- 고정: 화면에 낱말 하나만, 말 속도에 맞춰 바뀜
+- 우리: 하루 관찰이라 규칙으로 올리지 않는다
+
+## 장난친 사람이 거꾸로 당함 (매일 학습 12/13)
+- 본 횟수: 1 (mQLhsvs3UpA 하루 28.5만, 웬즈데이 시즌2)
+- 고정: 위 띠가 처음 약 5초에 "장난쳤지만 벌을 받았다"를 약속 → 끝에 벌
+- 우리: 드라마 한 신의 제목 약속으로 시험한다. 하루 관찰
 
 ## 나라별 육아·아빠 방식 — 투박한데 결국 다정 (12/11 사용자 "이런주제도좋네")
 - 본 횟수: 1 (유머더쿠 s6nbAZZh9aE 2,877만·좋아요 26만, 러시아 블랙박스: 길에서 아이를 본 운전자가 차를 세우고 엄마에게 데려다줌)

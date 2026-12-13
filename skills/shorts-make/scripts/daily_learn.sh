@@ -15,6 +15,14 @@ touch "$LOCK"; trap 'rm -f "$LOCK"' EXIT
 /opt/homebrew/bin/python3 "$SK/scripts/daily_trend.py" --date "$DATE" || exit 1
 # 틱톡 채널별 인기 후보(모델 없음). 실패해도 유튜브 학습은 계속 돈다.
 /opt/homebrew/bin/python3 "$SK/scripts/tiktok_daily.py" --date "$DATE" || echo "[$DATE] tiktok_daily 실패, 계속"
+# 12/13: 10편 중 9편이 유튜브 로그인 요구로 실패했고 시간을 두고 다시 받으니 됐다 → 틱톡 수집 뒤 빠진 편만 다시 받는다
+if grep -q '"error"' "$REPO/trend/$DATE/index.json"; then
+  for w in 0 600; do
+    sleep "$w"
+    /opt/homebrew/bin/python3 "$SK/scripts/daily_trend.py" --date "$DATE" --refetch || echo "[$DATE] 다시 받기 실패, 계속"
+    grep -q '"error"' "$REPO/trend/$DATE/index.json" || break
+  done
+fi
 # 사용자가 폰에서 고르게 올리고(push), 어제까지 고른 결과를 받는다(pull). 실패해도 계속.
 /opt/homebrew/bin/python3 "$REPO/scripts/tiktok_picker_push.py" "$DATE" || echo "[$DATE] tiktok_picker_push 실패, 계속"
 /opt/homebrew/bin/python3 "$REPO/scripts/tiktok_picker_pull.py" || echo "[$DATE] tiktok_picker_pull 실패, 계속"

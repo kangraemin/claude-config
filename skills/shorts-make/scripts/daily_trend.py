@@ -144,10 +144,11 @@ def main():
             for e in sorted(pool.values(), key=lambda e: e['_rank']):
                 by_tag.setdefault(e['tag'], []).append(e)
             cands, i = [], 0
-            while len(cands) < quota * 8 and any(len(v) > i for v in by_tag.values()):
+            # 12/13: quota*8이면 상세가 112건이라 90건쯤에서 유튜브가 막아 맨 뒤 meme·prank와 영상 받기가 전부 실패했다 → 절반으로
+            while len(cands) < quota * 4 and any(len(v) > i for v in by_tag.values()):
                 cands += [v[i] for v in by_tag.values() if len(v) > i]
                 i += 1
-            cands = cands[:quota * 8]
+            cands = cands[:quota * 4]
 
         def detail(e):
             r = sh(YT + ['-J', f"https://www.youtube.com/shorts/{e['id']}"], timeout=120)
@@ -173,6 +174,8 @@ def main():
                          'views_per_day': round((j.get('view_count') or 0) / age),
                          'description': (j.get('description') or '')[:600],
                          'url': f"https://youtube.com/shorts/{j['id']}"})
+        # 12/13 meme·prank가 0편인데 이유가 안 남았다 → 장르마다 어디서 빠졌는지 남긴다
+        print(f'{g}: 목록 {len(pool)}, 상세 시도 {len(cands)}, 상세 실패 {sum(1 for j in details if not j)}, 장르 맞음 {len(full)}')
         full.sort(key=lambda x: -x['views_per_day'])
         picked += full[:quota]
         taken |= {x['id'] for x in full[:quota]}
