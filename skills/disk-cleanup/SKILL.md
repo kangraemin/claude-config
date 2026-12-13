@@ -30,3 +30,6 @@ bash ~/.claude/skills/disk-cleanup/scripts/cleanup.sh --apply  # 실제로 지�
 ## 더 필요하면
 - 위로 모자라면 `du -sh ~/* ~/.[a-zA-Z]* | sort -hr | head`로 큰 곳을 찾고, 다시 만들 수 있는지 확인한 것만 지운다.
 - 손댄 worktree(`git status`가 지저분한 것)는 지우지 않고 목록만 보고한다.
+- 스크립트(3일 기준)가 0.3GB만 지우면 더 짧은 기준으로 지운다(12/13 약 17GB 확보): `/private/tmp/claude-502/s/<세션>/` 중 24~48시간 안 바뀐 폴더 약 16GB, `~/.cache/plan-clips`(고르기 사이트 영상 캐시) 1~2일 지난 파일 약 2GB, `~/.cache/shorts-gate`(gate.py 장면·판정 캐시) 12시간 지난 파일 약 2GB. 모두 다시 받거나 다시 만들어진다.
+- `uv cache prune`은 상주하는 claude-library MCP uvx 프로세스가 잠금을 쥐어 늘 '사용 중'으로 막힌다. `--force`는 다른 세션 도구를 깰 수 있어 쓰지 않는다.
+- 쇼츠 `make_watch.py`의 `MIN_FREE`는 20GiB(21.47e9바이트)라 df가 '20Gi'로 보여도 모자랄 수 있다. 21GB 이상 확보한다.
