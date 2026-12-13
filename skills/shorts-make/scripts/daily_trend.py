@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """매일 조회수 잘 나온 쇼츠 10개를 모은다(모델 호출 없음).
 
-쓰는 법: python3 daily_trend.py [--date 2026-12-01] [--n 14]\n      python3 daily_trend.py --date 2026-12-12 --refetch   (장면판이 빠진 편만 다시 받기)\n장르: kp·dr·an·fmt + meme(유행 밈, 그날 틱톡 상위 해시태그 포함)·prank(몰카·整蛊·恶作剧)
+쓰는 법: python3 daily_trend.py [--date 2026-12-01] [--n 14]\n      python3 daily_trend.py --date 2026-12-12 --refetch   (장면판이 빠진 편만 다시 받기)\n장르: fam(한국 가족·아기·부부, trend/watch_channels.json 재업로드 채널 인기순)·kp·dr·an·fmt + meme(유행 밈, 그날 틱톡 상위 해시태그 포함)·prank(몰카·整蛊·恶作剧)
 결과: <쇼츠 레포>/trend/<날짜>/
+  watch.md               지켜보는 채널마다 아직 안 본 인기 쇼츠 10개(기획 소재 찾기용)
   index.json, index.md   편마다 제목·채널·조회수·하루 조회수·길이·해시태그·설명
   <id>.mp4               480p 영상(커밋 안 함)
   <id>_sheet.jpg         0.5초 간격 장면 모음(Read로 본다)
@@ -12,14 +13,19 @@
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import sys
 import time
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 REPO = '/Users/ram/programming/vibecoding/쇼츠'
 # 장르별 해시태그와 하루 몫. fmt = 장르와 상관없이 퍼지는 포맷(순위·반응·비교)을 배우는 칸
 GENRES = {
+    # 12/13 사용자 "이런영상우리는왜못찾지"(Vm5Jz30ibOk·xat6fsQjrls·EmrUi3q53Cs): 육아·부부 태그도 채널 보기도 없어 한 번도 안 들어왔다.
+    # 몇 달 걸려 크는 영상이라 하루 조회수가 아니라 총 조회수로 줄 세우고, 지켜보는 채널은 인기순 목록에서 뽑는다
+    'fam': (['육아일상', '귀여운아기', '신혼부부', '가족일상'], 3),
     'kp': (['kpop', 'kpopidol', 'kpopfunny', 'idol'], 3),
     'dr': (['kdrama', 'kdramaedit', 'kdramascenes'], 2),
     'an': (['cuteanimals', 'funnyanimals', 'animals', 'animalrescue', 'wholesome'], 3),  # 웃김만 말고 감동도(사용자 12/02)
@@ -51,9 +57,84 @@ def fits(g, j):
         return hangul or any(k in text for k in ('kpop', 'k-pop', 'idol', 'bts', 'blackpink', 'aespa', 'twice', 'stray kids', 'newjeans', 'ive ', 'seventeen'))
     if g == 'dr':
         return hangul or any(k in text for k in ('kdrama', 'k-drama', 'korean drama', 'netflix korea', 'tvn', 'jtbc'))
+    if g == 'fam':
+        return hangul
     title = j.get('title') or ''
     letters = [ch for ch in title if ch.isalpha()]
     return bool(letters) and sum(ch.isascii() or '\uac00' <= ch <= '\ud7a3' for ch in letters) / len(letters) > 0.8
+
+
+WATCH = f'{REPO}/trend/watch_channels.json'   # [{id, name, why}] 한국 가족·아기·부부 재업로드 채널. 태그에서 100만 넘는 새 채널을 찾으면 스스로 늘어난다
+WATCH_PER_DAY, FAM_TAGS, WATCH_MAX = 5, 3, 40
+UA = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+      'Accept-Language': 'en-US,en;q=0.9', 'Cookie': 'SOCS=CAI'}
+
+
+def walk(o, k):
+    if isinstance(o, dict):
+        for a, b in o.items():
+            if a == k:
+                yield b
+            else:
+                yield from walk(b, k)
+    elif isinstance(o, list):
+        for b in o:
+            yield from walk(b, k)
+
+
+def popular(cid):
+    """채널 쇼츠를 인기순으로 최대 48개 [(id, 제목)]. 채널 쇼츠 탭의 Popular 버튼이 부르는 주소를 그대로 부른다(요청 2건, 조회수 숫자는 안 온다)."""
+    def get(u, data=None):
+        h = {**UA, 'Content-Type': 'application/json'} if data else UA
+        return urllib.request.urlopen(urllib.request.Request(u, data=data, headers=h), timeout=30).read().decode('utf-8', 'replace')
+    h = get(f'https://www.youtube.com/channel/{cid}/shorts?hl=en&gl=US')
+    d = json.loads(re.search(r'var ytInitialData = (\{.*?\});</script>', h, re.S).group(1))
+    tok = next(next(walk(c, 'token')) for c in walk(d, 'chipViewModel') if c.get('text') == 'Popular')
+    ver = re.search(r'"INNERTUBE_CLIENT_VERSION":"([^"]+)"', h).group(1)
+    body = {'context': {'client': {'clientName': 'WEB', 'clientVersion': ver, 'hl': 'en', 'gl': 'US'}}, 'continuation': tok}
+    j = json.loads(get('https://www.youtube.com/youtubei/v1/browse?prettyPrint=false', json.dumps(body).encode()))
+    return [(next(walk(s, 'videoId'), None), s.get('overlayMetadata', {}).get('primaryText', {}).get('content') or '')
+            for s in walk(j, 'shortsLockupViewModel')]
+
+
+def watch_list():
+    return json.load(open(WATCH)) if os.path.exists(WATCH) else []
+
+
+def watch_cands(date, out, seen):
+    """오늘 볼 채널(날마다 돌아가며 WATCH_PER_DAY곳)에서 아직 안 본 인기 1위씩. 나머지 인기 10개는 watch.md에 남긴다."""
+    ws = watch_list()
+    if not ws:
+        return []
+    r = dt.date.fromisoformat(date).toordinal() * WATCH_PER_DAY % len(ws)
+    cands, md = [], [f'# {date} 지켜보는 채널 인기 쇼츠', '- 재업로드 채널이라 원본 제작자를 찾아 쓴다.', '']
+    for w in (ws[r:] + ws[:r])[:WATCH_PER_DAY]:
+        try:
+            vs = [(i, t) for i, t in popular(w['id']) if i and i not in seen]
+        except Exception as e:  # noqa: BLE001
+            print(f"watch {w['name']} 실패: {type(e).__name__} {e}")
+            continue
+        print(f"watch {w['name']}: 안 본 인기 {len(vs)}편")
+        cands += [{'id': i, 'title': t, 'tag': f"watch:{w['name']}"} for i, t in vs[:1]]
+        md += [f"## {w['name']}"] + [f'- https://youtube.com/shorts/{i} {t}' for i, t in vs[:10]] + ['']
+    open(f'{out}/watch.md', 'w').write('\n'.join(md))
+    return cands
+
+
+def watch_grow(full):
+    """태그에서 찾은 100만 넘는 한국어 영상의 채널을 지켜보는 목록에 더한다."""
+    ws = watch_list()
+    have = {w['id'] for w in ws}
+    for x in full:
+        cid = (x.get('channel_url') or '').rsplit('/', 1)[-1]
+        ko = any('\uac00' <= ch <= '\ud7a3' for ch in x.get('title') or '')
+        if ko and cid.startswith('UC') and cid not in have and (x['views'] or 0) >= 1_000_000 and len(ws) < WATCH_MAX:
+            ws.append({'id': cid, 'name': x['channel'], 'why': f"{x['url']} {x['views']:,}회 #{x['tag']}"})
+            have.add(cid)
+            print('지켜보는 채널 추가:', x['channel'])
+    json.dump(ws, open(WATCH, 'w'), ensure_ascii=False, indent=1)
+
+
 YT = ['yt-dlp', '--no-update', '--no-warnings']
 
 
@@ -144,11 +225,14 @@ def main():
             for e in sorted(pool.values(), key=lambda e: e['_rank']):
                 by_tag.setdefault(e['tag'], []).append(e)
             cands, i = [], 0
+            # 12/13: fam 상세 8건이 늘어 몫의 4배 → 3배로 줄였다(합계 50건)
             # 12/13: quota*8이면 상세가 112건이라 90건쯤에서 유튜브가 막아 맨 뒤 meme·prank와 영상 받기가 전부 실패했다 → 절반으로
-            while len(cands) < quota * 4 and any(len(v) > i for v in by_tag.values()):
+            while len(cands) < quota * 3 and any(len(v) > i for v in by_tag.values()):
                 cands += [v[i] for v in by_tag.values() if len(v) > i]
                 i += 1
-            cands = cands[:quota * 4]
+            cands = cands[:quota * 3]
+        if g == 'fam':
+            cands = watch_cands(date, out, seen | taken) + cands[:FAM_TAGS]
 
         def detail(e):
             r = sh(YT + ['-J', f"https://www.youtube.com/shorts/{e['id']}"], timeout=120)
@@ -176,7 +260,9 @@ def main():
                          'url': f"https://youtube.com/shorts/{j['id']}"})
         # 12/13 meme·prank가 0편인데 이유가 안 남았다 → 장르마다 어디서 빠졌는지 남긴다
         print(f'{g}: 목록 {len(pool)}, 상세 시도 {len(cands)}, 상세 실패 {sum(1 for j in details if not j)}, 장르 맞음 {len(full)}')
-        full.sort(key=lambda x: -x['views_per_day'])
+        if g == 'fam':
+            watch_grow(full)
+        full.sort(key=lambda x: -((x['views'] or 0) if g == 'fam' else x['views_per_day']))
         picked += full[:quota]
         taken |= {x['id'] for x in full[:quota]}
     picked = picked[:n_total]

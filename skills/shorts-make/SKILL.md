@@ -70,6 +70,7 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
 - 후보를 웃긴 것으로만 거르지 않는다. 같은 채널 튄 영상들의 이유를 세어 보고 많이 터진 이유 쪽으로 주제를 고른다.
 - **유행 밈 모음 찾기**(사용자 12/11 "이런 소재는 왜 우리는 못찾지" hYIJFP60Y10 월드컵 명단 밈 408만, "이런것도왜못찾지" B7Zy5fF0pOE 담배 몰카): 여러 계정이 같은 소리·태그로 찍은 밈은 모음·순위 소재다.
   - `tiktok_find.py trend <슬러그...>`가 계정 2개 이상 같은 소리·해시태그 묶음을 뽑는다. `trend --hot KR US JP`는 오늘 뜨는 해시태그다.
+  - 한국 가족·아기·부부 쇼츠(사용자 12/13 "이런영상우리는왜못찾지" xat6fsQjrls 2,460만)는 `daily_trend.py` fam 장르가 찾는다. 쇼츠 레포 `trend/watch_channels.json`의 재업로드 채널을 인기순으로 보고 `trend/<날짜>/watch.md`에 채널별 10개를 남긴다. 사용자가 이런 채널을 새로 보내면 그 파일에 더한다.
   - `daily_trend.py`에 meme 장르(그날 뜨는 소리·태그)와 prank 장르(prank·整蛊·恶作剧·몰카)가 있다.
   - 틱톡 계정 영상 목록은 `yt-dlp --flat-playlist https://www.tiktok.com/@계정`으로 열린다(12/11, 계정 하나는 'secondary user ID' 오류).
   - 중국 몰카 원본은 바이두가 보안문자라 소구 영상(v.sogou.com) 검색 → link 값 base32 풀기 → QQ 공유 페이지 <video> 주소 curl로 받는다(12/11 B7Zy 원본 qq 1480946079972093358, ref_locate 0.95).
@@ -485,7 +486,7 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 
 ## 매일 학습
 매일 09:30 `daily_learn.sh`(launchd `com.ram.shorts-daily-learn`)가 돈다. 직접 돌릴 때도 같은 절차다.
-- 수집: `daily_trend.py` → `trend/<날짜>/`에 장르별(kp 3, dr 2, an 3, 포맷 2) 하루 조회수 상위 10편과 장면 모음.
+- 수집: `daily_trend.py` → `trend/<날짜>/`에 장르별(fam 3, kp 3, dr 2, an 3, 포맷 2, meme 2, prank 2) 상위 17편과 장면 모음.
 - 틱톡(12/08): `tiktok_daily.py`가 채널 10곳(웃음배달·놀람민국·Viral in Asia·Tiny Wild Ones·Idol Unscripted·일본·요즘 뭐봄·오늘의 동물·きょうのどうぶつ·Hola Perrito!)별 틱톡 인기 후보를 `trend/<날짜>/tiktok/index.md`에 모은다(모델 없음, 다운로드 허용만 clips/catalog.csv에 남김). 읽는 법은 daily-learn.md 1-2.
 - Hola Perrito!(12/12): 스페인어(중남미) 동물 채널 @HolaPerrito-o3y, 큐 handle holaperrito-o3y, 기획안 채널 키 animales, 편 이름 앞머리 hp<번호>-<이름>·animales-<이름>, 편 JSON lang es.
 - 이 채널만 다른 구글 계정(Profile 19)이다.

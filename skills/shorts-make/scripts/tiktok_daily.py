@@ -24,6 +24,7 @@ CHANNELS = {
         'korea', 'seoul', 'korean-food', 'korean-culture', 'living-in-korea', 'korean-street-food', '韓国', '韩国']),
     'viralinasia': ('Viral in Asia (한·일·중 바이럴)', 'viral', ['viral-korea', 'viral-japan', 'viral-china', 'asian-viral', 'japan-funny', 'china-funny',
         '日本-バズってる', 'バズり', '日本-面白い', '中国-爆火', '抖音-爆款', '热门', '韩国-화제', '한국-화제', '화제의-영상',
+        '아기',  # 12/13 육아·육아일상·부부·신혼부부·아빠와-딸도 열어 봤지만 100만 넘는 영상이 0개라 뺐다(한국 가족 영상은 daily_trend fam이 맡는다)
         'china', 'chinese-funny', 'japan', 'asia', 'thailand-funny', 'chinese-tiktok', '中国', '抖音']),
     'tinywild': ('Tiny Wild Ones (동물)', 'animal', ['cute-animals', 'funny-animals', 'animal-rescue', 'baby-animals', 'wild-animals', 'cat-funny', 'dog-funny',
         '猫-面白い', '犬-面白い', '動物-かわいい', '猫', '萌宠', '动物-搞笑', '猫咪', '고양이-웃긴', '강아지', '동물-귀여운']),

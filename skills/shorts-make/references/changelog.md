@@ -1,5 +1,13 @@
 # 스킬 변경 기록
 
+## 2026-12-13 한국 가족·아기·부부 쇼츠 찾기
+- 근거: 사용자 "이런영상우리는왜못찾지"(Vm5Jz30ibOk 468만, xat6fsQjrls 2,460만, EmrUi3q53Cs 1,996만). 세 채널·영상이 catalog·scanned·moments·trend에 0건이었다.
+- daily_trend.py: fam 장르(몫 3)를 더했다. 지켜보는 채널(쇼츠 레포 trend/watch_channels.json)을 인기순으로 읽고 총 조회수로 줄 세운다. 다른 장르는 하루 조회수라 4~8개월 된 영상이 밀렸다.
+- daily_trend.py: 태그에서 100만 넘는 한국어 영상을 찾으면 그 채널을 목록에 더한다(최대 40곳, 하루 5곳씩 돌아가며 봄).
+- daily_trend.py: 상세 조회 합계가 안 늘게 다른 장르 후보를 몫의 4배에서 3배로 줄였다.
+- fam만 임시 폴더로 돌린 시험: 3편 다 받아졌고 xat6fsQjrls가 뽑혔다. 전체 장르 수집은 아직 안 돌려 봤다.
+- tiktok_daily.py: 한국어 가족 낱말 9개를 열어 보니 2개는 없는 주제였고 100만 넘는 카드는 '아기' 1개뿐이라 '아기'만 넣었다.
+
 ## 2026-12-13 매일 학습
 - 근거: 쇼츠 레포 `trend/2026-12-13/learned.md`(https://youtube.com/shorts/A8OIBybcGbA , https://youtube.com/shorts/muaFx1hKg_o , https://youtube.com/shorts/eLAn3sdwhws 등 10편).
 - format-bank: 기존 틀 5개 횟수를 늘렸다(반복+어긋남 36, 반응 얼굴 25, 고정 문구 25, 끝 해골 10, 결과 먼저 3).
