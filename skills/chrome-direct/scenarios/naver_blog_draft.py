@@ -85,17 +85,27 @@ def inline(s):
     h = esc(s)
     h = re.sub(r"\{(#[0-9a-fA-F]{6})(?:,(#[0-9a-fA-F]{6}))?:(.+?)\}",
                lambda m: f'<span style="color:{m.group(1)}' + (f';background-color:{m.group(2)}' if m.group(2) else "") + f'">{m.group(3)}</span>', h)
+    h = re.sub(r"__(.+?)__", r"<u>\1</u>", h)
     return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", h)
 
 
 def plain(s):
-    return re.sub(r"\{#[0-9a-fA-F]{6}(?:,#[0-9a-fA-F]{6})?:(.+?)\}", r"\1", s).replace("**", "")
+    s = re.sub(r"(?m)^\[크기\d+\] ?", "", s)
+    return re.sub(r"\{#[0-9a-fA-F]{6}(?:,#[0-9a-fA-F]{6})?:(.+?)\}", r"\1", s).replace("**", "").replace("__", "")
 
 
 def text_html(t, align):
     ps = []
     for ln in t.split("\n"):
-        ps.append(f'<p style="text-align:{align}">{inline(ln) if ln.strip() else "<br>"}</p>')
+        sz = re.match(r"\[크기(\d+)\] ?", ln)
+        if sz:
+            ln = ln[sz.end():]
+        body = inline(ln) if ln.strip() else "<br>"
+        if ln.strip():
+            # 앞 문단의 글자색·크기가 뒤 문단으로 번지지 않게 줄마다 기본값을 박는다
+            fs = sz.group(1) if sz else (FONT["fs"] or "fs15")[2:]
+            body = f'<span style="color:#000000;background-color:#ffffff;font-size:{fs}px;font-weight:normal">{body}</span>'
+        ps.append(f'<p style="text-align:{align}">{body}</p>')
     return "".join(ps)
 
 
@@ -104,6 +114,8 @@ FONT = {"ff": None, "fs": None}
 
 def pick_font(tid):
     # 붙여 넣기 전에 툴바에서 글꼴·크기를 고르면 붙인 글에 그대로 들어간다(인라인 font-family는 나눔스퀘어·바른고딕만 먹음)
+    # 앞 문단의 굵게·밑줄이 켜진 채 남아 뒤 문단이 전부 굵어지는 것을 막는다
+    js(tid, "for (const k of ['bold','underline','italic']) { const b=document.querySelector('button.se-'+k+'-toolbar-button'); if(b && /se-is-selected|se-is-on|se-is-active/.test(b.className)) b.click(); } return 1")
     for kind, key in (("font-family", FONT["ff"]), ("font-size-code", FONT["fs"])):
         if not key:
             continue
@@ -293,6 +305,16 @@ def main():
         if a.shot:
             js(tid, "window.scrollTo(0,0); return 1")
             out["shot"] = c.shot(tid, a.shot)
+            # 글 전체를 위에서 끝까지 화면 높이만큼 내려가며 찍는다(원문과 한 칸씩 맞대 보려고)
+            # 에디터는 창이 아니라 안쪽 칸이 내려간다. 내려갈 수 있는 가장 긴 칸을 찾아 그 칸을 내린다
+            FIND = ("const E=[...document.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+300 && e.clientHeight>300"
+                    " && /auto|scroll/.test(getComputedStyle(e).overflowY)).sort((x,y)=>y.scrollHeight-x.scrollHeight)[0]"
+                    " || document.scrollingElement;")
+            H = js(tid, FIND + " return [E.scrollHeight, E.clientHeight]")
+            out["scroll"] = H
+            for k in range(min(30, int(H[0] / (H[1] * 0.9)) + 1)):
+                js(tid, FIND + f" E.scrollTop={int(k * H[1] * 0.9)}; return 1"); time.sleep(0.8)
+                c.shot(tid, a.shot.replace(".png", f"_{k:02d}.png"))
         out["editor"] = f"https://blog.naver.com/{bid}?Redirect=Write"
         emit(out, "SAVED" if a.save else "OK", "임시저장까지 (발행 안 함)" if a.save else "에디터 입력까지 (저장·발행 안 함)")
 
