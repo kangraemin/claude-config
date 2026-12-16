@@ -198,7 +198,7 @@ def credit_switch_json_fail(e):
 
 
 def credit_hits(res):
-    return [r for r in res if re.search(r'source\s*[:：]|원본[^:：]{0,6}[:：]|元動画|출처[^:：]{0,6}[:：]', r[0], re.I)]   # "원본 틱톡:moximoments"(cm6)도
+    return [r for r in res if re.search(r'(source|fuente)\s*[:：]|원본[^:：]{0,6}[:：]|元動画|출처[^:：]{0,6}[:：]', r[0], re.I)]   # "원본 틱톡:moximoments"(cm6)도
 
 
 def credit_screen_fail(v, e, name=''):
@@ -216,7 +216,7 @@ def credit_screen_fail(v, e, name=''):
     for i, f in enumerate(fs):
         h = credit_hits(res.get(f, []))
         txt = h[0][0].strip() if h else None
-        if txt and not re.search(r'[@\w]{3,}', re.sub(r'^\W*(元動画|原本|원본|Source)\W*', '', txt, flags=re.I)): txt = None   # 12/10 babyjp: OCR이 출처 줄을 '元動画：'와 계정 이름 두 조각으로 나눠 읽어 같은 출처가 '바뀐' 걸로 잡힘 → 라벨만 읽힌 장은 못 읽은 장으로
+        if txt and not re.search(r'[@\w]{3,}', re.sub(r'^\W*(元動画|原本|원본|Source|Fuente)\W*', '', txt, flags=re.I)): txt = None   # 12/10 babyjp: OCR이 출처 줄을 '元動画：'와 계정 이름 두 조각으로 나눠 읽어 같은 출처가 '바뀐' 걸로 잡힘 → 라벨만 읽힌 장은 못 읽은 장으로
         seq.append((round(i * step + step / 2, 2), txt, h[0][3] if h else None))
     seen = [x for x in seq if x[1]]
     if not seen: return '화면에서 출처 줄(원본:/Source:/元動画)을 못 찾음 — 제목 밑에 원본 채널 이름 한 줄(사용자 12/08)'
@@ -484,10 +484,16 @@ def topic_fail(e, name=''):
 # ---------- 10 놀람민국 첫머리 상황 설명 내레이션 / 5·6·18 웃음배달 따라 만들기 포맷 ----------
 def narr_intro_fail(e, name=''):
     """사용자 12/08 10 nm23 "첨에 나래이션으로 잠깐상황설명하는포맷으로가자": 놀람민국(nm) 편은 첫 구간에 상황 설명 내레이션(0.5초 안 시작)."""
-    if not name.startswith('nm'): return None
     S = segs_of(e)
     if not S: return None
     s0 = S[0]
+    n0 = s0.get('narr')
+    if isinstance(n0, list) and n0:
+        t = str(n0[0].get('text', '') if isinstance(n0[0], dict) else n0[0]).rstrip(' .!~…"\'')
+        # 12/16 69 "샀다 로 끝내지말고 … 당황햌ㅅ다는데 ~": 첫 내레이션이 과거형 '~ㅆ다'로 끝나면 이야기가 닫힌다
+        if len(t) > 1 and t[-1] == '다' and '가' <= t[-2] <= '힣' and (ord(t[-2]) - 0xAC00) % 28 == 20:
+            return f'첫 내레이션이 "{t[-6:]}"로 닫힘 — 뒤가 궁금하게 "~했다는데?"처럼 연다(사용자 12/16 "샀다로 끝내지말고")'
+    if not name.startswith('nm'): return None
     if not s0.get('narr'): return '놀람민국 첫 구간에 상황 설명 내레이션(narr) 없음 — 첫머리에 한 줄로 상황을 말해 준다(사용자 12/08 "첨에 나래이션으로 잠깐상황설명")'
     if float(s0.get('narr_at') or 0) > .5: return f'첫 내레이션이 {s0.get("narr_at")}초에 시작 — 0.5초 안에'
 

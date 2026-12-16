@@ -513,6 +513,8 @@ case('jackass 소재', RQ.topic_fail(dict(title=['Jackass 보는 한국 여자�
 case('보통 소재', RQ.topic_fail(dict(title=['고양이']), 'an-cat'), False)
 case('nm 첫 내레이션 없음(nm22)', RQ.narr_intro_fail(dict(segs=[dict(a=0, b=3)]), 'nm22-x'), True)
 case('nm 첫 내레이션 있음(nm23 고친 판)', RQ.narr_intro_fail(dict(segs=[dict(a=0, b=3, narr='핀란드에선 두 달', narr_at=.08)]), 'nm23-x'), False)
+case('69 첫 내레이션 "샀다!"로 닫힘', RQ.narr_intro_fail(dict(segs=[dict(a=0, b=3, narr=['아빠가 찐빵 1개를 샀다!'], narr_at=.05)]), 'pm-market'), True)
+case('69 고친 판 "당황했다는데?"', RQ.narr_intro_fail(dict(segs=[dict(a=0, b=3, narr=['아빠가 시장에서 당황했다는데?'], narr_at=.05)]), 'pm-market'), False)
 case('실제↔선화 그림 1장(cm5)', RQ.copy_format_fail(dict(renderer='copy_chiangmai.py', segs=[dict(src=1), dict(img='a.png'), dict(src=2), dict(src=3), dict(src=4)])), True)
 case('내레이션 마무리 없음(cm4)', RQ.copy_format_fail(dict(renderer='cm34_build.py', narr=[[0, 2, 'a'], [6, 8, 'b'], [11, 13, 'c']])), True)
 case('내레이션 3줄+마무리', RQ.copy_format_fail(dict(renderer='cm34_build.py', narr=[[0, 2, 'a'], [6, 8, 'b'], [11, 13, 'c']], closing='끝')), False)
