@@ -22,7 +22,10 @@ try:
     time.sleep(12)
     if '/login' not in href(t):
         print('RESULT: ALREADY'); sys.exit(0)
-    _t, win = c.ref(t); c.jxa(f"{win}.index = 1; C.activate()"); time.sleep(0.5)
+    # 창만 올리면 다른 세션이 보던 탭이 앞에 남아 클릭이 그 탭에 들어간다(2026-12-16) → 내 탭을 활성 탭으로.
+    tref, win = c.ref(t); c.jxa(f"const W = {win}, id = {tref}.id(); W.activeTabIndex = W.tabs.id().indexOf(id) + 1; W.index = 1; C.activate()"); time.sleep(0.5)
+    # 앱 충돌 알림창이 떠 있으면 패스키 시트의 '계속'이 안 눌린다(2026-12-16)
+    subprocess.run(['killall', 'UserNotificationCenter'], capture_output=True); time.sleep(1)
     x1, y1, x2, y2 = c.window_bounds(); W, H = x2 - x1, y2 - y1
     for _ in range(2):
         subprocess.run([*c.CLI, f"c:{x1 + int(W * 0.2)},{y1 + int(H * 0.5)}"]); time.sleep(1)
