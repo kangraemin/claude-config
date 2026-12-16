@@ -26,6 +26,10 @@ GENRES = {
     # 12/13 사용자 "이런영상우리는왜못찾지"(Vm5Jz30ibOk·xat6fsQjrls·EmrUi3q53Cs): 육아·부부 태그도 채널 보기도 없어 한 번도 안 들어왔다.
     # 몇 달 걸려 크는 영상이라 하루 조회수가 아니라 총 조회수로 줄 세우고, 지켜보는 채널은 인기순 목록에서 뽑는다
     'fam': (['육아일상', '귀여운아기', '신혼부부', '가족일상'], 3),
+    # 12/16 사용자 "저런걸 왜 못찾았는지": 참고 7편 중 동물 5편이 한국 재업로드 채널(#강아지 #동물쇼츠)인데 an은 영어 태그만 봐서 한 번도 안 들어왔다.
+    # 학교·군대 같은 한국 일상 예능(예고 노래 393만, 훈련병 176만)도 받을 장르가 없었다. fam처럼 총 조회수로 줄 세우고 100만 넘는 채널은 지켜보는 목록에 더한다
+    'ank': (['강아지', '고양이', '동물쇼츠', '댕댕이', '냥이'], 3),
+    'krl': (['학교', '예고', '군대', '훈련소'], 2),
     'kp': (['kpop', 'kpopidol', 'kpopfunny', 'idol'], 3),
     'dr': (['kdrama', 'kdramaedit', 'kdramascenes'], 2),
     'an': (['cuteanimals', 'funnyanimals', 'animals', 'animalrescue', 'wholesome'], 3),  # 웃김만 말고 감동도(사용자 12/02)
@@ -36,6 +40,8 @@ GENRES = {
     # 12/11 사용자 "B7Zy5fF0pOE 이런것도왜못찾지": 중국 길거리 장난(담배 자르고 상자 빼기). 중국어 제목도 받는다
     'prank': (['prank', '整蛊', '恶作剧', '몰카'], 2),
 }
+
+KO_GENRES = {'fam', 'ank', 'krl'}  # 한국 재업로드 채널 장르: 한글 제목만, 총 조회수 순, 채널 자동 추가
 
 
 def hot_tags():
@@ -57,7 +63,7 @@ def fits(g, j):
         return hangul or any(k in text for k in ('kpop', 'k-pop', 'idol', 'bts', 'blackpink', 'aespa', 'twice', 'stray kids', 'newjeans', 'ive ', 'seventeen'))
     if g == 'dr':
         return hangul or any(k in text for k in ('kdrama', 'k-drama', 'korean drama', 'netflix korea', 'tvn', 'jtbc'))
-    if g == 'fam':
+    if g in KO_GENRES:
         return hangul
     title = j.get('title') or ''
     letters = [ch for ch in title if ch.isalpha()]
@@ -65,7 +71,7 @@ def fits(g, j):
 
 
 WATCH = f'{REPO}/trend/watch_channels.json'   # [{id, name, why}] 한국 가족·아기·부부 재업로드 채널. 태그에서 100만 넘는 새 채널을 찾으면 스스로 늘어난다
-WATCH_PER_DAY, FAM_TAGS, WATCH_MAX = 5, 3, 40
+WATCH_PER_DAY, FAM_TAGS, WATCH_MAX = 5, 3, 60
 UA = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
       'Accept-Language': 'en-US,en;q=0.9', 'Cookie': 'SOCS=CAI'}
 
@@ -260,9 +266,9 @@ def main():
                          'url': f"https://youtube.com/shorts/{j['id']}"})
         # 12/13 meme·prank가 0편인데 이유가 안 남았다 → 장르마다 어디서 빠졌는지 남긴다
         print(f'{g}: 목록 {len(pool)}, 상세 시도 {len(cands)}, 상세 실패 {sum(1 for j in details if not j)}, 장르 맞음 {len(full)}')
-        if g == 'fam':
+        if g in KO_GENRES:
             watch_grow(full)
-        full.sort(key=lambda x: -((x['views'] or 0) if g == 'fam' else x['views_per_day']))
+        full.sort(key=lambda x: -((x['views'] or 0) if g in KO_GENRES else x['views_per_day']))
         picked += full[:quota]
         taken |= {x['id'] for x in full[:quota]}
     picked = picked[:n_total]
