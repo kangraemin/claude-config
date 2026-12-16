@@ -40,6 +40,7 @@ Output: one JSON object, then a last line `RESULT: <STATUS> ...`. Exit codes: 0 
 | `yt_live_enable.py send --handle H --id UC... --phone 010-…` → `code <6자리> --id UC...` | 유튜브 브랜드 채널 라이브 켜기: 전화 인증 문자 보내기 → 코드 넣기 → 스튜디오 라이브 '요청'(최대 24시간 대기). 사람에게는 문자 코드만 받는다. 번호 1개당 1년 계정 2개 | Write | yes (12/09 @aiplaysgtalive) |
 | `snap_signup.py --profile "Profile N" --first F --last L --user U --pw-env ENV [--submit]` | 스냅챗 새 계정 가입 1단계(이름·생일·아이디·비번, 월은 focus+숫자 키입력). 2·3단계(구글 인증·패스키 건너뛰기)는 설명대로 | Write | partial (12/01 idolunscripted 생성) |
 | `figma_copy_to_team.py <file_key> [--folder id]` | 남의(Starter 팀) 피그마 파일을 내 팀 프로젝트로 복사 → 새 file key. Figma MCP 한도는 파일이 든 팀 플랜을 따르므로 사본을 MCP로 읽는다(내부 /api/multiplayer/<key>/copy, 보기 권한이면 됨, 같은 이름 '(복사)' 있으면 EXISTS). 노드 id는 사본에서 바뀜 | Write | yes (2026-11-06 RunnersHi → KfNEave9gJRFvLpFdqrxMc, 재실행 EXISTS) |
+| `google_lens_find.py <캡처.jpg> [...] [--profile P]` | 화면 캡처를 구글 렌즈에 올려 틱톡·유튜브·인스타 원본 후보 링크 뽑기(쇼츠 원본 찾기, yt-dlp 검색 실패 시) | Read | 같은 단계의 임시 스크립트는 12/16 성공, 이 파일 실행은 미검증(Chrome 탭 목록 120초 초과) |
 | `google_account.py [--expect remin1994@gmail.com]` | Which Google account is signed in on this profile | Read | yes |
 | `google_app_password.py --profile "Profile 15" --email X --pw-env K --out-env K2` | Sign a Google account into its own profile (JS-only input, phone 예+number by human) and create a Gmail app password into ~/.claude/.env, SMTP-checked (11/14 김은미) | Write | yes |
 | `fivech_post.py --board <url> --title T --body-file b.txt [--key N] [--retry 12 --every 600] --submit` | 5ch 새 스레드·답글(UPLIFT 로그인, 확인화면 승낙, スレッド立てすぎ면 재시도, subject.txt로 중복 막음). 한국 IP는 UPLIFT 필수(.env UPLIFT_5CH_*) | Submit | yes (12/07 なんJ 1796619485, fetch 경로) |
@@ -161,6 +162,7 @@ Output: one JSON object, then a last line `RESULT: <STATUS> ...`. Exit codes: 0 
 | `cf_budget_alerts.py [금액...]` | Cloudflare 요금 예산 알림(billing_budget_alert)을 금액별로 만든다(기본 2·5·10·15·20·30·50달러, 있으면 건너뜀). dashboard /api/v4 | Submit | yes (11/17) |
 | `cf_bot_block.sh <도메인>` | Cloudflare 존에 쓸모없는 크롤러(DotBot·Semrush·Ahrefs·Baidu·Reflection·Epoch 등) 차단 커스텀 규칙. 워커 CPU·R2 요금 절감, 구글·빙·네이버·GPT·Claude는 통과. 기존 규칙 있으면 멈춤 | Submit | yes (mukmap.kr 2026-12-09, 같은 API로 수동) |
 | `ncp_maps_web_url.py <app> <url> [--submit]` | NCP Maps Application 'Web 서비스 URL' add (email login from ~/.claude/.env) | Submit | yes (11/8) |
+| `play_app_access.py [--app ID] [--submit]` | Play Console 앱 콘텐츠 > 앱 액세스(로그인 세부정보) 채우기 — 과학기록 강사·학생·학부모 3계정을 ~/.config/science-tutor 파일에서 읽어 넣음(값 출력 안 함, 저장 뒤 이름 3개 확인) | Submit | yes (12/16 과학기록) |
 | `play_privacy_url.py <app_id> <url> [--submit]` | Play Console 앱 콘텐츠 > 개인정보처리방침 URL 바꾸기(저장 후 다시 열어 확인, 심사 제출 불필요) | Submit | yes (11/10 먹맵) |
 | `disquiet_product.py --name N --tagline T --desc-file d --url U --thumb a.png [--image b.png] [--submit]` | 디스콰이엇 프로덕트 등록→승인 요청(이메일 매직링크 로그인, Turnstile은 탭 앞으로). 이미지 1장 이상 필수 | Submit | 흐름 yes (2026-11-11 먹맵·상권.kr 승인 대기), 스크립트 통짜 실행 미검증 |
 | `producthunt_launch.py --url U --name N --tagline T --desc-file d --comment-file c --tags a,b [--date "Nov 12"] [--submit]` | Product Hunt 런치 초안→태그·역할·첫 댓글→예약. 입력칸은 rclick으로 blur해야 Continue 켜짐. X/GitHub 로그인 | Submit | 흐름 yes (2026-11-11 MukMap 11/12 예약), 스크립트 통짜 실행 미검증 |
