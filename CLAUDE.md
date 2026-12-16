@@ -92,7 +92,7 @@
 - 이미 사용자가 선택한 옵션을 다시 옵션 목록으로 되묻지 않는다. 결정됐으면 실행한다.
 
 ## 사용자가 읽는 모든 글은 `제목` + `- 줄` 형식 (최우선) <!-- why: decisions/_global/convention/explainer-ui-one-sentence-per-line.md -->
-- 막는 장치: ~/.claude/scripts/fmt_check.py 하나로 전부 — 채팅 답(Stop 훅 ram-proxy-gate check_format), 현황판·리스트 화면(모든 글 칸을 - 줄로 그림), 카드·후보 저장(sync.py·post_slot.py가 90자 넘는 조각 막음), 텔레그램 전부(sns_tg·send_digest는 막음, 나머지 자동 알림은 보내기 전 fix로 고쳐 씀)
+- 막는 장치: ~/.claude/scripts/fmt_check.py 하나로 전부 — 채팅 답은 막지 않음(막으면 같은 답이 두 번 보임, 12/16), 현황판·리스트 화면(모든 글 칸을 - 줄로 그림), 카드·후보 저장(sync.py·post_slot.py가 90자 넘는 조각 막음), 텔레그램 전부(sns_tg·send_digest는 막음, 나머지 자동 알림은 보내기 전 fix로 고쳐 씀)
 - 답변·보고·텔레그램 리포트·자동 알림·설명 UI 전부 같다(11/1 "내가 두번다시 이야기안한다", 여러 번 반복된 지적).
 - 형태는 이것만 쓴다:
   ```
@@ -165,3 +165,10 @@
 ## 크롬은 한 번에 한 작업 (12/01 "공모전조사·sns세션·스레드댓글이 크롬 즈그맘대로 왓다갓다")
 - 막는 장치: chromectl.py 크롬 잠금(먼저 온 순서로 기다림) + chrome-lock-guard.py(잠금 없이 osascript·open -a로 크롬 건드리면 막음)
 - 크롬 조작은 chromectl.py나 그걸 쓰는 스크립트로만 한다.
+
+## Claude Duet 크레딧 먼저 (2026-12-12 "다른세션도 작업들 저거부터 다 쓰도록", "동일한크롬창 같이공유해서써") <!-- why: decisions/_global/process/use-claude-duet-credit-first-for-non-local-work-shared-tab.md -->
+- 2027-01-08까지 Duet 크레딧(주 $500·하루 $75)이 있다. Claude Code 세션 작업엔 안 쓰이고 Duet 안에서 한 일에만 쓰인다.
+- 로컬 파일이 필요 없는 일(웹 조사·자료 찾기·요약·초안 글·메일·드라이브·슬랙 읽기·웹 확인)은 먼저 Duet에 맡긴다.
+- 방법: `python3 ~/.claude/skills/chrome-direct/scenarios/duet_ask.py "요청" --from <세션이름>` (기다리기 싫으면 `--no-wait` 뒤 `--read <토큰>`).
+- 모든 세션이 Chrome Profile 1의 claude.ai/duet 탭 하나를 같이 쓴다. 새 탭을 열지 않는다.
+- 결과는 원출처로 한 번 확인하고 쓴다. 파일 수정·빌드·제출은 지금처럼 세션이 한다.

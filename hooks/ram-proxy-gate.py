@@ -369,6 +369,13 @@ def check_license_buy(text):
     return None
 
 
+def is_json(text):
+    try:
+        return isinstance(json.loads(text.strip()), (dict, list))
+    except ValueError:
+        return False
+
+
 def main():
     if os.environ.get("RAM_PROXY_GATE", "on") == "off":
         return
@@ -386,9 +393,13 @@ def main():
     cwd = data.get("cwd", "")
     rows_all = load(data.get("transcript_path", ""))
     user = user_text(rows_all)
-    reasons = [r for r in (check_push(cwd, uses), check_verify(text, uses), check_ask(text), check_plain(text), check_media(text, uses),
-                           check_handoff(text, uses), check_jargon(text), check_blocked(text, uses), check_understood(user, turn),
-                           check_mechanize(user, uses), check_format(text), check_license_buy(text)) if r]
+    # 답 전체가 JSON이면 프로그램이 읽는 출력이라 글 모양·용어 검사는 건너뛴다
+    prose = "" if is_json(text) else text
+    reasons = [r for r in (check_push(cwd, uses), check_verify(text, uses), check_ask(text), check_plain(prose), check_media(text, uses),
+                           check_handoff(text, uses), check_jargon(prose), check_blocked(text, uses), check_understood(user, turn),
+                           check_mechanize(user, uses), check_license_buy(text)) if r]
+    # check_format 은 Stop 에서 막지 않는다: 막으면 이미 보인 답을 다시 쓰게 돼 사용자 화면에 같은 답이 두 번 뜬다
+    # (12/16 사용자 "두번씩 말하게하는 훅 없애", "왜 자꾸 두번씩마함")
     if reasons:
         print(json.dumps({"decision": "block", "reason": "[ram-proxy] " + " / ".join(reasons)}, ensure_ascii=False))
 
