@@ -306,7 +306,7 @@ description: 유튜브 쇼츠(세로 영상)를 원본 클립으로 만든다 �
   - credit을 못 그리는 렌더러(build_gamuri·vb1_build·copy_krabroad·an_*.py 등)는 그 렌더러에 출처 줄을 그리는 코드를 넣고 쓴다. 장면판에서 출처 줄이 보이는지 확인한다.
   - gate.py `credit_fail`이 비어 있으면 막는다. 판정자 지시문에도 출처 줄은 워터마크로 보지 말라고 적혀 있다.
 - 설명란: 클립마다 `원본: <채널 이름> <링크>`(영어 `Source:`, 일본어 `元動画:`) 한 줄씩 쓴다. 틱톡은 `@계정`도 적는다. 배경음악 라이선스 줄도 둔다.
-  - my-sns `sns_queue.py` `source_ok`가 `shorts-` 항목 설명란에 출처 줄과 원본 링크가 없으면 올리지 않는다(`RESULT: SOURCE_MISSING`).
+  - my-sns `yt_schedule.py`(`sns_queue.source_ok`)가 `shorts-` 항목 설명란에 출처 줄과 원본 링크가 없으면 올리지 않는다.
 - 출처 줄은 제목 글자 아래 끝(받침 포함)과 영상 칸 사이 빈자리에 둔다. 자리가 모자라면 제목을 올린다. 렌더 뒤 제목 밑을 잘라 봐서 글자끼리 닿지 않는지 본다(12/08 사용자 "겹치자나", copy_chiangmai.py base_png가 겹치면 렌더 거부).
 
 ## 사이트 수정 요청 29건 규칙 (12/08~12/09 사용자 "스킬 수정 대거해라, 영상 퀄 개좆박악", 원문 references/fix-requests-1209.md, 검사 scripts/req_checks.py)
@@ -427,7 +427,12 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 - 작업 세션은 완성 편을 gate 통과 + 장면판 직접 확인 뒤 `tg_send_video.sh`로 사이트 '만든 영상'에 올리고 끝낸다(판정은 안 받는다, 12/10). 3번 탈락도 같다.
 - 작업 세션은 my-sns `queue.json`을 건드리지 않는다. 예약 시각도 고르지 않는다.
 - 업로드 재료(영상 복사·제목·설명 파일)와 `queue-held.json` 항목은 작업 세션이 만들지 않는다. `scripts/await_release.py`가 만든다(12/11 사용자 "예약대기는왜 10개나있지": 세션들이 이 단계를 빠뜨려 10편이 '큐 항목 없음'으로 멈췄다).
-- 사용자가 사이트에서 '올리기'를 누르면 `scripts/await_release.py`(fix_watch가 1분마다)가 그 편을 `queue.json`에 넣는다.
+- 사용자가 사이트에서 '올리기'를 누르면 `scripts/await_release.py`(fix_watch가 1분마다)가 그 편을 `queue.json`에 넣고 바로 유튜브에 '예약'으로 올린다(사용자 12/16 "유튜브 예약으로 올리게해").
+  - 업로드는 my-sns `drafts/src/yt_schedule.py`가 tmux -L gh `yt-schedule` 세션에서 `yt_post.py --schedule <시각> --post`로 한다. 편당 약 6분이다.
+  - 게시 시각에 도는 루프는 유튜브에 관여하지 않는다.
+  - `queue.json`은 기록이다. `done.yt`가 영상 주소, `done.scheduled`가 공개 시각이다.
+  - 실패하면 사이트 카드에 이유가 뜨고 1분 주기로 다시 시도한다. 스튜디오에 같은 제목이 있으면 새로 올리지 않는다.
+  - 예약된 편을 빼거나 새 판으로 바꾸려면 스튜디오에서 지워야 한다(카드에 알림이 뜬다).
   - held 항목이 없으면 사이트 done 행의 지금 영상(R2 video 키)을 `drafts/img/shorts-<handle>-<id>/video.mp4`로 받는다.
   - 제목·설명은 편 JSON의 title·description·source_urls(사이트 info.sources)·bgm_credit으로 쓴다. 원본 링크·"All rights belong to the original creators."·BGM 크레딧이 들어간다.
   - 그래서 편 JSON에 원본 링크와 `bgm_credit`(음악이 있으면)을 꼭 적는다. 없으면 예약이 안 되고 사이트 행에 '예약 대기 이유'가 뜬다.
@@ -436,7 +441,7 @@ python3 ~/.claude/skills/shorts-make/scripts/qa_short.py <완성.mp4>
 - 가둠: caption에 [검증 탈락]이 있거나 gate 미통과(ok 아님)면 올리기를 눌러도 예약하지 않는다.
   - 다시 만드는 중인 편은 `scripts/release_hold.json`에 `{"<편>": {"why": "...", "until": "<끝나면 생기는 status 파일>"}}`로 가둔다.
 - 시험: `python3 scripts/test_await_release.py`.
-- 장치: `sns_queue.py`는 user_ok 없는 `shorts-` 항목을 안 올리고, `await_release.py`는 그런 항목을 `queue.json`에서 빼낸다.
+- 장치: `yt_schedule.py`는 user_ok 없는 `shorts-` 항목을 안 올리고, `await_release.py`는 그런 항목을 `queue.json`에서 빼낸다.
 
 ## 검증에서 떨어지면 (사용자 12/06 "상한 3번으로하고 3번째에도떨어지면 떨어진채로 텔레그램으로보내")
 - 한 편당 만들기·고치기는 최대 3번이다.

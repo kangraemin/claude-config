@@ -97,7 +97,9 @@ python3 ~/.claude/scripts/sns_tg.py check --account oguriworks   # 오늘 이 �
   - 목소리 넣은 설명형 영상이 따로 있으면(어디먹 `eodimeok_reel.py`, 어디썼 Remotion) 그걸 쓴다.
 - 인스타는 하루 1개라 캐러셀과 릴스를 같은 날 올리지 않는다(10/21 연달아 올렸다가 보안문자). 릴스는 그 계정의 다음 빈 날에 올린다.
 - 유튜브 쇼츠는 다른 채널이라 캐러셀 날 같이 올려도 된다. 하루 1개.
-- 예약은 `my-sns/drafts/queue.json`에 항목을 넣으면 `drafts/src/sns_queue.py`(tmux `sns-queue`, 10분마다)가 시각이 지난 것을 하나씩 올린다. `--list`로 상태, `--id X --dry`로 점검.
+- 예약은 `my-sns/drafts/queue.json`에 항목을 넣는다.
+- 유튜브는 게시 시각을 기다리지 않는다. `drafts/src/yt_schedule.py`가 바로 업로드하고 유튜브 '예약'을 건다(사용자 12/16). `--dry`로 올릴 목록을 본다. tmux -L gh 안에서 돌린다.
+- 인스타·스레드 등은 `drafts/src/sns_queue.py`가 시각이 지난 것을 올린다. 이 루프(`sns-queue`)는 12/16 사용자가 꺼 두었다. `--list`로 상태, `--id X --dry`로 점검.
 
 ## 3. 글을 점검한다
 - 숫자는 원본 데이터에 있는 것만 쓴다. 지어내지 않는다.
@@ -121,7 +123,7 @@ python3 ~/.claude/scripts/sns_tg.py ask --msg "<계정> <서비스>: <무엇>" -
 - 게시는 손으로 클릭하지 않고 아래 스크립트로 한다. 스크립트는 기본이 dry-run이고, 같은 글이 이미 있으면 SKIP_EXISTS를 낸다.
   - 스레드: `my-sns/.claude/skills/eodi-sns/scripts/th_post.py --profile "Profile N" --handle H --body-file b.txt [--media ...] [--topic T] [--comment-file c.txt] --post`
   - X: `my-sns/.claude/skills/eodi-sns/scripts/x_post.py ... --post`
-  - 유튜브: `.../yt_post.py ... --post`
+  - 유튜브: `.../yt_post.py ... --schedule YYYY-MM-DDTHH:MM --post`(한국 시각 예약). 지금 바로 공개할 때만 `--schedule`을 뺀다.
   - 스레드 답글: `.../th_reply.py ... --post`
   - 인스타: `~/programming/vibecoding/seoul-expense-app/.claude/skills/insta-web/scripts/ig_post.py 01.png ... --caption-file c.txt --profile "Profile N" --share`
   - 네이버 블로그(오구리 blog.naver.com/oguriworks, Profile 5): `my-sns/drafts/src/naver_blog_post.py --dir drafts/naver-blog/<slug> [--post]` (post.md: `# 제목`, `![](01.png)` 자리에 그림, `태그:` 줄). 예약은 queue.json에 `"nb": {"dir": ...}` 항목.
