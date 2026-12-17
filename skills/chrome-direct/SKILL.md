@@ -164,6 +164,8 @@ Output: one JSON object, then a last line `RESULT: <STATUS> ...`. Exit codes: 0 
 | `ncp_maps_web_url.py <app> <url> [--submit]` | NCP Maps Application 'Web 서비스 URL' add (email login from ~/.claude/.env) | Submit | yes (11/8) |
 | `play_app_access.py [--app ID] [--submit]` | Play Console 앱 콘텐츠 > 앱 액세스(로그인 세부정보) 채우기 — 과학기록 강사·학생·학부모 3계정을 ~/.config/science-tutor 파일에서 읽어 넣음(값 출력 안 함, 저장 뒤 이름 3개 확인) | Submit | yes (12/16 과학기록) |
 | `play_privacy_url.py <app_id> <url> [--submit]` | Play Console 앱 콘텐츠 > 개인정보처리방침 URL 바꾸기(저장 후 다시 열어 확인, 심사 제출 불필요) | Submit | yes (11/10 먹맵) |
+| `play_listing_update.py <app_id> <폴더> [--tag T] [--save]` | Play 기본 스토어 등록정보의 제목·설명·아이콘·그래픽·휴대전화 사진 8장을 fastlane식 폴더 내용으로 통째 교체. 라이브러리에 이미 있는 그림은 타일 선택 → '등록정보에 연결'(클립)을 눌러야 들어감. 게시 개요에 담기만 하고 심사로 안 보냄 | Submit | yes (12/17 Drape) |
+| `play_data_safety.py <app_id> status \| csv <파일> [--submit]` | Play 앱 콘텐츠 남은 선언 보기, 데이터 보안 설문을 CSV로 채움(확인 창 두 번, 개인정보 주소 없으면 저장 잠김) | Submit | yes (12/17 Drape) |
 | `disquiet_product.py --name N --tagline T --desc-file d --url U --thumb a.png [--image b.png] [--submit]` | 디스콰이엇 프로덕트 등록→승인 요청(이메일 매직링크 로그인, Turnstile은 탭 앞으로). 이미지 1장 이상 필수 | Submit | 흐름 yes (2026-11-11 먹맵·상권.kr 승인 대기), 스크립트 통짜 실행 미검증 |
 | `producthunt_launch.py --url U --name N --tagline T --desc-file d --comment-file c --tags a,b [--date "Nov 12"] [--submit]` | Product Hunt 런치 초안→태그·역할·첫 댓글→예약. 입력칸은 rclick으로 blur해야 Continue 켜짐. X/GitHub 로그인 | Submit | 흐름 yes (2026-11-11 MukMap 11/12 예약), 스크립트 통짜 실행 미검증 |
 | `page_check.py <url> --kw a --kw b [--name]` | Keyword lines and links on any page; own name (also masked forms) shown as `[이름]` | Read | yes |

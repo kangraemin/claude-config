@@ -59,13 +59,13 @@ def one(key,it):
     CNT="return [...document.querySelectorAll('material-select-item')].filter(e=>e.innerText.trim()=='가격 일괄 수정').length"
     for k in range(3):
         if J(CNT): break
-        rc("(()=>{const x=[...document.querySelectorAll('*')].filter(e=>VIS(e)&&e.children.length==0&&e.textContent.trim()=='Set prices')[0];let p=x;while(p&&p.tagName!='BUTTON')p=p.parentElement;return p})()"); time.sleep(2)
+        rc("(()=>{const x=[...document.querySelectorAll('*')].filter(e=>VIS(e)&&e.children.length==0&&['Set prices','가격 설정'].includes(e.textContent.trim()))[0];let p=x;while(p&&p.tagName!='BUTTON')p=p.parentElement;return p})()"); time.sleep(2)
     J("const o=[...document.querySelectorAll('material-select-item')].find(e=>e.innerText.trim()=='가격 일괄 수정');MC(o);return 1",4)
     SA="document.querySelector(\"mat-checkbox[aria-label='모든 행 선택']\")"
     J("const b=[...document.querySelectorAll('button')].find(e=>e.offsetParent&&e.innerText.trim()=='나중에');if(b)b.click();return 1",1)
     for k in range(15):
         c.front(T)
-        J("const x=[...document.querySelectorAll('*')].filter(e=>VIS(e)&&e.children.length==0&&e.textContent.trim()=='Set prices')[0];if(x){x.scrollIntoView({block:'start'});window.scrollBy(0,-250)}return 1",1)
+        J("const x=[...document.querySelectorAll('*')].filter(e=>VIS(e)&&e.children.length==0&&['Set prices','가격 설정'].includes(e.textContent.trim()))[0];if(x){x.scrollIntoView({block:'start'});window.scrollBy(0,-250)}return 1",1)
         if J("return !!"+SA): break
         time.sleep(2)
     time.sleep(2)
@@ -81,7 +81,7 @@ def one(key,it):
         rc("(()=>{const x=[...document.querySelectorAll('*')].filter(e=>e.children.length==0&&e.textContent.trim()=='가격을 설정할 국가 및 지역 선택')[0];let p=x;for(let k=0;k<4;k++)p=p.parentElement;return [...p.querySelectorAll('button')].find(b=>b.innerText.trim()=='계속')})()"); time.sleep(4)
     print("price",J("const i=[...document.querySelectorAll('input')].find(e=>e.getClientRects().length&&(e.getAttribute('aria-label')||'').includes('새로운 가격'));SETV(i,"+json.dumps(str(it['price']))+");return i.value",2))
     J("const b=[...document.querySelectorAll('button')].find(e=>e.getClientRects().length&&e.innerText.trim()=='적용');b.click();return 1",6)
-    c.front(T); J("const x=[...document.querySelectorAll('*')].filter(e=>VIS(e)&&e.children.length==0&&e.textContent.trim()=='Set prices')[0];if(x){x.scrollIntoView({block:'start'})}return 1",3)
+    c.front(T); J("const x=[...document.querySelectorAll('*')].filter(e=>VIS(e)&&e.children.length==0&&['Set prices','가격 설정'].includes(e.textContent.trim()))[0];if(x){x.scrollIntoView({block:'start'})}return 1",3)
     t=J("return document.body.innerText"); i=t.find('대한민국'); kr=t[i:i+30].replace('\n',' '); print("KR",kr)
     if f"{it['price']:,}" not in kr: print("RESULT: PRICE_FAIL",key); return 2
     J("const b=[...document.querySelectorAll('button')].find(x=>x.getClientRects().length&&x.innerText.trim()=='활성화');b.click();return 1",9)
